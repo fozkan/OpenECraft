@@ -59,6 +59,32 @@ pub struct EngineeringUi {
     /// What working sections keep of the card shown, and of the macro boxes.
     pub card_kept: super::remote_ui::Answers,
     pub boxes_kept: super::remote_ui::Answers,
+    /// The text the list of the macro boxes is filtered by.
+    pub boxes_filter: String,
+    /// The state the list shows (none: every one), and whether its tree goes by page instead of by macro.
+    pub boxes_state: Option<macro_boxes::State>,
+    pub boxes_by_page: bool,
+    /// The macro box whose data are open in the list.
+    pub box_data: Option<BoxForm>,
+}
+
+/// The version, source and description of a macro box as typed so far.
+pub struct BoxForm {
+    pub id: u64,
+    /// What the box stated when the form was opened: one that states something else now (undo, another project) closes it.
+    was: (macros::MacroData, String),
+    data: macros::MacroData,
+    description: String,
+}
+
+impl BoxForm {
+    fn of(b: &macro_boxes::MacroBox) -> Self {
+        BoxForm { id: b.id, was: (b.data.clone(), b.description.clone()), data: b.data.clone(), description: b.description.clone() }
+    }
+
+    fn is_of(&self, b: &macro_boxes::MacroBox) -> bool {
+        self.id == b.id && self.was.0 == b.data && self.was.1 == b.description
+    }
 }
 
 pub enum MacroAction {
@@ -70,6 +96,10 @@ pub enum MacroAction {
     GotoBox(usize, u64),
     SaveBox(steps::BoxAt),
     RemoveBox(steps::BoxAt),
+    /// The selection of the open page goes into the box, or out of it (`true`).
+    BoxItems { id: u64, release: bool },
+    /// The box gets this version, source and description.
+    BoxData { id: u64, data: macros::MacroData, description: String },
 }
 
 /// What the window does after the Macros pane.
@@ -108,6 +138,86 @@ fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name
     }
 }
 
+/// The rows of a grid for the description, the version and the source of a macro.
+fn data_fields(ui: &mut egui::Ui, data: &mut macros::MacroData, description: &mut String) {
+    ui.label(tr("Description"));
+    ui.text_edit_multiline(description);
+    ui.end_row();
+    ui.label(tr("Version"));
+    ui.text_edit_singleline(&mut data.version).on_hover_text(tr("Version of the macro, e.g. 1.2"));
+    ui.end_row();
+    ui.label(tr("Source project"));
+    ui.text_edit_singleline(&mut data.source_project).on_hover_text(tr("Project the macro was made in"));
+    ui.end_row();
+    ui.label(tr("Source"));
+    ui.text_edit_singleline(&mut data.reference).on_hover_text(tr("Source of the macro, e.g. a drawing number"));
+    ui.end_row();
+}
+
+/// The form of the data of a macro box below its row, while it is open; gives what to do once it is applied.
+fn box_form(ui: &mut egui::Ui, form: &mut BoxForm) -> Option<MacroAction> {
+    egui::Grid::new(("boxdata", form.id)).num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| data_fields(ui, &mut form.data, &mut form.description));
+    ui.button(tr("Apply")).clicked().then(|| MacroAction::BoxData { id: form.id, data: form.data.clone(), description: form.description.clone() })
+}
+
+/// A placed macro in the list: the place of its page, its id, the name of its macro and its state.
+type Placed = (usize, u64, String, macro_boxes::State);
+
+/// A level of the tree of the macro boxes: a macro by its name, or a page by its id (0: a macro) with its full name.
+struct BoxLevel<'a> {
+    page: u64,
+    name: String,
+    boxes: Vec<&'a Placed>,
+}
+
+/// How the list of the macro boxes names a state.
+fn state_name(state: macro_boxes::State) -> &'static str {
+    match state {
+        macro_boxes::State::Current => tr("current"),
+        macro_boxes::State::Outdated => tr("changed in the library"),
+        macro_boxes::State::Missing => tr("not in the library"),
+    }
+}
+
+/// The levels of the tree of the macro boxes `boxes`, which are in the order of the pages, with those of the state `state`
+/// (none: every one) whose macro, page or state has the text `wanted` (lower case, empty: every one). Macros are sorted
+/// by name, pages stay in the order of the project.
+fn box_levels<'a>(prj: &Project, boxes: &'a [Placed], by_page: bool, state: Option<macro_boxes::State>, wanted: &str) -> Vec<BoxLevel<'a>> {
+    let has = |text: &str| text.to_lowercase().contains(wanted);
+    let mut levels: BTreeMap<(usize, &str), Vec<&Placed>> = BTreeMap::new();
+    for b in boxes {
+        let (page, _, name, now) = b;
+        if state.is_none_or(|s| s == *now) && (wanted.is_empty() || has(name) || has(state_name(*now)) || has(&prj.pages[*page].full_name())) {
+            levels.entry(if by_page { (*page, "") } else { (0, name.as_str()) }).or_default().push(b);
+        }
+    }
+    let level = |((page, name), boxes): ((usize, &str), _)| {
+        let pg = &prj.pages[page];
+        let (page, name) = if by_page { (pg.id, tr_fmt!("Page {}", pg.full_name())) } else { (0, name.to_string()) };
+        BoxLevel { page, name, boxes }
+    };
+    let mut levels: Vec<BoxLevel> = levels.into_iter().map(level).collect();
+    if !by_page {
+        levels.sort_by(|a, b| natural_cmp(&a.name, &b.name));
+    }
+    levels
+}
+
+/// The filter of the list of the macro boxes, and how its tree goes.
+fn box_filter(ui: &mut egui::Ui, st: &mut EngineeringUi) {
+    ui.horizontal(|ui| {
+        ui.add(egui::TextEdit::singleline(&mut st.boxes_filter).hint_text(tr("Filter…")).desired_width(200.0)).on_hover_text(tr("Macro, page or state"));
+        ui.selectable_value(&mut st.boxes_by_page, false, tr("By macro"));
+        ui.selectable_value(&mut st.boxes_by_page, true, tr("By page"));
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(&mut st.boxes_state, None, tr("All states"));
+        for state in [macro_boxes::State::Current, macro_boxes::State::Outdated, macro_boxes::State::Missing] {
+            ui.selectable_value(&mut st.boxes_state, Some(state), state_name(state));
+        }
+    });
+}
+
 /// The Macros pane: the library with the macro selected in it, changed in place. `selection`: something is selected
 /// on the page. `source`: where a further representation type comes from. `sections`: what working sections keep off the
 /// project; the boxes there stay as they are, which the update tells before.
@@ -140,7 +250,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         out.action = Some(MacroAction::Import);
                     }
                 });
-                let boxes: Vec<(usize, u64, String, macro_boxes::State)> = macro_boxes::all(&session.prj)
+                let boxes: Vec<Placed> = macro_boxes::all(&session.prj)
                     .into_iter()
                     .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(&session.prj, lib, b)))
                     .collect();
@@ -157,7 +267,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         None => button,
                     }
                 };
-                ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
+                // A click into the filter leaves the list open.
+                let config = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+                egui::containers::menu::MenuButton::new(tr_fmt!("Macro boxes ({})", boxes.len())).config(config).ui(ui, |ui| {
                     // Also those that are current while the project has another macro of the name; looked up only while the list is open.
                     let offered: std::collections::BTreeSet<u64> =
                         macro_boxes::all(&session.prj).into_iter().filter(|(_, b)| macro_boxes::to_update(&session.prj, lib, b)).map(|(_, b)| b.id).collect();
@@ -170,43 +282,85 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     if boxes.is_empty() {
                         ui.weak(tr("Macros inserted from now on are recorded as macro boxes."));
                     }
-                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-                        for (pi, id, name, st) in &boxes {
-                            let page = &session.prj.pages[*pi].name;
-                            let (state, color) = match st {
-                                macro_boxes::State::Current => (tr("current"), ui.visuals().weak_text_color()),
-                                macro_boxes::State::Outdated => (tr("changed in the library"), crate::style::warning()),
-                                macro_boxes::State::Missing => (tr("not in the library"), crate::style::error()),
-                            };
-                            ui.horizontal(|ui| {
-                                if icons::button(ui, Icon::SchematicPage, tr("Show")).clicked() {
-                                    out.action = Some(MacroAction::GotoBox(*pi, *id));
-                                }
-                                ui.label(tr_fmt!("Page {}: {}", page, name));
-                                let label = ui.colored_label(color, state);
-                                // What the box was placed from, looked up only while the text is shown.
-                                let b = session.prj.pages[*pi].macro_boxes.iter().find(|b| b.id == *id).filter(|_| *st == macro_boxes::State::Outdated && label.hovered());
-                                let had = b.and_then(|b| macro_boxes::origin(&session.prj, b)).zip(macros::find(&session.prj, lib, name)).filter(|(had, m)| had != m);
-                                if let Some((had, m)) = had {
-                                    label.on_hover_ui(|ui| {
-                                        // A tooltip does not scroll.
-                                        let fields = library_sync::macro_diff(had, m);
-                                        super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
+                    // One box needs no filter, and a filter that does not show hides nothing.
+                    let (state, wanted) = if boxes.len() > 1 {
+                        box_filter(ui, st);
+                        (st.boxes_state, st.boxes_filter.trim().to_lowercase())
+                    } else {
+                        (None, String::new())
+                    };
+                    let levels = box_levels(&session.prj, &boxes, st.boxes_by_page, state, &wanted);
+                    if levels.is_empty() && !boxes.is_empty() {
+                        ui.weak(tr("No macro box fits the filter."));
+                    }
+                    let form = &mut st.box_data;
+                    // As high as an open form needs it: a menu would keep it at the height of the rows.
+                    egui::ScrollArea::vertical().max_height(320.0).min_scrolled_height(320.0).show(ui, |ui| {
+                        for level in &levels {
+                            // What is looked for is not left in a closed level.
+                            let open = (!wanted.is_empty()).then_some(true);
+                            let head = egui::CollapsingHeader::new(format!("{} ({})", level.name, level.boxes.len())).default_open(true).open(open);
+                            openecraft_ui::tree::node(ui, head, ("macro boxes", level.page, &level.name), |ui| {
+                                for (pi, id, name, st) in level.boxes.iter().copied() {
+                                    let page = &session.prj.pages[*pi].name;
+                                    let color = match st {
+                                        macro_boxes::State::Current => ui.visuals().weak_text_color(),
+                                        macro_boxes::State::Outdated => crate::style::warning(),
+                                        macro_boxes::State::Missing => crate::style::error(),
+                                    };
+                                    let Some(b) = session.prj.pages[*pi].macro_boxes.iter().find(|b| b.id == *id) else { continue };
+                                    ui.horizontal(|ui| {
+                                        if icons::button(ui, Icon::SchematicPage, tr("Show")).clicked() {
+                                            out.action = Some(MacroAction::GotoBox(*pi, *id));
+                                        }
+                                        ui.label(tr_fmt!("Page {}: {}", page, name));
+                                        if !b.data.version.is_empty() {
+                                            ui.weak(&b.data.version).on_hover_text(tr("Version"));
+                                        }
+                                        let label = ui.colored_label(color, state_name(*st));
+                                        // What the box was placed from, looked up only while the text is shown.
+                                        let had = (*st == macro_boxes::State::Outdated && label.hovered()).then_some(b);
+                                        let had = had.and_then(|b| macro_boxes::origin(&session.prj, b)).zip(macros::find(&session.prj, lib, name)).filter(|(had, m)| had != m);
+                                        if let Some((had, m)) = had {
+                                            label.on_hover_ui(|ui| {
+                                                // A tooltip does not scroll.
+                                                let fields = library_sync::macro_diff(had, m);
+                                                super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
+                                            });
+                                        }
+                                        let update = offered.contains(id).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
+                                        if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
+                                            out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
+                                        }
+                                        if icons::button(ui, Icon::Save, tr("Save the box content as the macro in the library")).clicked() {
+                                            out.action = Some(MacroAction::SaveBox(at(*pi, *id)));
+                                        }
+                                        if selection && *pi == session.page {
+                                            if ui.small_button(tr("Add selection")).on_hover_text(tr("Take the selection into the macro box; an update of the box replaces it")).clicked() {
+                                                out.action = Some(MacroAction::BoxItems { id: *id, release: false });
+                                            }
+                                            if ui.small_button(tr("Take selection out")).on_hover_text(tr("Take the selection out of the macro box; its items stay on the page")).clicked() {
+                                                out.action = Some(MacroAction::BoxItems { id: *id, release: true });
+                                            }
+                                        }
+                                        if icons::button(ui, Icon::Close, tr("Remove the macro box (its items stay)")).clicked() {
+                                            out.action = Some(MacroAction::RemoveBox(at(*pi, *id)));
+                                        }
+                                        let open = form.as_ref().is_some_and(|f| f.is_of(b));
+                                        if ui.selectable_label(open, tr("Data")).on_hover_text(tr("Version, source and description of the macro")).clicked() {
+                                            *form = (!open).then(|| BoxForm::of(b));
+                                        }
                                     });
-                                }
-                                let update = offered.contains(id).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
-                                if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
-                                    out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
-                                }
-                                if icons::button(ui, Icon::Save, tr("Save the box content as the macro in the library")).clicked() {
-                                    out.action = Some(MacroAction::SaveBox(at(*pi, *id)));
-                                }
-                                if icons::button(ui, Icon::Close, tr("Remove the macro box (its items stay)")).clicked() {
-                                    out.action = Some(MacroAction::RemoveBox(at(*pi, *id)));
+                                    if let Some(applied) = form.as_mut().filter(|f| f.is_of(b)).and_then(|f| box_form(ui, f)) {
+                                        out.action = Some(applied);
+                                    }
                                 }
                             });
                         }
                     });
+                    if out.action.is_some() {
+                        ui.close();
+                    }
                 });
             });
         });
@@ -271,9 +425,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         let id = egui::Id::unique(("macro_number", &m.name));
                         number = super::symbol_inputs_ui::typed(ui, id, &m.number, ui.spacing().text_edit_width, &derived).map(|n| (m.name.clone(), n));
                         ui.end_row();
-                        ui.label(tr("Description"));
-                        ui.text_edit_multiline(&mut m.description);
-                        ui.end_row();
+                        data_fields(ui, &mut m.data, &mut m.description);
                         if m.kind == MacroKind::Page {
                             ui.label(tr("Page description"));
                             ui.text_edit_singleline(&mut m.page_description);
@@ -400,13 +552,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     card(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             card_header(ui, tr("Insert with"));
-                            egui::ComboBox::from_id_salt("useset").selected_text(tr("value set…")).show_ui(ui, |ui| {
-                                for vs in &m.value_sets {
-                                    if ui.button(&vs.name).clicked() {
-                                        *values = vs.values.clone();
-                                    }
-                                }
-                            });
+                            if let Some(chosen) = super::macro_values_ui::set_menu(ui, egui::Id::unique("useset"), &checked.sets, values) {
+                                *values = chosen;
+                            }
                         });
                         egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                             for (ph, label) in &labels {

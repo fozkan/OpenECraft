@@ -52,8 +52,10 @@ fn follow(merged: &mut Project, sides: [&Project; 2]) {
     let check = heir(merged, sides, "check_scheme", &merged.check_settings.scheme_id);
     let style = heir(merged, sides, "revision_style", &merged.revision_marking.style);
     let index = heir(merged, sides, "revision_index_scheme", &merged.revision_marking.index_scheme);
-    let marking = &mut merged.revision_marking;
-    for (r, id) in [(&mut merged.check_settings.scheme_id, check), (&mut marking.style, style), (&mut marking.index_scheme, index)] {
+    let comparison = heir(merged, sides, "comparison_scheme", &merged.scheme_bundles.comparison);
+    let import = heir(merged, sides, "import_scheme", &merged.scheme_bundles.import);
+    let (marking, used) = (&mut merged.revision_marking, &mut merged.scheme_bundles);
+    for (r, id) in [(&mut merged.check_settings.scheme_id, check), (&mut marking.style, style), (&mut marking.index_scheme, index), (&mut used.comparison, comparison), (&mut used.import, import)] {
         if let Some(id) = id {
             *r = id;
         }

@@ -6,6 +6,7 @@
 use super::symbol_inputs_ui::typed;
 use egui::{vec2, RichText};
 use openecraft_core::format_lang;
+use openecraft_core::macro_class::choice::{self, SetChoice};
 use openecraft_core::macro_class::{MacroClassExt, Placed, PART, VARIANT};
 use openecraft_core::macros::{fill, Macro, MacroExt, PANEL_2D, PREPLANNING};
 use openecraft_core::model::macro_class::{Binding, Child, ChildKind, Children, Combination, Parameter, ParameterKind, Values};
@@ -185,6 +186,8 @@ pub struct Checked {
     pub placed: Option<Result<Placed, String>>,
     /// The values typed with those that follow from them.
     pub values: Values,
+    /// The value sets beside the values typed.
+    pub sets: Vec<SetChoice>,
 }
 
 impl Checked {
@@ -197,6 +200,7 @@ impl Checked {
         let class = m.is_class().then(|| m.with_variant(variant)).flatten();
         self.problems = m.problems(prj);
         self.values = class.as_ref().and_then(|m| m.complete(values).ok()).map(|c| c.values).unwrap_or_default();
+        self.sets = choice::value_sets(class.as_ref().unwrap_or(m), values);
         self.placed = class.map(|m| m.placed(prj, values));
         self.of = Some((m.clone(), variant.to_string(), values.clone(), generation, lang));
     }

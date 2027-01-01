@@ -131,6 +131,7 @@ Ampere-hour meter	Contatore di amperora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID del client {}, che non ha un file {} ({} ID di questo client nei file)
 An accessory list needs a name	Un elenco accessori deve avere un nome
 An address expected instead of {}	È atteso un indirizzo al posto di {}
+An enclosure cannot be its own template	Un armadio non può essere il modello di se stesso
 An enclosure or panel item shows a tag other than the name of its device	Un armadio o elemento del layout mostra una sigla diversa dal nome del suo dispositivo
 An escape route has at least two points	Una via di fuga ha almeno due punti
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Una via di fuga è larga da {} a {} mm; una più larga è un'area antipanico o più vie
@@ -778,7 +779,6 @@ Flow switch NO (NFPA)	Flussostato NA (NFPA)
 Fluid	Fluido
 Fluid component	Componente fluidico
 Fluid port connected to an electrical connection point: {}	Attacco fluidico collegato a un punto di connessione elettrico: {}
-Fluid power	Fluidica
 Fluid power (ISO 1219)	Oleodinamica e pneumatica (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluidica ed elettrica in un unico progetto: schema pneumatico con gruppo trattamento aria, isola di valvole, valvole 5/2, regolatori di flusso e cilindri; bobine e finecorsa sono collegati alle valvole e ai cilindri.
 Fluid power and process	Fluidica e processo
@@ -1060,6 +1060,8 @@ Item number {} of symbol {} does not fit the numbering scheme of symbols	Il nume
 Item number {} of symbol {} names {} connection points, the symbol has {}	Il numero di elemento {} del simbolo {} indica {} punti di connessione, il simbolo ne ha {}
 Item numbers of the project's symbols and function definitions	Numeri di elemento dei simboli e delle definizioni di funzione del progetto
 Items from standards further down the list	Elementi di norme più in basso nell'elenco
+Items that no longer fit on their face: {}	Elementi che non stanno più sulla loro faccia: {}
+Items without a counterpart in {}: {}	Elementi senza corrispondente in {}: {}
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Ponticelli
@@ -1168,6 +1170,8 @@ Machine frame	Telaio della macchina
 Machine number	Numero macchina
 Macro {} comes from standard {}, further down the list than {}	La macro {} viene dalla norma {}, più in basso nell'elenco di {}
 Macro {} has no variant {}	La macro {} non ha la variante {}
+Macro {} has version {} and version {} (page {})	La macro {} ha la versione {} e la versione {} (pagina {})
+Macro {}: the macro changed since this box was placed. Update the box first	Macro {}: la macro è cambiata da quando questo riquadro è stato posizionato. Aggiornare prima il riquadro
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. Aggiorna prima il riquadro
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. L'aggiornamento del riquadro disegna al suo posto quella della norma {}
 Macros {} and {} have the same item number {}	Le macro {} e {} hanno lo stesso numero di elemento {}
@@ -1304,6 +1308,8 @@ Mounting diameter	Diametro di montaggio
 Mounting layout pages	Pagine del layout di montaggio
 Mounting marks	Contrassegni di montaggio
 Mounting plane	Piano di montaggio
+Mounting plane {} does not fit into {}	Il piano di montaggio {} non entra in {}
+Mounting plane {} has another size than in {}: choose its part	Il piano di montaggio {} ha una dimensione diversa che in {}: scegliere la sua parte
 Mounting position	Posizione di montaggio
 Mounting rails go on the walls and the ceiling	Le guide di montaggio vanno sulle pareti e sul soffitto
 Mounting site	Sito di montaggio
@@ -1366,6 +1372,7 @@ No enclosure in the panel layout yet.	Nel layout del quadro non c'è ancora alcu
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Nessun posto libero per un pressacavo sulle facce da cui il cavo può uscire: fare spazio o aggiungere una flangia di ingresso cavi
 No furniture and no task area {}	Nessun arredo e nessuna area del compito visivo {}
 No identifying letter for the device tag.	Nessuna lettera identificativa per la sigla dispositivo.
+No item with id {} on page {}	Nessun elemento con id {} nella pagina {}
 No known column in the header row	Nessuna colonna nota nella riga di intestazione
 No level {}	Nessun livello {}
 No light	Nessuna luce
@@ -1438,6 +1445,7 @@ Nothing required	Nulla di richiesto
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Non è stato inviato nulla: nel frattempo un altro programma ha modificato {} nella libreria principale. Riprovare
 Nothing was sent: {} cannot be written ({})	Non è stato inviato nulla: impossibile scrivere {} ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Non è stato inviato nulla: {} sta inviando elementi a questa libreria principale proprio ora ({}). Riprovare tra un momento
+Nothing would be left in the macro box of {}: remove the box instead	Nel riquadro macro di {} non resterebbe nulla: rimuovere invece il riquadro
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of auxiliary functions	Numero di funzioni ausiliarie
@@ -1492,6 +1500,8 @@ Operator desk	Pulpito di comando
 Operator panel	Pannello operatore
 Option content {} is kept without a page: its page {} no longer exists	Il contenuto dell'opzione {} è conservato senza pagina: la sua pagina {} non esiste più
 Option content {} is kept without a page: the project holds another state of it	Il contenuto dell'opzione {} è conservato senza pagina: il progetto ne contiene un altro stato
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Gruppo di opzioni {}: {} sono attive insieme, ma può esserlo solo un'opzione di un gruppo. Riattiva una di esse per disattivare le altre
+Option {} has no section {}	L'opzione {} non ha la sezione {}
 Option {} is inactive: its content is hidden	L'opzione {} non è attiva: il suo contenuto è nascosto
 Option {}: {}	Opzione {}: {}
 Option {}: {} assigned objects no longer exist	Opzione {}: {} oggetti assegnati non esistono più
@@ -2236,6 +2246,7 @@ Surge protective device	Limitatore di sovratensione
 Surge suppressor	Limitatore di sovratensione
 Surroundings (lx)	Area circostante (lx)
 Swing frame {}	Telaio girevole {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	Disattiva prima l'opzione {}: solo il contenuto di un'opzione disattivata viene eliminato con essa
 Switch, 1-pole (installation)	Interruttore unipolare (installazione)
 Switch-disconnector (single-line)	Interruttore di manovra-sezionatore (unifilare)
 Switch-disconnector 1-pole	Interruttore di manovra-sezionatore unipolare
@@ -2340,6 +2351,7 @@ The comment does not end	Il commento non termina
 The comparison scheme {} has more than one rule for the kind {}	Lo schema di confronto {} ha più di una regola per il tipo {}
 The comparison scheme {} has no usable matching key for the kind {}	Lo schema di confronto {} non ha una chiave di abbinamento utilizzabile per il tipo {}
 The computer ID does not belong to project {}	L'ID del computer non appartiene al progetto {}
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Le condizioni delle opzioni {} e {} sono entrambe soddisfatte, ma può essere attiva solo un'opzione del gruppo {}
 The configuration is not a JSON object	La configurazione non è un oggetto JSON
 The connection point at {} has no name.	Il punto di connessione in {} non ha un nome.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Il nastro trasportatore dopo il primo rilascio: una revisione rilasciata e bloccata, le modifiche marcate da allora, commenti di verifica con annotazioni in rosso, una richiesta di modifica, la revisione B nel flusso di approvazione e una baseline da confrontare.
@@ -2421,6 +2433,7 @@ The middle of the furniture has to lie in the floor plan of {}	Il centro dell'ar
 The middle of the item would not be on its support	Il centro dell'elemento non sarebbe sul suo supporto
 The middle of the task area has to lie in the floor plan of {}	Il centro dell'area del compito visivo deve trovarsi nella pianta di {}
 The missing history of {} library items was added to the master library	La cronologia mancante di {} elementi di libreria è stata aggiunta alla libreria master
+The mounting plate of {} does not fit into {}	La piastra di montaggio di {} non entra in {}
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
@@ -2453,9 +2466,11 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La cornice di stampa {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La tabella degli stili di stampa viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The program name is longer than {} characters	Il nome del programma supera i {} caratteri
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	Il nome di programma {} non è un numero come quello del primo programma: impostare delle cifre come fine (rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	Il nome del programma {} è occupato, riservato o troppo lungo: il programma si chiama {}
 The project cannot be written as files: {}	Il progetto non può essere scritto come file: {}
 The project cannot send its library items to its own folder	Il progetto non può inviare i suoi elementi di libreria alla propria cartella
+The project does not have the macro {}: its macro library is needed to change the values	Il progetto non ha la macro {}: per modificare i valori serve la sua libreria di macro
 The project does not open: {}	Il progetto non si apre: {}
 The project file {} is missing	Il file di progetto {} è mancante
 The project folder holds a backup of {}: {}	La cartella del progetto contiene un backup del {}: {}
@@ -2493,6 +2508,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	La scala deve essere maggiore di 0
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	La sezione [mill_lift] deve sollevare l'utensile in una riga prima di {x} e {y} e abbassarlo in una riga dopo
 The section [{}] needs the placeholders {}	La sezione [{}] richiede i segnaposto {}
+The section needs a name	La sezione ha bisogno di un nome
 The separator of join stays its first argument	Il separatore di join resta il suo primo argomento
 The sides of the outline cross or touch each other	I lati del contorno si incrociano o si toccano
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	La simulazione si è fermata a {} s nel passo {}: il circuito e il programma del PLC hanno troppo da calcolare. Attendere meno tempo o dare al PLC un ciclo più lungo
@@ -2515,6 +2531,7 @@ The view {} has no input named {}	La vista {} non ha nessun input di nome {}
 The wall zone and the distance of the points cannot be negative	La zona perimetrale e la distanza dei punti non possono essere negative
 The weather file has {} of the 8760 hours of a year	Il file meteo contiene {} delle 8760 ore di un anno
 The weather file states no latitude and longitude	Il file meteo non indica latitudine e longitudine
+The wire {} – {} is locked: unlock it first	Il conduttore {} – {} è bloccato: sbloccarlo prima
 The workbook has no sheet	La cartella di lavoro non ha fogli
 The working plane has to lie between the floor and the ceiling at {} mm	Il piano di lavoro deve trovarsi tra il pavimento e il soffitto a {} mm
 The year of weather does not hold the 8760 hours of a year	L'anno meteorologico non contiene le 8760 ore di un anno
@@ -2541,6 +2558,7 @@ This computer keeps no record of its working copies	Questo computer non tiene un
 This format needs a page	Questo formato richiede una pagina
 This is no file of a CNC machine	Questo non è il file di una macchina CNC
 This is subproject {} of {}	Questo è il sottoprogetto {} di {}
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	Questo programma taglia i ponticelli di tenuta: un pezzo ancora nella lamiera si stacca. Prima rimuovere o bloccare i pezzi
 This project is not a subproject	Questo progetto non è un sottoprogetto
 Thousand circular mils	Mille circular mil
 Threads	Filettature
@@ -2751,6 +2769,7 @@ Wire no.	N. conduttore
 Wire number {} is used for {} different potentials	Il numero conduttore {} è usato per {} potenziali diversi
 Wire refers to unknown connection class {}	Il collegamento fa riferimento alla classe di collegamento sconosciuta {}
 Wire {} – {} changed after it was wired	Il conduttore {} – {} è stato modificato dopo la cablatura
+Wire {} – {} changed after one end of it was connected	Il conduttore {} – {} è stato modificato dopo il collegamento di una sua estremità
 Wires at connection points	Conduttori ai punti di connessione
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	Conduttori, simboli di cavo, definizioni di collegamento, definizioni di cavo, collegamenti bus e cavi di campo collegati al cavo della loro sigla
 Wires, cables and tubes	Conduttori, cavi e tubi
@@ -2774,6 +2793,7 @@ Wrong number of values for {}	Numero di valori errato per {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Anno di costruzione
 Zener diode	Diodo Zener
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\" non può essere la fine di un nome di programma: accetta da 1 a {} lettere dalla A alla Z, cifre, - e _
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	\"{}\" non è un'eccezione: un diametro e un utensile, ad es. 4.1 T4
 \"{}\" is no setting	\"{}\" non è un'impostazione
 \"{}\" is no value of {}	\"{}\" non è un valore di {}
@@ -3157,6 +3177,8 @@ yellow	giallo
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nessun articolo ponticello per il ponticello {} (dati tecnici Jumper dell'articolo morsetto)
 {}: no light	{}: nessuna luce
 {}: no part assigned	{}: nessun articolo assegnato
+{}: no second program can cut the holding tabs, its program format names no path	{}: nessun secondo programma può tagliare i ponticelli di tenuta, il formato del programma non indica alcun percorso
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: nessun secondo programma può tagliare i ponticelli di tenuta, il modello non ha una sezione [rework] con una riga che arresta la macchina
 {}: no service space of {} mm in front of {} (the door is too close)	{}: nessuno spazio di servizio di {} mm davanti a {} (la porta è troppo vicina)
 {}: none for this cross-section	{}: nessuno per questa sezione
 {}: not in the single-line diagram	{}: non nello schema unifilare

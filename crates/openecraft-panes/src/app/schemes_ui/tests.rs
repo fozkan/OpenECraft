@@ -87,3 +87,34 @@ fn every_kind_draws_and_drawing_changes_nothing() {
     st.apply(&mut session, &plugins);
     assert!(matches!(st.said, Some(Err(_))), "a scheme without a name is not put in");
 }
+
+/// A bundle is drawn with the schemes it names, and *Use schemes* lets the project use them all in one undo step.
+#[test]
+fn a_bundle_shows_its_schemes_and_is_used_in_one_step() {
+    let (_, plugins, mut st, ctx) = kit();
+    let mut prj = demo_project();
+    prj.comparison_schemes.push(openecraft_core::model::comparison::ComparisonScheme { name: "By tag".into(), ..Default::default() });
+    prj.revision_marking.styles.push(openecraft_core::model::revision_style::RevisionStyle { name: "Red".into(), ..Default::default() });
+    let mut session = Session::new(prj, None);
+    st.kind = KINDS.iter().position(|k| k.uses.is_some()).unwrap();
+    let mut scheme = KINDS[st.kind].new_scheme();
+    scheme["name"] = json!("Supplier");
+    scheme["schemes"]["comparison_scheme"] = json!(session.prj.scheme_named("comparison_scheme", "By tag"));
+    scheme["schemes"]["revision_style"] = json!(session.prj.scheme_named("revision_style", "Red"));
+    scheme["schemes"]["check_scheme"] = json!(Named { id: "gone".into(), name: "Gone".into() });
+    st.draft = Some(Draft { chosen: Value::Null, scheme, of: None });
+    let texts = frame(&ctx, Vec::new(), &mut |ui| schemes_pane(&mut session, &plugins, &mut st, ui)).1;
+    for shown in ["By tag", "Red", "Gone (missing)", "(unchanged)"] {
+        assert!(texts.iter().any(|(t, _)| t == shown), "{shown}: {texts:?}");
+    }
+    st.draft.as_mut().unwrap().scheme["schemes"]["check_scheme"] = Value::Null;
+    st.apply(&mut session, &plugins);
+    assert!(matches!(st.said, Some(Ok(_))), "{:?}", st.said);
+    let (rev, before) = (session.history.rev, openecraft_core::model::Project::clone(&session.prj));
+    click(&ctx, "Use schemes", egui::Modifiers::NONE, &mut |ui| schemes_pane(&mut session, &plugins, &mut st, ui));
+    assert!(matches!(st.said, Some(Ok(_))), "{:?}", st.said);
+    assert_eq!(session.history.rev, rev + 1, "one undo step");
+    assert_eq!((session.prj.scheme_in_use("comparison_scheme").as_deref(), session.prj.scheme_in_use("revision_style").as_deref()), (Some("By tag"), Some("Red")));
+    session.undo();
+    assert_eq!(openecraft_core::model::Project::clone(&session.prj), before);
+}

@@ -1,7 +1,7 @@
 //! Table commands: devices, connections, terminals, cables, plug pins, PLC points, pages and parts as rows to read and change in bulk,
 //! and the CSV round trip.
 
-use crate::params::{optional, param, Args, Kind, Param};
+use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::common::page_index;
 use super::{add_ctx_commands, info, CtxSpec};
@@ -26,6 +26,10 @@ impl Plugin for Tables {
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
+
+const FIND_MODE: Param = optional_values("mode", tr_const!("How the text is read: text (default), wildcard (* any characters but blanks, ? one; begins and ends at a word, e.g. M1*) or regex (a regular expression; $1 in a replacement is its first group)"), &search::Mode::KEYS);
+const FIND_PAGES: Param = optional("pages", Kind::Str, tr_const!("Only on these pages, comma-separated (default: all)"));
+const FIND_STRUCTURE: Param = optional("structure", Kind::Str, tr_const!("Only in this structure node, e.g. =A1+L1: devices, terminals and cables by their tag, the rest by its page"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -65,9 +69,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("text", Kind::Str, tr_const!("Text to find (not needed with compare)")),
             optional("case_sensitive", Kind::Bool, tr_const!("Match case")),
             optional("whole_word", Kind::Bool, tr_const!("Whole words only")),
-            optional("kinds", Kind::Str, tr_const!("Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property")),
+            optional("kinds", Kind::Str, tr_const!("Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro")),
             optional("property", Kind::Str, tr_const!("Only the values of this property, by key or name")),
             optional("compare", Kind::Str, tr_const!("With property: operator and value in a unit of the property instead of the text, e.g. \"> 2 kW\"")),
+            FIND_MODE,
+            FIND_PAGES,
+            FIND_STRUCTURE,
             optional("switched_off", Kind::Bool, tr_const!("Also what inactive project options switch off; these hits name their option")),
         ],
         run: |c, a| find(c.project(), a),
@@ -81,6 +88,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("case_sensitive", Kind::Bool, tr_const!("Match case")),
             optional("whole_word", Kind::Bool, tr_const!("Whole words only")),
             optional("kinds", Kind::Str, tr_const!("Only these kinds, separated by commas: page, function_text, text, description")),
+            FIND_MODE,
+            FIND_PAGES,
+            FIND_STRUCTURE,
         ],
         run: replace_text,
     },
@@ -229,7 +239,7 @@ fn table_replace(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
-fn query(a: &Args) -> Result<Query, String> {
+fn query(prj: &Project, a: &Args) -> Result<Query, String> {
     let mut kinds = Vec::new();
     for code in crate::builtin::common::words(a.str("kinds").unwrap_or_default()) {
         kinds.push(search::Kind::from_code(code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", code)))?);
@@ -243,14 +253,24 @@ fn query(a: &Args) -> Result<Query, String> {
     if compare.is_empty() && text.is_empty() {
         return Err(tr_fmt!("Missing parameter: {}", if a.value("find").is_some() { "find" } else { "text" }));
     }
-    Ok(Query { text: text.to_string(), case_sensitive: a.flag("case_sensitive"), whole_word: a.flag("whole_word"), kinds, property, compare })
+    let pages = super::devices::page_list(prj, a.str("pages"))?.into_iter().map(|i| prj.pages[i].id).collect();
+    Ok(Query {
+        text: text.to_string(),
+        mode: a.str("mode").and_then(search::Mode::from_key).unwrap_or_default(),
+        case_sensitive: a.flag("case_sensitive"),
+        whole_word: a.flag("whole_word"),
+        kinds,
+        property,
+        compare,
+        pages,
+        structure: a.str("structure").unwrap_or_default().trim().to_string(),
+    })
 }
 
 fn find(prj: &Project, a: &Args) -> Result<Value, String> {
-    let q = query(a)?;
-    search::check(prj, &q)?;
-    let mut hits = search::find(prj, &q);
-    let off = if a.flag("switched_off") { search::find_switched_off(prj, &q) } else { Vec::new() };
+    let q = query(prj, a)?;
+    let mut hits = search::find(prj, &q)?;
+    let off = if a.flag("switched_off") { search::find_switched_off(prj, &q)? } else { Vec::new() };
     // The data of a device that is on switched-off content alone: the hit with the place says more.
     hits.retain(|h| h.page.is_some() || !off.iter().any(|o| o.kind == h.kind && o.text == h.text));
     let id = |item: u64| Some(item).filter(|i| *i != 0);
@@ -260,8 +280,8 @@ fn find(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn replace_text(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
-        let q = query(a)?;
-        let n = search::replace(prj, &q, a.req("replace"));
+        let q = query(prj, a)?;
+        let n = search::replace(prj, &q, a.req("replace"))?;
         Ok(json!({ "changed": n }))
     })
 }

@@ -554,3 +554,51 @@ fn holding_tabs_are_set_by_the_strategy_and_counted_in_the_plan() {
     run(&p, &mut prj, "machining_strategy", json!({ "tab_width": 0 })).unwrap();
     assert_eq!(tabs(&mut prj), 0);
 }
+
+#[test]
+fn the_holding_tabs_are_cut_by_a_second_program() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let plate = || json!({ "enclosure": "+CAB1", "face": "plate" });
+    run(&p, &mut prj, "place_cutout", json!({ "enclosure": "+CAB1", "x": 400, "y": 700, "width": 150, "height": 120 })).unwrap();
+    let second = |prj: &mut Project| run(&p, prj, "cnc_program", json!({ "enclosure": "+CAB1", "face": "plate", "rework": true }));
+    assert!(second(&mut prj).unwrap_err().contains("no holding tabs"));
+    run(&p, &mut prj, "machining_strategy", json!({ "tab_width": 2 })).unwrap();
+    let made = second(&mut prj).unwrap();
+    assert_eq!((&made["file"], &made["face"], &made["operations"], &made["rework"]), (&json!("CAB1_plate_rework.nc"), &json!("plate"), &json!(1), &json!(true)));
+    assert!(made["warning"].as_str().unwrap().contains("comes loose") && made["content"].as_str().unwrap().contains("M0 (REWORK"), "{made}");
+    assert!(run(&p, &mut prj, "cnc_program", plate()).unwrap().get("warning").is_none());
+
+    // The hand-off has it only when the strategy asks for it, and the other programs stay as they are.
+    let list = |prj: &Project| handoff::programs(prj, 0).unwrap();
+    let before = list(&prj);
+    let kept = prj.clone();
+    for bad in ["", "a/b", "{sheet}"] {
+        assert!(run(&p, &mut prj, "machining_strategy", json!({ "rework": true, "rework_suffix": bad })).is_err(), "{bad}");
+    }
+    assert_eq!(prj, kept);
+    let s = run(&p, &mut prj, "machining_strategy", json!({ "rework": true, "rework_suffix": "_TABS" })).unwrap();
+    assert_eq!((&s["rework"], &s["rework_suffix"]), (&json!(true), &json!("_TABS")));
+    let after = list(&prj);
+    assert_eq!(after.iter().filter(|x| !x.rework).cloned().collect::<Vec<_>>(), before);
+    assert_eq!(after.iter().filter(|x| x.rework).map(|x| x.name.as_str()).collect::<Vec<_>>(), ["CAB1_plate_TABS.nc"]);
+    assert_eq!(after[1].content, second(&mut prj).unwrap()["content"].as_str().unwrap());
+
+    // The report has a row of its own for it, the package its warning, and a job finds a change of both programs.
+    let rows = (p.report("cnc_operations").unwrap().run)(&prj, &Analysis::build(&prj)).unwrap().rows;
+    assert_eq!(rows.len(), after.len());
+    assert!(rows[1][1].contains("holding tabs") && rows[1][3] == "1" && rows[1][4] == "1", "{:?}", rows[1]);
+    let package = run(&p, &mut prj, "manufacturing_handoff", json!({ "enclosure": "+CAB1", "date": "2026-12-31" })).unwrap();
+    assert!(package["programs"][1]["warning"].is_string() && package["programs"][0].get("warning").is_none());
+    assert!(handoff::changed(&prj).is_empty());
+    run(&p, &mut prj, "machining_strategy", json!({ "tab_width": 3 })).unwrap();
+    let changed: Vec<String> = handoff::changed(&prj).into_iter().map(|(_, file)| file).collect();
+    assert_eq!(changed, ["CAB1_plate.nc", "CAB1_plate_TABS.nc"]);
+
+    // A template that does not stop the machine gets none: it is refused, and the plan and the hand-off name it.
+    let template = openecraft_core::manufacturing::template::EXAMPLE.replace("M0 (REWORK", "(REWORK");
+    run(&p, &mut prj, "set_cnc_machine", json!({ "id": "drill_mill_iso", "dialect": "template", "template": template })).unwrap();
+    assert!(second(&mut prj).unwrap_err().contains("[rework]"));
+    let list = list(&prj);
+    assert!(list.iter().all(|x| !x.rework) && list[0].problems.iter().any(|t| t.contains("[rework]")), "{:?}", list[0].problems);
+}

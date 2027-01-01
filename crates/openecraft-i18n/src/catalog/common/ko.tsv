@@ -281,6 +281,7 @@ Floor plan	평면도
 Fluid device	유체 장치
 Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
+Fluid power	유체 동력
 Format	형식
 Forms and frames	양식 및 프레임
 Frame	프레임
@@ -370,6 +371,7 @@ Key	키
 Key of the setting, e.g. project.warn_moved or warn_moved	설정의 키(예: project.warn_moved 또는 warn_moved)
 Kind	종류
 Label	레이블
+Labeling scheme	라벨링 스키마
 Language	언어
 Languages	언어
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	허용되는 최대 눈부심 등급(UGR), 10~40; 0: 용도의 값
@@ -577,6 +579,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	켜기
 Only rows containing this text	이 텍스트가 포함된 행만
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
+Only {} connected	{}만 연결됨
 Open	미완료
 Open link	링크 열기
 Open the dialogs again that were open at exit in the reopened project	다시 연 프로젝트에서 종료 시 열려 있던 대화 상자 다시 열기
@@ -707,6 +710,7 @@ Project management	프로젝트 관리
 Project manager	프로젝트 관리자
 Project name	프로젝트 이름
 Project properties	프로젝트 속성
+Project the macro was made in	매크로를 만든 프로젝트
 Properties	속성
 Property	속성
 Prospective fault current at the origin (kA)	인입점의 예상 고장 전류 (kA)
@@ -780,6 +784,7 @@ Restore	복원
 Result	결과
 Reviewer	검토자
 Revision	개정
+Revision style	리비전 스타일
 Revision {}	개정 {}
 Rework	재작업
 Right	오른쪽
@@ -816,6 +821,7 @@ Search	검색
 Search parts	부품 검색
 Searching…	검색 중…
 Section	구역
+Section of the option	옵션의 구역
 Segment	구간
 Segment {} already exists	세그먼트 {}이(가) 이미 있습니다
 Select	선택
@@ -863,6 +869,7 @@ Smallest illuminance	최소 조도
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
+Source of the macro, e.g. a drawing number	매크로 원본(예: 도면 번호)
 Spare	예비
 Stairs	계단
 Stand-offs	스페이서
@@ -1019,6 +1026,7 @@ Value	값
 Variant	변형
 Variant of the macro (default: its first)	매크로의 변형(기본값: 첫 번째)
 Version	버전
+Version of the macro, e.g. 1.2	매크로 버전(예: 1.2)
 View	보기
 Viewer	뷰어
 Visual inspection	외관 검사
@@ -1046,6 +1054,7 @@ Wired	배선 완료
 Wires	전선
 Wiring	배선 작업
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	어둠 속에서 위험한 작업을 하는 곳: 이 영역은 비상 운전 시 조도의 10분의 1, 최소 15 lx를 유지합니다
+Workflow bundles	스키마 묶음
 Working plane	작업면
 X position in mm (not for a whole page)	X 위치(mm, 페이지 전체에는 사용 안 함)
 Y position in mm, downwards (not for a whole page)	Y 위치(mm, 아래쪽 방향, 페이지 전체에는 사용 안 함)

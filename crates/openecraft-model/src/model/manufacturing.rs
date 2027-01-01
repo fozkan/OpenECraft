@@ -167,6 +167,12 @@ pub struct Strategy {
     /// Lengths from which an edge of a cutout gets one, two and three tabs, mm.
     #[serde(skip_serializing_if = "is_tabs_from")]
     pub tabs_from: [f32; 3],
+    /// Each program that leaves holding tabs comes with a second one that cuts only them, once the pieces are broken out.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub rework: bool,
+    /// What the name of that second program ends with.
+    #[serde(skip_serializing_if = "is_rework_suffix")]
+    pub rework_suffix: String,
 }
 
 /// Which tool makes a hole that has none of its size.
@@ -192,6 +198,13 @@ const TABS_FROM: [f32; 3] = [100.0, 250.0, 500.0];
 
 fn is_tabs_from(v: &[f32; 3]) -> bool {
     *v == TABS_FROM
+}
+
+/// The end of the name of a program that cuts the holding tabs, in a new project.
+pub const REWORK_SUFFIX: &str = "_rework";
+
+fn is_rework_suffix(s: &str) -> bool {
+    s == REWORK_SUFFIX
 }
 
 /// How the holes and cutouts of a sheet are written as DXF and DWG (`crate::production::nc_dxf`).
@@ -290,7 +303,11 @@ pub struct Program {
     pub leaf: Option<usize>,
     /// Key of the sheet: the face's, `door_left`, `bars`, ….
     pub sheet: String,
+    /// It cuts the holding tabs that the program of the same sheet before it leaves.
+    pub rework: bool,
     pub operations: usize,
+    /// Of a sheet; 0 for the copper bars.
+    pub tool_changes: usize,
     /// Estimated machine time, s.
     pub time: f32,
     /// Time factor of the machine in the estimate.
@@ -313,6 +330,8 @@ pub struct Operation {
     pub kind: OpKind,
     /// Where the tool is lifted over a holding tab: from and to along its path, mm, in order.
     pub tabs: Vec<[f32; 2]>,
+    /// Only the holding tabs are cut, the rest is already.
+    pub rework: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -543,7 +562,7 @@ impl NcDxf {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { cutouts: Method::Auto, tap: true, drill_max: 13.0, tolerance: 0.1, nibble_overlap: 0.2, optimize: true, next_tool: NextTool::None, next_limit: NEXT_LIMIT, tab_width: 0.0, tabs_from: TABS_FROM }
+        Strategy { cutouts: Method::Auto, tap: true, drill_max: 13.0, tolerance: 0.1, nibble_overlap: 0.2, optimize: true, next_tool: NextTool::None, next_limit: NEXT_LIMIT, tab_width: 0.0, tabs_from: TABS_FROM, rework: false, rework_suffix: REWORK_SUFFIX.into() }
     }
 }
 

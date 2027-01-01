@@ -288,6 +288,7 @@ Floor plan	Plantegning
 Fluid device	Fluidenhed
 Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
+Fluid power	Fluidteknik
 Format	Format
 Forms and frames	Formularer og rammer
 Frame	Ramme
@@ -378,6 +379,7 @@ Key	Nøgle
 Key of the setting, e.g. project.warn_moved or warn_moved	Indstillingens nøgle, f.eks. project.warn_moved eller warn_moved
 Kind	Type
 Label	Etiket
+Labeling scheme	Mærkningsskema
 Language	Sprog
 Languages	Sprog
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Største tilladte blændingsvurdering (UGR), 10 til 40; 0: den for anvendelsen
@@ -586,6 +588,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Til
 Only rows containing this text	Kun rækker, der indeholder denne tekst
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
+Only {} connected	Kun {} tilsluttet
 Open	Åben
 Open link	Åbn link
 Open the dialogs again that were open at exit in the reopened project	Åbn de dialogbokse, der var åbne ved afslutning, igen i det genåbnede projekt
@@ -716,6 +719,7 @@ Project management	Projektstyring
 Project manager	Projektleder
 Project name	Projektnavn
 Project properties	Projektegenskaber
+Project the macro was made in	Projektet, makroen blev lavet i
 Properties	Egenskaber
 Property	Egenskab
 Prospective fault current at the origin (kA)	Forventet fejlstrøm ved forsyningspunktet (kA)
@@ -791,6 +795,7 @@ Restore	Gendan
 Result	Resultat
 Reviewer	Korrekturlæser
 Revision	Revision
+Revision style	Revisionsstil
 Revision {}	Revision {}
 Rework	Efterbearbejdning
 Right	Højre
@@ -827,6 +832,7 @@ Search	Søg
 Search parts	Søg efter artikler
 Searching…	Søger…
 Section	Afsnit
+Section of the option	Optionens afsnit
 Segment	Afsnit
 Segment {} already exists	Segment {} findes allerede
 Select	Vælg
@@ -874,6 +880,7 @@ Smallest illuminance	Mindste belysningsstyrke
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
+Source of the macro, e.g. a drawing number	Makroens kilde, f.eks. et tegningsnummer
 Spare	Reserve
 Stairs	Trapper
 Stand-offs	Afstandsbolte
@@ -1034,6 +1041,7 @@ Value	Værdi
 Variant	Variant
 Variant of the macro (default: its first)	Makroens variant (standard: den første)
 Version	Version
+Version of the macro, e.g. 1.2	Makroens version, f.eks. 1.2
 View	Vis
 Viewer	Fremviser
 Visual inspection	Visuel kontrol
@@ -1061,6 +1069,7 @@ Wired	Trukket
 Wires	Ledninger
 Wiring	Ledningsføring
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Der udføres arbejde, som er farligt i mørke: området bevarer en tiendedel af sin belysningsstyrke, mindst 15 lx, i nøddrift
+Workflow bundles	Skemapakker
 Working plane	Arbejdsplan
 X position in mm (not for a whole page)	X-position i mm (ikke for en hel side)
 Y position in mm, downwards (not for a whole page)	Y-position i mm, nedad (ikke for en hel side)

@@ -187,7 +187,7 @@ fn wavy_outlines_of_every_kind_are_followed() {
 }
 
 fn milled(kind: OpKind) -> Operation {
-    Operation { seq: 1, item: 1, tool: Some(1), pos: p(500.0, 500.0), kind, tabs: Vec::new() }
+    Operation { seq: 1, item: 1, tool: Some(1), pos: p(500.0, 500.0), kind, tabs: Vec::new(), rework: false }
 }
 
 fn free(points: Vec<[f64; 2]>, angle: f32) -> Opening {
@@ -330,6 +330,26 @@ fn no_tab_lies_where_the_piece_does_not_reach() {
     let tabs = tabs(&path, 6.0, 2.0, [45.0, 999.0, 999.0]).unwrap();
     assert_eq!(tabs.len(), 3);
     assert!(tabs.iter().all(|[a, b]| along(&path, (a + b) / 2.0).x < 200.0 - 70.0));
+}
+
+/// The tool goes down where the cut before the tab ended and comes up where the next one began, the same way round.
+#[test]
+fn a_rework_cuts_the_tabs_and_nothing_else() {
+    let over_the_start = free(vec![[0.0, -50.0], [75.0, -50.0], [75.0, 50.0], [-75.0, 50.0], [-75.0, -50.0]], 0.0);
+    let kinds = [rect(420.0, 150.0), circle(160.0), path(&opening(300.0, 150.0, 30.0, 20.0), 6.0).unwrap(), path(&over_the_start, 6.0).unwrap()];
+    for (k, path) in kinds.into_iter().enumerate() {
+        let tabs = tabs(&path, 6.0, 2.0, [90.0, 999.0, 999.0]).unwrap();
+        let (cut, rework) = (pieces(&path, &tabs), tab_pieces(&path, &tabs));
+        assert_eq!((tabs.len(), cut.len(), rework.len()), (4, 4, 4), "{k}");
+        for (i, piece) in rework.iter().enumerate() {
+            let (before, behind) = (&cut[(i + 3) % 4], &cut[i]);
+            let (start, end) = (piece[0].to, piece[piece.len() - 1].to);
+            assert!(start.dist(before[before.len() - 1].to) < 0.01 && end.dist(behind[0].to) < 0.01, "{k}: {piece:?}");
+            // The tab and the radius of the tool to both sides of it.
+            assert!((length(piece) - (tabs[i][1] - tabs[i][0])).abs() < 0.01 && start.dist(end) > 7.99, "{k}: {piece:?}");
+            assert!(piece[1..].iter().all(|m| path[1..].iter().any(|o| (o.centre, o.clockwise) == (m.centre, m.clockwise))), "{k}: {piece:?}");
+        }
+    }
 }
 
 #[test]

@@ -5,14 +5,14 @@
 
 use crate::production::SheetExt;
 use crate::panel::EnclosureExt;
-use super::machines::{check_exceptions, Machine, MachineKind, Tool, ToolExt, ToolKind};
+use super::machines::{check_exceptions, Dialect, Machine, MachineKind, Tool, ToolExt, ToolKind};
 use crate::geom::{p, P};
 use crate::model::Project;
 use crate::panel::{Face, Fastening, ItemKind, Sheet, PLATE_THICKNESS};
 use crate::production::{sheet_holes, sheet_openings, CutoutShape, Opening};
 use super::contour;
 use super::template::{self, Template};
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 pub use crate::model::manufacturing::{Method, NextTool, OpKind, Operation, Strategy};
 
 /// Machining of one sheet (a face or a leaf of the door) on one machine.
@@ -24,7 +24,7 @@ pub struct Plan {
     pub face: Face,
     /// The leaf of a door of several leaves.
     pub leaf: Option<usize>,
-    /// Key of the sheet in file names and programs ([`Sheet::key`]).
+    /// Key of the sheet in file names and programs ([`Sheet::key`]), with `_rework` in a [`Plan::rework`].
     pub sheet: String,
     /// The name of the program ([`super::program_names`]), without its extension.
     pub program: String,
@@ -45,6 +45,19 @@ pub struct Plan {
     pub other_size: Vec<String>,
 }
 
+/// What has to be known before a program that cuts the holding tabs runs.
+pub const REWORK_WARNING: &str = tr_const!("This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first");
+
+/// Why a machine cannot have a program that cuts the holding tabs: that program has to stop first, and to lead the tool.
+fn can_rework(m: &Machine) -> Result<(), String> {
+    match m.dialect {
+        Dialect::Iso | Dialect::Heidenhain => Ok(()),
+        Dialect::Punch | Dialect::Csv => Err(tr_fmt!("{}: no second program can cut the holding tabs, its program format names no path", m.name)),
+        Dialect::Template if Template::parse(&m.template).is_ok_and(|t| t.stops()) => Ok(()),
+        Dialect::Template => Err(tr_fmt!("{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine", m.name)),
+    }
+}
+
 impl Plan {
     /// Number of operations of a kind.
     pub fn count(&self, key: &str) -> usize {
@@ -54,6 +67,26 @@ impl Plan {
     /// Number of holding tabs that are left to be removed.
     pub fn tabs(&self) -> usize {
         self.ops.iter().map(|o| o.tabs.len()).sum()
+    }
+
+    /// The plan of the program that cuts the holding tabs this one leaves and nothing else, once the pieces are broken
+    /// out; none where it leaves no tabs, an error where the machine cannot have one.
+    pub fn rework(&self, prj: &Project, m: &Machine) -> Result<Option<Plan>, String> {
+        let held = self.ops.iter().filter(|o| !o.tabs.is_empty() && !o.rework);
+        let ops: Vec<Operation> = held.enumerate().map(|(i, o)| Operation { seq: i + 1, rework: true, ..o.clone() }).collect();
+        if ops.is_empty() {
+            return Ok(None);
+        }
+        can_rework(m)?;
+        let (program, problem) = super::program_names::rework(prj, &self.program);
+        let mut plan = Plan { ops, sheet: format!("{}_rework", self.sheet), program, problems: problem.into_iter().collect(), other_size: Vec::new(), ..self.clone() };
+        estimate(&mut plan, m);
+        Ok(Some(plan))
+    }
+
+    /// This is a [`Plan::rework`]: its program stops before it cuts.
+    pub fn is_rework(&self) -> bool {
+        self.ops.iter().any(|o| o.rework)
     }
 }
 
@@ -121,7 +154,7 @@ enum Round<'a> {
 
 impl Builder<'_> {
     fn push(&mut self, item: u64, tool: Option<&Tool>, pos: P, kind: OpKind) {
-        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind, tabs: Vec::new() });
+        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind, tabs: Vec::new(), rework: false });
     }
 
     fn manual(&mut self, item: u64, pos: P, what: String, name: &str) {
@@ -412,6 +445,9 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
         b.leave_unwritten(first, &o.size_text(), &n);
     }
     b.hold(name);
+    if s.rework && b.ops.iter().any(|o| !o.tabs.is_empty()) {
+        b.problems.extend(can_rework(m).err());
+    }
     if b.format.is_some() && template::clean(&e.name) != e.name {
         b.problems.push(tr_fmt!("{}: characters of this name that could end a comment or a line are written as _ in the program", e.name));
     }
@@ -504,6 +540,15 @@ pub fn estimate(plan: &mut Plan, m: &Machine) {
         if o.tool != tool {
             changes += 1;
             tool = o.tool;
+        }
+        if o.rework {
+            // Straight from tab to tab.
+            for piece in super::post::pieces(o, m, o.tool.unwrap()) {
+                travel += at.dist(piece[0].to);
+                milled += contour::length(&piece);
+                at = piece[piece.len() - 1].to;
+            }
+            continue;
         }
         let first = match &o.kind {
             OpKind::Nibble { hits } => hits.first().copied().unwrap_or(o.pos),

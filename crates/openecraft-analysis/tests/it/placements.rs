@@ -110,7 +110,7 @@ fn lists_name_a_function_once() {
     assert_eq!(openecraft_core::parts::placed_kinds(&prj)["-Q1"].len(), 1);
     assert_eq!(openecraft_core::functions::usage(&prj).values().sum::<usize>(), 1);
     let query = openecraft_core::search::Query { text: "Feed pump".into(), ..Default::default() };
-    assert_eq!(openecraft_core::search::find(&prj, &query).len(), 1);
+    assert_eq!(openecraft_core::search::find(&prj, &query).unwrap().len(), 1);
     // A second drawing adds no finding the function alone does not have.
     let mut alone = prj.clone();
     alone.pages[1].symbols.clear();

@@ -7,10 +7,10 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
 use openecraft_core::model::Project;
 use openecraft_core::panel::RoutedWire;
-use crate::panel_ui::PanelUi;
+use crate::panel_ui::{Others, PanelUi};
 use openecraft_core::potentials::Palette;
 use openecraft_core::analysis::Analysis;
-use openecraft_core::wiring::{self, Mark, Order, Status, Step};
+use openecraft_core::wiring::{self, Mark, Order, Side, State, Status, Step, WireStep, WiringMark};
 use openecraft_harness_formats::workshop_code;
 use crate::code_field::CodeField;
 use crate::session::Session;
@@ -22,15 +22,24 @@ use egui::{vec2, Color32, RichText, Stroke};
 /// after drawing ([`WiringUi::apply`]).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
-    /// Marks the routed wire of the row (`wire`) and the ends (`key`, from and to) as wired
-    /// or as a problem with the note, or as open again (`None`); with `advance` the next
-    /// wire that needs work becomes the current one.
-    Mark { wire: usize, key: (String, String), mark: Option<Mark>, note: String, advance: bool },
+    /// Brings the routed wire of the row (`wire`) and the ends (`key`, from and to) into the
+    /// state, with the note; with `advance` the next wire that needs work becomes the current one.
+    Mark { wire: usize, key: (String, String), state: State, note: String, advance: bool },
     /// Removes the marks of wires that no longer exist.
     RemoveStale,
     /// What the 3D view changed (a drag, a drop, a deletion), as the ops from the project it
     /// was drawn on.
     View(Vec<TypedOp>),
+}
+
+/// The settings of the 3D view both assistants have.
+pub(crate) fn view_options(ui: &mut egui::Ui, panel: &mut PanelUi) {
+    ui.checkbox(&mut panel.hold_view, tr("Hold the view")).on_hover_text(tr("The view keeps its angle, zoom and place while you go from one to the next"));
+    egui::ComboBox::from_id_salt("assistant_others").selected_text(panel.others.title()).show_ui(ui, |ui| {
+        for o in Others::ALL {
+            ui.selectable_value(&mut panel.others, o, o.title());
+        }
+    });
 }
 
 /// Draws the 3D view of the current enclosure on a copy of `prj` (the view takes the project
@@ -51,20 +60,23 @@ pub fn view_edit(session: &mut Session, ops: Vec<TypedOp>) -> Result<(), String>
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Filter {
-    /// Open, changed and problem wires.
+    /// All wires that are not wired, the locked ones too, and the changed ones.
     #[default]
     Todo,
     Wired,
+    /// Changed since they were connected, and the marked ones that are gone.
+    Changed,
     All,
 }
 
 impl Filter {
-    const ALL: [Filter; 3] = [Filter::Todo, Filter::Wired, Filter::All];
+    const ALL: [Filter; 4] = [Filter::Todo, Filter::Wired, Filter::Changed, Filter::All];
 
     fn title(self) -> &'static str {
         match self {
             Filter::Todo => tr("To do"),
             Filter::Wired => tr("Wired"),
+            Filter::Changed => tr("Changed"),
             Filter::All => tr("All"),
         }
     }
@@ -73,6 +85,7 @@ impl Filter {
         match self {
             Filter::Todo => s != Status::Done,
             Filter::Wired => matches!(s, Status::Done | Status::Changed),
+            Filter::Changed => matches!(s, Status::Changed | Status::OneEndChanged(_)),
             Filter::All => true,
         }
     }
@@ -103,6 +116,8 @@ pub struct WiringUi {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum StepBadge {
     Open,
+    Half,
+    Locked,
     Done,
     Changed,
     Problem,
@@ -114,7 +129,8 @@ pub(crate) fn status_button(ui: &mut egui::Ui, badge: StepBadge, tip: &str) -> e
     let s = crate::style::tones(ui.visuals());
     let c = crate::style::colors(dark);
     let (bg, fg) = match badge {
-        StepBadge::Open => (ui.visuals().widgets.inactive.weak_bg_fill, ui.visuals().weak_text_color()),
+        StepBadge::Open | StepBadge::Locked => (ui.visuals().widgets.inactive.weak_bg_fill, ui.visuals().weak_text_color()),
+        StepBadge::Half => (ui.visuals().widgets.inactive.weak_bg_fill, c.ok),
         StepBadge::Done => (s.ok_bg, c.ok),
         StepBadge::Changed => (s.warning_bg, c.warning),
         StepBadge::Problem => (s.error_bg, c.error),
@@ -128,6 +144,13 @@ pub(crate) fn status_button(ui: &mut egui::Ui, badge: StepBadge, tip: &str) -> e
         StepBadge::Open => {
             ui.painter().rect_stroke(inner.shrink(1.0), egui::CornerRadius::same(4), Stroke::new(2.0, fg), egui::StrokeKind::Inside);
         }
+        // Half of the box is filled.
+        StepBadge::Half => {
+            let bx = inner.shrink(1.0);
+            ui.painter().rect_filled(bx.split_left_right_at_fraction(0.5).0, egui::CornerRadius::same(4), fg);
+            ui.painter().rect_stroke(bx, egui::CornerRadius::same(4), Stroke::new(2.0, fg), egui::StrokeKind::Inside);
+        }
+        StepBadge::Locked => icons::paint(ui.painter(), inner, Icon::Lock, fg),
         StepBadge::Done => icons::paint(ui.painter(), inner, Icon::Check, fg),
         StepBadge::Changed => icons::paint(ui.painter(), inner, Icon::Rotate, fg),
         StepBadge::Problem => icons::paint(ui.painter(), inner, Icon::Warning, fg),
@@ -144,6 +167,8 @@ pub(crate) fn status_pill(ui: &mut egui::Ui, badge: StepBadge, label: &str) {
     let c = crate::style::colors(dark);
     let (bg, fg, icon) = match badge {
         StepBadge::Open => (s.header, ui.visuals().weak_text_color(), None),
+        StepBadge::Half => (s.header, c.ok, None),
+        StepBadge::Locked => (s.header, ui.visuals().weak_text_color(), Some(Icon::Lock)),
         StepBadge::Done => (s.ok_bg, c.ok, Some(Icon::Check)),
         StepBadge::Changed => (s.warning_bg, c.warning, Some(Icon::Rotate)),
         StepBadge::Problem => (s.error_bg, c.error, Some(Icon::Warning)),
@@ -234,9 +259,35 @@ pub(crate) fn metric_chip(ui: &mut egui::Ui, text: &str, strong: bool) {
 fn badge_of(s: Status) -> StepBadge {
     match s {
         Status::Open => StepBadge::Open,
+        Status::OneEnd(_) => StepBadge::Half,
+        Status::Locked => StepBadge::Locked,
         Status::Done => StepBadge::Done,
-        Status::Changed => StepBadge::Changed,
+        Status::Changed | Status::OneEndChanged(_) => StepBadge::Changed,
         Status::Problem => StepBadge::Problem,
+    }
+}
+
+/// The marked wires the project no longer has: what is in the cabinet is to be taken out.
+fn gone_wires(ui: &mut egui::Ui, gone: &[&WiringMark]) {
+    for m in gone {
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.label(RichText::new(format!("{} – {}", m.from, m.to)).strong());
+            let number = if m.number.is_empty() { String::new() } else { format!("{} · ", m.number) };
+            ui.weak(format!("{number}{} · {}", m.color, m.cross_section));
+            ui.colored_label(crate::style::warning(), tr("No longer in the project: take it out if it was wired"));
+            let end = match (m.mark, m.step) {
+                (Mark::Problem, WireStep::From) => Some(&m.from),
+                (Mark::Problem, WireStep::To) => Some(&m.to),
+                _ => None,
+            };
+            if let Some(end) = end {
+                ui.label(tr_fmt!("Only {} connected", end));
+            }
+            if !m.note.is_empty() {
+                ui.label(&m.note);
+            }
+        });
+        ui.add_space(4.0);
     }
 }
 
@@ -285,7 +336,7 @@ impl WiringUi {
             let key = w.key();
             // Parallel cores between the same points are one wire here.
             if !found.iter().any(|(k, _)| *k == key) {
-                found.push((key, (self.enclosure.is_some_and(|e| !w.in_enclosure(e)), s.status == Status::Done)));
+                found.push((key, (self.enclosure.is_some_and(|e| !w.in_enclosure(e)), !s.status.needs_work())));
             }
         }
         let Some((key, (elsewhere, _))) = self.code.pick(code, &found).map(|i| &found[i]) else { return };
@@ -329,8 +380,16 @@ impl WiringUi {
                 self.select(prj, panel, &an.wiring[steps[i].wire]);
             }
         }
+        // Back from the mounting assistant, or after a click on nothing.
+        if let Some(w) = self.current_index(an).map(|i| &an.wiring[i]).filter(|_| panel.selected_wire.is_none() && panel.selected_route.is_none()) {
+            if panel.enclosure == w.enclosure {
+                panel.select_wire(w.key());
+            } else {
+                panel.focus_wire(prj, w);
+            }
+        }
         self.enclosure = self.enclosure.filter(|e| *e < prj.layout.enclosures.len());
-        panel.done_wires = an.wiring.iter().filter(|w| matches!(wiring::status(prj, w), Status::Done | Status::Changed)).map(|w| w.key()).collect();
+        panel.done_wires = an.wiring.iter().filter(|w| matches!(wiring::status_behind_lock(prj, w), Status::Done | Status::Changed)).map(|w| w.key()).collect();
     }
 
     /// Runs the click `action` as one undo step: a mark (`set_wire_mark`) and the removal of
@@ -340,19 +399,19 @@ impl WiringUi {
     /// both gone from the analysis is refused; a refused action changes nothing.
     pub fn apply(&mut self, session: &mut Session, panel: &mut PanelUi, action: Action) -> Result<(), String> {
         match action {
-            Action::Mark { wire, key, mark, note, advance } => {
+            Action::Mark { wire, key, state, note, advance } => {
                 let an = &session.analysis;
                 // The wire of the row clicked, unless the wiring changed since: then the wire of the ends.
                 let Some(wire) = an.wiring.get(wire).filter(|w| w.key() == key).map(|_| wire).or_else(|| an.wiring.iter().position(|w| w.key() == key)) else {
                     return Err(tr_fmt!("No routed wire {} – {}", key.0, key.1));
                 };
                 let w = an.wiring[wire].clone();
-                crate::app::edit_copy(session, "set_wire_mark", |prj| {
-                    wiring::set_mark(prj, &w, mark, &note);
-                    Ok(())
-                })?;
+                crate::app::edit_copy(session, "set_wire_mark", |prj| wiring::set_state(prj, &w, state, &note))?;
                 if advance {
                     self.advance(&session.prj, &session.analysis, panel, wire);
+                } else if matches!(state, State::Open | State::Unlocked) && self.current.as_ref() == Some(&key) {
+                    // The reason of the lock or the problem is no note of the next mark.
+                    self.note = wiring::mark_of(&session.prj, &w).map(|m| m.note.clone()).unwrap_or_default();
                 }
                 self.code.take_keyboard();
                 Ok(())
@@ -383,8 +442,12 @@ impl WiringUi {
                     .text(RichText::new(tr_fmt!("{} of {} wires", prog.done - prog.changed, prog.total)).strong()),
             );
             ui.label(tr_fmt!("{} m of {} m wired", format!("{:.1}", prog.length_done / 1000.0), format!("{:.1}", prog.length_total / 1000.0)));
-            if prog.changed > 0 || prog.problems > 0 {
-                ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since wired · {} problems", prog.changed, prog.problems));
+            let changed = prog.changed + prog.one_end_changed;
+            if changed > 0 || prog.problems > 0 {
+                ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since wired · {} problems", changed, prog.problems));
+            }
+            if prog.one_end > 0 || prog.locked > 0 {
+                ui.label(tr_fmt!("{} connected at one end · {} locked", prog.one_end, prog.locked));
             }
             openecraft_ui::ui_kit::hairline(ui);
             if let Some(code) = self.code.ui(ui, tr("Selects the wire with this number, connection point or device, or this ID of the lists for wire machines")) {
@@ -408,7 +471,8 @@ impl WiringUi {
         });
         ui.add_space(6.0);
         // Pin the footer BEFORE the scroll area so Export CSV / Remove old marks are never clipped.
-        let stale = wiring::stale(prj, &an.wiring).len();
+        let mut gone = wiring::stale(prj, &an.wiring);
+        let stale = gone.len();
         let footer_frame = egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top: 6, bottom: 2 });
         egui::Panel::bottom("wiring_checklist_footer").frame(footer_frame).show_separator_line(true).show(ui, |ui| {
             crate::style::workbench(ui.spacing_mut());
@@ -430,7 +494,10 @@ impl WiringUi {
         let surf = crate::style::tones(ui.visuals());
         egui::ScrollArea::vertical().id_salt("wiring_steps").auto_shrink([false, false]).show(ui, |ui| {
             let shown: Vec<&Step> = steps.iter().filter(|s| self.filter.shows(s.status)).collect();
-            if shown.is_empty() {
+            // Of a wire locked before it was begun there is nothing in the cabinet.
+            gone.retain(|m| self.filter == Filter::Changed && m.step != WireStep::Open);
+            gone_wires(ui, &gone);
+            if shown.is_empty() && gone.is_empty() {
                 ui.weak(if an.wiring.is_empty() { tr("No routed wires: place the devices in the panel layout.") } else { tr("Nothing left in this list.") });
             }
             for s in shown {
@@ -445,7 +512,11 @@ impl WiringUi {
                 let row = frame.show(ui, |ui| {
                     ui.set_min_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        let tip = if s.status == Status::Open { tr("Mark as wired") } else { tr("Mark as open") };
+                        let tip = match s.status {
+                            Status::Open | Status::OneEnd(_) => tr("Mark as wired"),
+                            Status::Locked | Status::OneEndChanged(_) => tr("Show the wire with its buttons"),
+                            Status::Done | Status::Changed | Status::Problem => tr("Mark as open"),
+                        };
                         if status_button(ui, badge_of(s.status), tip).offered(tip).clicked() {
                             toggled = Some(s.wire);
                         }
@@ -469,8 +540,19 @@ impl WiringUi {
         });
         if let Some(i) = toggled {
             let w = &an.wiring[i];
-            let mark = if wiring::status(prj, w) == Status::Open { Some(Mark::Done) } else { None };
-            actions.push(Action::Mark { wire: i, key: w.key(), mark, note: String::new(), advance: false });
+            let state = match wiring::status(prj, w) {
+                Status::Open | Status::OneEnd(_) => Some(State::Wired),
+                // A tap in the list neither unlocks a wire nor decides about its change.
+                Status::Locked | Status::OneEndChanged(_) => None,
+                Status::Done | Status::Changed | Status::Problem => Some(State::Open),
+            };
+            match state {
+                Some(state) => {
+                    let note = wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default();
+                    actions.push(Action::Mark { wire: i, key: w.key(), state, note, advance: false });
+                }
+                None => clicked = Some(i),
+            }
         }
         if let Some(i) = clicked {
             self.select(prj, panel, &an.wiring[i]);
@@ -488,6 +570,35 @@ pub fn details_toggle(ui: &mut egui::Ui, hidden: &mut bool) {
             *hidden = !*hidden;
         }
     });
+}
+
+/// The buttons that change the state of the current wire; gives the state clicked and whether the next wire follows.
+fn state_buttons(ui: &mut egui::Ui, w: &RoutedWire, status: Status) -> Option<(State, bool)> {
+    if status == Status::Locked {
+        let unlock = touch_icon_button(ui, Icon::Unlock, tr("Unlock"), None).on_hover_text(tr("The wire is as it was before it was locked"));
+        return unlock.clicked().then_some((State::Unlocked, false));
+    }
+    let mut state = None;
+    if primary_ok_button(ui, tr("Wired")).clicked() {
+        state = Some((State::Wired, true));
+    }
+    // One end after the other: the second makes the wire wired.
+    for side in [Side::From, Side::To] {
+        if status != Status::Done && status != Status::OneEnd(side) && touch_icon_button(ui, Icon::Check, side.of(w), None).on_hover_text(tr("This end is connected; with the other end the wire is wired")).clicked() {
+            state = Some((State::End(side), matches!(status, Status::OneEnd(_))));
+        }
+    }
+    let warn_color = crate::style::colors(ui.visuals().dark_mode).error;
+    if touch_icon_button(ui, Icon::Warning, tr("Problem"), Some(warn_color)).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
+        state = Some((State::Problem, true));
+    }
+    if status != Status::Done && touch_icon_button(ui, Icon::Lock, tr("Lock"), None).on_hover_text(tr("Not to be wired for now; say why in the note")).clicked() {
+        state = Some((State::Locked, true));
+    }
+    if status != Status::Open && ui.add(egui::Button::new(tr("Reset")).corner_radius(egui::CornerRadius::same(8)).min_size(vec2(0.0, WORKBENCH_TARGET))).on_hover_text(tr("Mark as open")).clicked() {
+        state = Some((State::Open, false));
+    }
+    state
 }
 
 impl WiringUi {
@@ -513,13 +624,17 @@ impl WiringUi {
             ui.horizontal(|ui| {
                 swatch(ui, Palette::of(prj), &w.color, ui.text_style_height(&egui::TextStyle::Heading));
                 ui.label(RichText::new(format!("{}  –  {}", w.from, w.to)).heading().strong());
-                status_pill(ui, badge_of(status), status.title());
+                status_pill(ui, badge_of(status), &status.label(&w));
                 details_toggle(ui, &mut self.details_hidden);
             });
             if self.details_hidden {
                 return;
             }
+            let behind = wiring::status_behind_lock(prj, &w);
             ui.horizontal_wrapped(|ui| {
+                if status == Status::Locked && behind != Status::Open {
+                    metric_chip(ui, &behind.label(&w), true);
+                }
                 if !w.number.is_empty() {
                     metric_chip(ui, &tr_fmt!("Wire no. {}", w.number), true);
                 }
@@ -551,7 +666,7 @@ impl WiringUi {
                     metric_chip(ui, &tr_fmt!("Potential {}", w.potential), false);
                 }
             });
-            if status == Status::Changed {
+            if matches!(behind, Status::Changed | Status::OneEndChanged(_)) {
                 if let Some(m) = wiring::mark_of(prj, &w) {
                     ui.colored_label(
                         crate::style::warning(),
@@ -560,16 +675,8 @@ impl WiringUi {
                 }
             }
             ui.horizontal_wrapped(|ui| {
-                let mark = |mark: Option<Mark>, note: &str, advance: bool| Action::Mark { wire: wi, key: w.key(), mark, note: note.to_string(), advance };
-                if primary_ok_button(ui, tr("Wired")).clicked() {
-                    actions.push(mark(Some(Mark::Done), &self.note, true));
-                }
-                let warn_color = crate::style::colors(ui.visuals().dark_mode).error;
-                if touch_icon_button(ui, Icon::Warning, tr("Problem"), Some(warn_color)).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
-                    actions.push(mark(Some(Mark::Problem), &self.note, true));
-                }
-                if status != Status::Open && ui.add(egui::Button::new(tr("Reset")).corner_radius(egui::CornerRadius::same(8)).min_size(vec2(0.0, WORKBENCH_TARGET))).on_hover_text(tr("Mark as open")).clicked() {
-                    actions.push(mark(None, "", false));
+                if let Some((state, advance)) = state_buttons(ui, &w, status) {
+                    actions.push(Action::Mark { wire: wi, key: w.key(), state, note: self.note.clone(), advance });
                 }
                 let steps = self.steps(prj, an);
                 let at = steps.iter().position(|s| s.wire == wi);
@@ -596,9 +703,10 @@ impl WiringUi {
     /// The 3D view of the current enclosure; it is drawn on a copy of the project, whose
     /// changes it gives as [`Action::View`].
     fn view(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Option<Action> {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut self.show_others, tr("Show the other wires"));
             panel.door_button(ui);
+            view_options(ui, panel);
             if icons::text_button(ui, Icon::Fit, tr("Fit")).clicked() {
                 panel.reset_camera();
                 if let Some(w) = self.current_index(an).map(|i| an.wiring[i].clone()) {

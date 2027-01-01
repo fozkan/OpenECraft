@@ -9,7 +9,7 @@
 use crate::model::{natural_cmp, Project};
 use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
-use crate::wiring::{self, Mark};
+use crate::wiring::{self, Mark, Status};
 use openecraft_core::interchange::{Action, FieldChange, Kind, Matched, Proposal, Row};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -454,10 +454,10 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
         Target::Wire => {
             let w = find_wire(an, key)?;
             match field {
-                Field::Status => match wiring::mark_of(prj, w).map(|m| m.mark) {
-                    None => "open",
-                    Some(Mark::Done) => "wired",
-                    Some(Mark::Problem) => "problem",
+                Field::Status => match wiring::status(prj, w) {
+                    Status::Open | Status::OneEnd(_) | Status::OneEndChanged(_) | Status::Locked => "open",
+                    Status::Done | Status::Changed => "wired",
+                    Status::Problem => "problem",
                 }
                 .to_string(),
                 Field::Note => wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default(),
@@ -822,9 +822,9 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, boo
             true
         }
         Target::Wire => {
-            let Some(w) = find_wire(an, &ch.key) else { return false };
+            // The state and the reason of a locked wire stay until it is unlocked.
+            let Some(w) = find_wire(an, &ch.key).filter(|w| wiring::status(prj, w) != Status::Locked) else { return false };
             let note = wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default();
-            let mark = wiring::mark_of(prj, w).map(|m| m.mark);
             match ch.field {
                 Field::Status => {
                     let mark = match ch.new.as_str() {
@@ -834,10 +834,8 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, boo
                     };
                     wiring::set_mark(prj, w, mark, &note);
                 }
-                Field::Note => match mark {
-                    Some(m) => wiring::set_mark(prj, w, Some(m), &ch.new),
-                    None => return false,
-                },
+                // How far the wire is and what it was wired with stay.
+                Field::Note => return wiring::set_note(prj, w, &ch.new),
                 _ => return false,
             }
             true

@@ -275,7 +275,9 @@ impl App {
                 if let Some(win) = resp {
                     let rect = win.response.rect;
                     let title_rect = egui::Rect::from_min_max(rect.min, egui::pos2((rect.right() - 28.0).max(rect.left()), content_top.max(rect.top())));
-                    if ctx.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary) && i.pointer.interact_pos().is_some_and(|p| title_rect.contains(p))) {
+                    let at = ctx.input(|i| if i.pointer.button_double_clicked(egui::PointerButton::Primary) { i.pointer.interact_pos() } else { None });
+                    // Not through a window or a menu that lies over the title bar.
+                    if at.is_some_and(|p| title_rect.contains(p) && ctx.layer_id_at(p) == Some(win.response.layer_id)) {
                         dock_back = true;
                     }
                 }
@@ -1271,6 +1273,7 @@ impl App {
                 for c in placed {
                     self.cmd_button(ui, c);
                 }
+                ui.menu_button(tr("Go to"), |ui| self.cmd_menu(ui, Cmd::GoTo));
             }
             // The definition of the placed symbol, in the symbol editor; another symbol for it.
             let symbol: Vec<Cmd> = [Cmd::EditSymbol, Cmd::CopySymbolToProject, Cmd::ReplaceSymbol, Cmd::PlaceInAnotherRepresentation].into_iter().filter(|c| self.cmd_enabled(*c)).collect();

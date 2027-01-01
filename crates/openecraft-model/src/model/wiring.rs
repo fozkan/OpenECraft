@@ -117,6 +117,36 @@ pub struct WiringMark {
     pub cross_section: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub number: String,
+    /// How far a wire is that is not wired.
+    #[serde(skip_serializing_if = "WireStep::is_whole")]
+    pub step: WireStep,
+    /// Not to be wired for now, the note says why; the rest of the mark says how far the wire was.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub locked: bool,
+}
+
+/// How far a wire is whose [`WiringMark::mark`] is [`Mark::Problem`]: a version that does not know the step shows a
+/// problem and never takes the wire for wired. Of no meaning for [`Mark::Done`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum WireStep {
+    /// The mark says it all.
+    #[default]
+    Whole,
+    /// Nothing is connected (a locked wire).
+    Open,
+    /// Only the end [`WiringMark::from`] is connected.
+    From,
+    /// Only the end [`WiringMark::to`] is connected.
+    To,
+    /// A step of a later version: a problem.
+    #[serde(other)]
+    Unknown,
+}
+
+impl WireStep {
+    pub fn is_whole(&self) -> bool {
+        *self == WireStep::Whole
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]

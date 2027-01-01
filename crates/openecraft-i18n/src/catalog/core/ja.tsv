@@ -120,6 +120,7 @@ Ampere	アンペア
 Ampere-hour meter	アンペア時計
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	クライアント {} の ID ですが、ファイル {} がありません (ファイル内のこのクライアントの ID の数: {})
 An address expected instead of {}	{} ではなくアドレスが必要です
+An enclosure cannot be its own template	エンクロージャーを自分自身のテンプレートにすることはできません
 An enclosure or panel item shows a tag other than the name of its device	エンクロージャーまたは盤アイテムに、そのデバイスの名前と異なるタグが表示されています
 An escape route has at least two points	避難経路には2点以上が必要です
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	避難経路の幅は {} ～ {} mm です。これより広いものは開放領域または複数の経路です
@@ -744,7 +745,6 @@ Flow switch NO (NFPA)	フロースイッチ a接点 (NFPA)
 Fluid	流体
 Fluid component	流体コンポーネント
 Fluid port connected to an electrical connection point: {}	流体ポートが電気接続ポイントに接続されています: {}
-Fluid power	流体技術
 Fluid power (ISO 1219)	流体動力 (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	流体と電気を1つのプロジェクトで：エアサービスユニット、バルブターミナル、5/2 弁、流量制御弁、シリンダを含む空圧回路。ソレノイドコイルと位置スイッチは弁とシリンダに関連付けられています。
 Fluid power and process	流体技術とプロセス
@@ -1011,6 +1011,8 @@ It is not known whether {} was sent: the folder does not answer ({}). The next s
 Item	アイテム
 Item ID	アイテム ID
 Items from standards further down the list	リストの下位の規格からの項目
+Items that no longer fit on their face: {}	面に収まらなくなった要素: {}
+Items without a counterpart in {}: {}	{} に対応するものがない要素: {}
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	ジュール
 Jumpers	ジャンパー
@@ -1114,6 +1116,8 @@ Machine frame	機械フレーム
 Machine number	機械番号
 Macro {} comes from standard {}, further down the list than {}	マクロ {} は規格 {} からのもので、リストで {} より下にあります
 Macro {} has no variant {}	マクロ {} にはバリアント {} がありません
+Macro {} has version {} and version {} (page {})	マクロ {} にバージョン {} とバージョン {} があります (ページ {})
+Macro {}: the macro changed since this box was placed. Update the box first	マクロ {}：このボックスの配置後にマクロが変更されました。先にボックスを更新してください
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	マクロ {}: この枠の配置元のマクロはプロジェクトにもうありません。先に枠を更新してください
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	マクロ {}: この枠の配置元のマクロはプロジェクトにもうありません。枠を更新すると、代わりに規格 {} のマクロが描かれます
 Macros {} and {} have the same item number {}	マクロ {} と {} の項目番号が同じです: {}
@@ -1247,6 +1251,8 @@ Mounting diameter	取付穴径
 Mounting layout pages	取付図ページ
 Mounting marks	取付マーク
 Mounting plane	取付面
+Mounting plane {} does not fit into {}	取付面 {} は {} に入りません
+Mounting plane {} has another size than in {}: choose its part	取付面 {} のサイズが {} と異なります: 部品を選択してください
 Mounting position	取付姿勢
 Mounting rails go on the walls and the ceiling	取付レールは壁と天井に取り付けます
 Mounting site	取付位置
@@ -1307,6 +1313,7 @@ No enclosure in the panel layout yet.	盤レイアウトにエンクロージャ
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	ケーブルが出られる面にケーブルグランドの空きがありません：場所を空けるか、ケーブル引込みフランジを追加してください
 No furniture and no task area {}	家具も作業領域 {} もありません
 No identifying letter for the device tag.	デバイスタグの識別文字がありません。
+No item with id {} on page {}	ページ {1} に id {0} のアイテムはありません
 No known column in the header row	ヘッダー行に既知の列がありません
 No level {}	レベル {} はありません
 No light	光なし
@@ -1371,6 +1378,7 @@ Nothing required	必要値なし
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	何も送信されませんでした: その間に別のプログラムがマスターライブラリの {} を変更しました。もう一度実行してください
 Nothing was sent: {} cannot be written ({})	何も送信されませんでした: {} に書き込めません ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	何も送信されませんでした: {} が現在このマスターライブラリにライブラリ項目を送信しています ({})。しばらくしてからもう一度実行してください
+Nothing would be left in the macro box of {}: remove the box instead	{} のマクロボックスに何も残りません：代わりにボックスを削除してください
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
 Number of auxiliary functions	補助機能の数
@@ -1424,6 +1432,8 @@ Operator desk	操作卓
 Operator panel	操作パネル
 Option content {} is kept without a page: its page {} no longer exists	オプションの内容 {} はページなしで保持されています：そのページ {} はもう存在しません
 Option content {} is kept without a page: the project holds another state of it	オプションの内容 {} はページなしで保持されています：プロジェクトには別の状態があります
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	オプショングループ {}: {} が同時に有効ですが、グループで有効にできるオプションは 1 つだけです。いずれかをもう一度有効にすると、他は無効になります
+Option {} has no section {}	オプション {} にセクション {} はありません
 Option {} is inactive: its content is hidden	オプション {} は無効です。その内容は非表示になっています
 Option {}: {}	オプション {}: {}
 Option {}: {} assigned objects no longer exist	オプション {}: 割り当てられたオブジェクト {} 件が存在しなくなりました
@@ -2158,6 +2168,7 @@ Surge protective device	サージ防護デバイス
 Surge suppressor	サージサプレッサー
 Surroundings (lx)	周囲 (lx)
 Swing frame {}	スイングフレーム {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	先にオプション {} を無効にしてください。一緒に削除されるのは、無効なオプションの内容だけです
 Switch, 1-pole (installation)	片切スイッチ (屋内配線)
 Switch-disconnector (single-line)	負荷開閉器 (単線)
 Switch-disconnector 1-pole	負荷開閉器 1 極
@@ -2249,6 +2260,7 @@ The codes set class by class for this project; a project template passes them on
 The comment does not end	コメントが閉じられていません
 The comparison scheme {} has more than one rule for the kind {}	比較スキーム {} には種類 {} の規則が複数あります
 The comparison scheme {} has no usable matching key for the kind {}	比較スキーム {} には種類 {} に使える照合キーがありません
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	オプション {} と {} の条件がどちらも成立していますが、グループ {} で有効にできるオプションは 1 つだけです
 The configuration is not a JSON object	構成が JSON オブジェクトではありません
 The connection point at {} has no name.	{} の接続ポイントに名前がありません。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	最初のリリース後のコンベヤ：リリース済みでロックされたリビジョン、その後にマークされた変更、赤線入りのレビューコメント、変更要求、承認ワークフロー中のリビジョン B、比較用のベースライン。
@@ -2320,6 +2332,7 @@ The middle of the furniture has to lie in the floor plan of {}	家具の中心�
 The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
+The mounting plate of {} does not fit into {}	{} の取付板は {} に入りません
 The next free id is already in use	次の空き ID はすでに使用されています
 The number of the simulation step is too large: {}	シミュレーションのステップの数値が大きすぎます: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	リビジョン番号用に選択された番号体系はプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
@@ -2350,8 +2363,10 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	図枠 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	印刷スタイルテーブルは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The program name is longer than {} characters	プログラム名が {} 文字を超えています
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	プログラム名 {} は最初のプログラムの名前のような番号ではありません。末尾に数字を設定してください (rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	プログラム名 {} は使用済み、予約済み、または長すぎます。プログラムの名前は {} になります
 The project cannot send its library items to its own folder	プロジェクトは自分のフォルダにライブラリ項目を送信できません
+The project does not have the macro {}: its macro library is needed to change the values	プロジェクトにマクロ {} がありません：値の変更にはそのマクロライブラリが必要です
 The project does not open: {}	プロジェクトを開けません: {}
 The project folder holds a backup of {}: {}	プロジェクト フォルダーに {} のバックアップがあります: {}
 The project folder is too large for the daily backup (more than {} MB)	プロジェクトフォルダーが大きすぎるため、日次バックアップを作成できません（{} MB を超えています）
@@ -2386,6 +2401,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	尺度は 0 より大きくしてください
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	セクション [mill_lift] は {x} と {y} より前の行で工具を上げ、後の行で下げる必要があります
 The section [{}] needs the placeholders {}	セクション [{}] にはプレースホルダー {} が必要です
+The section needs a name	セクションには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
 The sides of the outline cross or touch each other	輪郭の辺が交差または接触しています
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	シミュレーションは {} s でステップ {} の途中で停止しました: 回路と PLC プログラムの計算が多すぎます。待ち時間を短くするか、PLC のサイクルを長くしてください
@@ -2407,6 +2423,7 @@ The view {} has no input named {}	ビュー {} に {} という名前の入力�
 The wall zone and the distance of the points cannot be negative	壁際帯と点の間隔は負にできません
 The weather file has {} of the 8760 hours of a year	気象ファイルには1年の8760時間のうち {} 時間があります
 The weather file states no latitude and longitude	気象ファイルに緯度と経度がありません
+The wire {} – {} is locked: unlock it first	電線 {} – {} はロックされています: 先にロックを解除してください
 The workbook has no sheet	ブックにシートがありません
 The working plane has to lie between the floor and the ceiling at {} mm	作業面は床と天井の間、{} mm の高さにある必要があります
 The year of weather does not hold the 8760 hours of a year	年間気象に1年の8760時間がありません
@@ -2430,6 +2447,7 @@ Thermometer / pyrometer	温度計 / 高温計
 This format needs a page	この形式にはページが必要です
 This is no file of a CNC machine	これは CNC 機械のファイルではありません
 This is subproject {} of {}	これは {1} のサブプロジェクト {0} です
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	このプログラムは保持タブを切り取ります。まだ板にある部品は外れます。先に部品を取り外すか固定してください
 This project is not a subproject	このプロジェクトはサブプロジェクトではありません
 Thousand circular mils	1000サーキュラーミル
 Threads	ねじ
@@ -2639,6 +2657,7 @@ Wire no.	電線番号
 Wire number {} is used for {} different potentials	電線番号 {} が {} 個の異なる電位に使用されています
 Wire refers to unknown connection class {}	接続が不明な接続クラス {} を参照しています
 Wire {} – {} changed after it was wired	電線 {} – {} は配線後に変更されました
+Wire {} – {} changed after one end of it was connected	電線 {} – {} は片方の端の接続後に変更されました
 Wires at connection points	接続ポイントの電線
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	電線、ケーブルシンボル、接続定義、ケーブル定義、バス接続、フィールドケーブルをタグのケーブルに結び付けました
 Wires, cables and tubes	電線、ケーブル、チューブ
@@ -2662,6 +2681,7 @@ Wrong number of values for {}	{} の値の数が正しくありません
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	製造年
 Zener diode	ツェナーダイオード
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\" はプログラム名の末尾に使用できません。A から Z の文字、数字、-、_ を 1 から {} 文字使用できます
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	「{}」は例外ではありません。直径と工具を指定してください (例: 4.1 T4)
 \"{}\" is no setting	\"{}\" は設定ではありません
 \"{}\" is no value of {}	\"{}\" は {} の値ではありません
@@ -3029,6 +3049,8 @@ yellow	黄
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ジャンパー {} のジャンパー部品がありません (端子部品の技術データ Jumper)
 {}: no light	{}: 光なし
 {}: no part assigned	{}: 部品が割り当てられていません
+{}: no second program can cut the holding tabs, its program format names no path	{}: 2 つ目のプログラムで保持タブを切り取れません。プログラム形式に経路がありません
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: 2 つ目のプログラムで保持タブを切り取れません。テンプレートに機械を停止する行を含む [rework] セクションがありません
 {}: no service space of {} mm in front of {} (the door is too close)	{0}: {2} の前面に {1} mm のサービススペースがありません (扉が近すぎます)
 {}: none for this cross-section	{}：この断面積用はありません
 {}: not in the single-line diagram	{}: 単線結線図にありません

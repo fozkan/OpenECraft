@@ -772,7 +772,7 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
         Pane::Tool(T::PropertyDatabase) => app.properties_ui.filter = name(),
         Pane::Tool(T::Find) => {
             let query = openecraft_core::search::Query { text: "a".into(), ..Default::default() };
-            (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query), true);
+            (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query).unwrap(), true);
         }
         Pane::Tool(T::Macros) => app.macro_lib.macros = vec![openecraft_core::macros::Macro { name: name(), ..Default::default() }],
         Pane::Tool(T::Compare) => {
@@ -980,6 +980,35 @@ fn double_clicking_floating_title_bar_docks_pane_and_symbol_editor_opens_docked(
     run(&mut app, 0.20, vec![click(title_pos, false)]);
     assert!(!app.floating.contains(&editor), "double-clicking title bar should dock the pane");
     assert!(crate::dock::find(&app.dock, editor).is_some());
+}
+
+#[test]
+fn a_double_click_on_what_lies_over_a_title_bar_docks_nothing() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    let editor = Pane::Tool(ToolPane::SymbolEditor);
+    app.pane_request(PaneRequest::Float(editor), None);
+    assert!(app.floating.contains(&editor));
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
+    let run = |app: &mut App, t: f64, over: Option<egui::Pos2>, events: Vec<egui::Event>| {
+        ctx.run_ui(egui::RawInput { time: Some(t), screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            app.floating_panes(ui.ctx());
+            if let Some(at) = over {
+                egui::Area::new(egui::Id::unique("over the title bar")).order(egui::Order::Foreground).fixed_pos(at - egui::vec2(20.0, 10.0)).show(ui.ctx(), |ui| {
+                    ui.allocate_space(egui::vec2(200.0, 40.0));
+                });
+            }
+        }).drop_without_applying_deltas();
+    };
+    run(&mut app, 0.0, None, Vec::new());
+    let area = egui::AreaState::load(&ctx, egui::Id::unique(("floating", editor))).unwrap();
+    let at = area.left_top_pos() + egui::vec2(80.0, 12.0);
+    let click = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    run(&mut app, 0.05, Some(at), Vec::new());
+    run(&mut app, 0.1, Some(at), vec![egui::Event::PointerMoved(at), click(true)]);
+    run(&mut app, 0.12, Some(at), vec![click(false)]);
+    run(&mut app, 0.18, Some(at), vec![click(true)]);
+    run(&mut app, 0.20, Some(at), vec![click(false)]);
+    assert!(app.floating.contains(&editor));
 }
 
 #[test]

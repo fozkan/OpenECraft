@@ -516,6 +516,16 @@ können, weil es zu schmal ist, in Stücke zerfällt oder nur an einer Kante Ste
 Stege geschnitten. Programme für Stanzmaschinen haben keine, und die CSV-Liste zählt sie nur: Eine
 Maschine, die sie liest, muss die Stege selbst stehen lassen.
 
+Mit `machining_strategy rework=true` kommt zu jedem Programm, das Stege stehen lässt, ein zweites, das
+nur diese Stege schneidet, sodass kein Rest von ihnen abzufeilen ist (`cnc_program rework=true` zeigt
+es). **Ein Teil, das noch im Blech ist, löst sich dabei: Brechen Sie die Teile vorher heraus oder halten
+Sie sie fest.** Das Programm hält dafür an, bevor es beginnt (`M0`, in Heidenhain `STOP M0`). Lassen Sie
+das Blech zwischen den beiden Programmen an seinem Platz eingespannt. Von Steg zu Steg fährt das Werkzeug
+50 mm über dem Blech: Nichts, was ein Teil hält, darf höher sein oder dort liegen, wo die Stege sind. Der
+Name endet mit `_rework` oder so, wie `rework_suffix` es sagt: mit Ziffern für eine Steuerung, die nur
+Nummern nimmt. Das Programm gibt es in ISO, in Heidenhain und mit einer Vorlage, die einen Abschnitt
+`[rework]` hat; für andere Formate gibt es keines, und der Plan nennt es.
+
 Für eine Maschine, die eine Zeichnung liest, legt der Befehl `nc_dxf_settings` fest, wie die
 NC-Daten der Bleche als DXF und DWG geschrieben werden (im Editor: *Plugins ›
 Plugin-Befehle*): die Ebene und die Farbe der Kontur, der Bohrungen, der Gewinde, der
@@ -556,7 +566,7 @@ dem ersten Abschnitt sind Kommentare; in einem Abschnitt kommt jede Zeile ins Pr
 | Abschnitte | Platzhalter |
 | --- | --- |
 | alle | `{enclosure}`, `{sheet}`, `{program}`, `{width}`, `{height}`, `{thickness}`, `{depth}` (1 mm unter dem Blech) |
-| `[header]`, `[footer]` | |
+| `[header]`, `[rework]`, `[footer]` | |
 | `[tool]`, `[drill_end]`, `[tap_end]`, `[mill_end]` | `{tool}`, `{tool_name}`, `{diameter}`, `{speed}`, `{feed}`, `{plunge}` |
 | `[drill]`, `[drill_next]`, `[punch]`, `[punch_turned]`, `[mill_start]`, `[line]`, `[mill_lift]` | die von `[tool]` und `{x}`, `{y}`, `{item}`, `{seq}` |
 | `[tap]`, `[tap_next]` | die von `[drill]` und `{thread}`, `{pitch}`, `{tap_feed}` |
@@ -564,7 +574,11 @@ dem ersten Abschnitt sind Kommentare; in einem Abschnitt kommt jede Zeile ins Pr
 | `[manual]` | `{x}`, `{y}`, `{item}`, `{seq}`, `{text}`: Arbeiten, die von Hand gemacht werden |
 
 `[mill_lift]` führt das Werkzeug über einen Haltesteg; ohne diesen Abschnitt endet der Schnitt und beginnt
-hinter dem Steg neu. Ein Platzhalter in Großbuchstaben schreibt seinen Wert groß, und `{{` ist eine
+hinter dem Steg neu. `[rework]` steht hinter dem Kopf des Programms, das die Haltestege schneidet, und
+muss die Maschine anhalten, wie `M0` es tut. Ohne eine Zeile darin, die mehr als ein Kommentar ist, gibt
+es kein solches Programm. Dieses Programm fährt mit `[mill_end]` und `[mill_start]` von Steg zu Steg,
+also muss `[mill_end]` das Werkzeug über alles heben, was die Teile hält.
+Ein Platzhalter in Großbuchstaben schreibt seinen Wert groß, und `{{` ist eine
 Klammer. Wofür eine Vorlage keinen Abschnitt hat, das bleibt Handarbeit, und der Plan nennt es. Eine
 Vorlage mit einer unbekannten Einstellung, einem unbekannten Abschnitt oder Platzhalter, einer Bewegung
 ohne ihren Ort oder einem Bogen ohne seine Mitte wird abgelehnt. Nichts prüft, ob die Maschine die Zeilen
@@ -1587,6 +1601,27 @@ haben keine. Ein Projekt mit Montageebenen wird im neuesten Dateiformat geschrie
 das Versionen vor ihnen nicht lesen können. Das Beispiel *Schaltschrank mit einer Platte auf Abstandsbolzen* zeigt
 ein Relais auf einer Platte vor der Montageplatte mit den Drähten zwischen den beiden
 Ebenen.
+
+## Von einem ähnlichen Gehäuse übernehmen
+
+*Ähnliche Gehäuse* in den Eigenschaften eines Schranks vergleicht ihn mit den anderen Schränken des
+Projekts und listet die zehn ähnlichsten, den besten zuerst, mit einem Prozentwert. Ein Viertel davon
+ist die Größe des Schranks, der Rest seine Elemente: Ein Element zählt mit seiner Größe, seiner Lage
+auf seiner Fläche und seinem Artikel oder, wenn der ein anderer ist, den Wörtern der
+Artikelbeschreibung. Ein Element ohne Gegenstück zählt nichts.
+
+*Übernehmen* gibt dem Schrank, was der andere hat und ihm fehlt: Montageebenen, die Fläche der
+Montageplatte sowie Befestigung, Bohrbild, Kollisionsklasse und Kanaleinstellungen (gesperrt,
+bevorzugt) der Elemente mit Gegenstück. Eine Ebene behält ihre Abstände zu den Kanten der Fläche, zu
+der sie parallel ist, eine Trennwand oder Abdeckung die zu den Wänden, ein Schwenkrahmen den zur Tür;
+ein Blech, das seine Größe ändert, verliert seinen Artikel. Was der Schrank oder der Artikel eines
+Elements angibt, bleibt. Kein Element kommt hinzu, und ein Element behält seinen Platz auf seiner
+Fläche, wenn es nicht an einer Kante verankert ist, die sich verschoben hat. Die Tür und die
+Anreihung bleiben, wie sie sind.
+
+*Von Hand einzustellen* listet, was nicht passt, die Bleche, die einen Artikel brauchen, und die
+Elemente ohne Gegenstück; ein Klick wählt die Elemente aus. Das ist ein Rückgängig-Schritt. Befehle:
+`similar_enclosures`, `take_over_enclosure`.
 
 ## Innere Unterteilung (IEC 61439-2)
 

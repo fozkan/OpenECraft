@@ -56,3 +56,31 @@ fn one_choice_is_always_enough() {
     assert_eq!(done(&Values::new()), "black", "the first one");
     assert_eq!(done(&values(&[("usb", "true"), ("outlets", "1")])), "red", "what is in effect");
 }
+
+#[test]
+fn a_value_set_takes_the_place_of_the_values_and_tells_whether_it_fits() {
+    let mut m = outlet(json!([{"values": {"outlets": "1", "usb": "false"}}, {"values": {"outlets": "3", "usb": "true"}}]));
+    let set = |name: &str, list: &[(&str, &str)]| ValueSet { name: name.into(), values: values(list) };
+    m.value_sets = vec![set("Single", &[("outlets", "1"), ("usb", ""), ("ROOM", "Hall")]), set("Triple", &[("outlets", "3")]), set("None", &[("outlets", "2")])];
+    let given = values(&[("outlets", "1"), ("usb", "false"), ("colour", "red"), ("ROOM", "Kitchen")]);
+    m.clip.texts.push(from_value(json!({"id": 1, "text": "{ROOM}"})).unwrap());
+    let found: Vec<(String, Values, bool)> = value_sets(&m, &given).into_iter().map(|set| (set.name, set.values, set.refused.is_none())).collect();
+    // What a set leaves open follows from its values, and a placeholder it does not name stays.
+    assert_eq!(found[0], ("Single".into(), values(&[("outlets", "1"), ("ROOM", "Hall")]), true));
+    assert_eq!(found[1], ("Triple".into(), values(&[("outlets", "3"), ("ROOM", "Kitchen")]), true));
+    assert_eq!((found[2].0.as_str(), found[2].2), ("None", false));
+    // Blank is not named, as the list of the sets writes it, and a name the macro reads no more is passed over.
+    let open = set("Open", &[("outlets", "3"), ("ROOM", " "), ("FLOOR", "2")]);
+    assert_eq!(with_set(&m, &given, &open), found[1].1);
+}
+
+#[test]
+fn a_value_set_that_does_not_go_with_the_variant_does_not_fit() {
+    let mut m = outlet(json!([{"values": {"variant": "A", "outlets": "1"}}, {"values": {"variant": "B", "outlets": "3"}}]));
+    m.variants.push(crate::macros::MacroVariant { name: "B".into(), ..Default::default() });
+    m.value_sets = vec![ValueSet { name: "Triple".into(), values: values(&[("outlets", "3")]) }];
+    let fits = |m: &Macro, given: &Values| value_sets(m, given).iter().all(|set| set.refused.is_none());
+    assert_eq!([fits(&m.with_variant("A").unwrap(), &Values::new()), fits(&m.with_variant("B").unwrap(), &Values::new())], [false, true]);
+    // The variant a placed macro was given stays.
+    assert!(!fits(&m, &values(&[("variant", "A")])));
+}

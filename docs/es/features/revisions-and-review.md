@@ -147,6 +147,14 @@ puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto 
 emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
 `list_comparison_schemes` lista los que puede nombrar `scheme`.
 
+Un *conjunto de esquemas* nombra un esquema de cada tipo: un esquema de comprobación, uno de comparación, uno de
+importación, uno de marcado, un estilo de revisión y un esquema de numeración del índice de revisión. Usarlo los establece
+todos en un solo paso de deshacer, por ejemplo para una entrega a un proveedor; un tipo que no nombra conserva su esquema,
+y si falta un esquema no cambia nada. Los conjuntos se crean y se usan en *Datos maestros › Esquemas* o con
+`set_workflow_bundle`, `use_workflow_bundle` y `list_workflow_bundles`. Otro proyecto se compara entonces, y una lista de
+dispositivos se importa, según el esquema del conjunto, salvo que elija otro. Un conjunto tomado de una biblioteca de
+empresa trae los esquemas que nombra.
+
 En la ventana de comparación, *Emparejar objetos por* elige entre el ID y un esquema de comparación. Con un esquema,
 la ventana indica también cuántos objetos de cada tipo se emparejaron y lista aquellos cuya clave no es única. Entonces
 no se puede adoptar nada, porque eso va por los ID. El esquema se lee del proyecto abierto.

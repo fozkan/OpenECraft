@@ -745,6 +745,16 @@ pins, cables, part numbers, descriptions) with case and whole-word options, jump
 to the hits and replaces text in free texts, function texts and descriptions
 (released pages stay). Commands: `find`, `replace_text`.
 
+The text is read as it is written, with wildcards (`*` any characters but blanks, `?` one of
+them: `M1*` finds `-M1` and `-M12`, not `-KM1`) or as a regular expression, whose first group
+is `$1` in the replacement. *Only the current page* and *In the structure* (`=A1+L1`: devices,
+terminals and cables by their tag, the rest by its page) limit the search and the replacement.
+Potentials and placed macros are found by name.
+
+*Go to* (*Home › Find*, also with a right click on a device) lists every place of the selected
+device: its functions on the pages and its items in the panel layout, there in the 2D and the 3D
+view. A click goes there. Command: `list_placements`.
+
 ## Navigators
 
 Pages (optionally grouped by structure with the descriptions of the

@@ -402,7 +402,8 @@ fn the_socket_outlet_with_its_parameters_is_made_in_the_pane() {
     p.click_at("outlets", 0, 120.0);
     p.type_over("3");
     p.click("Value set");
-    p.retype("Set 1", "Triple with USB");
+    // The values to insert with are those of the new set, so the menu below shows its name too.
+    p.name("Set 1", "Triple with USB");
 
     let made: serde_json::Value = serde_json::to_value(&p.app.macro_lib.macros[0]).unwrap();
     assert_eq!(made["parameters"], serde_json::json!([
@@ -478,4 +479,90 @@ fn a_listed_variant_the_macro_of_the_standard_lacks_is_not_replaced_by_another_d
     let told = app.messages.len();
     app.insert_listed_macro(&ctx, 0);
     assert_eq!((app.editor.insert.is_none(), app.messages.len()), (true, told + 1));
+}
+
+#[test]
+fn the_list_of_macro_boxes_stays_open_while_its_filter_is_typed() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    let items: Vec<u64> = prj.pages[1].symbols.iter().take(2).map(|s| s.id).collect();
+    for (name, item) in ["Pump", "Lamp"].into_iter().zip(items) {
+        let id = prj.new_id();
+        prj.pages[1].macro_boxes.push(macro_boxes::MacroBox { id, name: name.into(), items: vec![item], ..Default::default() });
+    }
+    let page = prj.pages[1].name.clone();
+    app.replace_project(prj, None);
+    let mut p = Pane { ctx, app };
+    p.click("Macro boxes (2)");
+    let row = |name: &str| format!("Page {page}: {name}");
+    assert!(!p.frame(Vec::new(), &row("Pump")).is_empty());
+    p.retype("Filter…", "lamp");
+    assert_eq!(p.app.eng.boxes_filter, "lamp");
+    assert!(p.frame(Vec::new(), &row("Pump")).is_empty());
+    assert!(!p.frame(Vec::new(), &row("Lamp")).is_empty(), "the list is still open");
+}
+
+#[test]
+fn the_data_of_a_macro_box_are_changed_in_the_list() {
+    for released in [false, true] {
+        let ctx = egui::Context::default();
+        let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+        let mut prj = openecraft_core::sample::demo_project();
+        let (id, item) = (prj.new_id(), prj.pages[1].symbols[0].id);
+        let data = macros::MacroData { version: "1.0".into(), ..Default::default() };
+        prj.pages[1].macro_boxes.push(macro_boxes::MacroBox { id, name: "Pump".into(), items: vec![item], data, ..Default::default() });
+        prj.pages[1].locked = released;
+        app.replace_project(prj, None);
+        let mut p = Pane { ctx, app };
+        let version = |p: &Pane| p.app.session.prj.pages[1].macro_boxes[0].data.version.clone();
+        p.click("Macro boxes (1)");
+        p.click("Data");
+        p.click("1.0");
+        p.type_in("1.1");
+        p.click("Apply");
+        // Refused on a released page, the form keeps what was typed.
+        assert_eq!((version(&p).as_str(), p.app.eng.box_data.is_some()), if released { ("1.0", true) } else { ("1.1", false) });
+        if !released {
+            p.app.undo(1);
+            assert_eq!(version(&p), "1.0");
+        }
+    }
+}
+
+#[test]
+fn the_macro_boxes_are_a_tree_by_macro_or_page_filtered_by_state() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    for (page, name) in [(2, "Pump"), (1, "Pump"), (1, "Lamp")] {
+        let id = prj.new_id();
+        prj.pages[page].macro_boxes.push(macro_boxes::MacroBox { id, name: name.into(), ..Default::default() });
+    }
+    // The library has one of them, in another version than the box.
+    prj.pages[1].macro_boxes[1].data.version = "1".into();
+    app.macro_lib.macros = vec![macros::Macro { name: "Lamp".into(), data: macros::MacroData { version: "2".into(), ..Default::default() }, ..Default::default() }];
+    let row = |page: usize, name: &str| format!("Page {}: {name}", prj.pages[page].name);
+    let rows = [row(1, "Pump"), row(2, "Pump"), row(1, "Lamp")];
+    let page = format!("Page {} (2)", prj.pages[1].full_name());
+    app.replace_project(prj, None);
+    let mut p = Pane { ctx, app };
+    p.click("Macro boxes (3)");
+    for level in ["Pump (2)", "Lamp (1)"] {
+        assert!(!p.frame(Vec::new(), level).is_empty(), "{level}");
+    }
+    p.click("By page");
+    assert!(p.app.eng.boxes_by_page);
+    let shown = |p: &mut Pane| rows.iter().map(|r| !p.frame(Vec::new(), r).is_empty()).collect::<Vec<_>>();
+    assert_eq!(shown(&mut p), [true, true, true]);
+    assert!(!p.frame(Vec::new(), &page).is_empty(), "{page}");
+    // The button above the two rows that say the same.
+    p.click_at("not in the library", 2, 0.0);
+    assert_eq!(p.app.eng.boxes_state, Some(macro_boxes::State::Missing));
+    assert_eq!(shown(&mut p), [true, true, false]);
+    p.app.eng.boxes_state = Some(macro_boxes::State::Outdated);
+    assert_eq!(shown(&mut p), [false, false, true]);
+    p.app.eng.boxes_state = Some(macro_boxes::State::Current);
+    assert_eq!(shown(&mut p), [false, false, false]);
+    assert!(!p.frame(Vec::new(), "No macro box fits the filter.").is_empty());
 }

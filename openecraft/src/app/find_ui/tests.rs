@@ -14,7 +14,7 @@ fn replacing_a_project_discards_page_references_but_keeps_find_criteria() {
         open: true, query: Query { text: "Previous project marker".into(), case_sensitive: true, ..Default::default() },
         with: "Replacement marker".into(), searched: true, rev: 0, ..Default::default()
     };
-    st.hits = search::find(&old, &st.query);
+    st.hits = search::find(&old, &st.query).unwrap();
     assert!(st.hits.iter().any(|h| h.page == Some(5)));
     let next = openecraft_core::model::Project::default();
     assert!(st.hits.iter().any(|h| h.page.is_some_and(|p| p >= next.pages.len())));
@@ -26,7 +26,7 @@ fn replacing_a_project_discards_page_references_but_keeps_find_criteria() {
     assert!(st.query.case_sensitive);
     assert_eq!(st.query.text, "Previous project marker");
     assert_eq!(st.with, "Replacement marker");
-    assert!(search::find(&next, &st.query).is_empty());
+    assert!(search::find(&next, &st.query).unwrap().is_empty());
 }
 
 #[test]

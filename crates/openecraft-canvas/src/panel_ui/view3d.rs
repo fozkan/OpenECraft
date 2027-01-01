@@ -12,8 +12,8 @@ use super::pairs_ui::Seen3d;
 use crate::commands::Cmd;
 use crate::gestures::{MouseAction, Role};
 use super::routing_ui::{ControlDrag, RouteMenu, RouteRef, PICK};
-use super::scene3d::{Highlight, Scene3d, SceneFace, EQUIPMENT, FACE_RUN, ON_TOP};
-use super::{PanelUi, RoofTarget, Tool, DOOR_ANGLES, OUTER_WALLS};
+use super::scene3d::{Highlight, Rest, Scene3d, SceneFace, EQUIPMENT, FACE_RUN, ON_TOP};
+use super::{Others, PanelUi, RoofTarget, Tool, DOOR_ANGLES, OUTER_WALLS};
 use openecraft_core::geom::p;
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, ItemKind, SitePose};
@@ -78,7 +78,7 @@ impl PanelUi {
         let (eye, right, up, fwd) = self.cam?.basis();
         let shown = self.shown_3d(prj, ei);
         let scene = self.scene_3d(ctx, prj, an, ei, &shown);
-        pick_face(&scene, &Camera { eye, right, up, fwd, f: rect.height() * 1.3 }, rect, ptr).and_then(|t| t.0)
+        pick_face(&scene, &Rest::default(), &Camera { eye, right, up, fwd, f: rect.height() * 1.3 }, rect, ptr).and_then(|t| t.0)
     }
 
     /// The wires, cables and tubes of the 3D scene are being laid out on their thread: it is
@@ -195,10 +195,11 @@ impl PanelUi {
         let opacity = self.wall_opacity.clamp(0.0, 1.0);
         let hide_front = self.hide_front_walls;
         let f = rect.height() * 1.3;
+        let rest = self.highlight_3d(an, &shown).rest;
         // Zooming closes in on the solid face under the pointer, never through it.
         let surface = |o: &Orbit, at: Vec2| {
             let (eye, right, up, fwd) = o.basis();
-            solid_depth_at(&scene, &Camera { eye, right, up, fwd, f }, at, opacity, hide_front)
+            solid_depth_at(&scene, &rest, &Camera { eye, right, up, fwd, f }, at, opacity, hide_front)
         };
         // A grip of the selected mounting plane dragged (where it was drawn in the last
         // frame) moves the plane instead of the camera.
@@ -212,7 +213,7 @@ impl PanelUi {
         if let (true, Some(pose), Some(origin)) = (resp.drag_started_by(PointerButton::Primary) && self.plane_drag.is_none() && !self.look_only && self.shut.is_none() && !self.selection.is_empty() && ui.input(|i| i.modifiers.is_none()), pose, ui.input(|i| i.pointer.press_origin())) {
             let (eye, right, up, fwd) = self.cam.unwrap_or(fitted).basis();
             let camera = Camera { eye, right, up, fwd, f };
-            let hit = pick_face(&scene, &camera, rect, origin).and_then(|t| Some((t.0?, t.2)));
+            let hit = pick_face(&scene, &rest, &camera, rect, origin).and_then(|t| Some((t.0?, t.2)));
             let seen = Seen3d { pose, eye, f, forward: fwd, through: &|q| camera.unproject(q - rect.center(), 1000.0), screen: &|v| camera.project(rect.center(), v) };
             self.start_drag_3d(prj, ei, &seen, hit, origin);
         }
@@ -327,7 +328,7 @@ impl PanelUi {
         // Only names that land in the view are laid out (thousands in a large layout);
         // warnings are readable from anywhere.
         let in_view = rect.expand(100.0);
-        for label in &scene.labels {
+        for label in scene.labels.iter().filter(|l| l.item.is_none_or(|id| highlight.rest.of(id) != Others::Hidden)) {
             if let Some((q, z)) = project_view(label.at).filter(|(q, _)| label.warning || in_view.contains(*q)) {
                 let size = (label.size * 0.25 * camera.f / z).clamp(0.0, 18.0);
                 if label.warning {
@@ -590,7 +591,7 @@ impl PanelUi {
                 self.take_followers(prj, an);
             }
             // The duct itself, also where a wire in it is picked.
-            self.menu_on_duct = pick_face(&scene, &camera, rect, ptr).and_then(|t| t.0).is_some_and(|at| Self::covered_duct(prj, at));
+            self.menu_on_duct = pick_face(&scene, &highlight.rest, &camera, rect, ptr).and_then(|t| t.0).is_some_and(|at| Self::covered_duct(prj, at));
             let shown: Vec<(Pos2, super::routing_ui::Handle)> = self.handles_3d.iter().map(|(s, h, ..)| (*s, h.clone())).collect();
             let near = super::routing_ui::handle_near(&shown, ptr);
             match (near, self.control_key(an)) {
@@ -862,13 +863,16 @@ impl PanelUi {
         self.selected_plane = None;
         // The nearest item or PV array under the pointer (a PV array nearer to the eye than
         // an item is in front of it).
-        let top = pick_face(scene, camera, rect, ptr);
+        let shown = if self.enclosure < prj.layout.enclosures.len() { self.shown_3d(prj, self.enclosure) } else { Vec::new() };
+        let highlight = self.highlight_3d(an, &shown);
+        let top = pick_face(scene, &highlight.rest, camera, rect, ptr);
         let array = top.and_then(|t| t.1);
         let hit = top.and_then(|(item, _, z)| item.map(|i| (i, z)));
         let on_device = hit.and_then(|((k, id), _)| prj.layout.enclosures[k].item(id)).map(|i| i.kind == ItemKind::Device).unwrap_or(false);
         // Wires, cables and tubes in front of a device or a PV array clicked are picked,
-        // those behind it not.
-        let device_depth = top.filter(|_| on_device || array.is_some()).map(|t| t.2);
+        // those behind it not, unless a wire is the current one and the device is see-through.
+        let through = highlight.wire.is_some() && hit.is_some_and(|((_, id), _)| highlight.rest.of(id) != Others::Solid);
+        let device_depth = top.filter(|_| on_device && !through || array.is_some()).map(|t| t.2);
         let hit = hit.map(|(item, _)| item);
         let mut candidates: Vec<(usize, f32)> = Vec::new();
         let mut near_route: Option<(&str, f32)> = None;
@@ -926,7 +930,9 @@ impl PanelUi {
                 return true;
             }
             (Some((k, id)), None) => {
+                let held = if self.look_only { self.held_camera(prj, k) } else { None };
                 self.switch_enclosure(k);
+                self.cam = held.or(self.cam);
                 self.select_item(id);
             }
             (None, None) if array.is_some() => {
@@ -958,15 +964,15 @@ type Picked = (Option<(usize, u64)>, Option<u64>, f32);
 /// The item or PV array nearest to the eye on the ray through `ptr` and its depth: the
 /// boxes of the equipment through the tree of the scene, the faces of what has no box
 /// (rails, cutouts, PV arrays) through the tree of their groups. Items only; walls and
-/// wires never block.
-pub(super) fn pick_face(scene: &Scene3d, camera: &Camera, rect: Rect, ptr: Pos2) -> Option<Picked> {
+/// wires never block, nor do the items `rest` hides.
+pub(super) fn pick_face(scene: &Scene3d, rest: &Rest, camera: &Camera, rect: Rect, ptr: Pos2) -> Option<Picked> {
     let dir = camera.ray(ptr - rect.center());
     // The step along the ray is one in depth: `t` is the depth `project` gives. The
     // box of a model is larger than its faces: the nearest box met is tried on its faces,
     // and the next ones as long as they begin before the nearest face found.
     let mut best: Option<Picked> = None;
     let mut tried: Vec<usize> = Vec::new();
-    while let Some((i, t)) = scene.bvh.ray(camera.eye, dir, |i| scene.object_item[i].is_some() && !tried.contains(&i)) {
+    while let Some((i, t)) = scene.bvh.ray(camera.eye, dir, |i| scene.object_item[i].is_some_and(|(_, id)| rest.of(id) != Others::Hidden) && !tried.contains(&i)) {
         if best.is_some_and(|b| t >= b.2) {
             break;
         }
@@ -984,7 +990,7 @@ pub(super) fn pick_face(scene: &Scene3d, camera: &Camera, rect: Rect, ptr: Pos2)
             break;
         }
         tried.push(g);
-        for f in scene.loose_faces[g].iter().map(|&i| &scene.faces[i as usize]) {
+        for f in scene.loose_faces[g].iter().map(|&i| &scene.faces[i as usize]).filter(|f| rest.face(f) != Others::Hidden) {
             if let Some(t) = ray_face(camera.eye, dir, f).filter(|t| best.is_none_or(|b| *t < b.2)) {
                 best = Some((f.item(), f.pv(), t));
             }
@@ -1247,6 +1253,10 @@ pub(super) fn project(scene: &Scene3d, tints: &[Option<Color32>], h: &Highlight,
         if dot(face.normal, sub(eye, face.pts[0])) <= 0.0 || face.obj().is_some_and(|o| !in_view[o]) {
             continue; // back face, or outside the view
         }
+        let rest = h.rest.face(face);
+        if rest == Others::Hidden {
+            continue;
+        }
         let n = face.n as usize;
         let (mut pts, mut zs) = ([Pos2::ZERO; 4], [0.0; 4]);
         let mut seen = true;
@@ -1260,7 +1270,7 @@ pub(super) fn project(scene: &Scene3d, tints: &[Option<Color32>], h: &Highlight,
         if !seen {
             continue;
         }
-        let glass = face.side().is_some_and(|s| scene.sides[s].glass);
+        let glass = rest == Others::SeeThrough || face.side().is_some_and(|s| scene.sides[s].glass);
         let own = match tints.get(face.tint as usize) {
             Some(Some(tint)) => super::scene3d::lit(*tint, face.normal),
             _ => face.color,
@@ -1401,9 +1411,9 @@ fn solid_depth_under(prims: &[Prim], q: Pos2) -> Option<f32> {
 }
 
 /// Depth of the nearest solid face drawn (as [`solid_depth_under`] counts them: not
-/// glass, not the outer walls seen through) on the ray through `at` points from the
-/// centre of the view.
-pub(super) fn solid_depth_at(scene: &Scene3d, camera: &Camera, at: Vec2, opacity: f32, hide_front: bool) -> Option<f32> {
+/// glass, not the outer walls seen through, nor what `rest` shows see-through or not at
+/// all) on the ray through `at` points from the centre of the view.
+pub(super) fn solid_depth_at(scene: &Scene3d, rest: &Rest, camera: &Camera, at: Vec2, opacity: f32, hide_front: bool) -> Option<f32> {
     let eye = camera.eye;
     let dir = camera.ray(at);
     let mut best: Option<f32> = None;
@@ -1419,7 +1429,7 @@ pub(super) fn solid_depth_at(scene: &Scene3d, camera: &Camera, at: Vec2, opacity
                 },
                 None => face.layer,
             };
-            if face.color.a() < 255 || layer == OUTER_WALLS && opacity < 1.0 {
+            if face.color.a() < 255 || layer == OUTER_WALLS && opacity < 1.0 || rest.face(face) != Others::Solid {
                 continue;
             }
             let a = face.pts[0];

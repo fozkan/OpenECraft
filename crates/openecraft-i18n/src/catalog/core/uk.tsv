@@ -131,6 +131,7 @@ Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
 An accessory list needs a name	Списку приладдя потрібна назва
 An address expected instead of {}	Замість {} очікується адреса
+An enclosure cannot be its own template	Корпус не може бути власним шаблоном
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
 An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Евакуаційний шлях має ширину від {} до {} mm; ширший є антипанічною зоною або кількома шляхами
@@ -776,7 +777,6 @@ Flow switch NO (NFPA)	Реле потоку, замикальне (NFPA)
 Fluid	Гідропневматика
 Fluid component	Компонент гідро-/пневмотехніки
 Fluid port connected to an electrical connection point: {}	Порт гідро-/пневмотехніки підключено до електричної точки підключення: {}
-Fluid power	Гідропневматика
 Fluid power (ISO 1219)	Гідро- та пневмотехніка (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Гідропневматика та електрика в одному проєкті: пневмосхема з блоком підготовки повітря, пневмоострівцем, розподільниками 5/2, дроселями зі зворотним клапаном і циліндрами; котушки та кінцеві вимикачі пов'язані з розподільниками та циліндрами.
 Fluid power and process	Гідропневматика і технологія процесів
@@ -1058,6 +1058,8 @@ Item number {} of symbol {} does not fit the numbering scheme of symbols	Ном�
 Item number {} of symbol {} names {} connection points, the symbol has {}	Номер елемента {} символу {} вказує {} точок підключення, у символу їх {}
 Item numbers of the project's symbols and function definitions	Номери елементів символів і визначень функцій проєкту
 Items from standards further down the list	Елементи зі стандартів нижче у списку
+Items that no longer fit on their face: {}	Елементи, які більше не вміщуються на своїй грані: {}
+Items without a counterpart in {}: {}	Елементи без відповідника в {}: {}
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Джоуль
 Jumpers	Перемички
@@ -1165,6 +1167,8 @@ Machine frame	Рама машини
 Machine number	Номер машини
 Macro {} comes from standard {}, further down the list than {}	Макрос {} походить зі стандарту {}, нижче у списку, ніж {}
 Macro {} has no variant {}	Макрос {} не має варіанта {}
+Macro {} has version {} and version {} (page {})	Макрос {} має версію {} і версію {} (сторінка {})
+Macro {}: the macro changed since this box was placed. Update the box first	Макрос {}: макрос змінився після розміщення цієї рамки. Спочатку оновіть рамку
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Макрос {}: у проєкті більше немає макросу, з якого було розміщено цю рамку. Спочатку оновіть рамку
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Макрос {}: у проєкті більше немає макросу, з якого було розміщено цю рамку. Оновлення рамки накреслить замість нього макрос стандарту {}
 Macros {} and {} have the same item number {}	Макроси {} і {} мають однаковий номер елемента {}
@@ -1301,6 +1305,8 @@ Mounting diameter	Монтажний діаметр
 Mounting layout pages	Сторінки плану монтажу
 Mounting marks	Позначки встановлення
 Mounting plane	Монтажна площина
+Mounting plane {} does not fit into {}	Монтажна площина {} не вміщується в {}
+Mounting plane {} has another size than in {}: choose its part	Монтажна площина {} має інший розмір, ніж у {}: виберіть її виріб
 Mounting position	Монтажне положення
 Mounting rails go on the walls and the ceiling	Монтажні рейки кріпляться на стіни та стелю
 Mounting site	Місце встановлення
@@ -1363,6 +1369,7 @@ No enclosure in the panel layout yet.	У компонуванні шафи ще 
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Немає вільного місця для кабельного вводу на сторонах, через які може вийти кабель: звільніть місце або додайте фланець кабельного вводу
 No furniture and no task area {}	Немає ні меблів, ні зони зорової задачі {}
 No identifying letter for the device tag.	Немає літерного коду для позначення пристрою.
+No item with id {} on page {}	Немає елемента з id {} на сторінці {}
 No known column in the header row	У рядку заголовка немає відомих стовпців
 No level {}	Немає рівня {}
 No light	Немає світла
@@ -1434,6 +1441,7 @@ Nothing required	Нічого не потрібно
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Нічого не надіслано: інша програма тим часом змінила {} в основній бібліотеці. Спробуйте ще раз
 Nothing was sent: {} cannot be written ({})	Нічого не надіслано: не вдалося записати {} ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Нічого не надіслано: {} саме зараз надсилає елементи до цієї основної бібліотеки ({}). Спробуйте ще раз трохи згодом
+Nothing would be left in the macro box of {}: remove the box instead	У рамці макросу {} нічого не залишилося б: натомість видаліть рамку
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
 Number of auxiliary functions	Кількість допоміжних функцій
@@ -1488,6 +1496,8 @@ Operator desk	Пульт оператора
 Operator panel	Пульт оператора
 Option content {} is kept without a page: its page {} no longer exists	Вміст опції {} збережено без сторінки: його сторінка {} більше не існує
 Option content {} is kept without a page: the project holds another state of it	Вміст опції {} збережено без сторінки: у проєкті є інший його стан
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Група опцій {}: {} активні одночасно, але в групі може бути активна лише одна опція. Увімкніть одну з них ще раз, щоб вимкнути решту
+Option {} has no section {}	Опція {} не має розділу {}
 Option {} is inactive: its content is hidden	Опція {} неактивна: її вміст приховано
 Option {}: {}	Опція {}: {}
 Option {}: {} assigned objects no longer exist	Опція {}: призначених об’єктів, яких більше не існує: {}
@@ -2231,6 +2241,7 @@ Surge protective device	Пристрій захисту від перенапр�
 Surge suppressor	Обмежувач перенапруги
 Surroundings (lx)	Навколишня зона (lx)
 Swing frame {}	Поворотна рама {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	Спочатку вимкніть опцію {}: разом з опцією видаляється лише вміст вимкненої опції
 Switch, 1-pole (installation)	Вимикач, однополюсний (електроустановка)
 Switch-disconnector (single-line)	Вимикач-роз’єднувач (однолінійне зображення)
 Switch-disconnector 1-pole	Вимикач-роз’єднувач, 1-полюсний
@@ -2332,6 +2343,7 @@ The comment does not end	Коментар не закрито
 The comparison scheme {} has more than one rule for the kind {}	Схема порівняння {} має більше одного правила для виду {}
 The comparison scheme {} has no usable matching key for the kind {}	Схема порівняння {} не має придатного ключа зіставлення для виду {}
 The computer ID does not belong to project {}	ID комп'ютера не належить до проєкту {}
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Умови опцій {} і {} виконано одночасно, але в групі {} може бути активна лише одна опція
 The configuration is not a JSON object	Конфігурація не є об’єктом JSON
 The connection point at {} has no name.	Точка підключення в {} не має назви.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвеєр після першого випуску: випущена та заблокована ревізія, позначені відтоді зміни, коментарі перевірки з червоними позначками, запит на зміну, ревізія B у процесі погодження та базова версія для порівняння.
@@ -2413,6 +2425,7 @@ The middle of the furniture has to lie in the floor plan of {}	Середина 
 The middle of the item would not be on its support	Середина елемента опинилася б поза його опорою
 The middle of the task area has to lie in the floor plan of {}	Середина зони зорової задачі має лежати на плані {}
 The missing history of {} library items was added to the master library	Відсутню історію елементів бібліотеки ({}) додано до головної бібліотеки
+The mounting plate of {} does not fit into {}	Монтажна панель з {} не вміщується в {}
 The netlist has no component {} with connected pins	Список з’єднань не містить компонента {} з підключеними контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Список з’єднань не містить роз’ємів (позначення J, P, X, CN, TB): укажіть компоненти, контакти яких є підключеннями плати
 The next free id is already in use	Наступний вільний ідентифікатор уже зайнято
@@ -2445,9 +2458,11 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Рамка аркуша {} походить зі стандарту {}: щоб змінити рамку проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблиця стилів друку походить зі стандарту {}: щоб змінити таблицю проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The program name is longer than {} characters	Назва програми довша за {} символів
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	Назва програми {} не є номером, як назва першої програми: задайте цифри як її кінець (rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	Назва програми {} зайнята, зарезервована або задовга: програма називається {}
 The project cannot be written as files: {}	Проєкт не можна записати у вигляді файлів: {}
 The project cannot send its library items to its own folder	Проєкт не може надіслати свої елементи бібліотеки до власної папки
+The project does not have the macro {}: its macro library is needed to change the values	Проєкт не має макросу {}: для зміни значень потрібна його бібліотека макросів
 The project does not open: {}	Проєкт не відкривається: {}
 The project file {} is missing	Файл проєкту {} відсутній
 The project folder holds a backup of {}: {}	У теці проєкту є резервна копія від {}: {}
@@ -2485,6 +2500,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Масштаб має бути більшим за 0
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	Розділ [mill_lift] має підняти інструмент у рядку перед {x} і {y} та опустити його в рядку після них
 The section [{}] needs the placeholders {}	Розділу [{}] потрібні підстановки {}
+The section needs a name	Розділу потрібна назва
 The separator of join stays its first argument	Роздільник join залишається його першим аргументом
 The sides of the outline cross or touch each other	Сторони контуру перетинаються або торкаються одна одної
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляція зупинилася на {} с у кроці {}: схемі та програмі ПЛК потрібно забагато обчислень. Задайте менше очікування або довший цикл ПЛК
@@ -2507,6 +2523,7 @@ The view {} has no input named {}	У поданні {} немає поля вв�
 The wall zone and the distance of the points cannot be negative	Пристінна зона та відстань між точками не можуть бути від’ємними
 The weather file has {} of the 8760 hours of a year	Файл погоди має {} із 8760 годин року
 The weather file states no latitude and longitude	Файл погоди не вказує широти та довготи
+The wire {} – {} is locked: unlock it first	Провід {} – {} заблокований: спочатку розблокуйте його
 The workbook has no sheet	Книга не містить аркушів
 The working plane has to lie between the floor and the ceiling at {} mm	Робоча площина має лежати між підлогою та стелею на {} mm
 The year of weather does not hold the 8760 hours of a year	Рік погоди не містить 8760 годин року
@@ -2533,6 +2550,7 @@ This computer keeps no record of its working copies	Цей комп'ютер н�
 This format needs a page	Цей формат потребує сторінки
 This is no file of a CNC machine	Це не файл верстата з ЧПК
 This is subproject {} of {}	Це підпроєкт {} проєкту {}
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	Ця програма зрізає утримувальні перемички: деталь, яка ще є в листі, відокремиться. Спочатку виламайте або закріпіть деталі
 This project is not a subproject	Цей проєкт не є підпроєктом
 Thousand circular mils	Тисяча кругових мілів
 Threads	Різьби
@@ -2743,6 +2761,7 @@ Wire no.	№ проводу
 Wire number {} is used for {} different potentials	Номер проводу {} використовується для {} різних потенціалів
 Wire refers to unknown connection class {}	З’єднання посилається на невідомий клас з’єднання {}
 Wire {} – {} changed after it was wired	Провід {} – {} змінено після монтажу
+Wire {} – {} changed after one end of it was connected	Провід {} – {} змінено після підключення одного кінця
 Wires at connection points	Проводи в точках підключення
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	Проводи, символи кабелів, визначення з’єднань, визначення кабелів, шинні з’єднання і польові кабелі прив’язано до кабелю свого позначення
 Wires, cables and tubes	Проводи, кабелі та шланги
@@ -2766,6 +2785,7 @@ Wrong number of values for {}	Неправильна кількість знач
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Рік виготовлення
 Zener diode	Стабілітрон
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\" не може бути кінцем назви програми: дозволено від 1 до {} літер від A до Z, цифр, - і _
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	«{}» не є винятком: потрібні діаметр та інструмент, напр. 4.1 T4
 \"{}\" is no setting	\"{}\" не є налаштуванням
 \"{}\" is no value of {}	\"{}\" не є значенням {}
@@ -3146,6 +3166,8 @@ yellow	жовтий
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: немає виробу перемички для перемички {} (технічні дані Jumper виробу клеми)
 {}: no light	{}: немає світла
 {}: no part assigned	{}: виріб не призначено
+{}: no second program can cut the holding tabs, its program format names no path	{}: жодна друга програма не може зрізати утримувальні перемички, формат програми не задає шляху
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: жодна друга програма не може зрізати утримувальні перемички, у шаблоні немає розділу [rework] з рядком, який зупиняє верстат
 {}: no service space of {} mm in front of {} (the door is too close)	{}: немає простору для обслуговування {} мм перед {} (дверцята надто близько)
 {}: none for this cross-section	{}: немає для цього перерізу
 {}: not in the single-line diagram	{}: немає в однолінійній схемі

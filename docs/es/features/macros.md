@@ -51,6 +51,28 @@ página)** coloca una macro de ventana con el ratón, **➕ Insertar como págin
 inserta una macro de página después de la página abierta, y **Eliminar macro** quita la
 macro de la biblioteca.
 
+**Objetos de una caja de macro**: con algo seleccionado en la página abierta, *Incluir la selección* en la lista **Cajas de macro (n)**
+lo incluye en una caja, y *Sacar la selección* lo libera; nada se mueve en la página. El objeto sale de
+cualquier otra caja en la que esté, salvo de una que rodee a esta, y una caja nunca queda vacía. Un objeto sacado de una macro con
+parámetros ya no sigue sus valores ni se indica como ausente. Lo que contiene una caja es lo que selecciona *Mostrar*, lo que toma al guardarla en la biblioteca y lo que
+sustituye una actualización. El campo sobre la lista la filtra por macro, página o estado. Comandos: `set_macro_box_items`
+(`macro_box`, `add`, `release`) y `remove_macro_boxes` (`macro_box`, `name` o `all`), que elimina cajas y deja sus elementos, para un
+proyecto que se vaya a entregar sin ellas.
+
+**Árbol de las cajas de macro**: la lista **Cajas de macro (n)** muestra las cajas *Por macro* o *Por página*, cada nivel con el número
+de sus cajas. Los botones debajo del filtro muestran solo las de un estado: actual, modificada en la biblioteca o no está en la
+biblioteca. Un texto en el filtro abre los niveles que lo contienen.
+
+**Datos de una macro**: la tarjeta de una macro tiene su **Versión**, su **Proyecto de origen** y su **Origen** (un número de plano, una hoja de
+datos). Una caja de macro los contiene con la descripción de su macro, de modo que se conocen también sin la biblioteca; la lista
+**Cajas de macro (n)** muestra la versión. Una caja cuya macro tiene otra versión está *modificada en la biblioteca*: la actualización
+escribe los datos nuevos y deja los elementos si el contenido es el mismo. Una caja sin versión, como todas las colocadas antes de que la macro
+tuviera una, no se indica solo por la versión y la recibe al actualizarla o guardarla de vuelta. *Datos* en la lista cambia los de una
+caja: en un proyecto de macros los recibe la macro generada a partir de ella, y guardar la caja de vuelta da a su macro lo introducido. Una
+actualización sustituye lo introducido por lo que indica la macro, y lo comunica. Dos cajas de una macro con versiones distintas se rechazan al
+generar las macros. Comandos: `set_macro_box_data` (`macro_box`, `version`, `source_project`, `reference`, `description`) y los mismos parámetros de
+`define_macro_box`, `make_macro`, `define_macro` y `save_macro`.
+
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia
 (*Actualizar las macros 3D colocadas*) da a cada uno de sus conjuntos los nuevos
@@ -189,6 +211,13 @@ igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cu
 impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
 macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
+
+Esto vale también para las macros que solo tienen marcadores de posición. El proyecto no conserva una macro así, por lo que sus
+valores se cambian con la macro de la biblioteca de macros (`macro` del comando), mientras sea aquella con la que se colocó la
+caja; una *cambiada en la biblioteca* se actualiza primero. También se puede elegir un **conjunto de valores** (`preset`): ocupa
+el lugar de los parámetros indicados, y un marcador de posición que deja vacío o no nombra se conserva. Solo se ofrecen los conjuntos de
+valores que encajan con la variante y las combinaciones, aquí y en *Insertar con*; el puntero sobre *no encajan* nombra los
+demás con el motivo.
 
 *Propiedades* muestra estos valores como campos cuando está seleccionado algo de una macro
 colocada, o nada en una página hecha con una macro. Solo se ofrecen los valores que tienen una

@@ -499,12 +499,12 @@ fn check_options(from: &Project, ids: &BTreeSet<u64>, to: &Project) -> Result<()
 /// along: into the target's option of that name, or into a copy of the option.
 fn copy_options(from: &Project, to: &mut Project, new: &BTreeMap<u64, u64>, copied: &mut Copied) {
     for o in &from.model_options.options {
-        let members: BTreeSet<u64> = o.members.iter().filter_map(|id| new.get(id)).copied().collect();
-        if members.is_empty() {
+        let copy = |id: u64| new.get(&id).copied();
+        if !o.members.iter().any(|id| copy(*id).is_some()) {
             continue;
         }
         match to.model_options.options.iter_mut().find(|t| t.name == o.name) {
-            Some(t) => t.members.extend(members),
+            Some(t) => t.take_members(o, copy),
             None => {
                 // A condition on configurator options the target lacks would fail there
                 // (every clause is looked at), one that says otherwise would switch the copies.
@@ -513,7 +513,9 @@ fn copy_options(from: &Project, to: &mut Project, new: &BTreeMap<u64, u64>, copi
                 if condition.is_empty() && !o.condition.trim().is_empty() {
                     copied.unconditioned.push(o.name.clone());
                 }
-                to.model_options.options.push(crate::options::ModelOption { members, condition, ..o.clone() });
+                let mut taken = crate::options::ModelOption { members: Default::default(), sections: Default::default(), condition, ..o.clone() };
+                taken.take_members(o, copy);
+                to.model_options.options.push(taken);
                 copied.options.push(o.name.clone());
             }
         }

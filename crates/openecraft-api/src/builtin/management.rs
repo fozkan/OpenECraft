@@ -25,6 +25,7 @@ impl Plugin for Management {
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         add_ctx_commands(reg, CTX_COMMANDS)?;
+        add_ctx_commands(reg, super::workflow_bundles::CTX_COMMANDS)?;
         add_ctx_commands(reg, super::collected_files::CTX_COMMANDS)
     }
 }
@@ -75,7 +76,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("other", Kind::Object, tr_const!("The project compared with, as the JSON of a project file")),
             optional("revision", Kind::Str, tr_const!("Name of a revision or checkpoint of the project to compare with instead")),
             optional("baseline", Kind::Str, tr_const!("Former name of the parameter revision")),
-            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
+            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme; empty: by id). Left out, another project is compared by the scheme of the workflow bundle the project uses")),
         ],
         run: |c, a| compare_projects(c.project(), a),
     },
@@ -170,7 +171,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reference", Kind::Object, tr_const!("The reference project, as the JSON of a project file")),
             optional("revision", Kind::Str, tr_const!("Name of a revision or checkpoint of the project to use as the reference instead")),
             optional("baseline", Kind::Str, tr_const!("Former name of the parameter revision")),
-            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
+            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme; empty: by id). Left out, another project is compared by the scheme of the workflow bundle the project uses")),
         ],
         run: |c, a| verify_incoming(c.project(), a),
     },
@@ -182,9 +183,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "define_model_option",
-        help: tr_const!("Adds a project option or changes its description and condition"),
+        help: tr_const!("Adds a project option or changes its description, condition and group; what is not given stays"),
         params: &[
             param("name", Kind::Str, tr_const!("Option name")),
+            optional("group", Kind::Str, tr_const!("Group of options of which only one can be active, e.g. Voltage (empty: none); while another one of it is active, the option is switched off")),
             optional("description", Kind::Str, tr_const!("Description")),
             optional("condition", Kind::Str, tr_const!("Configurator condition, e.g. HEATER=yes (empty: switched by hand)")),
         ],
@@ -192,8 +194,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "remove_model_option",
-        help: tr_const!("Removes a project option; its content stays in the project"),
-        params: &[param("name", Kind::Str, tr_const!("Option name"))],
+        help: tr_const!("Removes a project option; its content stays in the project, or is deleted with a switched-off option (content)"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Option name")),
+            optional("content", Kind::Bool, tr_const!("true: delete the pages and objects of the option too; it has to be switched off")),
+        ],
         run: remove_model_option,
     },
     CtxSpec {
@@ -203,8 +208,19 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("name", Kind::Str, tr_const!("Option name")),
             optional("ids", Kind::Ids, tr_const!("Ids of page items")),
             optional("pages", Kind::Str, tr_const!("Page names, separated by ','")),
+            optional("section", Kind::Str, tr_const!("Section of the option that takes them, made when it is new; empty: no section (default: they stay in theirs)")),
         ],
         run: assign_model_option,
+    },
+    CtxSpec {
+        name: "set_model_option_section",
+        help: tr_const!("Renames a section of a project option (into one that exists: both become one) or dissolves it; its objects stay in the option"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Option name")),
+            param("section", Kind::Str, tr_const!("Section of the option")),
+            optional("new_name", Kind::Str, tr_const!("New name of the section (without it the section is dissolved)")),
+        ],
+        run: set_model_option_section,
     },
     CtxSpec {
         name: "unassign_model_option",
@@ -220,7 +236,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "set_model_option",
-        help: tr_const!("Activates (shows) or deactivates (hides) the content of a project option"),
+        help: tr_const!("Activates (shows) or deactivates (hides) the content of a project option; activating one of a group deactivates the others of the group"),
         params: &[param("name", Kind::Str, tr_const!("Option name")), param("active", Kind::Bool, tr_const!("Show the content"))],
         run: set_model_option,
     },
@@ -358,9 +374,11 @@ fn list_json(prj: &Project, other: &Project, changes: &[ObjectChange], common_id
     json!({ "added": count(ChangeKind::Added), "removed": count(ChangeKind::Removed), "changed": count(ChangeKind::Changed), "moved": count(ChangeKind::Moved), "changes": list })
 }
 
-/// The changes from `other` to `prj` by the comparison scheme the arguments name; `None` without one.
+/// The changes from `other` to `prj` by the comparison scheme the arguments name, for another project else by the one
+/// `prj` uses ([`matching::in_use`]); `None` without one.
 fn by_scheme(prj: &Project, other: &Project, a: &Args) -> Result<Option<Matched>, String> {
-    let Some(name) = a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) else { return Ok(None) };
+    let named = a.str("scheme").map(|s| s.trim().to_string()).or_else(|| matching::in_use(prj, other));
+    let Some(name) = named.as_deref().filter(|s| !s.is_empty()) else { return Ok(None) };
     let scheme = matching::scheme(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)))?;
     matched(other, prj, &scheme).map(Some)
 }
@@ -385,6 +403,9 @@ fn set_comparison_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let at = prj.comparison_schemes.iter().position(|s| s.name == name);
     if a.flag("remove") {
         let i = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no comparison scheme {}", name)))?;
+        if prj.scheme_bundles.comparison == prj.library_id(comparison::KIND, name) {
+            prj.scheme_bundles.comparison.clear();
+        }
         prj.comparison_schemes.remove(i);
         prj.drop_general_pin(comparison::KIND, name);
     } else {
@@ -674,7 +695,7 @@ fn options_json(prj: &Project) -> Value {
         .model_options
         .options
         .iter()
-        .map(|o| json!({ "name": o.name, "description": o.description, "condition": o.condition, "active": o.active, "members": o.members.len(), "pages": options::page_count(prj, o) }))
+        .map(|o| json!({ "name": o.name, "group": o.group, "description": o.description, "condition": o.condition, "active": o.active, "members": o.members.len(), "pages": options::page_count(prj, o), "sections": o.sections.iter().map(|(name, ids)| (name, ids.len())).collect::<std::collections::BTreeMap<_, _>>() }))
         .collect::<Vec<_>>())
 }
 
@@ -682,7 +703,7 @@ fn list_model_options(prj: &Project, _: &Args) -> Result<Value, String> {
     let mut out = options_json(prj);
     let content = prj.option_content();
     for (v, o) in out.as_array_mut().into_iter().flatten().zip(&prj.model_options.options) {
-        let members = o.members.iter().filter_map(|id| content.get(id).map(|(kind, page)| json!({ "id": id, "kind": kind, "page": page.map(|pg| &pg.name) })));
+        let members = o.members.iter().filter_map(|id| content.get(id).map(|(kind, page)| json!({ "id": id, "kind": kind, "page": page.map(|pg| &pg.name), "section": o.section_of(*id) })));
         v["content"] = members.collect();
     }
     Ok(out)
@@ -701,20 +722,43 @@ fn restore_lost_content(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn define_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let name = a.req("name").trim();
     ctx.edit(|prj| {
-        let old = prj.model_options.get(a.req("name"));
+        let old = prj.model_options.get(name);
         let description = a.str("description").map(String::from).or_else(|| old.map(|o| o.description.clone())).unwrap_or_default();
         let condition = a.str("condition").map(String::from).or_else(|| old.map(|o| o.condition.clone())).unwrap_or_default();
-        options::define(prj, a.req("name"), &description, &condition)?;
-        Ok(options_json(prj))
-    })
+        options::define(prj, name, &description, &condition)?;
+        a.str("group").map_or(Ok(()), |group| options::set_group(prj, name, group))
+    })?;
+    if a.str("group").is_some() && !options::rivals(ctx.project(), name).is_empty() {
+        switch_option(ctx, name, false)?;
+    }
+    Ok(options_json(ctx.project()))
 }
 
 fn remove_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
+        if a.flag("content") {
+            let n = delete_option_content(prj, a.req("name"))?;
+            return Ok(json!({ "deleted": n, "options": options_json(prj) }));
+        }
         options::remove(prj, a.req("name"))?;
         Ok(options_json(prj))
     })
+}
+
+/// [`options::remove_with_content`]; a report block that follows the project goes with the last of its pages, as with
+/// `delete_page`: it would make them again.
+fn delete_option_content(prj: &mut Project, name: &str) -> Result<usize, String> {
+    let shown = |prj: &Project, i: usize| prj.whole_pages().any(|pg| pg.report.as_ref().is_some_and(|r| r.is_of(&prj.report_blocks[i])));
+    let had: Vec<usize> = (0..prj.report_blocks.len()).filter(|&i| prj.report_blocks[i].auto && shown(prj, i)).collect();
+    let n = options::remove_with_content(prj, name)?;
+    for i in had.into_iter().rev() {
+        if !shown(prj, i) {
+            prj.report_blocks.remove(i);
+        }
+    }
+    Ok(n)
 }
 
 /// Item ids and the ids of the named pages.
@@ -733,13 +777,23 @@ fn assign_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ids = targets(prj, a)?;
         let skipped = options::regions_among(prj, &ids).len();
-        let n = options::assign(prj, a.req("name"), &ids)?;
+        let n = match a.str("section") {
+            Some(section) => options::assign_to_section(prj, a.req("name"), section, &ids)?,
+            None => options::assign(prj, a.req("name"), &ids)?,
+        };
         let mut v = json!({ "assigned": n, "options": options_json(prj) });
         if let Some(note) = options::regions_left_out(skipped) {
             v["skipped_regions"] = json!(skipped);
             v["note"] = json!(note);
         }
         Ok(v)
+    })
+}
+
+fn set_model_option_section(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        options::set_section(prj, a.req("name"), a.req("section"), a.str("new_name"))?;
+        Ok(options_json(prj))
     })
 }
 
@@ -784,8 +838,13 @@ fn switch_option(ctx: &mut Ctx, name: &str, active: bool) -> Result<usize, Strin
 }
 
 fn set_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    let moved = switch_option(ctx, a.req("name"), a.flag("active"))?;
-    Ok(json!({ "moved": moved, "options": options_json(ctx.project()) }))
+    let (name, active) = (a.req("name"), a.flag("active"));
+    let mut moved = switch_option(ctx, name, active)?;
+    let others = if active { options::rivals(ctx.project(), name) } else { Vec::new() };
+    for other in &others {
+        moved += switch_option(ctx, other, false)?;
+    }
+    Ok(json!({ "moved": moved, "switched_off": others, "options": options_json(ctx.project()) }))
 }
 
 fn set_accept_properties_from_macros(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

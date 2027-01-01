@@ -1,0 +1,1 @@
+- **Go to:** *Home › Find › Go to* and the right click on a device list every place of the selected device: its functions on the pages, with page, column and representation type, and its items in the panel layout, in the 2D and the 3D view. One click goes there, also from the panel layout back to the schematic. Command line and AI agents: `list_placements`.

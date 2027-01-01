@@ -1,9 +1,11 @@
 //! Changing one value of a macro after another, as the fields of a placed macro do: the values that have a
 //! combination, and what a chosen one does to the others.
 
-use super::{fits, MacroClassExt};
-use crate::macros::Macro;
+use super::{fits, MacroClassExt, VARIANT};
+use crate::macros::{Macro, MacroExt};
 use crate::model::macro_class::{Parameter, Values};
+use crate::model::macros::ValueSet;
+use std::collections::BTreeSet;
 
 /// The values of `p` that a combination of `m` has, whatever the other parameters are; empty: every one of its kind.
 pub fn offered(m: &Macro, p: &Parameter) -> Vec<String> {
@@ -63,6 +65,51 @@ pub fn choose(m: &Macro, given: &Values, name: &str, value: Option<&str>) -> Val
         add(&mut chosen, &row.values, true);
     }
     chosen
+}
+
+/// A value set of a macro beside the values it has.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetChoice {
+    pub name: String,
+    /// The values with the set ([`with_set`]).
+    pub values: Values,
+    /// Why the macro refuses them; none: the set fits.
+    pub refused: Option<String>,
+    /// How many values the set gives; none: it leaves all of them open.
+    pub gives: usize,
+}
+
+/// The values to give `m` with its value set `set` in place of those `given`: a parameter the set leaves open follows
+/// from the others, the drawing and a placeholder the set leaves open stay. Blank is open, as the list of the sets
+/// writes it, and a name the macro does not read any more counts for nothing.
+pub fn with_set(m: &Macro, given: &Values, set: &ValueSet) -> Values {
+    with(m, &read_names(m), given, set)
+}
+
+/// The names of the values `m` reads ([`MacroClassExt::takes`]).
+fn read_names(m: &Macro) -> BTreeSet<String> {
+    let drawn = m.variant_names().into_iter().filter_map(|v| m.drawn(&v));
+    m.parameter_list().into_iter().map(|p| p.name).chain(drawn.flat_map(|m| m.placeholders())).collect()
+}
+
+fn with(m: &Macro, names: &BTreeSet<String>, given: &Values, set: &ValueSet) -> Values {
+    let parameters = m.parameter_list();
+    let parameter = |name: &String| parameters.iter().any(|p| p.name == *name);
+    let read = |name: &String| names.contains(name) || set.values.values().any(|v| v.contains(&format!("{{{name}}}")));
+    let mut all: Values = given.iter().filter(|(name, _)| *name == VARIANT || !parameter(name)).map(|(n, v)| (n.clone(), v.clone())).collect();
+    all.extend(set.values.iter().filter(|(name, value)| !value.trim().is_empty() && read(name)).map(|(n, v)| (n.clone(), v.clone())));
+    all
+}
+
+/// The value sets of `m` beside the values `given`. The variant asked for of `m` counts.
+pub fn value_sets(m: &Macro, given: &Values) -> Vec<SetChoice> {
+    let names = read_names(m);
+    let choice = |set: &ValueSet| {
+        let values = with(m, &names, given, set);
+        let gives = set.values.values().filter(|v| !v.trim().is_empty()).count();
+        SetChoice { name: set.name.clone(), refused: m.complete(&values).err(), values, gives }
+    };
+    m.value_sets.iter().map(choice).collect()
 }
 
 #[cfg(test)]

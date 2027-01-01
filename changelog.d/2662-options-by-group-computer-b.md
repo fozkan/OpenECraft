@@ -1,0 +1,1 @@
+- **Options by group:** *Project management › Options* lists the options of the project by group, each group with the number of its options and foldable, and filters them by name, group and state.

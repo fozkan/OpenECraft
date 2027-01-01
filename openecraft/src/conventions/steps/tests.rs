@@ -8,7 +8,7 @@ const PARITY: &str = include_str!("../command_parity.txt");
 /// The most lines each state without a command may have. Lower a number when lines go; it is not to rise. It is no exact
 /// count, so that two pull requests that each remove a line do not fail together once both are merged. That can leave it
 /// above the lines there are: lower it to them with the next change, or the slack lets a new edit in.
-const MOST: [(State, usize); 3] = [(State::Gap, 128), (State::Person, 2), (State::Follows, 17)];
+const MOST: [(State, usize); 3] = [(State::Gap, 127), (State::Person, 2), (State::Follows, 17)];
 
 /// The crates that change the open project of an application, each after those it uses. The command line and
 /// `openecraft-api` are left out: what they change is a command or tool already.

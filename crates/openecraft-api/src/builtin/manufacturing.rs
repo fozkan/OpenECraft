@@ -160,6 +160,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("one_tab_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets one holding tab, mm")),
             optional("two_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets two holding tabs, mm")),
             optional("three_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets three holding tabs, mm")),
+            optional("rework", Kind::Bool, tr_const!("A second program for each one that leaves holding tabs: it cuts only these tabs, once the pieces are broken out")),
+            optional("rework_suffix", Kind::Str, tr_const!("What the name of that second program ends with (default: _rework)")),
             optional("reset", Kind::Bool, tr_const!("Back to the default strategy first")),
         ],
         run: set_strategy,
@@ -194,7 +196,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "cnc_program",
         help: tr_const!("Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)"),
-        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("face", Kind::Str, SHEET), optional("machine", Kind::Str, MACHINE)],
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("face", Kind::Str, SHEET),
+            optional("machine", Kind::Str, MACHINE),
+            optional("rework", Kind::Bool, tr_const!("The second program instead, which cuts only the holding tabs that the first one leaves")),
+        ],
         run: |c, a| plan_json(c.project(), a, true),
     },
     CtxSpec {
@@ -505,6 +512,8 @@ fn strategy_json(prj: &Project) -> Value {
         "one_tab_from": s.tabs_from[0],
         "two_tabs_from": s.tabs_from[1],
         "three_tabs_from": s.tabs_from[2],
+        "rework": s.rework,
+        "rework_suffix": s.rework_suffix,
     })
 }
 
@@ -568,6 +577,13 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !s.tabs_from.is_sorted() {
             return Err(tr("The lengths for one, two and three holding tabs must not fall").to_string());
         }
+        if a.value("rework").is_some() {
+            s.rework = a.flag("rework");
+        }
+        if let Some(v) = a.str("rework_suffix").map(str::trim) {
+            program_names::check_suffix(v)?;
+            s.rework_suffix = v.into();
+        }
         if let Some(v) = num_in(a, "drill_max", 0.0, NO_MAX)? {
             s.drill_max = v;
         }
@@ -626,7 +642,17 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
     let sheet = production::sheet_from_key(&prj.layout.enclosures[enc], key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face {}", key)))?;
     let id = a.str("machine").unwrap_or(prj.layout.manufacturing.machine_of(sheet.face)).to_string();
     let m = machines::get(prj, &id)?;
-    let plan = strategy::plan(prj, enc, sheet, &m, &prj.layout.manufacturing.strategy);
+    if with_program {
+        template::check(&m)?;
+        program_names::check(&m)?;
+    }
+    let mut plan = strategy::plan(prj, enc, sheet, &m, &prj.layout.manufacturing.strategy);
+    if with_program && a.flag("rework") {
+        let rework = plan.rework(prj, &m)?.ok_or_else(|| tr("The program of this sheet leaves no holding tabs").to_string())?;
+        // What is wrong with the sheet on this machine holds for both programs.
+        let problems = [plan.problems.as_slice(), rework.problems.as_slice()].concat();
+        plan = strategy::Plan { problems, ..rework };
+    }
     let mut counts = serde_json::Map::new();
     for o in &plan.ops {
         let n = counts.get(o.kind.key()).and_then(Value::as_u64).unwrap_or(0) + 1;
@@ -643,7 +669,7 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
     }
     let mut v = json!({
         "enclosure": plan.enclosure,
-        "face": plan.sheet,
+        "face": sheet.key(&prj.layout.enclosures[enc]),
         "machine": m.id,
         "sheet": [plan.width, plan.height, plan.thickness],
         "operations": plan.ops.len(),
@@ -658,9 +684,11 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
         "other_size": plan.other_size,
         "tabs": plan.tabs(),
     });
+    if plan.is_rework() {
+        v["rework"] = true.into();
+        v["warning"] = tr(strategy::REWORK_WARNING).into();
+    }
     if with_program {
-        template::check(&m)?;
-        program_names::check(&m)?;
         v["file"] = post::file_name(&plan, &m).into();
         v["content"] = post::program(&plan, &m).into();
     } else {
@@ -936,13 +964,11 @@ fn operations_report(prj: &Project) -> Result<Table, String> {
     for enc in 0..prj.layout.enclosures.len() {
         for p in handoff::programs(prj, enc)? {
             let face = p.face.map(|face| panel::Sheet { face, leaf: p.leaf }.title(&prj.layout.enclosures[enc])).unwrap_or_else(|| tr("Copper bars").into());
-            let own = machines::find(prj, &p.machine).filter(|m| m.dialect == machines::Dialect::Template);
-            let tools = match p.face.zip(own) {
-                // The lines of a template do not tell what changes the tool.
-                Some((face, m)) => strategy::plan(prj, enc, panel::Sheet { face, leaf: p.leaf }, &m, &prj.layout.manufacturing.strategy).tool_changes,
-                None => p.content.lines().filter(|l| l.starts_with('T') || l.contains("TOOL CALL")).count(),
-            };
-            t.push(vec![prj.layout.enclosures[enc].name.clone(), face.to_string(), p.machine, p.operations.to_string(), tools.to_string(), strategy::duration(p.time), p.problems.join("; ")], None);
+            let face = if p.rework { tr_fmt!("{} (holding tabs)", face) } else { face };
+            let template = p.face.is_some() && machines::find(prj, &p.machine).is_some_and(|m| m.dialect == machines::Dialect::Template);
+            // The lines of a template do not tell what changes the tool.
+            let tools = if template { p.tool_changes } else { p.content.lines().filter(|l| l.starts_with('T') || l.contains("TOOL CALL")).count() };
+            t.push(vec![prj.layout.enclosures[enc].name.clone(), face, p.machine, p.operations.to_string(), tools.to_string(), strategy::duration(p.time), p.problems.join("; ")], None);
         }
     }
     Ok(t)

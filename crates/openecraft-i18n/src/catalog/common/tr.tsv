@@ -289,6 +289,7 @@ Floor plan	Kat planı
 Fluid device	Akışkan cihazı
 Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
+Fluid power	Akışkan gücü
 Format	Format
 Forms and frames	Formlar ve çerçeveler
 Frame	Çerçeve
@@ -379,6 +380,7 @@ Key	Anahtar
 Key of the setting, e.g. project.warn_moved or warn_moved	Ayarın anahtarı, ör. project.warn_moved veya warn_moved
 Kind	Tür
 Label	Yazı
+Labeling scheme	Etiketleme şeması
 Language	Dil
 Languages	Diller
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	İzin verilen en büyük kamaşma değerlendirmesi (UGR), 10 ila 40; 0: kullanımınki
@@ -587,6 +589,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Açık
 Only rows containing this text	Yalnızca bu metni içeren satırlar
 Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
+Only {} connected	Yalnızca {} bağlı
 Open	Açık
 Open link	Bağlantıyı aç
 Open the dialogs again that were open at exit in the reopened project	Yeniden açılan projede çıkışta açık olan iletişim kutularını yeniden aç
@@ -717,6 +720,7 @@ Project management	Proje yönetimi
 Project manager	Proje yöneticisi
 Project name	Proje adı
 Project properties	Proje özellikleri
+Project the macro was made in	Makronun oluşturulduğu proje
 Properties	Özellikler
 Property	Özellik
 Prospective fault current at the origin (kA)	Besleme noktasında beklenen arıza akımı (kA)
@@ -792,6 +796,7 @@ Restore	Geri yükle
 Result	Sonuç
 Reviewer	İncelemeci
 Revision	Revizyon
+Revision style	Revizyon stili
 Revision {}	Revizyon {}
 Rework	Yeniden işleme
 Right	Sağ
@@ -828,6 +833,7 @@ Search	Ara
 Search parts	Parça ara
 Searching…	Aranıyor…
 Section	Bölüm
+Section of the option	Seçeneğin bölümü
 Segment	Segment
 Segment {} already exists	{} segmenti zaten var
 Select	Seç
@@ -876,6 +882,7 @@ Smallest illuminance	En küçük aydınlık şiddeti
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
+Source of the macro, e.g. a drawing number	Makronun kaynağı, örn. bir çizim numarası
 Spare	Yedek
 Stairs	Merdivenler
 Stand-offs	Mesafe parçaları
@@ -1039,6 +1046,7 @@ Value	Değer
 Variant	Varyant
 Variant of the macro (default: its first)	Makronun varyantı (varsayılan: ilki)
 Version	Sürüm
+Version of the macro, e.g. 1.2	Makronun sürümü, örn. 1.2
 View	Görünüm
 Viewer	Görüntüleyici
 Visual inspection	Gözle muayene
@@ -1066,6 +1074,7 @@ Wired	Kablolandı
 Wires	Teller
 Wiring	Kablolama
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Orada karanlıkta tehlikeli olan bir iş yapılır: alan acil durum işletiminde aydınlık şiddetinin onda birini, en az 15 lx'i korur
+Workflow bundles	Şema paketleri
 Working plane	Çalışma düzlemi
 X position in mm (not for a whole page)	mm cinsinden X konumu (sayfanın tamamı için değil)
 Y position in mm, downwards (not for a whole page)	mm cinsinden Y konumu, aşağı doğru (sayfanın tamamı için değil)

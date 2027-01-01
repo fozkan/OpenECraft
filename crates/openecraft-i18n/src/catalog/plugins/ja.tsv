@@ -17,6 +17,7 @@ A pipe run keeps its corners: remove it and add it anew	配管ルートの角は
 A report definition named {} exists already	{} という名前のレポート定義は既に存在します
 A round cutout, a hexagon and an octagon have one size: give a diameter	円形の切り欠き、6角形、8角形の寸法は1つです: 直径を指定してください
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	配線ルールには、通過または回避する配線ダクト、配線経路または扉の渡り部が必要です
+A second program for each one that leaves holding tabs: it cuts only these tabs, once the pieces are broken out	保持タブを残す各プログラムの 2 つ目のプログラム。部品を取り外した後、このタブだけを切り取ります
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
@@ -28,7 +29,7 @@ A {} has no {}; it takes {}	{} には {} がありません。使えるのは {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0、A1、A2、A3、A4、Letter、Legal、Tabloid、または custom
 Accepts a message as checked, so that it is no longer counted until it changes	メッセージを確認済みとして承認し、メッセージが変わるまでカウントしないようにします
 Accessory part number, e.g. GEN.GLAND-M25	付属品の部品番号 (例: GEN.GLAND-M25)
-Activates (shows) or deactivates (hides) the content of a project option	プロジェクトオプションの内容を有効化 (表示) または無効化 (非表示) します
+Activates (shows) or deactivates (hides) the content of a project option; activating one of a group deactivates the others of the group	プロジェクトオプションの内容を有効化 (表示) または無効化 (非表示) します。グループの 1 つを有効にすると、グループの他のオプションは無効になります
 Additional power loss in W	追加の損失電力 (W)
 Address scheme: siemens, iec or rockwell	アドレス方式: siemens、iec、または rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	屋根にPVアレイを追加します。勾配屋根では屋根面に平行にレールと屋根フックの上にモジュールの列を、陸屋根では傾斜または東西向きにバラスト式架台の上に設置します。x と z がなければ前面または右側の屋根面の中央に置きます。建物と屋根がなければ敷地上の野立てアレイになります。打込み杭の上に傾斜した架台を列に並べ、x と z がなければ施設内にあるものの手前に置きます。モジュールと取付材料は部品表に入ります
@@ -40,7 +41,7 @@ Adds a dimension between two points on a face of an enclosure; an end on a point
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	フィールドルートネットワークのノード (分岐点、貫通部、エンクロージャーまたはデバイスへの到達点) を追加します
 Adds a page	ページを追加します
 Adds a planned device to a segment or changes it	セグメントに計画済みデバイスを追加または変更します
-Adds a project option or changes its description and condition	プロジェクトオプションを追加するか、その説明と条件を変更します
+Adds a project option or changes its description, condition and group; what is not given stays	プロジェクトオプションを追加するか、その説明、条件、グループを変更します。指定しないものはそのままです
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	取付板上に、ルートが優先的に使用する配線経路 (ケーブルトレイ、チューブガイド) を追加します
 Adds a segment below another one (or at the top)	別のセグメントの下 (または最上位) にセグメントを追加します
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	2 つのノード間にフィールドルートネットワークの区間 (ケーブルトレイ、ラダー、配線ダクト、電線管、ケーブルキャリア、地中埋設、フリー敷設) を追加します
@@ -171,6 +172,8 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	取付面の名前、位置、サイズ、種類または部品を変更します。取り付けられているものは一緒に移動します
 Changes the properties of a wire	電線のプロパティを変更します
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	エンクロージャーのシステム、サイズ、構成部品 (台座、連結側、グランドプレート) を変更します。アンカー付きのアイテムは追従します
+Changes the version, the source and the description a macro box holds; what is not given stays. A macro generated from the box or saved from it gets them; an update of the box replaces them by those of its macro and lists what it replaced	マクロボックスのバージョン、ソース、説明を変更します。指定しないものはそのまま残ります。ボックスから生成または保存したマクロに引き継がれます。ボックスを更新するとマクロのものに置き換えられ、置き換えた内容が示されます
+Changes values of a placed macro in place: its symbols keep their device tags and wires. Lists what was added, removed and written over changes made by hand. Refused when a wire outside the macro would lose its connection point	配置済みマクロの値をその場で変更します。シンボルの機器タグと配線は保持されます。追加、削除、手動変更への上書きを一覧表示します。マクロ外の配線が接続点を失う場合は拒否されます
 Check only the messages accepted as checked: those still found stay, the others are listed as resolved	確認済みとして承認したメッセージのみをチェック: まだ見つかるものは残り、その他は解決済みとして一覧表示
 Check scheme for this run only: one of the project by its name or ID, a check scheme file, or its JSON	この実行のみのチェックスキーム: プロジェクトのスキーム (名前または ID)、チェックスキームファイルまたはその JSON
 Check the entire project whatever the scope says	範囲に関係なくプロジェクト全体をチェック
@@ -202,7 +205,7 @@ Column {} is listed twice	列 {} が2回指定されています
 Columns of the pattern	パターンの列数
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	ページごとの列 (page)、プロジェクト全体で続く列 (project)、または同じ構造のページにわたって続く列 (アスペクトのキー: function、location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列 (カンマ区切り): Material、Category、Text、Count、Enclosure、Group、No
-Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	共通の履歴がないプロジェクト用の比較スキーム: オブジェクトは ID ではなくその照合キーで対応付けられます (standard: 付属のスキーム)
+Comparison scheme	比較スキーム
 Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	完了した計画データ: 値を引き継いだデバイスに詳細化された計画デバイスと、他に何も含まないコンテナーとセグメント。計画した電力と電圧も削除されます (既定: false)
 Conductive frame that needs equipotential bonding	等電位ボンディングが必要な導電性フレーム
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	エンクロージャーメーカーのコンフィギュレーター用のエンクロージャー構成: システム、サイズ、コンポーネント、付属品、加工
@@ -308,6 +311,7 @@ Deletes a work area	作業領域を削除します
 Deletes symbols, wires, texts and shapes	シンボル、電線、テキスト、図形を削除します
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	構造レベルとその下位のレポートブロックを、生成したページと共に削除します。他のプロジェクトから出力された固定ページは残ります
 Depth in mm	奥行き (mm)
+Description of the macro	マクロの説明
 Device boxes	機器ボックス
 Device description id (empty: from the parts)	デバイス記述 ID (空: 部品から)
 Device description id of the head (list_device_descriptions)	ヘッドのデバイス記述 ID (list_device_descriptions)
@@ -403,6 +407,7 @@ End brackets and end plates from the tech data of the terminal parts	端子部�
 End holes from the bar end as a multiple of the width	バー端からの端部穴位置 (幅に対する倍率)
 End: device tag and connection point, e.g. -S1:14	終点: デバイスタグと接続ポイント (例: -S1:14)
 Escape route: its id as calculate_emergency_lighting shows it	避難経路: calculate_emergency_lighting が示す ID
+Every macro box of the project	プロジェクトのすべてのマクロボックス
 Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	接続のソースと接続先を1ステップで入れ替えます。各端の端末処理とその他のデータはその接続点に残ります
 Exchanges the symbol of a placement for one with the same number of connection points; the data and the wires stay. update_symbol also takes one with another number	配置のシンボルを、接続ポイントの数が同じシンボルに交換します。データと電線は保持されます。update_symbol では数が異なるシンボルも使用できます
 Explain a page	ページを説明
@@ -481,9 +486,11 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	構造レベルとその下位のレポートブロックのページを再生成します。他のブロックと固定ページはそのまま残ります
 Generates the program of the busbar machine: cuts, punched holes and bends	ブスバー加工機のプログラム (切断、パンチ穴、曲げ) を生成します
 Give a device tag or a part number	機器記号または部品番号を指定してください
+Give a macro box, the name of a macro or all	マクロボックス、マクロの名前、またはすべてを指定してください
 Give a macro or the name of one the project has	マクロ、またはプロジェクトにあるマクロの名前を指定してください
 Give either a page or a building and a level	ページ、または建物とレベルのどちらかを指定してください
 Give either view or definition	view または definition のどちらか一方を指定してください
+Give items to add or to release	追加または解除するアイテムを指定してください
 Give only one of {}	{} のうち 1 つだけを指定してください
 Give the corners of the outline or a drawing, not both	輪郭の角または図面のどちらか一方を指定してください
 Give the latitude and the longitude together	緯度と経度を一緒に指定してください
@@ -493,10 +500,12 @@ Give the month and the day together	月と日を一緒に指定してくださ�
 Give the name and the text of the file, or remove	ファイルの名前とテキストを指定するか、削除してください
 Give the text of a weather file (epw), synthetic or remove	気象ファイル(epw)のテキストまたは synthetic を指定するか、削除してください
 Give the window (id) or the room	窓(ID)または部屋を指定してください
+Give values or a value set	値または値セットを指定してください
 Give x and y or a symbol	x と y、またはシンボルを指定してください
 Give x and z together	x と z を一緒に指定してください
 Give x and z with the number of one point: the point that is moved or the point a new one is added after	x と z を、1点の番号とともに指定してください: 移動する点、または新しい点を追加する点の後ろ
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	建物に雷保護システムを設定または変更します。クラス、引下げ導線の数、導体の部品。棟と隅棟の受雷導体 (陸屋根では網目)、接地極までの試験用接続端子付き引下げ導線。削除もできます
+Gives a cabinet the mounting planes, the area of the mounting plate and the settings of items (fastening, drilling pattern, collision class, closed and preferred ducts) that another cabinet has and it lacks; no item is added, and what is left to do by hand is listed in open	別のエンクロージャーにあり、このエンクロージャーにない取付面、取付板の範囲、要素の設定 (固定方法、穴あけパターン、干渉クラス、閉止と優先のダクト) を追加します。要素は追加されず、手動で行うことは open に表示されます
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	ページに、その種類の組み込みタイプに基づくタイプを設定します。機能を含むページにはグラフィックタイプを設定できません
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	プロジェクトの部品に、EULUMDAT(.ldt)または IES(.ies)ファイルのテキストからメーカーの配光を与えるか、取り除きます。照明計算は、この部品を持つすべての照明器具にそれを使います
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	壁の窓または天窓(または部屋のすべての窓)に、ある時刻の昼光計算用のブラインドを付けるか、付いているものを変更します: 光を通す割合と開口部の割合を持つ生地、または幅、間隔、傾き、反射率を持つスラット、そしてどこまで下ろすか。新しいブラインドはいっぱいまで下ろされます。ブラインドが覆う窓の部分は、ブラインドを通した分だけ太陽と空の光を通し、ブラインドを通った光の残りは部屋に散乱します。昼光率はブラインドなしで計算されます
@@ -505,6 +514,7 @@ Gives the plot a year of weather for the daylight of the rooms over a year (calc
 Greatest distance of the conductor holders, mm (default 1000)	導体支持金具の最大間隔、mm (既定 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	レールに沿った屋根フックの最大間隔 (野立て：架台に沿った杭の最大間隔) (mm)
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor and the commands snap to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies in the editor and 4 mm in the commands	ページのグリッドサイズ（mm）。エディターのグリッドサイズのいずれか（表示 › グリッドサイズ）で、エディターとコマンドはこのページでこれにスナップします（回路図ページ、概要ページ、図形ページのみ）。0：独自のものなし、エディターではユーザーのグリッドサイズ、コマンドでは 4 mm を適用
+Group of options of which only one can be active, e.g. Voltage (empty: none); while another one of it is active, the option is switched off	1 つだけ有効にできるオプションのグループ (例: Voltage) (空欄: なし)。グループの他のオプションが有効な間は、このオプションは無効になります
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	アイテムをアセンブリにグループ化し、まとめて選択、移動できるようにします。名前を指定しない場合、アイテムはアセンブリから外れます
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	生成するグループ。ワイルドカード使用可 (-X*、-W1)。空: すべて
 Handle of the item: start (left or top edge), center (default) or end of the rail clip of a device; top_left, top, top_right, left, middle, right, bottom_left, bottom or bottom_right of its back; hole1, hole2 … for the drill holes of its part	部品の基準点: 機器のレール取付部の start (左端または上端)、center (既定) または end。背面の top_left, top, top_right, left, middle, right, bottom_left, bottom または bottom_right。部品の取付穴は hole1, hole2 …
@@ -604,6 +614,8 @@ Item id of the symbol (list_placements)	シンボルのアイテム ID (list_pla
 Item id of the symbol of the function or of one of its placements (list_placements)	機能のシンボル、またはその配置のいずれかのシンボルのアイテム ID (list_placements)
 Item id of the symbol or the panel item (list_placements)	シンボルまたは盤レイアウトのアイテム ID (list_placements)
 Item ids	アイテム ID
+Item ids to release from the box	ボックスから外すアイテムの id
+Item ids to take into the box	ボックスに入れるアイテムの id
 Item numbers	項目番号
 Item the first end follows, 0 for the face	最初の端が追従する要素、0 は面
 Item the second end follows, 0 for the face	2 番目の端が追従する要素、0 は面
@@ -747,6 +759,7 @@ Lists the source and target languages of the project texts with the number of un
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	構造管理を一覧表示します: ページのアスペクト、定義済みおよび使用中の識別子、作業領域
 Lists the subprojects taken out of the project, or the project it was taken from	プロジェクトから切り出されたサブプロジェクト、または切り出し元のプロジェクトを一覧表示します
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	配置可能なシンボルを、挿入点からの相対位置で表した接続ポイントと共に一覧表示します。使用停止のシンボルは、検索がそのキーまたは名前の場合だけ表示します
+Lists the ten cabinets of the project most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure	プロジェクトの中で指定したものに最も近い 10 個のエンクロージャーを、サイズと要素の数、サイズ、位置、部品による割合とともに一覧表示します: take_over_enclosure のテンプレート
 Lists the terminal strips with their number of terminals and length on the rail	端子台を端子数とレール上の長さとともに一覧表示します
 Lists the terminations chosen for wire ends and the kinds there are	電線端末に選んだ端末処理と使用できる種類を一覧表示します
 Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	ページのシンボル、電線、ケーブル定義線のテキストをテキストモードの表示どおりに一覧表示します。空のものも含みます: フィールド名、テキスト、mm 単位の領域、設定
@@ -799,7 +812,7 @@ Manufacturer to prefer	優先するメーカー
 Manufacturing package (CNC programs, JSON)	製造パッケージ (CNC プログラム、JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	マーカー (カンマ区切り): device、terminal、wire、cable (空欄: すべて)
 Marks a panel item as mounted or as a problem, or as open again	盤アイテムを取付済み、問題あり、または未完了としてマークします
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	配線ルートが設定された電線を配線済み、問題あり、または再び未完了としてマークします。電線はその両端で指定します
+Marks a routed wire as wired, connected at one end, locked or a problem, or as open again; the wire is given by its two ends	配線ルートが設定された電線を配線済み、片方の端のみ接続、ロック、問題あり、または再び未完了としてマークします。電線はその両端で指定します
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	材料: galvanised_steel, stainless_steel, copper, copper_bonded_steel または aluminium
 Maximum fill of a carrier in percent	支持材の最大占有率 (%)
 Maximum operating pressure in bar	最大使用圧力 (bar)
@@ -900,6 +913,7 @@ New device tag	新しいデバイスタグ
 New identifier	新しい識別子
 New identifier of the pages at this aspect of the structure; empty: none; left out: it stays	構造のこの側面でのページの新しい識別子。空: なし、省略: 変更なし
 New name (the wires of the class keep it)	新しい名前 (クラスの電線はクラスを保持します)
+New name of the section (without it the section is dissolved)	セクションの新しい名前 (指定しない場合、セクションは解除されます)
 New name of the title block	表題欄の新しい名前
 New page name	新しいページ名
 New pages for every value of the group column (default true)	グループ列の値ごとに新しいページ (既定値 true)
@@ -1028,7 +1042,7 @@ Only the texts of this symbol, wire or cable definition line	このシンボル�
 Only these devices (tags separated by commas)	これらのデバイスのみ (タグをコンマで区切る)
 Only these identifying letters (separated by commas, e.g. K,Q)	これらの識別文字のみ (カンマ区切り、例: K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	これらの項目のみ。<kind>:<key> をコンマで区切ります (回答が一覧表示する名前)。uncertain と示された項目は、ここで指定した場合のみ送信されます。その状態がマスターライブラリの状態から作成されたことを履歴が示しておらず、送信するとすべてのユーザーの状態が上書きされるためです
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	これらの種類のみ (カンマ区切り): page、device、function_text、text、wire_number、terminal、cable、part、description、property
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro	これらの種類のみ (カンマ区切り): page、device、function_text、text、wire_number、terminal、cable、part、description、property
 Only these kinds, separated by commas: page, function_text, text, description	これらの種類のみ (カンマ区切り): page、function_text、text、description
 Only these objects (ids of page items)	これらのオブジェクトのみ (ページアイテムの ID)
 Only these pages (names separated by commas)	これらのページのみ (名前をカンマ区切りで指定)
@@ -1037,7 +1051,7 @@ Only this part number	この部品番号のみ
 Only those of this page	このページのものだけ
 Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	この構造内にあるもののみ (例: =A1+CAB1 または =A*): 識別子、計画データ、ページ・シンボル・デバイス・ケーブルのプロパティ値。部品、翻訳、プロパティの配置、ページコードは構造内に位置を持たないため残ります
 Only wire, cable or tube	wire、cable、または tube のみ
-Only wires with this state: open, wired, changed or problem	この状態の電線のみ: open、wired、changed、または problem
+Only wires with this state: open, one_end, locked, wired, changed or problem	この状態の電線のみ: open、one_end、locked、wired、changed、または problem
 Opaque background in the paper colour	用紙色の不透明な背景
 Openings: auto (punch of the size, else contour) or contour	開口部: auto (サイズに合うパンチ、なければ輪郭) または contour
 Operating pressure in bar (0 = hose ratings are not checked)	使用圧力 (bar、0 = ホースの定格をチェックしない)
@@ -1242,7 +1256,7 @@ Removes a node (with its segments and places), segment, place, outline, bonding 
 Removes a parameter or formula of the template	テンプレートのパラメーターまたは数式を削除します
 Removes a planned device from a segment	計画済みデバイスをセグメントから削除します
 Removes a project function definition; its symbols go back to their built-in one	プロジェクト機能定義を削除します。そのシンボルは組み込みの定義に戻ります
-Removes a project option; its content stays in the project	プロジェクトオプションを削除します。その内容はプロジェクトに残ります
+Removes a project option; its content stays in the project, or is deleted with a switched-off option (content)	プロジェクトオプションを削除します。その内容はプロジェクトに残るか、無効なオプションと一緒に削除されます (content)
 Removes a reference drawing from its page or level	参照図面をそのページまたはレベルから削除します
 Removes a report block; the pages it generated stay	レポートブロックを削除します。生成されたページは残ります
 Removes a routing path or reservation	配線経路または予約領域を削除します
@@ -1250,6 +1264,7 @@ Removes a segment with everything below it	セグメントをその下位のす�
 Removes a station; its cards stay unassigned, its bus connections are removed	ステーションを削除します。そのカードは未割り当てのまま残り、バス接続は削除されます
 Removes a symbol of a device. Where it holds the data of its function, a further placement takes it over; the only placement of a main function is not removed (delete_device deletes the device). It also takes a device out of the panel layout	デバイスのシンボルを削除します。シンボルが機能のデータを保持している場合は、追加の配置がデータを引き継ぎます。主機能の配置が 1 つしかない場合、その配置は削除されません (デバイスの削除は delete_device)。盤レイアウトからデバイスを削除することもできます
 Removes a user property with all its values and placements	ユーザープロパティをそのすべての値と配置とともに削除します
+Removes macro boxes; their items stay on the pages and no longer follow the macro. Give one box, the name of a macro or all. Boxes of generated, released and locked pages stay	マクロボックスを削除します。アイテムはページに残り、マクロに従わなくなります。ボックス、マクロの名前、またはすべてを指定します。生成されたページ、リリース済みのページ、ロックされたページのボックスは残ります
 Removes the bus connection of a port	ポートのバス接続を削除します
 Removes the bus system with its connections	バスシステムをその接続と共に削除します
 Removes the definition of a structure identifier (pages and devices keep it)	構造識別子の定義を削除します (ページとデバイスは識別子を保持します)
@@ -1261,6 +1276,7 @@ Removes the wiring marks of wires that no longer exist	存在しなくなった�
 Renames a device with all its functions	デバイスの名前をすべての機能と共に変更します
 Renames a layer together with the layer of its items	レイヤーの名前を変更し、そのアイテムのレイヤーも変更します
 Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	線種テーブルの線種の名前を変更します。その線種を使用する図形、レイヤー、ページテンプレート、マクロ、リビジョンスタイルはそのまま使用します
+Renames a section of a project option (into one that exists: both become one) or dissolves it; its objects stay in the option	プロジェクトオプションのセクションの名前を変更するか (既存の名前の場合は 1 つになります)、解除します。そのオブジェクトはオプションに残ります
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	プロジェクト全体で構造識別子の名前を変更します: ページ、デバイス、ケーブル、定義、作業領域
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	プロジェクトの表題欄の名前を変更します。それを選んだページ、ページテンプレート、図枠、ページタイプも変わります
 Renames the bus system	バスシステムの名前を変更します
@@ -1316,6 +1332,7 @@ Saves the properties placed at a symbol as a placement scheme	シンボルに配
 Saw cut	鋸の切り代
 Scale 1 : n: millimetres of the drawing per millimetre of the page (1 under a level)	尺度 1 : n：ページの 1 ミリメートルあたりの図面のミリメートル数（レベルの下では 1）
 Seconds for the whole way (default: 1)	全行程にかかる秒数 (既定: 1)
+Section of the option that takes them, made when it is new; empty: no section (default: they stay in theirs)	割り当て先となるオプションのセクション。新しい場合は作成されます。空欄: セクションなし (既定: 元のセクションに残ります)
 Segment name or id	区間名または ID
 Segment path, e.g. Plant/Area 1	セグメントパス (例: Plant/Area 1)
 Segments not to use, comma separated	使用しない区間 (カンマ区切り)
@@ -1491,6 +1508,7 @@ Takes a task area out of its room	作業領域を部屋から取り除きます
 Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	シンボル、電線またはケーブル定義線のテキストを自動の位置と設定に戻します。フィールドを指定しない場合は、シンボルのタグ、名前、相互参照、図形のテキストの位置のみを戻します
 Takes an escape route off its level	避難経路をレベルから取り除きます
 Takes an observer out of its room	観測者を部屋から取り除きます
+Takes items of the page into a macro box, out of another one they are in unless that is around the box, or releases them from it; nothing moves on the page. An update of the box replaces the items it has then	ページのアイテムをマクロボックスに入れ、別のボックスにある場合はそれがこのボックスを含むときを除いてそこから外します。またはボックスから外します。ページ上では何も移動しません。ボックスを更新すると、その時点のアイテムが置き換えられます
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	エンクロージャーメーカーのコンフィギュレーターで構成したエンクロージャー (JSON) を取り込みます: システム、サイズ、コンポーネント、付属品、切り欠き
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	製造からのフィードバック (CSV または JSON) を取り込みます: ジョブ、プログラム、工程、アイテム、ステータス、偏差、時間、メッセージ
 Takes pages or page items out of their project option (hidden content is shown again)	ページまたはページアイテムをプロジェクトオプションから外します (非表示の内容が再表示されます)
@@ -1521,6 +1539,8 @@ Text while a revision is in review or was rejected	リビジョンがレビュ�
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	テキスト。{page} や {prop:Name} などのプレースホルダーは描画時に埋め込まれます
 The archive has no {}	アーカイブに {} がありません
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	コーナーの側は縦方向と横方向の各1つです（例：down left）。{} は無効です
+The boxes of the macro of this name	この名前のマクロのボックス
+The cabinet to take over from: its name, or its id from similar_enclosures	適用元のエンクロージャー: 名前、または similar_enclosures の id
 The cable definition line crosses no wire	ケーブル定義線がどの電線とも交差していません
 The cable definition line has no length	ケーブル定義線に長さがありません
 The cable has an overall shield	ケーブルに一括シールドがある
@@ -1557,6 +1577,7 @@ The library items of the project with their IDs and content hashes	プロジェ�
 The line of a crossing is vertical or horizontal, not {}	交差の線は vertical または horizontal です。{} は無効です
 The linked file, relative to the project folder or absolute	リンクされたファイル、プロジェクトフォルダーからの相対パスまたは絶対パス
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	部屋の天井の照明器具は残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
+The macro, or a macro library with it (JSON); needed for a macro without parameters, which the project does not keep	マクロ、またはそれを含むマクロライブラリ（JSON）。プロジェクトが保持しない、パラメータのないマクロに必要です
 The message text, kept for the list of accepted messages	承認済みメッセージの一覧用に保持するメッセージテキスト
 The name must not be empty	名前は空にできません
 The name of a report definition must be snake_case: {}	レポート定義の名前は snake_case にしてください: {}
@@ -1577,6 +1598,8 @@ The points of its centre line in the floor plan of the room (x, z in mm), from t
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	電位は極を通過します（1 から 2、3 から 4、N から N'）：その後の電線は色と断面積を引き継ぎます。指定しない場合は機能テンプレートに従います
 The program as Structured Text	ストラクチャードテキストのプログラム
 The program format template: settings, then sections of lines such as [header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch] and [footer] with placeholders in braces; empty: the ISO format to start from	プログラム形式のテンプレート: 設定に続いて、波かっこ内のプレースホルダーを含む行のセクション ([header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch]、[footer] など)。空の場合は ISO 形式から始めます
+The program of this sheet leaves no holding tabs	この板のプログラムは保持タブを残しません
+The project does not have these schemes: {}	プロジェクトにないスキーム：{}
 The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	送信先のプロジェクトフォルダ (またはそのマニフェスト) またはライブラリフォルダ。既定: プロジェクトのマスターライブラリ (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	プロジェクトにチェックスキーム {} がなく、ファイルとしても読み取れません: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	プロジェクトに英字コードがありません。スキームを選ぶか、クラスのコードを設定してください
@@ -1593,6 +1616,7 @@ The rotation must be 0, 90, 180 or 270	回転は 0、90、180、270 のいずれ
 The rung numbers start with the page name (page 20: 2001)	ラング番号はページ名で始まります (ページ 20: 2001)
 The scanned or typed code	入力されたコード
 The scheme names columns the report does not have: {}	スキームにレポートにない列が指定されています: {}
+The second program instead, which cuts only the holding tabs that the first one leaves	代わりに 2 つ目のプログラム。最初のプログラムが残す保持タブだけを切り取ります
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	順番どおりのセグメント: キー key (セグメント points は項目の接続点と比較されます)、表示名 name (既定: そのキーの同梱セグメントの名前)、新しい番号のステップ step (既定 1) を持つオブジェクト
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窓のガラスに汚れが残す昼光の割合、0より大きく1まで(初期値 0.9)
 The share of the wire's length must be from 0 to 1	電線の長さの割合は 0 から 1 の範囲で指定してください
@@ -1752,6 +1776,7 @@ What it is made of: fabric or slats	素材: fabric または slats
 What it is: motor, valve, sensor, …	種類: モーター、バルブ、センサー、…
 What the circuit is to do, e.g. a motor starter with overload relay	回路の動作。例: 過負荷リレー付きモータースターター
 What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	時計の UTC との進み(時間)。省略時: 敷地の値、なければ経度から
+What the name of that second program ends with (default: _rework)	2 つ目のプログラムの名前の末尾 (既定: _rework)
 What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	その時計の UTC との進み(時間)、夏時間を含む(-12～14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	接点イメージの描画位置: symbol (シンボルの下、既定) または bottom (ページの下部)
 Where its middle goes in the floor plan of the room, mm along x (with z)	部屋の平面図でその中心を置く位置、x 方向の mm(z とともに)
@@ -1853,11 +1878,13 @@ text, multiline, integer, number, bool, choice, date, link or quantity (default 
 tn_s, tn_c, tn_c_s, tt or it	tn_s、tn_c、tn_c_s、tt、または it
 too long	長すぎます
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (既定)、ladder、trunking、conduit、drag_chain、buried または free
+true: delete the pages and objects of the option too; it has to be switched off	true: オプションのページとオブジェクトも削除します。オプションは無効になっている必要があります
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: 垂直な点の導体に沿って両方のテキストを回転 (側が auto である必要があり、手動配置のテキストは破棄)。false: 再び水平
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal、service_unit、manifold、power_unit、または other
-wired, problem or open	wired、problem、または open
+wired, from or to (this end is connected), locked (not to be wired for now), unlocked, problem or open	wired、from または to (この端は接続済み)、locked (今は配線しない)、unlocked、problem、または open
 x of the foot of the rod in the floor plan of the building, mm	建物の平面図での突針の足元の x、mm
 z of the foot of the rod in the floor plan of the building, mm	建物の平面図での突針の足元の z、mm
+{} (holding tabs)	{} (保持タブ)
 {} and {} are both ends of one function: the wire would short-circuit it	{} と {} は同じ機能の両端です: この電線はそれを短絡させます
 {} and {} are needed together	{} と {} は同時に指定する必要があります
 {} cannot be bayed to itself	{} は自分自身に連結できません

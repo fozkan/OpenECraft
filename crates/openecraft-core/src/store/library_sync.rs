@@ -371,11 +371,32 @@ pub fn ask_for_used(prj: &Project, ours: &Side, theirs: &Side, plan: &mut SyncPl
     settle(&mut plan.rows);
 }
 
+/// The rows `chosen` of `plan`, by their names, with those of the schemes a chosen workflow bundle names that the project
+/// lacks (roadmap 2.53): a bundle without its schemes could not be used.
+pub fn with_schemes(theirs: &Side, plan: &SyncPlan, chosen: impl Fn(&Row) -> bool) -> BTreeSet<String> {
+    use crate::model::workflow_bundle::{WorkflowBundle, KIND};
+    let mut out: BTreeSet<String> = plan.rows.iter().filter(|r| r.case.takeable() && chosen(r)).map(Row::name).collect();
+    let taken: BTreeSet<&str> = plan.rows.iter().filter(|r| r.kind == KIND && r.source_hash.is_some() && out.contains(&r.name())).map(|r| r.key.as_str()).collect();
+    if taken.is_empty() {
+        return out;
+    }
+    for (_, content) in theirs.files.iter().filter(|(rel, c)| library::item_of_file(rel, c).is_some_and(|i| i.kind == KIND && taken.contains(i.key.as_str()))) {
+        let bundle = serde_json::from_slice::<Value>(content).ok().and_then(|mut v| serde_json::from_value::<WorkflowBundle>(v["item"].take()).ok()).unwrap_or_default();
+        for r in plan.rows.iter().filter(|r| r.project_id.is_none() && r.source_hash.is_some() && r.held_by.is_none()) {
+            if bundle.schemes.get(&r.kind).is_some_and(|s| Some(&s.id) == r.source_id.as_ref()) {
+                out.insert(r.name());
+            }
+        }
+    }
+    out
+}
+
 /// The project with the rows `chosen` of `plan` taken from `theirs` (an item replaced, added,
 /// or for [`Case::RemovedInSource`] removed), and the notes for the save that writes it; none
 /// when nothing is to be taken. An item matched by key keeps the project's ID.
 pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen: impl Fn(&Row) -> bool) -> Result<Option<(Project, Vec<Synced>)>, String> {
-    let rows: Vec<&Row> = plan.rows.iter().filter(|r| r.case.takeable() && chosen(r)).collect();
+    let chosen = with_schemes(theirs, plan, chosen);
+    let rows: Vec<&Row> = plan.rows.iter().filter(|r| r.case.takeable() && chosen.contains(&r.name())).collect();
     if rows.is_empty() {
         return Ok(None);
     }
@@ -690,7 +711,8 @@ pub fn sync_standard(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, 
     if let Some(unknown) = named.iter().find(|n| !plan.rows.iter().any(|r| r.name() == **n && r.case.takeable())) {
         return Err(tr_fmt!("{} is no library item of the sync that can be taken (names are <kind>:<key>, as the dry run lists them)", unknown));
     }
-    let chosen = |r: &Row| r.by_default || named.contains(r.name().as_str());
+    let chosen = with_schemes(&theirs, &plan, |r| r.by_default || named.contains(r.name().as_str()));
+    let chosen = |r: &Row| r.case.takeable() && chosen.contains(&r.name());
     let taken = if dry_run { None } else { apply(prj, &ours, &theirs, &plan, chosen)? };
     let mut answer = sync_json(&plan, &source_dir, dry_run, &chosen);
     if let Some(notes) = answer["notes"].as_array_mut() {

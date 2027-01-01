@@ -48,7 +48,8 @@ pub struct Changed {
     /// What was changed by hand and has the value of the macro now.
     pub overwritten: Vec<Overwritten>,
     /// Wires and graphics of the macro that were changed by hand, and stay as they are; terminals, plug pins and PLC
-    /// points that keep their number or address where the macro has another one now.
+    /// points that keep their number or address where the macro has another one now. Symbols and texts of a box without
+    /// keys that could not be told from others.
     pub left: BTreeSet<u64>,
     /// Devices that went with their last symbol.
     pub removed_devices: Vec<String>,
@@ -99,7 +100,7 @@ pub(super) fn apply(prj: &mut Project, (page_i, held): (usize, &BTreeSet<u64>), 
     let was = had.and_then(|h| h.placed(prj, &b.values).ok());
     let page = &prj.pages[page_i];
     let live = live_items(page, b);
-    if live.is_empty() && b.detached.is_empty() && !keep.resets_any() {
+    if live.is_empty() && (b.detached.is_empty() || b.made_by.is_none()) && !keep.resets_any() {
         return Err(tr("The macro box has no items left").into());
     }
     if page.switched_off_items().iter().any(|s| b.generated_items().contains(&s.item.id())) {
@@ -128,6 +129,10 @@ pub(super) fn apply(prj: &mut Project, (page_i, held): (usize, &BTreeSet<u64>), 
                 };
                 x.children = if m.is_class() || b.made_by.is_some() { children } else { Children::new() };
                 (x.items, x.values, x.source) = (items, values, source(m));
+                if b.made_by.is_none() {
+                    let (children, items) = (&x.children, &x.items);
+                    x.detached.retain(|key, _| children.get(key).is_some_and(|c| !items.contains(&c.item)));
+                }
             }
             if let Some((was, shown)) = &cores {
                 crate::line::follow_drawn(prj, was, shown);
@@ -204,8 +209,11 @@ impl<'a> Change<'a> {
         };
         let mut at: Children = b.children.iter().filter(|(_, c)| live.contains(&c.item) && there(c)).map(|(k, c)| (k.clone(), *c)).collect();
         if b.children.is_empty() {
-            at = macro_class::rematch(&was.clip, &was.children, &ops::copy(page, &live));
+            at = found(&was, &ops::copy(page, &live));
         }
+        // Without keys one that was deleted cannot be told from one that was moved beside others like it.
+        let on_page: BTreeSet<u64> = at.values().map(|c| c.item).collect();
+        let unsure = b.children.is_empty() && b.made_by.is_none() && page.symbols.iter().map(|s| s.id).chain(page.texts.iter().map(|t| t.id)).any(|id| live.contains(&id) && !on_page.contains(&id));
         // What was deleted and is to be there counts as never drawn.
         let again = |key: &str| keep.resets(key) && !at.contains_key(key) && !b.is_detached(key);
         was.children.retain(|key, _| !again(key));
@@ -241,13 +249,18 @@ impl<'a> Change<'a> {
                     if child.kind == ChildKind::Symbol { c.symbols.push(pair) } else { c.texts.push(pair) }
                 }
                 // Never there: deleted by hand is known by the key the box still has.
-                (None, Some(is)) if !how.known && !b.children.contains_key(key) => c.fresh.push(Child { kind: child.kind, item: *is }),
+                // One that may have been moved: what goes with another drawing is drawn again.
+                (None, Some(is)) if (!how.known && !b.children.contains_key(key)) || (unsure && !how.same_drawing) => c.fresh.push(Child { kind: child.kind, item: *is }),
                 _ => {}
             }
         }
         let paired: BTreeSet<u64> = c.symbols.iter().chain(&c.texts).map(|p| p.id).collect();
-        let left = page.symbols.iter().map(|s| s.id).chain(page.texts.iter().map(|t| t.id)).filter(|id| c.live.contains(id) && !paired.contains(id));
-        c.going = left.filter(|_| !how.same_drawing).collect();
+        let left: BTreeSet<u64> = page.symbols.iter().map(|s| s.id).chain(page.texts.iter().map(|t| t.id)).filter(|id| c.live.contains(id) && !paired.contains(id)).collect();
+        if !how.same_drawing {
+            c.going = left;
+        } else if unsure && was.children.iter().any(|(key, x)| !at.contains_key(key) && c.writes(*x)) {
+            c.out.left = left;
+        }
         let taken: BTreeSet<Child2> = was.children.iter().filter_map(|(key, x)| Some((x.kind == ChildKind::Text, *partners.get(key)?))).collect();
         for (key, gone) in b.children.iter().filter(|(key, x)| b.made_by.is_some() && !c.live.contains(&x.item) && !again(key)) {
             let is = partners.get(key).and_then(|is| c.children.iter().find(|(_, x)| x.kind == gone.kind && x.item == *is));
@@ -277,6 +290,15 @@ impl<'a> Change<'a> {
             if let (Some(mine), Some(was)) = (mine, self.was.texts.iter_mut().find(|t| t.id == pair.was)) {
                 *was = TextItem { id: was.id, ..mine.clone() };
             }
+        }
+    }
+
+    /// Whether the item `x`, which both drawings have, is another one in the new drawing.
+    fn writes(&self, x: Child) -> bool {
+        let text = |clip: &Clip| clip.texts.iter().find(|t| t.id == x.item).map(|t| t.text.clone());
+        match x.kind {
+            ChildKind::Symbol => Self::symbol(&self.was, x.item) != Self::symbol(&self.is, x.item),
+            ChildKind::Text => text(&self.was) != text(&self.is),
         }
     }
 
@@ -320,7 +342,7 @@ impl<'a> Change<'a> {
 
     fn run(mut self, prj: &mut Project, m: &Macro) -> Result<(Children, Vec<u64>, Changed), String> {
         let others = Others::find(&self, prj);
-        self.out.left = others.left.clone();
+        self.out.left.extend(&others.left);
         let mut refused = self.no_place(prj);
         refused.extend(self.cut_off(prj, &others));
         let mut cables = self.cables_of(prj, &others);
@@ -1207,6 +1229,79 @@ fn into_place(page: &Page, at: &Children, keys: &Children, was: &mut Clip, is: &
     let d = offsets.into_values().max_by_key(|(n, _)| *n).map_or(P::default(), |(_, d)| d);
     shift(was, d);
     shift(is, d);
+}
+
+/// How far most of the symbols and texts of `drawn` are from what looks the same in `there`, which may have others beside
+/// them; of several the first. With the number of them.
+pub(super) fn offset(drawn: &Clip, there: &Clip) -> Option<(usize, P)> {
+    let symbols = drawn.symbols.iter().flat_map(|s| {
+        let alike = move |t: &&SymbolInst| library_key(&t.sym) == library_key(&s.sym) && (t.rot % 4, t.mirror) == (s.rot % 4, s.mirror);
+        there.symbols.iter().filter(alike).map(move |t| t.pos - s.pos)
+    });
+    let texts = drawn.texts.iter().flat_map(|s| there.texts.iter().filter(move |t| t.text == s.text).map(move |t| t.pos - s.pos));
+    let mut all: BTreeMap<(i64, i64), (usize, usize, P)> = BTreeMap::new();
+    for d in symbols.chain(texts) {
+        let first = all.len();
+        all.entry(d.key()).or_insert((0, first, d)).0 += 1;
+    }
+    all.into_values().max_by_key(|(n, first, _)| (*n, std::cmp::Reverse(*first))).map(|(n, _, d)| (n, d))
+}
+
+/// A symbol or a text of a drawing: its library symbol or its text, and where it is.
+struct Place {
+    child: Child,
+    drawn: String,
+    at: P,
+}
+
+impl Place {
+    fn all(clip: &Clip, by: P) -> Vec<Place> {
+        let symbols = clip.symbols.iter().map(|s| Place { child: Child { kind: ChildKind::Symbol, item: s.id }, drawn: library_key(&s.sym).to_string(), at: s.pos + by });
+        symbols.chain(clip.texts.iter().map(|t| Place { child: Child { kind: ChildKind::Text, item: t.id }, drawn: t.text.clone(), at: t.pos + by })).collect()
+    }
+
+    fn near(&self, o: &Place) -> bool {
+        self.child.kind == o.child.kind && (self.at.x - o.at.x).abs() < 1.0 && (self.at.y - o.at.y).abs() < 1.0
+    }
+
+    fn alike(&self, o: &Place) -> bool {
+        self.child.kind == o.child.kind && self.drawn == o.drawn
+    }
+}
+
+/// The items `there` of a box without keys by the keys of its drawing `was`, whatever was moved by hand or taken into the
+/// box since: what is where most of the drawing says it is, then what was moved, if there are as many alike as were drawn.
+fn found(was: &Placed, there: &Clip) -> Children {
+    let mut best: Option<(usize, Clip, P)> = None;
+    for (mirror, rot) in [false, true].into_iter().flat_map(|mirror| (0..4u8).map(move |rot| (mirror, rot))) {
+        let mut drawn = Clip { symbols: was.clip.symbols.clone(), texts: was.clip.texts.clone(), ..Default::default() };
+        drawn.transform(rot, mirror);
+        if let Some((n, d)) = offset(&drawn, there).filter(|(n, _)| best.as_ref().is_none_or(|(most, ..)| n > most)) {
+            best = Some((n, drawn, d));
+        }
+    }
+    let Some((_, drawn, d)) = best else { return macro_class::rematch(&was.clip, &was.children, there) };
+    let (had, mut left) = (Place::all(&drawn, d), Place::all(there, P::default()));
+    let key = |x: &Place| was.children.iter().find(|(_, c)| **c == x.child).map(|(key, _)| key);
+    let mut open: Vec<(&String, &Place)> = had.iter().filter_map(|x| Some((key(x)?, x))).collect();
+    let mut out = Children::new();
+    for same in [true, false] {
+        open.retain(|(key, x)| {
+            let Some(i) = left.iter().position(|y| x.near(y) && (!same || x.alike(y))) else { return true };
+            out.insert((*key).clone(), left.remove(i).child);
+            false
+        });
+    }
+    while let Some((_, x)) = open.first().copied() {
+        let (group, rest): (Vec<_>, Vec<_>) = open.into_iter().partition(|(_, y)| y.alike(x));
+        let on: Vec<&Place> = left.iter().filter(|y| y.alike(x)).collect();
+        // A paste keeps their order.
+        if on.len() == group.len() {
+            out.extend(group.iter().zip(on).map(|((key, _), y)| ((*key).clone(), y.child)));
+        }
+        open = rest;
+    }
+    out
 }
 
 /// The definition `clip` brings for the symbol `key`.

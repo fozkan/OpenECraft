@@ -27,6 +27,7 @@ The panel layout already holds most of these tables. Item 2.26 extends its recor
 | Locked areas | `MountingData::restricted` of the enclosure's part | On parts only, not drawn by the user |
 | `constraints` | `Enclosure::constraints` | The space is the record's place, so there is no `layout_space_id`; a reference is an item ID and the key of a point |
 | Patterns | `MountingData::holes`, `cutouts`, `patterns` | |
+| Another cabinet as a template | Nothing is stored: `panel::similar` compares when asked and adds what the cabinet lacks | The templates are the cabinets of the open project, not those of other projects or of parts |
 | `item_types`, `plane_types` | `ItemKind`, `PlaneKind`, with their rules in the table `panel::types` | Built in, library items when a company type is needed |
 
 ### Handles and mounting points built in

@@ -523,6 +523,12 @@ pub fn pieces(path: &[ContourMove], tabs: &[[f32; 2]]) -> Vec<Vec<ContourMove>> 
     tabs.iter().zip(ends).map(|(tab, end)| stretch(path, tab[1], end)).filter(|piece| !piece.is_empty()).collect()
 }
 
+/// What the tool cuts to take the holding tabs `tabs` away: from where the cut before a tab ended to where the next one
+/// began, so that it goes down and comes up in the open slot.
+pub fn tab_pieces(path: &[ContourMove], tabs: &[[f32; 2]]) -> Vec<Vec<ContourMove>> {
+    tabs.iter().map(|[from, to]| stretch(path, *from, *to)).filter(|piece| !piece.is_empty()).collect()
+}
+
 /// Hits of a punch along a path, at most `pitch` apart.
 pub fn hits(path: &[ContourMove], pitch: f32) -> Vec<P> {
     let mut v = Vec::new();

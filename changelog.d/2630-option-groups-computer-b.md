@@ -1,0 +1,1 @@
+- **Groups of project options:** options with the same group are a choice: switching one on switches the others off, in one undo step, also by their conditions. The group is typed in *Project management › Options* or set with `define_model_option` (`group`), and the check of the project data reports a group with several active options.

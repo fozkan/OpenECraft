@@ -146,7 +146,7 @@ remove_harness_fixing	command	set_harness_fixing
 remove_harness_protection	command	set_harness_protection
 remove_integration_profile	command	set_integration_profile
 remove_level	command	set_level
-remove_macro_box	gap	macro boxes	crates/openecraft-panes/src/app/engineering/steps.rs
+remove_macro_box	command	remove_macro_boxes
 remove_message_level	command	set_message_level
 remove_panel_macro	gap	macros of the panel layout	openecraft/src/app/commands_ui.rs
 remove_plot_boundary	command	set_plot

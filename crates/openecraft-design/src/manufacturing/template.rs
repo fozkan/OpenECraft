@@ -22,6 +22,9 @@ O0001 (OPENECRAFT {enclosure} {SHEET})
 G21 G90 G17 G40 G49 G80
 G0 Z50
 
+[rework]
+M0 (REWORK CUTS THE TABS: BREAK OUT OR HOLD THE PIECES FIRST)
+
 [tool]
 T{tool} M6 ({tool_name})
 S{speed} M3
@@ -86,6 +89,7 @@ const LONGEST: usize = 10_000;
 /// The sections with the placeholders each has beside those of the sheet.
 pub const SECTIONS: &[(&str, &[&[&str]])] = &[
     ("header", &[]),
+    ("rework", &[]),
     ("tool", &[TOOL]),
     ("drill", &[TOOL, PLACE]),
     ("drill_next", &[TOOL, PLACE]),
@@ -323,6 +327,20 @@ impl Template {
         if self.plus_sign && !s.starts_with('-') { format!("+{s}") } else { s }
     }
 
+    /// Whether a program can stop before it cuts the holding tabs: `[rework]` has a line with more than placeholders and
+    /// a comment in `( )` or behind `;`.
+    pub fn stops(&self) -> bool {
+        let code = |line: &Vec<Part>| {
+            let text: String = line.iter().filter_map(|p| if let Part::Text(t) = p { Some(t.as_str()) } else { None }).collect();
+            let mut comment = false;
+            text.chars().take_while(|c| *c != ';').any(|c| {
+                comment = (comment || c == '(') && c != ')';
+                !comment && c.is_alphanumeric()
+            })
+        };
+        self.section("rework").is_some_and(|lines| lines.iter().any(code))
+    }
+
     /// The section an operation needs and the template does not have.
     pub fn missing(&self, o: &Operation) -> Option<&'static str> {
         let mut needs: Vec<&'static str> = match &o.kind {
@@ -405,9 +423,13 @@ impl Writer<'_> {
     }
 }
 
-/// The program of a plan as the template of its machine writes it; empty for a template that cannot be read.
+/// The program of a plan as the template of its machine writes it; empty for a template that cannot be read, or that
+/// does not stop before the holding tabs are cut.
 pub fn program(plan: &Plan, m: &Machine) -> String {
     let Ok(Some(t)) = check(m) else { return String::new() };
+    if plan.is_rework() && !t.stops() {
+        return String::new();
+    }
     let sheet = vec![
         ("enclosure", clean(&plan.enclosure)),
         ("sheet", plan.sheet.clone()),
@@ -420,6 +442,9 @@ pub fn program(plan: &Plan, m: &Machine) -> String {
     let place = |o: &Operation, q: P| vec![("x", t.coordinate(q.x)), ("y", t.coordinate(plan.height - q.y)), ("item", o.item.to_string()), ("seq", o.seq.to_string())];
     let mut w = Writer { t: &t, sheet, out: Vec::new() };
     w.write("header", &[]);
+    if plan.is_rework() {
+        w.write("rework", &[]);
+    }
     let mut tool = None;
     let mut values: Values = Vec::new();
     // The section that ends the cycle under way.
@@ -477,7 +502,8 @@ pub fn program(plan: &Plan, m: &Machine) -> String {
                 let pieces = post::pieces(o, m, n);
                 for (i, path) in pieces.iter().enumerate() {
                     let mut last = place(o, path[0].to);
-                    if i == 0 || !w.write("mill_lift", &[&last, &values]) {
+                    // In a rework the way leads across the piece and what holds it: higher than over a tab.
+                    if i == 0 || o.rework || !w.write("mill_lift", &[&last, &values]) {
                         if i > 0 {
                             w.write("mill_end", &[&values]);
                         }

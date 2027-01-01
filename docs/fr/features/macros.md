@@ -50,6 +50,28 @@ page)** place une macro de fenêtre à la souris, **➕ Insérer comme nouvelle 
 une macro de page après la page ouverte, et **Supprimer la macro** retire la macro de la
 bibliothèque.
 
+**Objets d'une boîte de macro** : quand quelque chose est sélectionné sur la page ouverte, *Ajouter la sélection* dans la liste
+**Boîtes de macro (n)** le prend dans une boîte, et *Retirer la sélection* l'en libère ; rien ne bouge sur la page. L'objet quitte
+toute autre boîte où il se trouve, sauf une qui entoure celle-ci, et une boîte n'est jamais laissée vide. Un objet retiré d'une macro
+avec des paramètres ne suit plus ses valeurs et n'est pas signalé comme manquant. Ce qu'une boîte contient est ce que *Afficher* sélectionne, ce que son
+enregistrement dans la bibliothèque prend et ce qu'une mise à jour remplace. Le champ au-dessus de la liste la filtre par macro, page
+ou état. Commandes : `set_macro_box_items` (`macro_box`, `add`, `release`) et `remove_macro_boxes` (`macro_box`, `name` ou `all`),
+qui supprime des boîtes et laisse leurs éléments, pour un projet à remettre sans elles.
+
+**Arborescence des boîtes de macro** : la liste **Boîtes de macro (n)** montre les boîtes *Par macro* ou *Par page*, chaque niveau avec
+le nombre de ses boîtes. Les boutons sous le filtre ne montrent que celles d'un état : à jour, modifiée dans la bibliothèque ou absente
+de la bibliothèque. Un texte dans le filtre ouvre les niveaux qui le contiennent.
+
+**Données d'une macro** : la carte d'une macro a sa **Version**, son **Projet source** et sa **Source** (un numéro de plan, une fiche technique).
+Une boîte de macro les contient avec la description de sa macro, de sorte qu'elles sont connues aussi sans la bibliothèque ; la liste
+**Boîtes de macro (n)** montre la version. Une boîte dont la macro a une autre version est *modifiée dans la bibliothèque* : la mise à
+jour écrit les nouvelles données et laisse les éléments quand le contenu est le même. Une boîte sans version, comme toutes celles
+placées avant que la macro en ait une, n'est pas signalée pour la seule version et la reçoit quand elle est mise à jour ou enregistrée dans la
+bibliothèque. *Données* dans la liste modifie celles d'une boîte : dans un projet de macros, la macro générée à partir d'elle les reçoit,
+et l'enregistrement de la boîte donne ce qui a été saisi à sa macro. Une mise à jour remplace ce qui a été saisi par ce qu'indique la macro, et le signale. Deux
+boîtes d'une macro avec des versions différentes sont refusées à la génération. Commandes : `set_macro_box_data` (`macro_box`, `version`,
+`source_project`, `reference`, `description`) et les mêmes paramètres de `define_macro_box`, `make_macro`, `define_macro` et `save_macro`.
+
 **Macros 3D** de l'implantation : un ensemble inséré à partir d'une macro 3D la retient.
 Enregistrer de nouveau une macro 3D sous son nom (*Enregistrer comme macro 3D…*) ou une *Synchroniser la bibliothèque* qui la modifie
 (*Mettre à jour les macros 3D placées*) donne à chacun de ses ensembles les nouveaux
@@ -192,6 +214,13 @@ que ses fils empêchent de changer, reste telle quelle et est nommée. Une entr�
 à un symbole se modifie dans la macro, pas dans le symbole. La vérification *Valeurs des macros
 placées* (`macro_values`) liste les macros dont les valeurs ne conviennent plus et celles dont des
 symboles ont été supprimés.
+
+Cela vaut aussi pour les macros qui n'ont que des espaces réservés. Le projet ne garde pas une telle macro ; ses valeurs se
+modifient donc par la macro de la bibliothèque de macros (`macro` de la commande), tant que c'est celle dont la boîte est issue ;
+une macro *modifiée dans la bibliothèque* est d'abord mise à jour. On peut aussi choisir un **jeu de valeurs** (`preset`) : il
+remplace les paramètres donnés, et un espace réservé qu'il laisse vide ou ne nomme pas reste. Seuls sont proposés les jeux de valeurs qui
+conviennent à la variante et aux combinaisons, ici et sous *Insérer avec* ; le pointeur sur *ne conviennent pas* nomme les
+autres avec la raison.
 
 *Propriétés* montre ces valeurs comme champs quand un élément d'une macro placée est sélectionné,
 ou rien sur une page issue d'une macro. Seules les valeurs qui ont une combinaison sont proposées.

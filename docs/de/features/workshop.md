@@ -19,6 +19,16 @@ Prüfung gemeldet werden. Die Web-Version öffnet den Assistenten direkt mit `�
 (Desktop: `--wiring`), was ein Tablet in der Werkstatt zu einem günstigen
 Verdrahtungsplatz macht; Checkliste mit Status als CSV.
 
+Ein Draht lässt sich auch **ein Ende nach dem anderen** anschließen: Die Schaltflächen mit
+den beiden Anschlusspunkten markieren ein Ende, das zweite macht den Draht verdrahtet; bis
+dahin zählt er im Fortschritt halb. Ändert der Schaltplan den Draht dazwischen, wird er als
+geändert angezeigt, auch nach dem zweiten Ende. *Sperren* hält einen Draht vorerst von der
+Verdrahtung zurück, mit dem Grund in der Notiz: Ein gesperrter Draht wird übergangen und
+lehnt jeden anderen Status ab, bis *Entsperren* zurückbringt, wie weit er war. Der Filter
+*Geändert* zeigt die seit dem Anschließen geänderten Drähte und die markierten, die nicht mehr
+im Projekt sind. Der Befehl ist `mark_wire` mit dem Status `from`, `to`, `locked` oder
+`unlocked`.
+
 ## Montageassistent
 
 **Montageassistent** (im Sinne von EPLAN Smart Mounting): Der Schalter *Montage* des
@@ -34,6 +44,18 @@ Checkliste mit Status als CSV.
 Ein in der 2D- oder 3D-Ansicht angeklickter Draht oder ein Element wird in seiner
 Checkliste ins Bild geblättert; Einstellungen › Erscheinungsbild › *Zum ausgewählten Draht oder
 Betriebsmittel blättern* schaltet dies ab.
+
+## Die 3D-Ansicht der Assistenten
+
+Die Ansicht wendet sich jedem Draht oder Element zu, das das aktuelle wird. *Ansicht halten* behält
+stattdessen Winkel, Zoom und Ort; nur bei einem anderen Gehäuse, oder wenn vom Gehäuse nichts zu sehen
+ist, zeigt sie das ganze Gehäuse von derselben Seite. *Einpassen* zeigt das ganze Gehäuse von der
+üblichen Seite. Die Ausrüstung ist undurchsichtig, durchscheinend oder ausgeblendet: das aktuelle
+Element oder die Betriebsmittel an beiden Enden des aktuellen Drahts bleiben immer undurchsichtig, und
+solange nichts das aktuelle ist, ist alles undurchsichtig. Ein Klick wählt durchscheinende Ausrüstung,
+ausgeblendete nicht; im Verdrahtungsassistenten auch einen Draht hinter durchscheinender Ausrüstung. Der
+aktuelle Draht ist auf seinem ganzen Weg in der Farbe der Auswahl gezeichnet, welche Farbe er selbst
+auch hat. Diese Einstellungen gehören nicht zum Projekt.
 
 ## Über einen gescannten Code finden
 

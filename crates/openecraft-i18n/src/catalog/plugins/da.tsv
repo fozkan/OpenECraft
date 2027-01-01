@@ -17,6 +17,7 @@ A pipe run keeps its corners: remove it and add it anew	Et rørtracé beholder s
 A report definition named {} exists already	Der findes allerede en rapportdefinition med navnet {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	En rund udskæring, en sekskant og en ottekant har én størrelse: angiv en diameter
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En føringsregel kræver en kabelkanal, føringsvej eller dørovergang, der skal bruges eller undgås
+A second program for each one that leaves holding tabs: it cuts only these tabs, once the pieces are broken out	Et andet program til hvert program, der efterlader holdetapper: det skærer kun disse tapper, når stykkerne er brudt ud
 A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig selv
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
@@ -28,7 +29,7 @@ A {} has no {}; it takes {}	{} har ingen {}; den tager {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0, A1, A2, A3, A4, Letter, Legal, Tabloid eller custom
 Accepts a message as checked, so that it is no longer counted until it changes	Accepterer en meddelelse som kontrolleret, så den ikke længere tælles med, før den ændres
 Accessory part number, e.g. GEN.GLAND-M25	Tilbehørets artikelnummer, f.eks. GEN.GLAND-M25
-Activates (shows) or deactivates (hides) the content of a project option	Aktiverer (viser) eller deaktiverer (skjuler) indholdet af en projektoption
+Activates (shows) or deactivates (hides) the content of a project option; activating one of a group deactivates the others of the group	Aktiverer (viser) eller deaktiverer (skjuler) indholdet af en projektoption; aktiveres en i en gruppe, deaktiveres de andre i gruppen
 Additional power loss in W	Yderligere effekttab i W
 Address scheme: siemens, iec or rockwell	Adresseskema: siemens, iec eller rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	Tilføjer et solcellefelt til et tag: rækker af moduler på skinner og tagkroge parallelt med en tagflade, eller på et fladt tag skråt eller øst-vest på ballasterede monteringsfødder; uden x og z midt på den forreste eller højre tagflade. Uden bygning og tag et jordmonteret felt på grunden: rækker af skrå borde på rammede stolper, uden x og z foran det, der står i anlægget. Modulerne og monteringsmaterialet kommer i styklisten
@@ -42,7 +43,7 @@ Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrie
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Tilføjer en knude i føringsnettet (forgrening, gennemføring, hvor en kapsling eller en enhed nås)
 Adds a page	Tilføjer en side
 Adds a planned device to a segment or changes it	Føjer en planlagt enhed til et segment eller ændrer den
-Adds a project option or changes its description and condition	Tilføjer en projektoption eller ændrer dens beskrivelse og betingelse
+Adds a project option or changes its description, condition and group; what is not given stays	Tilføjer en projektoption eller ændrer dens beskrivelse, betingelse og gruppe; det, der ikke er angivet, bliver
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	Tilføjer en føringsvej (kabelbakke, slangeføring) over monteringspladen, som føringer foretrækker
 Adds a segment below another one (or at the top)	Tilføjer et segment under et andet (eller øverst)
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	Tilføjer et afsnit i føringsnettet mellem to knuder: kabelbakke, kabelstige, kabelkanal, installationsrør, slæbekæde, nedgravet eller fri føring
@@ -175,6 +176,8 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Ændrer navn, plads, størrelse, type eller varer for et monteringsplan; det, der er monteret på det, følger med
 Changes the properties of a wire	Ændrer egenskaberne for en ledning
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Ændrer system, størrelse og komponenter for en kapsling (sokkel, sammenbyggede sider, flangeplade); forankrede elementer følger med
+Changes the version, the source and the description a macro box holds; what is not given stays. A macro generated from the box or saved from it gets them; an update of the box replaces them by those of its macro and lists what it replaced	Ændrer version, kilde og beskrivelse for en makroboks; det, der ikke er angivet, bliver. En makro, der genereres eller gemmes fra boksen, får dem; en opdatering af boksen erstatter dem med makroens og angiver, hvad den erstattede
+Changes values of a placed macro in place: its symbols keep their device tags and wires. Lists what was added, removed and written over changes made by hand. Refused when a wire outside the macro would lose its connection point	Ændrer værdier for en placeret makro på stedet: dens symboler beholder deres apparatbetegnelser og ledninger. Viser, hvad der blev tilføjet, fjernet og skrevet oven i manuelle ændringer. Afvises, hvis en ledning uden for makroen ville miste sit tilslutningspunkt
 Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Kontrollér kun de meddelelser, der er accepteret som kontrolleret: de, der stadig findes, bliver, de andre vises som løst
 Check scheme for this run only: one of the project by its name or ID, a check scheme file, or its JSON	Kontrolskema kun for denne kørsel: et af projektets efter navn eller ID, en kontrolskemafil eller dens JSON
 Check the entire project whatever the scope says	Kontrollér hele projektet uanset omfanget
@@ -206,7 +209,7 @@ Column {} is listed twice	Kolonnen {} er angivet to gange
 Columns of the pattern	Mønstrets kolonner
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolonner pr. side (page), fortsat over projektet (project) eller over siderne i samme struktur (nøglen for et aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolonner, kommasepareret: Material, Category, Text, Count, Enclosure, Group, No
-Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Sammenligningsskema til et projekt uden fælles historik: objekter parres efter dets tilordningsnøgler, ikke efter id (standard: det medfølgende skema)
+Comparison scheme	Sammenligningsskema
 Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Afsluttede planlægningsdata: planlagte enheder, der er forfinet til en enhed med deres værdier, og de containere og segmenter, som ikke indeholder andet; deres planlagte effekt og spænding forsvinder også (standard: false)
 Conductive frame that needs equipotential bonding	Ledende ramme, der kræver potentialudligning
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
@@ -313,6 +316,7 @@ Deletes a work area	Sletter et arbejdsområde
 Deletes symbols, wires, texts and shapes	Sletter symboler, ledninger, tekster og figurer
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Sletter rapportblokkene på og under et strukturniveau med de sider, de har genereret; faste sider fra et andet projekt bliver
 Depth in mm	Dybde i mm
+Description of the macro	Makroens beskrivelse
 Device boxes	Enhedsbokse
 Device description id (empty: from the parts)	Id for enhedsbeskrivelse (tom: fra artiklerne)
 Device description id of the head (list_device_descriptions)	Id for hovedets enhedsbeskrivelse (list_device_descriptions)
@@ -408,6 +412,7 @@ End brackets and end plates from the tech data of the terminal parts	Endestop og
 End holes from the bar end as a multiple of the width	Endehuller fra skinneenden som et multiplum af bredden
 End: device tag and connection point, e.g. -S1:14	Slut: enhedsmærkning og tilslutningspunkt, f.eks. -S1:14
 Escape route: its id as calculate_emergency_lighting shows it	Flugtvej: dens id, som calculate_emergency_lighting viser den
+Every macro box of the project	Alle makrobokse i projektet
 Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	Bytter kilde og mål for en forbindelse i ét trin; afslutningerne og de øvrige data for hver ende bliver ved dens tilslutningspunkt
 Exchanges the symbol of a placement for one with the same number of connection points; the data and the wires stay. update_symbol also takes one with another number	Udskifter symbolet for en placering med et med samme antal tilslutningspunkter; data og ledninger bevares. update_symbol accepterer også et med et andet antal
 Explain a page	Forklar en side
@@ -486,9 +491,11 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genererer siderne for rapportblokkene på og under et strukturniveau igen; de andre blokke og faste sider forbliver som de er
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererer programmet til skinnebearbejdningsmaskinen: snit, stansede huller og bukninger
 Give a device tag or a part number	Angiv en enhedsbetegnelse eller et artikelnummer
+Give a macro box, the name of a macro or all	Angiv en makroboks, navnet på en makro eller alle
 Give a macro or the name of one the project has	Angiv en makro eller navnet på en af projektets makroer
 Give either a page or a building and a level	Angiv enten en side eller en bygning og en etage
 Give either view or definition	Angiv enten view eller definition
+Give items to add or to release	Angiv elementer, der skal tilføjes eller frigives
 Give only one of {}	Angiv kun én af {}
 Give the corners of the outline or a drawing, not both	Angiv omridsets hjørner eller en tegning, ikke begge
 Give the latitude and the longitude together	Angiv breddegrad og længdegrad sammen
@@ -499,10 +506,12 @@ Give the name and the text of the file, or remove	Angiv filens navn og tekst, el
 Give the segments or the scheme of a plugin, not both	Angiv segmenterne eller skemaet fra et plugin, ikke begge
 Give the text of a weather file (epw), synthetic or remove	Angiv teksten i en vejrfil (epw), synthetic eller remove
 Give the window (id) or the room	Angiv vinduet (id) eller rummet
+Give values or a value set	Angiv værdier eller et værdisæt
 Give x and y or a symbol	Angiv x og y eller et symbol
 Give x and z together	Angiv x og z sammen
 Give x and z with the number of one point: the point that is moved or the point a new one is added after	Angiv x og z med nummeret på ét punkt: det punkt, der flyttes, eller det punkt, et nyt tilføjes efter
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	Giver en bygning en lynbeskyttelse eller ændrer den: klasse, antal nedledere og ledernes del; fangledere på rygninger og grater (en maske på flade tage), nedledere med målesamlinger til jordelektroderne; eller fjerner den
+Gives a cabinet the mounting planes, the area of the mounting plate and the settings of items (fastening, drilling pattern, collision class, closed and preferred ducts) that another cabinet has and it lacks; no item is added, and what is left to do by hand is listed in open	Giver et skab de monteringsplaner, det område af monteringspladen og de indstillinger for elementer (fastgørelse, boremønster, kollisionsklasse, spærrede og foretrukne kanaler), som et andet skab har, og som det mangler; intet element tilføjes, og det, der skal gøres i hånden, står i open
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Giver en side en type baseret på den indbyggede type for dens art; en grafisk type afvises for en side med funktioner
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Giver en artikel i projektet producentens lysfordeling fra teksten i en EULUMDAT-fil (.ldt) eller IES-fil (.ies), eller fjerner den; belysningsberegningen bruger den for hver armatur med denne artikel
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Giver et vindue i en væg eller et ovenlysvindue – eller hvert vindue i et rum – en solafskærmning til dagslyset på et tidspunkt, eller ændrer den, det har: et stof med den andel af lyset, det lader passere, og den andel, der er åbninger, eller lameller med deres bredde, afstand, hældning og reflektans, og hvor langt den er sænket. En ny solafskærmning er helt nede. Den del af et vindue, som dets solafskærmning dækker, lader kun sol og himmel slippe igennem, som solafskærmningen gør, og spreder resten af det, solafskærmningen lader passere, ind i rummet; dagslysfaktoren beregnes uden solafskærmning
@@ -511,6 +520,7 @@ Gives the plot a year of weather for the daylight of the rooms over a year (calc
 Greatest distance of the conductor holders, mm (default 1000)	Største afstand mellem lederholderne, mm (standard 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Største afstand mellem tagkrogene langs en skinne (jordmonteret: mellem stolperne langs et bord) i mm
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor and the commands snap to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies in the editor and 4 mm in the commands	Sidens gitterstørrelse i mm, en af editorens gitterstørrelser (Vis › Gitterstørrelse), som editoren og kommandoerne fastgør til på siden (kun diagram-, oversigts- og grafiksider); 0: ingen egen, brugerens gitterstørrelse gælder i editoren og 4 mm i kommandoerne
+Group of options of which only one can be active, e.g. Voltage (empty: none); while another one of it is active, the option is switched off	Gruppe af optioner, hvoraf kun én kan være aktiv, f.eks. Voltage (tom: ingen); er en anden i gruppen aktiv, slås optionen fra
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	Grupperer elementer i en samling, der markeres og flyttes samlet; uden navn forlader elementerne deres samlinger
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupper, der skal genereres, jokertegn tilladt (-X*, -W1); tom: alle
 Handle of the item: start (left or top edge), center (default) or end of the rail clip of a device; top_left, top, top_right, left, middle, right, bottom_left, bottom or bottom_right of its back; hole1, hole2 … for the drill holes of its part	Elementets grebspunkt: start (venstre eller øverste kant), center (standard) eller end på et apparats skinneclips; top_left, top, top_right, left, middle, right, bottom_left, bottom eller bottom_right på bagsiden; hole1, hole2 … for borehullerne i dets artikel
@@ -611,6 +621,8 @@ Item id of the symbol (list_placements)	Element-id for symbolet (list_placements
 Item id of the symbol of the function or of one of its placements (list_placements)	Element-id for symbolet for funktionen eller for en af dens placeringer (list_placements)
 Item id of the symbol or the panel item (list_placements)	Element-id for symbolet eller elementet i tavlelayoutet (list_placements)
 Item ids	Element-id'er
+Item ids to release from the box	Id for elementer, der frigives fra boksen
+Item ids to take into the box	Id for elementer, der tages med i boksen
 Item numbers	Elementnumre
 Item the first end follows, 0 for the face	Element, som den første ende følger, 0 for fladen
 Item the second end follows, 0 for the face	Element, som den anden ende følger, 0 for fladen
@@ -759,6 +771,7 @@ Lists the source and target languages of the project texts with the number of un
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Viser strukturstyringen: sidernes aspekter, definerede og brugte betegnelser, arbejdsområder
 Lists the subprojects taken out of the project, or the project it was taken from	Viser de delprojekter, der er udtaget fra projektet, eller det projekt, det er udtaget fra
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Viser de symboler, der tilbydes til placering, med deres tilslutningspunkter i forhold til indsættelsespunktet; et udgået kun, når søgningen er dets nøgle eller navn
+Lists the ten cabinets of the project most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure	Viser de ti skabe i projektet, der ligner et skab mest, med en procentsats ud fra skabets størrelse og antal, størrelse, plads og del for dets elementer: skabeloner til take_over_enclosure
 Lists the terminal strips with their number of terminals and length on the rail	Viser klemrækkerne med deres antal klemmer og længde på skinnen
 Lists the terminations chosen for wire ends and the kinds there are	Viser de valgte afslutninger af lederender og de typer, der findes
 Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Viser teksterne for symbolerne, ledningerne og kabeldefinitionslinjerne på en side, som teksttilstanden viser dem, også tomme: feltnavnet, dets tekst, dets område i mm og dets indstillinger
@@ -811,7 +824,7 @@ Manufacturer to prefer	Foretrukken producent
 Manufacturing package (CNC programs, JSON)	Produktionspakke (CNC-programmer, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Mærkater, kommasepareret: device, terminal, wire, cable (tom: alle)
 Marks a panel item as mounted or as a problem, or as open again	Markerer et layoutelement som monteret, som et problem eller som åbent igen
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Markerer en ført ledning som trukket eller som et problem eller som åben igen; ledningen angives ved dens to ender
+Marks a routed wire as wired, connected at one end, locked or a problem, or as open again; the wire is given by its two ends	Markerer en ført ledning som trukket, tilsluttet i den ene ende, låst eller som et problem eller som åben igen; ledningen angives ved dens to ender
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Materiale: galvanised_steel, stainless_steel, copper, copper_bonded_steel eller aluminium
 Maximum fill of a carrier in percent	Maksimal fyldning af en kabelbærer i procent
 Maximum operating pressure in bar	Maksimalt driftstryk i bar
@@ -914,6 +927,7 @@ New device tag	Ny enhedsmærkning
 New identifier	Ny betegnelse
 New identifier of the pages at this aspect of the structure; empty: none; left out: it stays	Ny identifikator for siderne ved dette aspekt af strukturen; tom: ingen; udeladt: den bliver
 New name (the wires of the class keep it)	Nyt navn (klassens ledninger beholder den)
+New name of the section (without it the section is dissolved)	Nyt navn på afsnittet (uden det opløses afsnittet)
 New name of the title block	Nyt navn på tegningshovedet
 New page name	Nyt sidenavn
 New pages for every value of the group column (default true)	Nye sider for hver værdi i grupperingskolonnen (standard true)
@@ -1044,7 +1058,7 @@ Only the texts of this symbol, wire or cable definition line	Kun teksterne for d
 Only these devices (tags separated by commas)	Kun disse enheder (betegnelser adskilt af kommaer)
 Only these identifying letters (separated by commas, e.g. K,Q)	Kun disse kendebogstaver (adskilt af kommaer, f.eks. K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Kun disse elementer, som <kind>:<key> adskilt af kommaer (de navne, svaret viser). Et element markeret uncertain sendes kun, når det nævnes her: historikken viser ikke, at dets tilstand er lavet ud fra den i masterbiblioteket, som afsendelsen overskriver for alle
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro
 Only these kinds, separated by commas: page, function_text, text, description	Kun disse typer, adskilt af kommaer: page, function_text, text, description
 Only these objects (ids of page items)	Kun disse objekter (id'er for sideelementer)
 Only these pages (names separated by commas)	Kun disse sider (navne adskilt af kommaer)
@@ -1053,7 +1067,7 @@ Only this part number	Kun dette artikelnummer
 Only those of this page	Kun dem på denne side
 Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Kun det, der ligger inden for denne struktur, f.eks. =A1+CAB1 eller =A*: kendetegn, planlægningsdata og egenskabsværdier for sider, symboler, enheder og kabler; dele, oversættelser, egenskabsopstillinger og sidekoder har ingen plads i strukturen og bliver
 Only wire, cable or tube	Kun wire, cable eller tube
-Only wires with this state: open, wired, changed or problem	Kun ledninger med denne tilstand: open, wired, changed eller problem
+Only wires with this state: open, one_end, locked, wired, changed or problem	Kun ledninger med denne tilstand: open, one_end, locked, wired, changed eller problem
 Opaque background in the paper colour	Uigennemsigtig baggrund i papirfarven
 Openings: auto (punch of the size, else contour) or contour	Åbninger: auto (stempel i størrelsen, ellers kontur) eller contour
 Operating pressure in bar (0 = hose ratings are not checked)	Driftstryk i bar (0 = slangernes trykklasser kontrolleres ikke)
@@ -1261,7 +1275,7 @@ Removes a node (with its segments and places), segment, place, outline, bonding 
 Removes a parameter or formula of the template	Fjerner en parameter eller formel i skabelonen
 Removes a planned device from a segment	Fjerner en planlagt enhed fra et segment
 Removes a project function definition; its symbols go back to their built-in one	Fjerner en funktionsdefinition i projektet; dens symboler får igen den indbyggede
-Removes a project option; its content stays in the project	Fjerner en projektoption; dens indhold forbliver i projektet
+Removes a project option; its content stays in the project, or is deleted with a switched-off option (content)	Fjerner en projektoption; dens indhold forbliver i projektet eller slettes sammen med en slukket option (content)
 Removes a reference drawing from its page or level	Fjerner en referencetegning fra dens side eller etage
 Removes a report block; the pages it generated stay	Fjerner en rapportblok; de sider, den har genereret, bevares
 Removes a routing path or reservation	Fjerner en føringsvej eller reservation
@@ -1269,6 +1283,7 @@ Removes a segment with everything below it	Fjerner et segment med alt under det
 Removes a station; its cards stay unassigned, its bus connections are removed	Fjerner en station; dens kort forbliver utildelte, dens busforbindelser fjernes
 Removes a symbol of a device. Where it holds the data of its function, a further placement takes it over; the only placement of a main function is not removed (delete_device deletes the device). It also takes a device out of the panel layout	Fjerner et symbol for en enhed. Hvis det indeholder sin funktions data, overtager en yderligere placering dem; den eneste placering af en hovedfunktion fjernes ikke (delete_device sletter enheden). Den fjerner også en enhed fra tavlelayoutet
 Removes a user property with all its values and placements	Fjerner en brugeregenskab med alle dens værdier og placeringer
+Removes macro boxes; their items stay on the pages and no longer follow the macro. Give one box, the name of a macro or all. Boxes of generated, released and locked pages stay	Fjerner makrobokse; deres elementer bliver på siderne og følger ikke længere makroen. Angiv én boks, navnet på en makro eller alle. Bokse på genererede, frigivne og låste sider bliver
 Removes the bus connection of a port	Fjerner busforbindelsen for en port
 Removes the bus system with its connections	Fjerner bussystemet med dets forbindelser
 Removes the definition of a structure identifier (pages and devices keep it)	Fjerner definitionen af en strukturbetegnelse (sider og enheder beholder den)
@@ -1280,6 +1295,7 @@ Removes the wiring marks of wires that no longer exist	Fjerner ledningsføringsm
 Renames a device with all its functions	Omdøber en enhed med alle dens funktioner
 Renames a layer together with the layer of its items	Omdøber et lag sammen med laget for dets elementer
 Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Omdøber en linjetype i linjetypetabellen; de former, lag, sideskabeloner, makroer og revisionsstile, der bruger den, beholder den
+Renames a section of a project option (into one that exists: both become one) or dissolves it; its objects stay in the option	Omdøber et afsnit i en projektoption (til et eksisterende: de to bliver til ét) eller opløser det; dets objekter bliver i optionen
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Omdøber en strukturbetegnelse i hele projektet: sider, enheder, kabler, definition og arbejdsområder
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Omdøber et tegningshoved i projektet; sider, sideskabeloner, plotrammer og sidetyper, der valgte det, følger med
 Renames the bus system	Omdøber bussystemet
@@ -1336,6 +1352,7 @@ Saves the properties placed at a symbol as a placement scheme	Gemmer de egenskab
 Saw cut	Savsnit
 Scale 1 : n: millimetres of the drawing per millimetre of the page (1 under a level)	Skala 1 : n: millimeter af tegningen pr. millimeter af siden (1 under en etage)
 Seconds for the whole way (default: 1)	Sekunder for hele vejen (standard: 1)
+Section of the option that takes them, made when it is new; empty: no section (default: they stay in theirs)	Afsnit i optionen, der optager dem, oprettes, hvis det er nyt; tom: intet afsnit (standard: de bliver i deres)
 Segment name or id	Afsnittets navn eller id
 Segment path, e.g. Plant/Area 1	Segmentsti, f.eks. Plant/Area 1
 Segments not to use, comma separated	Afsnit, der ikke må bruges, kommasepareret
@@ -1511,6 +1528,7 @@ Takes a task area out of its room	Fjerner et synsopgaveområde fra dets rum
 Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Fører en tekst for et symbol, en ledning eller en kabeldefinitionslinje tilbage til dens automatiske plads og indstillinger; uden felt kun pladserne for betegnelsen, navnet, krydshenvisningen og teksterne i et symbols grafik
 Takes an escape route off its level	Fjerner en flugtvej fra dens niveau
 Takes an observer out of its room	Fjerner en observatør fra dens rum
+Takes items of the page into a macro box, out of another one they are in unless that is around the box, or releases them from it; nothing moves on the page. An update of the box replaces the items it has then	Tager elementer fra siden med i en makroboks, ud af en anden, de er i, medmindre den ligger om boksen, eller frigiver dem fra den; intet flyttes på siden. En opdatering af boksen erstatter de elementer, den har på det tidspunkt
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Overtager en kapsling, der er konfigureret i kapslingsproducentens konfigurator (JSON): system, størrelse, komponenter, tilbehør og udskæringer
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	Overtager tilbagemelding fra produktionen (CSV eller JSON): ordre, program, operation, element, status, afvigelser, tid, meddelelse
 Takes pages or page items out of their project option (hidden content is shown again)	Tager sider eller sideelementer ud af deres projektoption (skjult indhold vises igen)
@@ -1542,6 +1560,8 @@ Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst;
 The ID this computer has in the project, as its entry in the client table holds it	Det ID, denne computer har i projektet, som dens post i klienttabellen angiver det
 The archive has no {}	Arkivet har ingen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Et hjørnes arme er en lodret og en vandret retning, f.eks. down left, ikke {}
+The boxes of the macro of this name	Boksene for makroen med dette navn
+The cabinet to take over from: its name, or its id from similar_enclosures	Skabet, der overtages fra: dets navn eller dets id fra similar_enclosures
 The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
 The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
 The cable has an overall shield	Kablet har en samlet skærm
@@ -1580,6 +1600,7 @@ The library items of the project with their IDs and content hashes	Projektets bi
 The line of a crossing is vertical or horizontal, not {}	En krydsnings linje er vertical eller horizontal, ikke {}
 The linked file, relative to the project folder or absolute	Den tilknyttede fil, relativ til projektmappen eller absolut
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Armaturerne på rummets loft bliver og lyser sammen med feltet; uden: feltet træder i deres sted
+The macro, or a macro library with it (JSON); needed for a macro without parameters, which the project does not keep	Makroen eller et makrobibliotek med den (JSON); nødvendig for en makro uden parametre, som projektet ikke beholder
 The message text, kept for the list of accepted messages	Meddelelsesteksten, der gemmes til listen over accepterede meddelelser
 The name must not be empty	Navnet må ikke være tomt
 The name of a report definition must be snake_case: {}	Navnet på en rapportdefinition skal være snake_case: {}
@@ -1601,6 +1622,8 @@ The points of its centre line in the floor plan of the room (x, z in mm), from t
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potentialet fortsætter gennem polerne (1 til 2, 3 til 4, N til N'): ledningerne efter dem får dets farve og tværsnit; uden angivelse som funktionsskabelonen har det
 The program as Structured Text	Programmet som struktureret tekst
 The program format template: settings, then sections of lines such as [header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch] and [footer] with placeholders in braces; empty: the ISO format to start from	Skabelonen for programformatet: indstillinger, derefter sektioner med linjer som [header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch] og [footer] med pladsholdere i krøllede parenteser; tom: ISO-formatet at starte med
+The program of this sheet leaves no holding tabs	Programmet for denne plade efterlader ingen holdetapper
+The project does not have these schemes: {}	Projektet har ikke disse skemaer: {}
 The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Projektmappen (eller dens manifest) eller biblioteksmappen, der sendes til; standard: projektets hovedbibliotek (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	Projektet har intet kontrolskema {}, og det kan ikke læses som en fil: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektet har ingen bogstavkoder: vælg et skema, eller angiv klassernes koder
@@ -1619,6 +1642,7 @@ The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 27
 The rung numbers start with the page name (page 20: 2001)	Trinnumrene begynder med sidenavnet (side 20: 2001)
 The scanned or typed code	Den scannede eller skrevne kode
 The scheme names columns the report does not have: {}	Skemaet nævner kolonner, som rapporten ikke har: {}
+The second program instead, which cuts only the holding tabs that the first one leaves	I stedet det andet program, som kun skærer de holdetapper, det første efterlader
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenterne i rækkefølge: objekter med en nøgle key (et segment points sammenlignes med elementets tilslutningspunkter), et vist navn name (standard: det medleverede segments med nøglen) og trinnet step for nye numre (standard 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel af dagslyset, som snavs efterlader på vinduernes glas, over 0 op til 1 (standard 0.9)
 The share of the wire's length must be from 0 to 1	Andelen af ledningens længde skal være mellem 0 og 1
@@ -1778,6 +1802,7 @@ What it is made of: fabric or slats	Hvad den er lavet af: fabric eller slats
 What it is: motor, valve, sensor, …	Hvad det er: motor, ventil, sensor, …
 What the circuit is to do, e.g. a motor starter with overload relay	Hvad kredsen skal gøre, f.eks. en motorstarter med overbelastningsrelæ
 What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	Hvor mange timer urene er foran UTC; uden: grundens, ellers længdegradens
+What the name of that second program ends with (default: _rework)	Hvad navnet på det andet program slutter med (standard: _rework)
 What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	Hvor mange timer disse ure er foran UTC, sommertid medregnet (-12 til 14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	Hvor kontaktspejle tegnes: symbol (under symbolet, standard) eller bottom (nederst på siden)
 Where its middle goes in the floor plan of the room, mm along x (with z)	Hvor dens midte placeres i rummets plantegning, mm langs x (med z)
@@ -1879,11 +1904,13 @@ text, multiline, integer, number, bool, choice, date, link or quantity (default 
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt eller it
 too long	for lang
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (standard), ladder, trunking, conduit, drag_chain, buried eller free
+true: delete the pages and objects of the option too; it has to be switched off	true: slet også optionens sider og objekter; den skal være slået fra
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: drej begge tekster langs lederen af et lodret punkt (kræver siden auto, fjerner håndplacerede tekster); false: vandret igen
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit eller other
-wired, problem or open	wired, problem eller open
+wired, from or to (this end is connected), locked (not to be wired for now), unlocked, problem or open	wired, from eller to (denne ende er tilsluttet), locked (skal ikke trækkes foreløbig), unlocked, problem eller open
 x of the foot of the rod in the floor plan of the building, mm	x for stangens fod i bygningens plan, mm
 z of the foot of the rod in the floor plan of the building, mm	z for stangens fod i bygningens plan, mm
+{} (holding tabs)	{} (holdetapper)
 {} and {} are both ends of one function: the wire would short-circuit it	{} og {} er begge ender af én funktion: ledningen ville kortslutte den
 {} and {} are needed together	{} og {} skal angives sammen
 {} cannot be bayed to itself	{} kan ikke sammenbygges med sig selv

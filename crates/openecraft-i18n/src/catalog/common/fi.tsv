@@ -128,6 +128,7 @@ Channel designation	Kanavan merkintä
 Characteristic	Ominaiskäyrä
 Charging points	Latauspisteet
 Check	Tarkistus
+Check scheme	Tarkistusmalli
 Check settings	Tarkistusasetukset
 Check {} failed: {}	Tarkistus {} epäonnistui: {}
 Checking the project	Projektia tarkistetaan
@@ -338,6 +339,7 @@ Floor plan	Pohjapiirros
 Fluid device	Fluidilaite
 Fluid device groups	Fluidilaiteryhmät
 Fluid netlist	Fluidiverkkoluettelo
+Fluid power	Fluiditekniikka
 Format	Muoto
 Forms and frames	Lomakkeet ja kehykset
 Frame	Kehys
@@ -397,6 +399,7 @@ Image	Kuva
 Images	Kuvat
 Images (PNG, JPEG)	Kuvat (PNG, JPEG)
 Import	Tuonti
+Import scheme	Tuontimalli
 Import schemes	Tuontikaaviot
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Tuo PLC-laitteistokokoonpanon AutomationML-muodosta (esim. TIA Portalista viety): asemat, moduulit, osoitteet, aliverkot, porttiyhteydet ja muuttujien kommentit
 Inch	Tuuma
@@ -447,6 +450,7 @@ Key	Avain
 Key of the setting, e.g. project.warn_moved or warn_moved	Asetuksen avain, esim. project.warn_moved tai warn_moved
 Kind	Laji
 Label	Merkintä
+Labeling scheme	Merkintäskeema
 Language	Kieli
 Languages	Kielet
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Suurin sallittu häikäisyluku (UGR), 10–40; 0: käyttötarkoituksen arvo
@@ -695,6 +699,7 @@ On	Päällä
 On the head station	Pääasemalla
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
 Only web and e-mail addresses (http, https, mailto) are links	Vain verkko- ja sähköpostiosoitteet (http, https, mailto) ovat linkkejä
+Only {} connected	Vain {} kytketty
 Open	Avoin
 Open link	Avaa linkki
 Open the dialogs again that were open at exit in the reopened project	Avaa uudelleen avatussa projektissa lopetettaessa auki olleet valintaikkunat uudelleen
@@ -834,6 +839,7 @@ Project management	Projektinhallinta
 Project manager	Projektipäällikkö
 Project name	Projektin nimi
 Project properties	Projektin ominaisuudet
+Project the macro was made in	Projekti, jossa makro tehtiin
 Properties	Ominaisuudet
 Property	Ominaisuus
 Propose to delete it	Ehdota poistettavaksi
@@ -916,6 +922,7 @@ Restore	Palauta
 Result	Tulos
 Reviewer	Tarkastaja
 Revision	Revisio
+Revision style	Revisiotyyli
 Revision {}	Revisio {}
 Rework	Jälkityö
 Right	Oikea
@@ -959,6 +966,7 @@ Search	Hae
 Search parts	Hae osia
 Searching…	Haetaan…
 Section	Osio
+Section of the option	Vaihtoehdon osio
 Segment	Osuus
 Segment {} already exists	Segmentti {} on jo olemassa
 Select	Valitse
@@ -1010,6 +1018,7 @@ Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
 Source	Lähde
 Source discrepancies	Lähdepoikkeamat
+Source of the macro, e.g. a drawing number	Makron lähde, esim. piirustusnumero
 Sources	Lähteet
 Spare	Vara
 Stairs	Portaat
@@ -1211,6 +1220,7 @@ Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
 Verified	Todennettu
 Version	Versio
+Version of the macro, e.g. 1.2	Makron versio, esim. 1.2
 View	Näytä
 Viewer	Katselija
 Visual inspection	Silmämääräinen tarkastus
@@ -1242,6 +1252,7 @@ Wires	Johdot
 Wiring	Johdotus
 Without a branch there is nothing to pull into or push: switch to a branch with git first	Ilman haaraa ei ole mitään, mihin tehdä pull tai push: vaihda ensin haaraan gitillä
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
+Workflow bundles	Kaaviopaketit
 Working plane	Työtaso
 Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released	Työosio, johon haara on rajattu: se ei muuta mitään muuta, ja projekti jättää osion ennalleen, kunnes haara yhdistetään tai osio vapautetaan
 Working sections	Työosiot

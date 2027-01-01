@@ -143,6 +143,41 @@ pub fn matches_whole(pattern: &str, text: &str) -> Result<bool, String> {
     re.is_match(text).map_err(|e| tr_fmt!("The regular expression failed: {}", e))
 }
 
+/// A pattern to search texts for, compiled once: the find of a project. Matching is given the
+/// same fixed backtrack limit as the values of properties.
+pub struct Search(Arc<Regex>);
+
+impl Search {
+    /// `pattern` with the flags `flags` (`i`: ignore case); why it is no regular expression otherwise.
+    pub fn new(pattern: &str, flags: &str) -> Result<Search, String> {
+        compiled(pattern, flags, VALUE_LIMIT).map(Search)
+    }
+
+    /// Byte ranges of the matches in `text` that are not empty.
+    pub fn ranges(&self, text: &str) -> Result<Vec<(usize, usize)>, String> {
+        let found: Result<Vec<_>, _> = self.0.find_iter(text).map(|m| m.map(|m| (m.start(), m.end()))).collect();
+        Ok(found.map_err(|e| tr_fmt!("The regular expression failed: {}", e))?.into_iter().filter(|(a, b)| a < b).collect())
+    }
+
+    /// Byte range of each match that is not empty with what `with` gives for it: `$1` or `${name}` is a group, `$$` a dollar.
+    pub fn expand(&self, text: &str, with: &str) -> Result<Vec<(usize, usize, String)>, String> {
+        let mut out = Vec::new();
+        for found in self.0.captures_iter(text) {
+            let found = found.map_err(|e| tr_fmt!("The regular expression failed: {}", e))?;
+            let Some(all) = found.get(0).filter(|m| m.start() < m.end()) else { continue };
+            let mut new = String::new();
+            found.expand(with, &mut new);
+            out.push((all.start(), all.end(), new));
+        }
+        Ok(out)
+    }
+}
+
+/// `text` as a pattern that matches it literally.
+pub fn escape(text: &str) -> String {
+    fancy_regex::escape(text).into_owned()
+}
+
 // -------------------------------------------------------------- literals at parse time
 
 /// The first literal pattern of a format that is no regular expression, as an error of the

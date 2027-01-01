@@ -538,6 +538,7 @@ impl App {
             match d {
                 Deferred::Cmd(cmd) => self.run(ctx, cmd),
                 Deferred::Focus(tag, three_d) => self.focus_device(&tag, three_d),
+                Deferred::FocusItem(enclosure, id, three_d) => self.show_layout_item(enclosure, id, three_d),
                 Deferred::Goto(page, id) => self.goto(page, id),
                 Deferred::GotoPage(page, id, opened) => self.show_page(page, id, opened),
                 Deferred::SecondPage(place, page) => {
@@ -2223,6 +2224,15 @@ impl App {
         if self.in_dock {
             self.deferred.push(Deferred::Focus(tag.to_string(), three_d));
         } else if self.panel_ui.focus_device(&self.session.prj, tag, three_d) {
+            self.bring_layout_view();
+        }
+    }
+
+    /// Shows the item `id` of an enclosure in the panel layout, `three_d`: in the 3D view.
+    pub(super) fn show_layout_item(&mut self, enclosure: usize, id: u64, three_d: bool) {
+        if self.in_dock {
+            self.deferred.push(Deferred::FocusItem(enclosure, id, three_d));
+        } else if self.panel_ui.show_item(&self.session.prj, enclosure, id, three_d) {
             self.bring_layout_view();
         }
     }

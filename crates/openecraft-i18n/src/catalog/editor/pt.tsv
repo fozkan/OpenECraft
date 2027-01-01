@@ -15,6 +15,7 @@
 (set, type to replace)	(definida, digite para substituir)
 (standard columns)	(colunas padrão)
 (top level)	(nível superior)
+(unchanged)	(inalterado)
 (whole project)	(projeto inteiro)
 (your grid size)	(seu tamanho de grade)
 * (all)	* (todos)
@@ -166,6 +167,7 @@ Add point	Adicionar ponto
 Add profile for this connector	Adicionar perfil para este conector
 Add property	Adicionar propriedade
 Add rule	Adicionar regra
+Add selection	Adicionar seleção
 Add sort key	Adicionar critério de classificação
 Add task area	Adicionar área de tarefa
 Add the facing cutout in {}	Adicionar o recorte oposto em {}
@@ -191,6 +193,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Adiciona novas peças e atualiza as existentes no banco de dados de peças local
 Adds parts that only exist in the project to the database	Adiciona ao banco de dados as peças que existem apenas no projeto
 Adds the identifiers used on pages and in device tags	Adiciona os identificadores usados nas páginas e nos identificadores de dispositivo
+Adds the mounting planes, the area of the mounting plate and the settings of items that this enclosure lacks; no item is added, and what it states itself stays	Adiciona os planos de montagem, a área da placa de montagem e as configurações de itens que faltam a este gabinete; nenhum item é adicionado, e o que ele próprio indica permanece
 Adds the planned devices of the macro to the segment; a tag the segment has is left out	Adiciona os dispositivos planejados da macro ao segmento; uma identificação que o segmento já tem é omitida
 Adds the project files and archives of a folder and its subfolders	Adiciona os arquivos de projeto e arquivos compactados de uma pasta e de suas subpastas
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adiciona os espaços de trabalho de um arquivo exportado neste ou em outro computador; um nome em uso recebe um número
@@ -229,6 +232,7 @@ All own title blocks as library file	Todas as legendas próprias como arquivo de
 All pages	Todas as páginas
 All pages in the simulated state (PDF)	Todas as páginas no estado simulado (PDF)
 All report pages	Todas as páginas de relatório
+All states	Todos os estados
 All the way down	Totalmente abaixada
 All user symbols as library file	Todos os símbolos do usuário como arquivo de biblioteca
 All wires of this potential are highlighted.	Todos os fios deste potencial estão realçados.
@@ -310,6 +314,7 @@ Assign to cable	Atribuir ao cabo
 Assign to existing device	Atribuir a dispositivo existente
 Assign to harness	Atribuir ao chicote
 Assign wires: select them in the schematic › Assign to cable.	Atribuir fios: selecione-os no esquema elétrico › Atribuir ao cabo.
+Assigned objects and pages go into this section of the option; empty: those in a section stay there	Os objetos e páginas atribuídos vão para esta seção da opção; vazio: os que já estão em uma seção permanecem nela
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Motores assíncronos na rede aumentam a maior corrente de curto-circuito (IEC 60909-0)
 At a moment	Em um momento
 At least, mm (0: any)	No mínimo, mm (0: qualquer)
@@ -397,6 +402,8 @@ Bus system	Sistema de barramento
 Bus systems	Sistemas de barramento
 Bus topology	Topologia de barramento
 Busbar systems in the duct and rail totals	Sistemas de barramentos nos totais de canaletas e trilhos
+By macro	Por macro
+By page	Por página
 By placement: the end placed first	Por posicionamento: a extremidade posicionada primeiro
 By tag order: the end whose device tag comes first	Por ordem de identificação: a extremidade cuja identificação vem primeiro
 Byte order mark	Marca de ordem de bytes
@@ -626,6 +633,7 @@ Compare	Comparar
 Compare and checkpoints	Comparação e pontos de verificação
 Compare with	Comparar com
 Compare with a revision, a checkpoint or another project file and take differences over	Comparar com uma revisão, um ponto de verificação ou outro arquivo de projeto e aplicar as diferenças
+Compares the size of the cabinets and the number, size, place and parts of their items	Compara o tamanho dos armários e o número, o tamanho, o lugar e as peças dos seus itens
 Comparison scheme {}	Esquema de comparação {}
 Compartments: {}	Compartimentos: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificador completo: {}\nOs aspectos ausentes aqui são obtidos da página (=função +localização) ou da caixa de estrutura em que o símbolo está.
@@ -760,6 +768,7 @@ Dark grey	Cinza-escuro
 Dark grid	Grade escura
 Dash-dot	Traço-ponto
 Dashed	Tracejado
+Data entered by hand was replaced in {} macro boxes	Dados inseridos à mão foram substituídos em {} caixas de macro
 Data of the project: {}	Dados do projeto: {}
 Day	Dia
 Daylight	Luz do dia
@@ -790,6 +799,7 @@ Delete enclosure	Excluir gabinete
 Delete enclosure {} with everything placed in it?	Excluir o gabinete {} com tudo o que está colocado nele?
 Delete group	Excluir grupo
 Delete harness (its wires are removed from it)	Excluir chicote (seus fios são removidos dele)
+Delete its content too	Excluir também seu conteúdo
 Delete link	Excluir ligação
 Delete loop	Excluir malha
 Delete macro	Excluir macro
@@ -819,6 +829,7 @@ Deleted by {} on {}	Eliminado por {} em {}
 Deleted completely: {} items of the layout, {} functions on the pages	Excluído por completo: {} itens do layout, {} funções nas páginas
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Excluído por completo: {} itens do layout, {} funções nas páginas; {} funções ficam em páginas que não podem ser editadas
 Deleted on {}	Eliminado em {}
+Deletes the pages and objects of the option from the project	Exclui do projeto as páginas e os objetos da opção
 Deletes the report blocks at and below this level with the pages they generated	Exclui os blocos de relatório deste nível e dos níveis abaixo com as páginas que geraram
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Exclui os dispositivos selecionados de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e na vista 3D, seus dados de dispositivo; um borne selecionado é excluído sozinho
 Deletes this copy of your changes for good	Exclui definitivamente esta cópia das suas alterações
@@ -885,6 +896,7 @@ Discard draft	Descartar rascunho
 Discard the corrected tags	Descartar os identificadores corrigidos
 Disconnection of distribution circuits	Seccionamento de circuitos de distribuição
 Disconnection of final circuits	Seccionamento de circuitos terminais
+Dissolve	Dissolver
 Distance	Distância
 Distance between rungs (mm)	Distância entre os degraus (mm)
 Distance from devices, rails and busbars	Distância de dispositivos, trilhos e barramentos
@@ -1074,6 +1086,7 @@ Every start begins without a project: recent projects, the demo and example proj
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Cada ferramenta é um painel: arraste sua guia ao lado da página, para os navegadores ou para fora como janela.
 Every wire between two connection points gets its own number, e.g. for pre-cut wires: a connection looped from A over B to C gets two.	Cada fio entre dois pontos de conexão recebe o seu próprio número, p. ex. para fios pré-cortados: uma conexão em laço de A por B até C recebe dois.
 Everything	Tudo
+Everything solid	Tudo opaco
 Example projects	Projetos de exemplo
 Example: {}	Exemplo: {}
 Exchange log	Log de intercâmbio
@@ -1144,6 +1157,7 @@ Find a command ({})	Localizar um comando ({})
 Find a command…	Localizar um comando…
 Find and replace in the whole project	Localizar e substituir em todo o projeto
 Find results	Resultados da pesquisa
+Find similar enclosures	Procurar gabinetes semelhantes
 Find unused library items	Localizar itens de biblioteca não usados
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Localiza os itens do Vault das peças do projeto pelo número do item ou pela propriedade Part Number e mostra as alterações de ID do item, revisão e estado do ciclo de vida para revisão
 Find…	Localizar…
@@ -1327,6 +1341,7 @@ Highest voltage (open circuit at the lowest temperature), mean and lowest voltag
 Highest: the lowest voltage	Mais alta: a tensão mais baixa
 Highlight device	Destacar dispositivo
 Hinge	Dobradiça
+Hold the view	Manter a vista
 Holder distance	Distância dos suportes
 Holders on the roof	Suportes no telhado
 Holders on the walls	Suportes nas paredes
@@ -1494,6 +1509,7 @@ Junction boxes, device connection boxes for fixed equipment and smoke alarms	Cai
 K, Q, MM …	K, Q, MM …
 Keep	Manter
 Keep connections	Manter conexões
+Keep its content	Manter seu conteúdo
 Keep on this page	Manter nesta página
 Keep sub-pages (3.a, 3.1) with the page before	Manter subpáginas (3.a, 3.1) com a página anterior
 Keep the degree of protection	Manter o grau de proteção
@@ -1524,7 +1540,6 @@ KiCad netlist	Netlist do KiCad
 LM Studio (on this computer)	LM Studio (neste computador)
 Label (grey)	Rótulo (cinza)
 Label field	Campo de rótulo
-Labeling scheme	Esquema de etiquetagem
 Ladder rungs	Degraus da escada
 Landscape	Paisagem
 Large dot	Ponto grande
@@ -1621,6 +1636,7 @@ Local file	Arquivo local
 Local file: {}	Arquivo local: {}
 Local recovery copy of server project: {}	Cópia de recuperação local do projeto do servidor: {}
 Local recovery copy with these changes written: {}	Cópia de recuperação local com estas alterações gravada: {}
+Lock	Bloquear
 Lock all	Bloquear tudo
 Lock all pages	Bloquear todas as páginas
 Lock current page	Bloquear página atual
@@ -1651,6 +1667,7 @@ Macro saved in the project only: it is pinned to General, and the macro library 
 Macro saved to the library	Macro salva na biblioteca
 Macro {} inserted as page {}	Macro {} inserida como página {}
 Macro {} saved	Macro {} salva
+Macro, page or state	Macro, página ou estado
 Macros ({})	Macros ({})
 Macros inserted from now on are recorded as macro boxes.	Macros inseridas a partir de agora são registradas como caixas de macro.
 Macros not read ({})	Macros não lidas ({})
@@ -1789,6 +1806,7 @@ NC data of this face (DXF)	Dados CN desta face (DXF)
 Nailboard (SVG)…	Gabarito de montagem (SVG)…
 Name and cross reference	Nome e referência cruzada
 Name on the server	Nome no servidor
+Name or group	Nome ou grupo
 Name the inspector in the report data first.	Indique primeiro o inspetor nos dados do relatório.
 Name, parameters, formulas and page conditions of the project as a template	Nome, parâmetros, fórmulas e condições de página do projeto como modelo
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Nome; tipo de dados; endereço lógico; comentário – para ferramentas de programação de CLP
@@ -1911,11 +1929,15 @@ No importer reads {}	Nenhum importador lê {}
 No inverter	Sem inversor
 No jump: plain crossing, connections have dots	Sem salto: cruzamento simples, as junções têm pontos
 No local recovery copy of these changes has been written yet	Ainda não foi gravada nenhuma cópia de recuperação local destas alterações
+No longer in the project: take it out if it was wired	Não está mais no projeto: retire-o se estava fiado
 No longer reported	Não é mais relatada
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Nenhuma luminária para o teto com distribuição luminosa ou fluxo luminoso é conhecida
+No macro box fits the filter.	Nenhuma caixa de macro corresponde ao filtro.
 No macros yet. Select items in a schematic and save them as a macro.	Ainda não há macros. Selecione itens em um esquema elétrico e salve-os como macro.
 No modules: plug in PLC cards of the schematic.	Nenhum módulo: insira cartões de CLP do esquema elétrico.
 No numbers for	Sem números para
+No option fits the filter.	Nenhuma opção corresponde ao filtro.
+No other cabinet in the project	Nenhum outro armário no projeto
 No other symbol fits these placements	Nenhum outro símbolo se ajusta a estas colocações
 No panel items: place the devices in the panel layout.	Nenhum item do painel: posicione os dispositivos no layout do painel.
 No part matches.	Nenhuma peça corresponde.
@@ -1984,6 +2006,7 @@ Not set	Não definido
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	Não aceito: o botão esquerdo sozinho seleciona, desenha e move; mantenha uma tecla modificadora ou use outro botão.
 Not the shared project: changes are saved locally until it is opened on the project server again	Não é o projeto compartilhado: as alterações são salvas localmente até ele ser aberto novamente no servidor de projetos
 Not this time	Agora não
+Not to be wired for now; say why in the note	Não fiar por enquanto; informe o motivo na nota
 Not working	Sem funcionar
 Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Não é possível gravar nada na pasta do projeto: as alterações estão apenas na memória deste programa. Mantenha-o aberto e libere espaço na unidade, permita a gravação na pasta ou restabeleça a conexão com ela: o programa tenta novamente por conta própria. Ou salve o projeto em outro lugar com Salvar como; se um desenho não puder ser lido para isso, mantenha o programa aberto até a pasta voltar.
 Nothing exchanged yet.	Nada foi trocado ainda.
@@ -1997,6 +2020,7 @@ Nothing to send: the target has every library item of the project as it is.	Nada
 Nothing to show	Nada a exibir
 Nothing to show.	Nada a mostrar.
 Nothing to show: the other sections are hidden.	Nada a mostrar: as outras seções estão ocultas.
+Nothing was taken over	Nada foi adotado
 Number contacts automatically (13/14, 21/22 …)	Numerar contatos automaticamente (13/14, 21/22 …)
 Number cores	Numerar veias
 Number devices	Numerar dispositivos
@@ -2042,6 +2066,7 @@ Only in the project	Somente no projeto
 Only messages of the current page	Somente mensagens da página atual
 Only of the same function category	Somente da mesma categoria de função
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
+Only one option of a group is active	Só uma opção de um grupo está ativa
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
 Only rows that pass all filters are shown	Apenas as linhas que passam por todos os filtros são exibidas
 Only tags with a question mark (pasted to number later)	Somente identificadores com ponto de interrogação (colados para numerar depois)
@@ -2417,6 +2442,7 @@ Puts an observer into the room picked in the lighting view: someone at a place w
 Puts every device of the simulation back to rest and its time to zero	Coloca todos os dispositivos da simulação de volta em repouso e zera o tempo dela
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Coloca o desenho DXF / DWG de outra disciplina sob a página, vinculado ao seu arquivo e posicionado pela sua origem na escala da página; seus elementos não podem ser editados
 Puts the page back into the main window	Coloca a página de volta na janela principal
+Puts the pages and objects of the option back into the project	Devolve ao projeto as páginas e os objetos da opção
 Puts the project into the folder it was opened from	Coloca o projeto na pasta da qual ele foi aberto
 Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Coloca o menor campo regular desta luminária que atinge a iluminância exigida no teto da sala
 Quick fix: one undo step	Correção rápida: um passo de desfazer
@@ -2503,6 +2529,7 @@ Remove the folder from the database	Remover a pasta do banco de dados
 Remove the language (its translations stay in the dictionary)	Remover o idioma (suas traduções permanecem no dicionário)
 Remove the macro box (its items stay)	Remover a caixa de macro (seus itens permanecem)
 Remove the mounting plane with everything mounted on it	Remover o plano de montagem com tudo o que está montado nele
+Remove the switched-off option {}? It has {} objects, {} of them pages.	Remover a opção desativada {}? Ela tem {} objetos, dos quais {} páginas.
 Remove the value	Remover o valor
 Remove the {} messages no longer reported	Remover as {} mensagens que não são mais relatadas
 Remove unused	Remover não usados
@@ -2517,6 +2544,7 @@ Removes the definitions no page or device uses	Remove as definições que nenhum
 Removes the list of this kind: its items are looked up in the project's list again	Remove a lista deste tipo: seus itens voltam a ser procurados na lista do projeto
 Removes the mounting plane with everything mounted on it	Remove o plano de montagem com tudo o que está montado nele
 Removes the option; its content stays in the project	Remove a opção; seu conteúdo permanece no projeto
+Removes the section; its objects stay in the option	Remove a seção; seus objetos permanecem na opção
 Rename	Renomear
 Rename device	Renomear dispositivo
 Rename devices	Renomear dispositivos
@@ -2603,7 +2631,6 @@ Review	Comentários
 Review ({})	Comentários ({})
 Revision marks	Marcas de revisão
 Revision overview	Visão geral de revisões
-Revision style	Estilo de revisão
 Revision {} approved by {}	Revisão {} aprovada por {}
 Revision {} created	Revisão {} criada
 Revision {} rejected by {}	Revisão {} rejeitada por {}
@@ -2809,6 +2836,8 @@ Selection: {}	Seleção: {}
 Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
 Selects the item with this device tag or part number	Seleciona o item com esta identificação de dispositivo ou este número de peça
+Selects the items	Seleciona os itens
+Selects the objects of the section on the open page	Seleciona os objetos da seção na página aberta
 Selects the wire with this number, connection point or device, or this ID of the lists for wire machines	Seleciona o fio com este número, ponto de conexão ou dispositivo, ou com este ID das listas para máquinas de fios
 Semicircle	Semicírculo
 Semicolon	Ponto e vírgula
@@ -2884,6 +2913,7 @@ Show the pane beside its tabs	Mostrar o painel ao lado dos seus separadores
 Show the pane in a window of its own, to move to another monitor and maximize	Mostrar o painel numa janela própria, para mover para outro monitor e maximizar
 Show the ribbon	Mostrar a faixa de opções
 Show the welcome page	Mostrar a página inicial
+Show the wire with its buttons	Mostrar o fio com seus botões
 Show this wire	Mostrar este fio
 Show who may use the project	Mostrar quem pode usar o projeto
 Shown	Mostrado
@@ -2935,6 +2965,7 @@ Signed out of Vault	Desconectado do Vault
 Signed with a key that nobody here confirmed: {}	Assinado com uma chave que ninguém aqui confirmou: {}
 Signed with a trusted key: {}	Assinado com uma chave confiável: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Faz login com o Cloudflare Access no navegador e salva o login para este usuário do computador; sair o remove.
+Similar enclosures	Gabinetes semelhantes
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simular os circuitos do projeto: acionar os botões e as chaves na página e observar os fios, as lâmpadas e os relés
 Simulation control	Controle da simulação
 Simulation speed	Velocidade da simulação
@@ -2973,6 +3004,7 @@ Source and target	Origem e destino
 Source and target of connections	Origem e destino das conexões
 Source language	Idioma de origem
 Source or target	Origem ou destino
+Source project	Projeto de origem
 Space	Espaço
 Space behind the door that devices must keep free (door-mounted devices, handles)	Espaço atrás da porta que os dispositivos devem manter livre (dispositivos montados na porta, manoplas)
 Space kept free of routes, or for one class only: click two corners	Espaço mantido livre de rotas ou apenas para uma classe: clique em dois cantos
@@ -3060,12 +3092,15 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Girar os quadros basculantes para fora do armário aberto ou de volta: o que está montado num quadro gira com ele, seus fios até a dobradiça
 Switch off the check \"{}\"	Desativar a verificação \"{}\"
 Switch the option on	Ativar a opção
+Switched off	Desativadas
 Switched off for this installation ({})	Desativado para esta instalação ({})
 Switched off on this computer ({})	Desativado neste computador ({})
+Switched on	Ativadas
 Switched-off option	Opção desativada
 Switched-off options	Opções desativadas
 Switches	Interruptores
 Switches the options with a condition by the configurator options	Comuta as opções com condição de acordo com as opções do configurador
+Switches the other options of its group off	Desativa as outras opções do seu grupo
 Switches to this workspace with its panes at their default places	Muda para este espaço de trabalho com os painéis nas posições padrão
 Switches, push buttons and room thermostats	Interruptores, pulsadores e termostatos de ambiente
 Symbol editor	Editor de símbolos
@@ -3094,18 +3129,23 @@ Take out a subproject	Retirar um subprojeto
 Take out of the building	Retirar do edifício
 Take out of the list (its items stay)	Tirar da lista (seus itens ficam)
 Take out {} pages…	Retirar {} páginas…
+Take over	Adotar
 Take over again	Adotar novamente
 Take over cut lengths	Adotar comprimentos de corte
 Take over selected ({})	Aplicar selecionados ({})
 Take over {} changes	Adotar {} alterações
 Take page out of its option	Retirar a página de sua opção
 Take pre-planning from the selected segment	Usar pré-planejamento do segmento selecionado
+Take selection out	Retirar seleção
 Take selection out of its option	Retirar a seleção de sua opção
 Take single-line from the open page	Usar unifilar da página aberta
 Take the acceptance back	Desfazer a aceitação
 Take the panel layout from the open mounting layout	Usar o layout do painel do leiaute de montagem aberto
 Take the room out of the building; it stays where it stands	Retirar a sala do edifício; ela fica onde está
+Take the selection into the macro box; an update of the box replaces it	Incluir a seleção na caixa de macro; uma atualização da caixa a substitui
+Take the selection out of the macro box; its items stay on the page	Retirar a seleção da caixa de macro; seus itens ficam na página
 Taken into the drawing: drawn faded	Aplicado no desenho: exibido esmaecido
+Taken over: {} mounting plates and planes, {} items changed	Adotados: {} placas e planos de montagem, {} itens alterados
 Takes over the layers of a settings scheme, e.g. exported from another project	Adota as camadas de um esquema de configurações, por exemplo, exportado de outro projeto
 Takes the comments as function texts (matched by address)	Aplica os comentários como textos de função (associados pelo endereço)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Aplica as designações dos pontos de conexão de todas as funções deste dispositivo a partir dos modelos de função de suas peças
@@ -3346,6 +3386,7 @@ The project of the last session is now kept in the browser's file system.	O proj
 The project server does not answer: changes are not saved on it until the connection is back	O servidor de projetos não responde: as alterações não são salvas nele até a conexão voltar
 The project server has confirmed no save of this session yet	O servidor de projetos ainda não confirmou nenhum salvamento desta sessão
 The project server {} could not open {}.	O servidor de projetos {} não conseguiu abrir {}.
+The project uses the schemes of {}	O projeto usa os esquemas de {}
 The project would be saved as {}. There is a project already, which would be replaced.	O projeto seria guardado como {}. Já existe aí um projeto, que seria substituído.
 The project's list; a change here gives the kind a list of its own.	A lista do projeto; uma alteração aqui dá ao tipo uma lista própria.
 The project's own page templates as a file	Os modelos de página próprios do projeto como arquivo
@@ -3362,6 +3403,8 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	O relatório como tabelas e páginas de relatório
 The report block has changed	O bloco de relatório foi alterado
 The report definition comes from the standard {}: give it another name to store it as the project's own	A definição de relatório vem da norma {}: dê-lhe outro nome para salvá-la como própria do projeto
+The rest hidden	O resto oculto
+The rest see-through	O resto transparente
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	A faixa de opções com a guia Arquivo substitui os menus; Ctrl+Shift+P encontra qualquer comando.
 The room has no window to the sky	A sala não tem janela para o céu
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	A sala ou luminária escolhida na vista de iluminação: uso, iluminância exigida, plano de trabalho e refletâncias de uma sala; local, suspensão, giro e luz de uma luminária
@@ -3418,7 +3461,9 @@ The unified glare rating (UGR) of the luminaires the observer sees, as new	O ín
 The update failed	A atualização falhou
 The values are texts in the source language: the dictionary translates them and the missing words list them	Os valores são textos no idioma de origem: o dicionário os traduz e a lista de palavras ausentes os mostra
 The vertical wire	O fio vertical
+The view keeps its angle, zoom and place while you go from one to the next	A vista mantém o ângulo, o zoom e o lugar enquanto você passa de um para o próximo
 The web version is updated on its server.	A versão web é atualizada no seu servidor.
+The wire is as it was before it was locked	O fio volta a ser como era antes do bloqueio
 The wire tool routes around symbols and other wires	A ferramenta de fio roteia em torno de símbolos e outros fios
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Os fios após os seus polos (1 a 2, 3 a 4, N a N') recebem o potencial anterior, com a sua cor e seção transversal: o fio após um disjuntor continua sendo L1
 The wires get the free cores of the cable in order (left to right)	Os fios recebem as veias livres do cabo em ordem (da esquerda para a direita)
@@ -3441,6 +3486,7 @@ Thin lines	Linhas finas
 Thinner air needs more air flow	Ar mais rarefeito precisa de mais vazão de ar
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Este desenho não é uma legenda exportada. Exporte primeiro uma como DXF ou DWG, coloque a sua nela num programa CAD e importe esse arquivo.
 This editor has the project open: close it, then try again	Este editor tem o projeto aberto: feche-o e tente novamente
+This end is connected; with the other end the wire is wired	Esta extremidade está conectada; com a outra, o fio está fiado
 This format is saved when the property is saved in the property database.	Este formato é salvo quando a propriedade é salva no banco de dados de propriedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Este driver gráfico desenha uma janela sem a barra de título do sistema deslocada em relação ao ponteiro do mouse: o OpenECraft a mantém
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Esta instalação é atualizada pelo seu gerenciador de pacotes ou manualmente: o OpenECraft apenas avisa de uma nova versão.
@@ -3473,6 +3519,7 @@ Title blocks and report schemes (JSON, DXF, DWG, SVG)	Legendas e esquemas de rel
 Title blocks, plot frames and page templates	Selos, molduras de plotagem e modelos de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Selos, esquemas de relatório e molduras compartilhados por todos os projetos no servidor de peças (Peças › Servidor de peças)
 Title or standard, e.g. VDE 0100-600	Título ou norma, p. ex. VDE 0100-600
+To be set by hand:	A ajustar à mão:
 To do	A fazer
 To the element selected first	Pelo primeiro elemento selecionado
 Toggle corner direction while drawing wires	Alternar a direção do canto ao desenhar fios
@@ -3528,6 +3575,7 @@ Units of the dimensions and of the sizes shown in the 2D views and on mounting l
 Units of the layout	Unidades do layout
 Unknown connection	Conexão desconhecida
 Unknown harness	Chicote desconhecido
+Unlock	Desbloquear
 Unlock all	Desbloquear tudo
 Unpin from the top of the list	Desafixar do topo da lista
 Unplaced ({})	Não posicionados ({})
@@ -3552,6 +3600,7 @@ Use as my default	Usar como meu padrão
 Use as project default	Usar como padrão do projeto
 Use for all pages	Usar para todas as páginas
 Use key	Usar chave
+Use schemes	Usar esquemas
 Use the project's list	Usar a lista do projeto
 Use the title bar of the system	Usar a barra de título do sistema
 Used by {} pages	Usado por {} páginas
@@ -3584,6 +3633,7 @@ Verify the project against it	Verificar o projeto com base nele
 Verify while reading	Verificar durante a leitura
 Version history	Histórico de versões
 Version {}	Versão {}
+Version, source and description of the macro	Versão, origem e descrição da macro
 Vertical	Vertical
 Vertical (mm, downwards)	Vertical (mm, para baixo)
 Vertical centres	Centros verticais
@@ -3878,6 +3928,7 @@ x {}, z {}	x {}, z {}
 {} (fixed page from another project)	{} (página fixa de outro projeto)
 {} (in development)	{} (em desenvolvimento)
 {} (locked by {})	{} (bloqueado por {})
+{} (missing)	{} (ausente)
 {} (no such device)	{} (dispositivo inexistente)
 {} (not placed in the layout)	{} (não colocado no layout)
 {} (own list)	{} (lista própria)
@@ -3934,6 +3985,7 @@ x {}, z {}	x {}, z {}
 {} comments are on pages the project does not have	{} comentários estão em páginas que o projeto não tem
 {} comments were imported before	{} comentários já foram importados antes
 {} comments, {} replies and {} markups imported	{} comentários, {} respostas e {} marcações importados
+{} connected at one end · {} locked	{} conectados em uma extremidade · {} bloqueados
 {} connections	{} conexões
 {} connections assigned to {}	{} conexões atribuídas a {}
 {} connections drawn automatically	{} conexões desenhadas automaticamente
@@ -3958,6 +4010,7 @@ x {}, z {}	x {}, z {}
 {} devices placed, {} wires routed ({} m)	{} dispositivos posicionados, {} fios roteados ({} m)
 {} devices renamed	{} dispositivos renomeados
 {} differences to {}	{} diferenças em relação a {}
+{} do not fit	{} não servem
 {} doors	{} portas
 {} down conductors with test joints, {} m of conductors	{} descidas com conexões de medição, {} m de condutores
 {} entries in {}	{} entradas em {}
@@ -4030,6 +4083,7 @@ x {}, z {}	x {}, z {}
 {} names were taken there and were given new ones.	{} nomes já estavam em uso lá e receberam novos.
 {} new texts in the dictionary	{} novos textos no dicionário
 {} notes	{} notas
+{} objects	{} objetos
 {} objects copied to {}	{} objetos copiados para {}
 {} objects copied to {}, with 1 definition it lacked	{} objetos copiados para {}, com 1 definição que faltava
 {} objects copied to {}, with {} definitions it lacked	{} objetos copiados para {}, com {} definições que faltavam
@@ -4149,6 +4203,7 @@ x {}, z {}	x {}, z {}
 {}: strip {} mm, {}	{}: desencapar {} mm, {}
 {}: the daylight of every hour of the year	{}: a luz do dia de cada hora do ano
 {}: the year of {}	{}: o ano de {}
+{}: {} %, {} of {} items alike	{}: {} %, {} de {} itens semelhantes
 {}: {} addresses changed	{}: {} endereços alterados
 {}: {} changes in the open project (not saved yet)	{}: {} alterações no projeto aberto (ainda não salvas)
 {}: {} changes saved	{}: {} alterações salvas

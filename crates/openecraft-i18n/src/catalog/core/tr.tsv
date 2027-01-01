@@ -131,6 +131,7 @@ Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
 An accessory list needs a name	Aksesuar listesinin bir adı olmalıdır
 An address expected instead of {}	{} yerine bir adres bekleniyor
+An enclosure cannot be its own template	Bir pano kendi şablonu olamaz
 An enclosure needs a name	Panonun bir adı olmalı
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
 An escape route has at least two points	Bir kaçış yolunun en az iki noktası vardır
@@ -781,7 +782,6 @@ Flow switch NO (NFPA)	Akış şalteri NA (NFPA)
 Fluid	Akışkan
 Fluid component	Akışkan bileşeni
 Fluid port connected to an electrical connection point: {}	Elektrik bağlantı noktasına bağlı akışkan portu: {}
-Fluid power	Akışkan gücü
 Fluid power (ISO 1219)	Akışkan gücü (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Akışkan gücü ve elektrik tek projede: şartlandırıcı, valf adası, 5/2 valfler, akış kontrol valfleri ve silindirlerle pnömatik devre; bobinler ve konum şalterleri valflere ve silindirlere bağlıdır.
 Fluid power and process	Akışkan gücü ve proses
@@ -1063,6 +1063,8 @@ Item number {} of symbol {} does not fit the numbering scheme of symbols	{1} sem
 Item number {} of symbol {} names {} connection points, the symbol has {}	{1} sembolünün {0} öğe numarası {2} bağlantı noktası belirtiyor, sembolün {3} noktası var
 Item numbers of the project's symbols and function definitions	Projenin sembollerinin ve fonksiyon tanımlarının öğe numaraları
 Items from standards further down the list	Listede daha aşağıdaki standartlardan öğeler
+Items that no longer fit on their face: {}	Artık yüzeyine sığmayan öğeler: {}
+Items without a counterpart in {}: {}	{} içinde karşılığı olmayan öğeler: {}
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Köprüler
@@ -1170,6 +1172,8 @@ Machine frame	Makine şasisi
 Machine number	Makine numarası
 Macro {} comes from standard {}, further down the list than {}	Makro {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Macro {} has no variant {}	{0} makrosunun {1} varyantı yok
+Macro {} has version {} and version {} (page {})	{} makrosunun {} sürümü ve {} sürümü var (sayfa {})
+Macro {}: the macro changed since this box was placed. Update the box first	{} makrosu: bu kutu yerleştirildikten sonra makro değişti. Önce kutuyu güncelleyin
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projede bu kutunun yerleştirildiği makro artık yok. Önce kutuyu güncelleyin
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projede bu kutunun yerleştirildiği makro artık yok. Kutuyu güncellemek onun yerine {} standardındakini çizer
 Macros {} and {} have the same item number {}	{} ve {} makroları aynı {} öğe numarasına sahip
@@ -1306,6 +1310,8 @@ Mounting diameter	Montaj çapı
 Mounting layout pages	Montaj yerleşimi sayfaları
 Mounting marks	Montaj işaretleri
 Mounting plane	Montaj düzlemi
+Mounting plane {} does not fit into {}	{} montaj düzlemi {} içine sığmıyor
+Mounting plane {} has another size than in {}: choose its part	{} montaj düzleminin boyutu {} içindekinden farklı: parçasını seçin
 Mounting position	Montaj konumu
 Mounting rails go on the walls and the ceiling	Montaj rayları duvarlara ve tavana takılır
 Mounting site	Montaj alanı
@@ -1368,6 +1374,7 @@ No enclosure in the panel layout yet.	Pano yerleşiminde henüz pano yok.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Kablonun çıkabileceği yüzeylerde rakor için boş yer yok: yer açın veya bir kablo giriş flanşı ekleyin
 No furniture and no task area {}	Mobilya ve görev alanı {} yok
 No identifying letter for the device tag.	Cihaz etiketi için tanıtıcı harf yok.
+No item with id {} on page {}	{1} sayfasında {0} kimlikli öğe yok
 No known column in the header row	Başlık satırında bilinen sütun yok
 No level {}	Seviye {} yok
 No light	Işık yok
@@ -1439,6 +1446,7 @@ Nothing required	Gerekli bir şey yok
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Hiçbir şey gönderilmedi: bu sırada başka bir program ana kütüphanede şunu değiştirdi: {}. Yeniden deneyin
 Nothing was sent: {} cannot be written ({})	Hiçbir şey gönderilmedi: {} yazılamıyor ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Hiçbir şey gönderilmedi: {} şu anda bu ana kütüphaneye kütüphane öğeleri gönderiyor ({}). Birazdan yeniden deneyin
+Nothing would be left in the macro box of {}: remove the box instead	{} makro kutusunda hiçbir şey kalmazdı: bunun yerine kutuyu kaldırın
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of auxiliary functions	Yardımcı işlev sayısı
@@ -1493,6 +1501,8 @@ Operator desk	Operatör masası
 Operator panel	Operatör paneli
 Option content {} is kept without a page: its page {} no longer exists	Seçenek içeriği {} sayfasız saklanıyor: sayfası {} artık yok
 Option content {} is kept without a page: the project holds another state of it	Seçenek içeriği {} sayfasız saklanıyor: projede bunun başka bir durumu var
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Seçenek grubu {}: {} aynı anda etkin, ancak bir grubun yalnızca bir seçeneği etkin olabilir. Diğerlerini kapatmak için birini yeniden açın
+Option {} has no section {}	{} seçeneğinin {} bölümü yok
 Option {} is inactive: its content is hidden	{} seçeneği etkin değil: içeriği gizli
 Option {}: {}	{} seçeneği: {}
 Option {}: {} assigned objects no longer exist	{} seçeneği: atanmış {} nesne artık mevcut değil
@@ -2239,6 +2249,7 @@ Surge protective device	Aşırı gerilim koruma cihazı
 Surge suppressor	Aşırı gerilim sınırlayıcı
 Surroundings (lx)	Çevre (lx)
 Swing frame {}	Döner çerçeve {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	Önce {} seçeneğini kapatın: yalnızca kapalı bir seçeneğin içeriği onunla birlikte silinir
 Switch, 1-pole (installation)	Anahtar, tek kutuplu (tesisat)
 Switch-disconnector (single-line)	Yük ayırıcı (tek hatlı)
 Switch-disconnector 1-pole	Yük ayırıcı 1 kutuplu
@@ -2342,6 +2353,7 @@ The comment does not end	Açıklama sonlanmıyor
 The comparison scheme {} has more than one rule for the kind {}	{} karşılaştırma şemasında şu tür için birden fazla kural var: {}
 The comparison scheme {} has no usable matching key for the kind {}	{} karşılaştırma şemasında şu tür için kullanılabilir eşleştirme anahtarı yok: {}
 The computer ID does not belong to project {}	Bilgisayar kimliği {} projesine ait değil
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	{} ve {} seçeneklerinin koşullarının ikisi de sağlanıyor, ancak {} grubunun yalnızca bir seçeneği etkin olabilir
 The configuration is not a JSON object	Yapılandırma bir JSON nesnesi değil
 The connection point at {} has no name.	{} konumundaki bağlantı noktasının adı yok.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	İlk yayından sonra konveyör: yayınlanmış ve kilitlenmiş bir revizyon, o zamandan beri işaretlenen değişiklikler, kırmızı işaretlemeli inceleme yorumları, bir değişiklik talebi, onay sürecindeki B revizyonu ve karşılaştırma için bir temel durum.
@@ -2424,6 +2436,7 @@ The middle of the furniture has to lie in the floor plan of {}	Mobilyanın ortas
 The middle of the item would not be on its support	Öğenin ortası desteğinin üzerinde olmazdı
 The middle of the task area has to lie in the floor plan of {}	Görev alanının ortası {} kat planı içinde olmalıdır
 The missing history of {} library items was added to the master library	{} kitaplık öğesinin eksik geçmişi ana kitaplığa eklendi
+The mounting plate of {} does not fit into {}	{} panosunun montaj plakası {} içine sığmıyor
 The netlist has no component {} with connected pins	Net listesinde pinleri bağlı bir {} bileşeni yok
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Net listesinde konnektör yok (referanslar J, P, X, CN, TB): pinleri kartın bağlantıları olan bileşenleri belirtin
 The next free id is already in use	Sonraki boş kimlik zaten kullanımda
@@ -2456,9 +2469,11 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Çizim çerçevesi {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Çizim stili tablosu {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The program name is longer than {} characters	Program adı {} karakterden uzun
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	{} program adı, ilk programın adı gibi bir numara değil: sonuna rakam ayarlayın (rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	{} program adı kullanılıyor, ayrılmış veya çok uzun: programın adı {}
 The project cannot be written as files: {}	Proje dosyalar olarak yazılamıyor: {}
 The project cannot send its library items to its own folder	Proje, kütüphane öğelerini kendi klasörüne gönderemez
+The project does not have the macro {}: its macro library is needed to change the values	Projede {} makrosu yok: değerleri değiştirmek için makro kitaplığı gerekli
 The project does not open: {}	Proje açılmıyor: {}
 The project file {} is missing	Proje dosyası {} eksik
 The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir yedek var: {}
@@ -2496,6 +2511,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Ölçek 0’dan büyük olmalıdır
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	[mill_lift] bölümü takımı {x} ve {y} öncesindeki bir satırda kaldırmalı, sonrasındaki bir satırda indirmelidir
 The section [{}] needs the placeholders {}	[{}] bölümü şu yer tutucuları gerektirir: {}
+The section needs a name	Bölümün bir ada ihtiyacı var
 The separator of join stays its first argument	join ayırıcısı ilk bağımsız değişkeni olarak kalır
 The sides of the outline cross or touch each other	Dış hattın kenarları kesişiyor veya birbirine değiyor
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simülasyon {} s anında {} adımında durdu: devrenin ve PLC programının hesaplayacağı çok fazla şey var. Daha kısa bekleyin veya PLC'ye daha uzun bir çevrim verin
@@ -2519,6 +2535,7 @@ The wall zone and the distance of the points cannot be negative	Duvar bölgesi v
 The way is narrowest at {} mm in {}.	Yol en dar {} mm konumunda, {} içinde.
 The weather file has {} of the 8760 hours of a year	Hava durumu dosyasında bir yılın 8760 saatinden {} tanesi var
 The weather file states no latitude and longitude	Hava durumu dosyası enlem ve boylam belirtmiyor
+The wire {} – {} is locked: unlock it first	{} – {} teli kilitli: önce kilidini açın
 The workbook has no sheet	Çalışma kitabında sayfa yok
 The working plane has to lie between the floor and the ceiling at {} mm	Çalışma düzlemi tabanla tavan arasında {} mm yükseklikte bulunmalıdır
 The year of weather does not hold the 8760 hours of a year	Hava durumu yılı bir yılın 8760 saatini içermiyor
@@ -2546,6 +2563,7 @@ This computer keeps no record of its working copies	Bu bilgisayar çalışma kop
 This format needs a page	Bu biçim bir sayfa gerektirir
 This is no file of a CNC machine	Bu bir CNC makinesi dosyası değil
 This is subproject {} of {}	Bu, {1} projesinin {0} alt projesidir
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	Bu program tutma köprülerini keser: hâlâ sacda olan bir parça serbest kalır. Önce parçaları kırıp çıkarın veya sabitleyin
 This project is not a subproject	Bu proje bir alt proje değil
 Thousand circular mils	Bin dairesel mil
 Threads	Dişler
@@ -2756,6 +2774,7 @@ Wire no.	Tel no.
 Wire number {} is used for {} different potentials	Tel numarası {}, {} farklı potansiyel için kullanılıyor
 Wire refers to unknown connection class {}	Bağlantı bilinmeyen {} bağlantı sınıfına başvuruyor
 Wire {} – {} changed after it was wired	Tel {} – {} kablolandıktan sonra değiştirildi
+Wire {} – {} changed after one end of it was connected	Tel {} – {} bir ucu bağlandıktan sonra değiştirildi
 Wires at connection points	Bağlantı noktalarındaki teller
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	Teller, kablo sembolleri, bağlantı tanımları, kablo tanımları, bus bağlantıları ve saha kabloları etiketlerinin kablosuna bağlandı
 Wires, cables and tubes	Teller, kablolar ve tüpler
@@ -2780,6 +2799,7 @@ Wrong number of values for {}	{} için yanlış sayıda değer
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Üretim yılı
 Zener diode	Zener diyot
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\" bir program adının sonu olamaz: 1 ile {} arasında A-Z harfi, rakam, - ve _ alır
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	\"{}\" bir istisna değil: bir çap ve bir takım, ör. 4.1 T4
 \"{}\" is no setting	\"{}\" bir ayar değil
 \"{}\" is no value of {}	\"{}\", {} için bir değer değil
@@ -3166,6 +3186,8 @@ yellow	sarı
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: {} köprüsü için köprü parçası yok (klemens parçasının Jumper teknik verisi)
 {}: no light	{}: ışık yok
 {}: no part assigned	{}: atanmış parça yok
+{}: no second program can cut the holding tabs, its program format names no path	{}: hiçbir ikinci program tutma köprülerini kesemez, program biçimi yol belirtmiyor
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: hiçbir ikinci program tutma köprülerini kesemez, şablonda makineyi durduran bir satırı olan [rework] bölümü yok
 {}: no service space of {} mm in front of {} (the door is too close)	{0}: {2} önünde {1} mm servis alanı yok (kapı çok yakın)
 {}: no terminal uses part {}, it is missing from the bill of materials	{}: {} parçasını hiçbir klemens kullanmıyor, malzeme listesinde eksik
 {}: none for this cross-section	{}: bu kesit için yok

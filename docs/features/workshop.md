@@ -17,6 +17,15 @@ schematic after they were wired are flagged by the check. The web build opens th
 assistant directly with `…/#wiring` (desktop: `--wiring`), which makes a tablet in
 the workshop a cheap wiring station; checklist with state as CSV.
 
+A wire can also be connected **one end after the other**: the buttons with the two connection
+points mark one end, the second one makes the wire wired; until then it counts half in the
+progress. If the schematic changes the wire in between, it is shown as changed, also after the
+second end. *Lock* keeps a wire from being wired for now, with the reason in the note: a locked
+wire is passed over and refuses every other state until *Unlock*, which brings back how far it
+was. The filter *Changed* shows the wires changed since they were connected and the marked ones
+that are no longer in the project. The command is `mark_wire` with the state `from`, `to`,
+`locked` or `unlocked`.
+
 ## Mounting assistant
 
 **Mounting assistant** (in the spirit of EPLAN Smart Mounting): the *Mounting* switch
@@ -29,6 +38,17 @@ another part after they were mounted are flagged by the check. Commands
 
 A wire or item clicked in the 2D or 3D view is scrolled into view in its checklist;
 Settings › Appearance › *Scroll to the selected wire or component* turns this off.
+
+## The 3D view of the assistants
+
+The view turns to every wire or item that becomes the current one. *Hold the view* keeps its angle,
+zoom and place instead; only for another enclosure, or when nothing of the enclosure is in sight, it
+shows the whole enclosure from the same side. *Fit* shows the whole enclosure from the usual side. The
+equipment is solid, see-through or hidden: the current item, or the devices at both ends of the current
+wire, always stay solid, and while nothing is the current one everything is solid. A click picks
+see-through equipment, not hidden equipment; in the wiring assistant also a wire behind see-through
+equipment. The current wire is drawn in the colour of the selection along its whole way, whatever its
+own colour is. These settings are not part of the project.
 
 ## Find by a scanned code
 

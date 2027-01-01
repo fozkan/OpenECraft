@@ -7,7 +7,9 @@
 //! one too ([`Project::switched_off`], [`Project::whole_pages`]); a conventions test lists who may.
 //! An option may follow a condition on the configurator options.
 
+use openecraft_base::error_kind::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_fmt};
+use crate::model::released::Refusal;
 use crate::model::*;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -15,7 +17,47 @@ pub use crate::model::options::{Item, ModelOption, ModelOptions, Parked, Switche
 
 impl Default for ModelOption {
     fn default() -> Self {
-        ModelOption { name: String::new(), description: String::new(), condition: String::new(), active: true, members: BTreeSet::new() }
+        ModelOption { name: String::new(), group: String::new(), description: String::new(), condition: String::new(), active: true, members: BTreeSet::new(), sections: BTreeMap::new() }
+    }
+}
+
+impl ModelOption {
+    /// The section the member `id` is in.
+    pub fn section_of(&self, id: u64) -> Option<&str> {
+        self.sections.iter().find(|(_, ids)| ids.contains(&id)).map(|(name, _)| name.as_str())
+    }
+
+    /// Leaves only the members `keep` takes, in the sections too. Returns how many went.
+    pub fn retain(&mut self, keep: impl Fn(u64) -> bool) -> usize {
+        let had = self.members.len();
+        self.members.retain(|id| keep(*id));
+        self.sections.retain(|_, ids| {
+            ids.retain(|id| keep(*id));
+            !ids.is_empty()
+        });
+        had - self.members.len()
+    }
+
+    /// Takes the members of `from` over under the ids `new` gives them (none: left out), each in its section.
+    pub fn take_members(&mut self, from: &ModelOption, new: impl Fn(u64) -> Option<u64>) {
+        for (id, to) in from.members.iter().filter_map(|id| Some((*id, new(*id)?))) {
+            self.members.insert(to);
+            if let (Some(section), None) = (from.section_of(id), self.section_of(to)) {
+                self.sections.entry(section.into()).or_default().insert(to);
+            }
+        }
+    }
+
+    /// Moves the members among `ids` into the section `section`, or out of theirs (empty).
+    fn put_in_section(&mut self, ids: &BTreeSet<u64>, section: &str) {
+        self.sections.retain(|_, held| {
+            held.retain(|id| !ids.contains(id));
+            !held.is_empty()
+        });
+        let ids: BTreeSet<u64> = ids.intersection(&self.members).copied().collect();
+        if !section.is_empty() && !ids.is_empty() {
+            self.sections.entry(section.into()).or_default().extend(ids);
+        }
     }
 }
 
@@ -527,11 +569,105 @@ pub fn define(prj: &mut Project, name: &str, description: &str, condition: &str)
     Ok(())
 }
 
+/// Puts the option `name` into the group `group`, or out of its group (empty).
+pub fn set_group(prj: &mut Project, name: &str, group: &str) -> Result<(), String> {
+    option_mut(prj, name)?.group = group.trim().into();
+    Ok(())
+}
+
+/// The other active options of the group of the option `name`: those that are switched off when it is switched on.
+pub fn rivals(prj: &Project, name: &str) -> Vec<String> {
+    let all = &prj.model_options.options;
+    let group = prj.model_options.get(name).map_or("", |o| &o.group);
+    all.iter().filter(|o| !group.is_empty() && o.group == group && o.active && o.name != name).map(|o| o.name.clone()).collect()
+}
+
+/// The groups with several active options, each with their names: an earlier version, a merge or a copy from another
+/// project can leave them so.
+pub fn crowded_groups(prj: &Project) -> Vec<(&str, Vec<&str>)> {
+    let mut groups: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for o in prj.model_options.options.iter().filter(|o| o.active && !o.group.is_empty()) {
+        groups.entry(&o.group).or_default().push(&o.name);
+    }
+    groups.into_iter().filter(|(_, names)| names.len() > 1).collect()
+}
+
 /// Removes an option; its content is put back and stays in the project.
 pub fn remove(prj: &mut Project, name: &str) -> Result<(), String> {
     set_active(prj, name, true)?;
     prj.model_options.options.retain(|o| o.name != name);
     Ok(())
+}
+
+/// Why the switched-off content of the pages that `goes` picks cannot be deleted: one of them is released.
+fn content_released(prj: &Project, goes: impl Fn(&Page) -> bool) -> Option<String> {
+    let mut refusal = Refusal::of(prj, prj.pages.iter().filter(|pg| goes(pg)).map(|pg| pg.id));
+    // Switched-off pages: the release guard does not see them, and no next revision unlocks them.
+    let mut released = None;
+    for pg in prj.whole_pages().skip(prj.pages.len()).filter(|pg| pg.locked && goes(pg)) {
+        match prj.subproject_holding(pg.id) {
+            Some(sub) => refusal.held.push((pg.name.clone(), sub.to_string())),
+            None => _ = released.get_or_insert_with(|| coded(ErrorKind::Locked, tr_fmt!("Page {} is released: it cannot be changed", pg.name))),
+        }
+    }
+    if refusal.held.is_empty() && released.is_some() {
+        return released;
+    }
+    (!refusal.is_empty()).then(|| refusal.refuse())
+}
+
+/// Removes the inactive option `name` and deletes its content, on its pages, on no page and lost. The box of a
+/// macro stays with what is not deleted of it. Refused while the option is active, and when a released page would
+/// lose something. Returns how many objects are gone, a page with what is on it as one.
+pub fn remove_with_content(prj: &mut Project, name: &str) -> Result<usize, String> {
+    let o = prj.model_options.get(name).ok_or_else(|| tr_fmt!("No option {}", name))?;
+    if o.active {
+        return Err(tr_fmt!("Switch the option {} off first: only the content of a switched-off option is deleted with it", name));
+    }
+    let members = o.members.clone();
+    let goes = |pg: &Page| members.contains(&pg.id) || pg.switched_off.iter().any(|s| s.item.is_in(&members));
+    if let Some(refused) = content_released(prj, goes) {
+        return Err(refused);
+    }
+    // What stays: a box that names nothing of it goes, also when it still names objects deleted before.
+    let held = prj.switched_off().map(Item::id);
+    let stays: HashSet<u64> = prj.whole_pages().flat_map(item_ids).chain(held).filter(|id| !members.contains(id)).collect();
+    let mut gone: BTreeSet<u64> = BTreeSet::new();
+    let mut take = |item: &mut Item| {
+        if !item.is_in(&members) {
+            return false;
+        }
+        if let Item::MacroBox(b) = item {
+            if !members.contains(&b.id) && b.items.iter().any(|id| stays.contains(id)) {
+                b.items.retain(|id| !members.contains(id));
+                return false;
+            }
+        } else if item.numbered_line().is_none() {
+            gone.insert(item.id());
+        }
+        true
+    };
+    // What other options hold on a deleted page goes with it.
+    let mut with_pages: BTreeSet<u64> = BTreeSet::new();
+    let mut held = |p: &mut Parked| {
+        let taken = take(&mut p.item);
+        if let (true, Item::Page(pg)) = (taken, &p.item) {
+            with_pages.extend(item_ids(pg));
+            with_pages.extend(pg.switched_off.iter().map(|s| s.item.id()));
+        }
+        !taken
+    };
+    prj.model_options.switched_off_pages.retain_mut(&mut held);
+    prj.model_options.lost.retain_mut(&mut held);
+    for pg in prj.whole_pages_mut_if(goes) {
+        pg.switched_off.retain_mut(|s| !take(&mut s.item));
+    }
+    prj.model_options.options.retain(|o| o.name != name);
+    for o in &mut prj.model_options.options {
+        o.retain(|id| !with_pages.contains(&id));
+    }
+    settle(prj);
+    Ok(gone.len())
 }
 
 /// Makes pages or page items content of an option (each belongs to one option at
@@ -552,16 +688,13 @@ pub fn assign(prj: &mut Project, name: &str, ids: &[u64]) -> Result<usize, Strin
     if ids.is_empty() && !regions.is_empty() {
         return Err(tr("A region cannot belong to a model option").into());
     }
-    let ids = &ids[..];
-    for o in &mut prj.model_options.options {
-        for id in ids {
-            o.members.remove(id);
-        }
+    let ids: BTreeSet<u64> = ids.into_iter().collect();
+    for o in prj.model_options.options.iter_mut().filter(|o| o.name != name) {
+        o.retain(|id| !ids.contains(&id));
     }
-    let ids: BTreeSet<u64> = ids.iter().copied().collect();
     option_mut(prj, name)?.members.extend(ids.iter().copied());
     if !active && prj.pages.iter().all(|p| ids.contains(&p.id)) {
-        option_mut(prj, name)?.members.retain(|id| !ids.contains(id));
+        option_mut(prj, name)?.retain(|id| !ids.contains(&id));
         return Err(tr("An option cannot hide all pages").into());
     }
     settle(prj);
@@ -581,16 +714,32 @@ pub fn regions_left_out(n: usize) -> Option<String> {
 
 /// Content no longer belongs to an option; switched-off content is in effect again.
 pub fn unassign(prj: &mut Project, ids: &[u64]) -> usize {
-    let mut n = 0;
-    for o in &mut prj.model_options.options {
-        for id in ids {
-            if o.members.remove(id) {
-                n += 1;
-            }
-        }
-    }
+    let ids: BTreeSet<u64> = ids.iter().copied().collect();
+    let n = prj.model_options.options.iter_mut().map(|o| o.retain(|id| !ids.contains(&id))).sum();
     settle(prj);
     n
+}
+
+/// [`assign`] into the section `section` of the option (roadmap F12.6), made when the option has none of that name;
+/// empty: into no section. Without a section what is in one already stays there.
+pub fn assign_to_section(prj: &mut Project, name: &str, section: &str, ids: &[u64]) -> Result<usize, String> {
+    let n = assign(prj, name, ids)?;
+    option_mut(prj, name)?.put_in_section(&ids.iter().copied().collect(), section.trim());
+    Ok(n)
+}
+
+/// Renames the section `section` of the option `name`, into another one of that name too; without `new` it is
+/// dissolved. Its objects stay in the option.
+pub fn set_section(prj: &mut Project, name: &str, section: &str, new: Option<&str>) -> Result<(), String> {
+    let o = option_mut(prj, name)?;
+    let section = section.trim();
+    let ids = o.sections.get(section).cloned().ok_or_else(|| tr_fmt!("Option {} has no section {}", name, section))?;
+    let new = new.map(str::trim);
+    if new == Some("") {
+        return Err(tr("The section needs a name").into());
+    }
+    o.put_in_section(&ids, new.unwrap_or_default());
+    Ok(())
 }
 
 /// Activates (puts back) or deactivates (takes out) the content of an option.
@@ -664,7 +813,9 @@ pub fn there_and_back(prj: &Project, name: &str) -> Result<(usize, Project), Str
     Ok((n, out))
 }
 
-/// The options whose condition on the configurator options says otherwise than they are, with the state it gives.
+/// The options whose condition on the configurator options says otherwise than they are, with the state it gives; an
+/// option whose condition holds also switches the others of its group off, those switched by hand too. Those to switch on
+/// come first, so that a page stays. Refused when the conditions of several options of a group hold.
 pub fn by_conditions(prj: &Project) -> Result<Vec<(String, bool)>, String> {
     let wanted: Vec<(String, bool)> = prj
         .model_options
@@ -673,7 +824,22 @@ pub fn by_conditions(prj: &Project) -> Result<Vec<(String, bool)>, String> {
         .filter(|o| !o.condition.trim().is_empty())
         .map(|o| Ok((o.name.clone(), prj.configuration.holds(&o.condition)?)))
         .collect::<Result<_, String>>()?;
-    Ok(wanted.into_iter().filter(|(name, active)| prj.model_options.get(name).is_some_and(|o| o.active != *active)).collect())
+    let mut wanted: BTreeMap<String, bool> = wanted.into_iter().collect();
+    let options = &prj.model_options.options;
+    let mut chosen: BTreeMap<&str, &str> = BTreeMap::new();
+    for o in options.iter().filter(|o| !o.group.is_empty() && wanted.get(&o.name) == Some(&true)) {
+        if let Some(other) = chosen.insert(&o.group, &o.name) {
+            return Err(tr_fmt!("The conditions of the options {} and {} both hold, but only one option of the group {} can be active", other, o.name, o.group));
+        }
+    }
+    for o in options {
+        if chosen.get(o.group.as_str()).is_some_and(|name| *name != o.name) {
+            wanted.insert(o.name.clone(), false);
+        }
+    }
+    let mut out: Vec<(String, bool)> = options.iter().filter_map(|o| wanted.get(&o.name).filter(|w| **w != o.active).map(|w| (o.name.clone(), *w))).collect();
+    out.sort_by_key(|(_, active)| !active);
+    Ok(out)
 }
 
 /// The id is a page or an item on a page.
@@ -990,10 +1156,10 @@ fn set_copies_apart(prj: &mut Project) {
         let before = whole_ids(&item);
         renew(prj, &mut item);
         // It belongs to the options of the object it is a copy of.
-        let after = whole_ids(&item);
+        let renewed: HashMap<u64, u64> = before.into_iter().zip(whole_ids(&item)).collect();
         for o in &mut prj.model_options.options {
-            let copied: Vec<u64> = before.iter().zip(&after).filter(|(old, _)| o.members.contains(old)).map(|(_, new)| *new).collect();
-            o.members.extend(copied);
+            let from = o.clone();
+            o.take_members(&from, |id| renewed.get(&id).copied());
         }
         prj.model_options.lost.push(Parked { page: 0, index: 0, item, order: Vec::new() });
     }

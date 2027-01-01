@@ -279,7 +279,7 @@ pub fn drag_plane(e: &Enclosure, from: &MountingPlane, grip: PlaneGrip, delta: V
 
 /// How far the sheet of a plane has to move to be inside the walls of the cabinet
 /// (enclosure coordinates); none for a sheet that is inside.
-fn back_inside(e: &Enclosure, pl: &MountingPlane) -> Option<V3> {
+pub(super) fn back_inside(e: &Enclosure, pl: &MountingPlane) -> Option<V3> {
     let (lo, hi) = sheet_box(e, pl);
     let t = e.wall();
     let max = [e.width - t, e.height - t, e.depth - t];

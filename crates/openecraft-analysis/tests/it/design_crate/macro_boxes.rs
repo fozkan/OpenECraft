@@ -2,7 +2,7 @@ use openecraft_core::ops::ClipExt;
 use openecraft_core::macro_boxes::*;
 // uses of the module
 use openecraft_core::geom::p;
-use openecraft_core::macros::{Macro, MacroExt, MacroLibrary};
+use openecraft_core::macros::{Macro, MacroData, MacroExt, MacroLibrary};
 use openecraft_core::model::Project;
 use openecraft_core::ops::{self, Clip};
 
@@ -401,6 +401,15 @@ fn the_box_of_a_generated_page_is_left_to_the_generator() {
     openecraft_core::config::generate(&mut prj, &lib).unwrap();
     let pi = prj.pages.len() - 1;
     let id = prj.pages[pi].macro_boxes[0].id;
+    // The box of the generator states nothing of the macro, also when that has a description and gets a version.
+    let b = &prj.pages[pi].macro_boxes[0];
+    assert!(!m.description.is_empty() && b.data.is_empty() && b.description.is_empty());
+    assert!(set_data(&mut prj, pi, id, data("2"), String::new()).is_err());
+    m.data = data("1");
+    lib.macros = vec![m.clone()];
+    let generated = prj.pages.clone();
+    openecraft_core::config::generate(&mut prj, &lib).unwrap();
+    assert_eq!(prj.pages, generated);
     m.clip.texts.push(openecraft_core::model::TextItem { id: 1, text: "NEW".into(), ..Default::default() });
     lib.macros = vec![m];
     let (before, library) = (prj.clone(), lib.clone());
@@ -409,4 +418,111 @@ fn the_box_of_a_generated_page_is_left_to_the_generator() {
     assert!(save_to_library(&mut prj, pi, id, &mut lib).is_err() && !remove(&mut prj, pi, id));
     assert_eq!(remove_empty(&mut prj), 0);
     assert!(prj == before && lib == library);
+}
+
+/// Version and source of a macro, the version `version`.
+fn data(version: &str) -> MacroData {
+    MacroData { version: version.into(), source_project: "Standards".into(), reference: "D-17".into() }
+}
+
+/// [`setup`] with the macro placed on the last page (its number) as it is before it has a version.
+fn placed_unit() -> (Project, MacroLibrary, usize, Macro) {
+    let (mut prj, lib) = setup();
+    let pi = prj.pages.len() - 1;
+    let m = lib.get("Unit").unwrap().clone();
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
+    (prj, lib, pi, m)
+}
+
+#[test]
+fn a_box_holds_the_version_and_the_source_of_its_macro() {
+    let (mut prj, mut lib) = setup();
+    let pi = prj.pages.len() - 1;
+    let mut m = lib.get("Unit").unwrap().clone();
+    (m.data, m.description) = (data("1.0"), "Contactor".into());
+    lib.upsert(m.clone());
+    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
+    let b = prj.pages[pi].macro_boxes[0].clone();
+    assert_eq!((&b.data, b.description.as_str()), (&data("1.0"), "Contactor"));
+    assert_eq!(state(&prj, &lib, &b), State::Current);
+    // Another version of the same content: the update writes it and leaves the items, also one changed by hand.
+    let symbol = prj.pages[pi].symbols.iter().position(|s| ids.contains(&s.id)).unwrap();
+    prj.pages[pi].symbols[symbol].function_text = "By hand".into();
+    (m.data, m.description) = (data("1.1"), "Contactor, new".into());
+    lib.upsert(m.clone());
+    assert_eq!(state(&prj, &lib, &b), State::Outdated);
+    assert!(in_place(&prj, &lib, &b));
+    let done = update(&mut prj, &lib);
+    assert_eq!((done.updated, done.data_replaced.len()), (1, 0));
+    let b = prj.pages[pi].macro_boxes[0].clone();
+    assert_eq!((&b.data, b.description.as_str()), (&data("1.1"), "Contactor, new"));
+    assert_eq!(b.items.iter().copied().collect::<BTreeSet<_>>(), ids);
+    assert_eq!(prj.pages[pi].symbols[symbol].function_text, "By hand");
+    assert_eq!(state(&prj, &lib, &b), State::Current);
+    // New content comes with its version.
+    m.clip.symbols[0].function_text = "New".into();
+    m.data = data("2.0");
+    lib.upsert(m);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    assert_eq!(prj.pages[pi].macro_boxes[0].data, data("2.0"));
+}
+
+#[test]
+fn a_box_placed_before_its_macro_had_a_version_is_not_reported_for_it() {
+    let (mut prj, mut lib, pi, mut m) = placed_unit();
+    let b = prj.pages[pi].macro_boxes[0].clone();
+    // As an older program wrote it, and as it is read again.
+    let text = serde_json::to_string(&b).unwrap();
+    assert!(["data", "description", "data_typed"].iter().all(|k| !text.contains(&format!("\"{k}\""))), "{text}");
+    assert_eq!(serde_json::from_str::<MacroBox>(&text).unwrap(), b);
+    m.data = data("1.0");
+    lib.upsert(m.clone());
+    assert_eq!(state(&prj, &lib, &b), State::Current);
+    assert_eq!(update(&mut prj, &lib), Updated::default());
+    // The next update gives it the version.
+    m.clip.symbols[0].function_text = "New".into();
+    lib.upsert(m);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    assert_eq!(prj.pages[pi].macro_boxes[0].data, data("1.0"));
+}
+
+#[test]
+fn an_update_tells_what_it_replaced_of_the_data_entered_at_a_box() {
+    let (mut prj, mut lib, pi, mut m) = placed_unit();
+    let id = prj.pages[pi].macro_boxes[0].id;
+    set_data(&mut prj, pi, id, data("1.0-x"), "Mine".into()).unwrap();
+    let text = serde_json::to_string(&prj.pages[pi].macro_boxes[0]).unwrap();
+    assert_eq!(serde_json::from_str::<MacroBox>(&text).unwrap(), prj.pages[pi].macro_boxes[0]);
+    m.data = MacroData { version: "2.0".into(), source_project: "Library".into(), ..Default::default() };
+    lib.upsert(m.clone());
+    let done = update(&mut prj, &lib);
+    assert_eq!(done.data_replaced, [Replaced { macro_box: id, data: data("1.0-x"), description: "Mine".into() }]);
+    // What the macro does not state stays as it was entered.
+    let b = &prj.pages[pi].macro_boxes[0];
+    assert_eq!((b.data.version.as_str(), b.data.source_project.as_str(), b.data.reference.as_str(), b.description.as_str()), ("2.0", "Library", "D-17", "Mine"));
+    m.data.version = "3.0".into();
+    lib.upsert(m);
+    assert!(update(&mut prj, &lib).data_replaced.is_empty(), "the version is that of the macro now");
+}
+
+#[test]
+fn a_box_saved_back_gives_its_macro_what_was_entered_alone() {
+    let (mut prj, mut lib, pi, mut m) = placed_unit();
+    let id = prj.pages[pi].macro_boxes[0].id;
+    (m.data, m.description) = (data("2.0"), "Contactor".into());
+    lib.upsert(m);
+    // The macro got a version after the box was placed: it keeps it.
+    save_to_library(&mut prj, pi, id, &mut lib).unwrap();
+    assert_eq!((&lib.get("Unit").unwrap().data, lib.get("Unit").unwrap().description.as_str()), (&data("2.0"), "Contactor"));
+    assert_eq!(prj.pages[pi].macro_boxes[0].data, data("2.0"));
+    set_data(&mut prj, pi, id, data("2.1"), "Contactor, new".into()).unwrap();
+    save_to_library(&mut prj, pi, id, &mut lib).unwrap();
+    let b = prj.pages[pi].macro_boxes[0].clone();
+    assert_eq!((&lib.get("Unit").unwrap().data, lib.get("Unit").unwrap().description.as_str()), (&data("2.1"), "Contactor, new"));
+    assert!(b.data == data("2.1") && b.data_typed.is_empty());
+    assert_eq!(state(&prj, &lib, &b), State::Current);
+    // A library without the macro gets all the box states.
+    let mut other = MacroLibrary::default();
+    save_to_library(&mut prj, pi, id, &mut other).unwrap();
+    assert_eq!((&other.get("Unit").unwrap().data, other.get("Unit").unwrap().description.as_str()), (&data("2.1"), "Contactor, new"));
 }

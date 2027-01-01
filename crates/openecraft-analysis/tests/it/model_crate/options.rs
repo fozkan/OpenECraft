@@ -1140,3 +1140,216 @@ fn a_lost_macro_box_comes_back_with_what_the_macro_placed_and_is_not_counted() {
     assert_eq!(prj.pages[0].switched_off_items().iter().map(|s| s.item.id()).collect::<Vec<_>>(), [104, 108]);
     assert_eq!(prj.lost_content().count(), 0);
 }
+
+/// The options 230 V, 400 V and 690 V of the group Voltage, each with a page of its own; 230 V is active.
+fn voltages() -> Project {
+    let mut prj = with_pages(4);
+    for (i, name) in ["230 V", "400 V", "690 V"].into_iter().enumerate() {
+        define(&mut prj, name, "", "").unwrap();
+        set_group(&mut prj, name, " Voltage ").unwrap();
+        let page = prj.pages.iter().find(|p| p.name == (i + 2).to_string()).unwrap().id;
+        assign(&mut prj, name, &[page]).unwrap();
+        set_active(&mut prj, name, i == 0).unwrap();
+    }
+    prj
+}
+
+#[test]
+fn a_group_names_the_other_active_options_and_reports_several() {
+    let mut prj = voltages();
+    assert_eq!(rivals(&prj, "400 V"), ["230 V"]);
+    assert!(rivals(&prj, "230 V").is_empty());
+    assert!(crowded_groups(&prj).is_empty());
+    set_active(&mut prj, "690 V", true).unwrap();
+    assert_eq!(crowded_groups(&prj), [("Voltage", vec!["230 V", "690 V"])]);
+    let told = openecraft_core::verify::verify_data(&prj);
+    assert!(told.findings.iter().any(|f| f.message.contains("Voltage") && f.message.contains("230 V, 690 V")));
+    // Options without a group never exclude each other.
+    for name in ["230 V", "690 V"] {
+        set_group(&mut prj, name, "").unwrap();
+    }
+    assert!(crowded_groups(&prj).is_empty() && rivals(&prj, "230 V").is_empty());
+    // The group is kept in the file, and an option without one names none.
+    let json = serde_json::to_string(&prj.model_options).unwrap();
+    assert_eq!(json.matches("\"group\"").count(), 1);
+    assert_eq!(serde_json::from_str::<ModelOptions>(&json).unwrap().get("400 V").unwrap().group, "Voltage");
+}
+
+#[test]
+fn a_condition_that_holds_switches_the_others_of_its_group_off() {
+    let mut prj = voltages();
+    prj.configuration.options.push(ConfigOption { name: "U".into(), choices: vec!["400".into(), "690".into()], value: "400".into() });
+    define(&mut prj, "400 V", "", "U=400").unwrap();
+    // 230 V has no condition and gives way.
+    assert_eq!(by_conditions(&prj).unwrap(), [("400 V".to_string(), true), ("230 V".to_string(), false)]);
+    define(&mut prj, "690 V", "", "U=400").unwrap();
+    assert!(by_conditions(&prj).unwrap_err().contains("Voltage"));
+    // None that holds leaves the one switched by hand.
+    define(&mut prj, "400 V", "", "U=690").unwrap();
+    define(&mut prj, "690 V", "", "U=690").unwrap();
+    prj.configuration.options[0].value = "400".into();
+    assert!(by_conditions(&prj).unwrap().is_empty());
+}
+
+#[test]
+fn an_option_is_removed_with_its_content_only_while_it_is_off() {
+    let (mut prj, id) = with_area();
+    assert!(remove_with_content(&mut prj, "Off").unwrap_err().contains("Off"));
+    set_active(&mut prj, "Off", false).unwrap();
+    let off = prj.clone();
+    assert_eq!(remove_with_content(&mut prj, "Off").unwrap(), 4);
+    let pg = page_of(&prj, id);
+    assert!(pg.switched_off_items().is_empty() && prj.model_options.is_empty());
+    assert_eq!((pg.structure_boxes.len(), pg.regions.len(), pg.texts.len(), pg.graphics().ref_drawings().len()), (1, 1, 1, 1));
+    // The first macro still has its region on the page, so its box stays with what is left of it.
+    assert_eq!(pg.macro_boxes.iter().map(|b| (b.id, b.items.contains(&104))).collect::<Vec<_>>(), [(108, false), (109, false)]);
+    // A released page keeps it all.
+    let mut released = off;
+    released.pages.iter_mut().find(|pg| pg.id == id).unwrap().locked = true;
+    let before = released.clone();
+    assert!(remove_with_content(&mut released, "Off").is_err());
+    assert!(released == before);
+    assert!(remove_with_content(&mut released, "None").is_err());
+}
+
+#[test]
+fn a_page_deleted_with_its_option_takes_what_other_options_hold_on_it() {
+    let (mut prj, id) = with_area();
+    define(&mut prj, "Page", "", "").unwrap();
+    assign(&mut prj, "Page", &[id]).unwrap();
+    for name in ["Off", "Page"] {
+        set_active(&mut prj, name, false).unwrap();
+    }
+    let others: Vec<u64> = prj.pages.iter().map(|pg| pg.id).collect();
+    assert_eq!(remove_with_content(&mut prj, "Page").unwrap(), 1);
+    assert_eq!(prj.pages.iter().map(|pg| pg.id).collect::<Vec<_>>(), others);
+    assert_eq!(prj.whole_pages().count(), others.len());
+    assert!(prj.model_options.get("Off").unwrap().members.is_empty());
+    set_active(&mut prj, "Off", true).unwrap();
+    assert_eq!((prj.pages.len(), prj.lost_content().count()), (others.len(), 0));
+    // Lost content of the option goes too, that of others stays.
+    let (mut prj, id) = with_area();
+    set_active(&mut prj, "Off", false).unwrap();
+    let page = prj.pages.iter().position(|pg| pg.id == id).unwrap();
+    let lost: Vec<Parked> = prj.pages[page].switched_off_items().iter().map(|s| Parked { page: id, index: s.index, item: s.item.clone(), order: Vec::new() }).collect();
+    prj.pages.remove(page);
+    prj.model_options.hold(lost);
+    prj.model_options.hold(vec![Parked { page: id, index: 0, item: Item::Text(TextItem { id: 900, ..Default::default() }), order: Vec::new() }]);
+    remove_with_content(&mut prj, "Off").unwrap();
+    assert_eq!(prj.lost_content().map(|(item, _)| item.id()).collect::<Vec<_>>(), [900]);
+}
+
+#[test]
+fn the_content_of_an_option_on_a_released_switched_off_page_is_not_deleted() {
+    use openecraft_core::error_kind::{kind_of, ErrorKind};
+    let (mut prj, id) = with_area();
+    define(&mut prj, "Page", "", "").unwrap();
+    assign(&mut prj, "Page", &[id]).unwrap();
+    for name in ["Off", "Page"] {
+        set_active(&mut prj, name, false).unwrap();
+    }
+    prj.whole_pages_mut().filter(|pg| pg.id == id).for_each(|pg| pg.locked = true);
+    let before = prj.clone();
+    for name in ["Off", "Page"] {
+        let refused = remove_with_content(&mut prj, name).unwrap_err();
+        assert!(refused.contains("released") && kind_of(&refused) == ErrorKind::Locked, "{name}: {refused}");
+        assert!(prj == before, "{name}");
+    }
+}
+
+#[test]
+fn a_section_holds_a_part_of_an_option_and_follows_its_objects() {
+    let (mut prj, id) = with_area();
+    let sections = |prj: &Project| prj.model_options.get("Off").map(|o| o.sections.iter().map(|(n, ids)| (n.clone(), ids.iter().copied().collect::<Vec<_>>())).collect::<Vec<_>>()).unwrap();
+    let is = |found: &[(&str, &[u64])]| found.iter().map(|(n, ids)| (n.to_string(), ids.to_vec())).collect::<Vec<_>>();
+    // A region is no member, so it is in no section either.
+    assert_eq!(assign_to_section(&mut prj, "Off", " Left ", &[101, 102, 104]).unwrap(), 2);
+    assign_to_section(&mut prj, "Off", "Right", &[104, 105]).unwrap();
+    assert_eq!(sections(&prj), is(&[("Left", &[101]), ("Right", &[104, 105])]));
+    assert_eq!(prj.model_options.get("Off").unwrap().section_of(105), Some("Right"));
+    // Assigned again without a section they stay in theirs; the file keeps them.
+    assign(&mut prj, "Off", &[101, 104]).unwrap();
+    assert_eq!(sections(&prj), is(&[("Left", &[101]), ("Right", &[104, 105])]));
+    assert!(Project::from_json(&prj.to_json()).unwrap() == prj);
+    // Switched as a whole with the option.
+    let on = prj.clone();
+    set_active(&mut prj, "Off", false).unwrap();
+    assert!([101, 104, 105].iter().all(|x| page_of(&prj, id).switched_off_items().iter().any(|s| s.item.id() == *x)));
+    set_active(&mut prj, "Off", true).unwrap();
+    assert!(sections(&prj) == sections(&on));
+    // Another name, that of another section, none.
+    set_section(&mut prj, "Off", "Left", Some("West")).unwrap();
+    assert_eq!(sections(&prj), is(&[("Right", &[104, 105]), ("West", &[101])]));
+    set_section(&mut prj, "Off", "West", Some("Right")).unwrap();
+    assert_eq!(sections(&prj), is(&[("Right", &[101, 104, 105])]));
+    assert!(set_section(&mut prj, "Off", "West", None).unwrap_err().contains("West"));
+    // What leaves the option leaves its section, the last one takes it along.
+    unassign(&mut prj, &[105]);
+    define(&mut prj, "Other", "", "").unwrap();
+    assign(&mut prj, "Other", &[104]).unwrap();
+    assert_eq!(sections(&prj), is(&[("Right", &[101])]));
+    unassign(&mut prj, &[101]);
+    assert!(sections(&prj).is_empty());
+    set_section(&mut on.clone(), "Off", "Right", None).unwrap();
+}
+
+#[test]
+fn members_taken_over_under_new_ids_keep_their_section() {
+    let (mut prj, _) = with_area();
+    assign_to_section(&mut prj, "Off", "Left", &[101, 104]).unwrap();
+    let from = prj.model_options.get("Off").unwrap().clone();
+    let mut to = ModelOption::default();
+    to.take_members(&from, |id| [101, 105].contains(&id).then_some(id + 1000));
+    assert_eq!(to.members.iter().copied().collect::<Vec<_>>(), [1101, 1105]);
+    assert_eq!(to.sections, [("Left".to_string(), BTreeSet::from([1101]))].into());
+}
+
+#[test]
+fn a_section_without_a_name_is_refused_and_blanks_around_names_do_not_count() {
+    let (mut prj, _) = with_area();
+    assign_to_section(&mut prj, "Off", "Left", &[101]).unwrap();
+    for empty in ["", "  "] {
+        let before = prj.clone();
+        assert!(set_section(&mut prj, "Off", "Left", Some(empty)).is_err());
+        assert!(prj == before);
+    }
+    set_section(&mut prj, "Off", " Left ", Some(" Left")).unwrap();
+    assert_eq!(prj.model_options.get("Off").unwrap().section_of(101), Some("Left"));
+    set_section(&mut prj, "Off", "Left", None).unwrap();
+    let o = prj.model_options.get("Off").unwrap();
+    assert!(o.sections.is_empty() && o.members.contains(&101));
+}
+
+#[test]
+fn copies_and_subprojects_keep_the_sections() {
+    use openecraft_core::subproject::{extract, insert};
+    let (mut prj, id) = with_area();
+    assign_to_section(&mut prj, "Off", "Left", &[104]).unwrap();
+    let at = prj.pages.iter().position(|pg| pg.id == id).unwrap();
+    let mut twice = prj.clone();
+    openecraft_core::transfer::duplicate_pages(&mut twice, &[at], None).unwrap();
+    let held = &twice.model_options.get("Off").unwrap().sections["Left"];
+    assert!(held.len() == 2 && held.contains(&104));
+    let mut to = Project::new_default();
+    openecraft_core::transfer::copy_pages_between(&prj, &[id], &mut to, 1, Default::default()).unwrap();
+    assert_eq!(to.model_options.get("Off").unwrap().sections["Left"].len(), 1);
+    // The section of the subproject is taken, its name too.
+    let mut sub = extract(&mut prj, "Part", "", &[id], "2026-12-22").unwrap();
+    assert_eq!(sub.model_options.get("Off").unwrap().section_of(104), Some("Left"));
+    set_section(&mut sub, "Off", "Left", Some("West")).unwrap();
+    insert(&mut prj, &sub, "2026-12-23").unwrap();
+    let o = prj.model_options.get("Off").unwrap();
+    assert!(o.sections.len() == 1 && o.sections["West"].len() == 1);
+}
+
+#[test]
+fn deleting_an_option_with_a_page_takes_what_others_hold_there_out_of_their_sections() {
+    let (mut prj, id) = with_area();
+    assign_to_section(&mut prj, "Off", "Left", &[101]).unwrap();
+    define(&mut prj, "Page", "", "").unwrap();
+    assign(&mut prj, "Page", &[id]).unwrap();
+    set_active(&mut prj, "Page", false).unwrap();
+    remove_with_content(&mut prj, "Page").unwrap();
+    let o = prj.model_options.get("Off").unwrap();
+    assert!(o.members.is_empty() && o.sections.is_empty());
+}

@@ -505,6 +505,16 @@ demasiado estrecha, se divide en partes o solo tendría puentes en un borde: se 
 programas de las punzonadoras no tienen ninguno, y la lista CSV solo los cuenta: una máquina que la
 lee debe dejar los puentes por sí misma.
 
+Con `machining_strategy rework=true`, cada programa que deja puentes va seguido de un segundo, que solo
+corta esos puentes, de modo que no queda ningún resto que limar (`cnc_program rework=true` lo muestra).
+**Una pieza que aún está en la chapa se suelta entonces: saque o sujete antes las piezas.** El programa
+se detiene para ello antes de empezar (`M0`, en Heidenhain `STOP M0`). Deje la chapa sujeta en su sitio
+entre los dos programas. De un puente a otro la herramienta pasa 50 mm por encima de la chapa: nada de lo
+que sujeta una pieza puede ser más alto ni estar donde están los puentes. El nombre termina en `_rework`,
+o como diga `rework_suffix`: en cifras para un control que solo admite números. El programa existe en
+ISO, en Heidenhain y con una plantilla que tenga una sección `[rework]`; para otros formatos no lo hay, y
+el plan lo dice.
+
 Para una máquina que lee un dibujo, el comando `nc_dxf_settings` fija cómo se escriben los
 datos CN de las chapas en DXF y DWG (en el editor: *Plugins › Comandos de plugin*): la capa y
 el color del contorno, los taladros, las roscas, los espárragos soldados y los recortes
@@ -544,7 +554,7 @@ la primera sección son comentarios; en una sección, cada línea se escribe en 
 | Secciones | Marcadores |
 | --- | --- |
 | todas | `{enclosure}`, `{sheet}`, `{program}`, `{width}`, `{height}`, `{thickness}`, `{depth}` (1 mm por debajo de la chapa) |
-| `[header]`, `[footer]` | |
+| `[header]`, `[rework]`, `[footer]` | |
 | `[tool]`, `[drill_end]`, `[tap_end]`, `[mill_end]` | `{tool}`, `{tool_name}`, `{diameter}`, `{speed}`, `{feed}`, `{plunge}` |
 | `[drill]`, `[drill_next]`, `[punch]`, `[punch_turned]`, `[mill_start]`, `[line]`, `[mill_lift]` | los de `[tool]`, y `{x}`, `{y}`, `{item}`, `{seq}` |
 | `[tap]`, `[tap_next]` | los de `[drill]`, y `{thread}`, `{pitch}`, `{tap_feed}` |
@@ -552,7 +562,11 @@ la primera sección son comentarios; en una sección, cada línea se escribe en 
 | `[manual]` | `{x}`, `{y}`, `{item}`, `{seq}`, `{text}`: el trabajo que se hace a mano |
 
 `[mill_lift]` lleva la herramienta por encima de un puente de sujeción; sin ella, el corte termina y
-vuelve a empezar detrás del puente. Un marcador en mayúsculas escribe su valor en mayúsculas, y `{{` es una
+vuelve a empezar detrás del puente. `[rework]` se escribe detrás de la cabecera del programa que corta los
+puentes y tiene que detener la máquina, como hace `M0`. Sin una línea que sea más que un comentario no hay
+tal programa. Este va de un puente a otro con `[mill_end]` y `[mill_start]`, así que `[mill_end]` tiene que
+levantar la herramienta por encima de todo lo que sujeta las piezas.
+Un marcador en mayúsculas escribe su valor en mayúsculas, y `{{` es una
 llave. Aquello para lo que una plantilla no tiene sección se deja al trabajo manual, y el plan lo nombra.
 Una plantilla con un ajuste, una sección o un marcador desconocidos, un movimiento sin su posición o un
 arco sin su centro se rechaza. Nada comprueba si la máquina entiende las líneas: pruebe primero una
@@ -1587,6 +1601,27 @@ Los planos son paralelos a una cara del armario; las salas y los conjuntos de mo
 abiertos no tienen ninguno. Un proyecto con planos de montaje se escribe en el formato
 de archivo más reciente, que las versiones anteriores no pueden leer. El ejemplo *Armario con una placa sobre separadores* muestra
 un relé en una placa delante de la placa de montaje, con los hilos entre los dos niveles.
+
+## Adoptar de un armario parecido
+
+*Armarios parecidos* en las propiedades de un armario lo compara con los demás armarios del proyecto y
+enumera los diez más parecidos, el mejor primero, con un porcentaje. Una cuarta parte es el tamaño del
+armario, el resto sus elementos: un elemento cuenta con su tamaño, su lugar en su cara y su artículo,
+o las palabras de la descripción del artículo cuando es otro. Un elemento sin equivalente no cuenta
+nada.
+
+*Adoptar* da al armario lo que el otro tiene y a él le falta: planos de montaje, el área de la placa de
+montaje, y la fijación, el patrón de taladrado, la clase de colisión y los ajustes de canaleta
+(bloqueada, preferida) de los elementos con equivalente. Un plano conserva sus distancias a los bordes
+de la cara a la que es paralelo, una pared de separación o una barrera las que tiene a las paredes, un
+bastidor pivotante la que tiene a la puerta; una chapa que cambia de tamaño pierde su artículo. Lo que
+indica el armario o el artículo de un elemento se queda. No se añade ningún elemento, y un elemento
+conserva su lugar en su cara salvo que esté anclado a un borde que se ha movido. La puerta y la
+alineación quedan como están.
+
+*Por ajustar a mano* enumera lo que no cabe, las chapas que necesitan un artículo y los elementos sin
+equivalente; un clic selecciona los elementos. Es un solo paso de deshacer. Comandos:
+`similar_enclosures`, `take_over_enclosure`.
 
 ## Separación interna (IEC 61439-2)
 

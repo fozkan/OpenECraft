@@ -17,6 +17,7 @@ A pipe run keeps its corners: remove it and add it anew	배관 경로의 모서�
 A report definition named {} exists already	{}라는 이름의 보고서 정의가 이미 있습니다
 A round cutout, a hexagon and an octagon have one size: give a diameter	원형 컷아웃, 6각형, 8각형은 크기가 하나입니다: 직경을 지정하십시오
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	배선 경로 규칙에는 통과하거나 피할 케이블 덕트, 배선 경로 또는 도어 통과부가 필요합니다
+A second program for each one that leaves holding tabs: it cuts only these tabs, once the pieces are broken out	고정 탭을 남기는 각 프로그램의 두 번째 프로그램: 조각을 제거한 후 이 탭만 절단합니다
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
 A standard cannot hold {} yet: only {}	표준에는 아직 {}을(를) 넣을 수 없습니다: {}만 가능
@@ -28,7 +29,7 @@ A {} has no {}; it takes {}	{}에는 {}이(가) 없습니다. 사용 가능: {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0, A1, A2, A3, A4, Letter, Legal, Tabloid 또는 custom
 Accepts a message as checked, so that it is no longer counted until it changes	메시지를 확인됨으로 승인하여 메시지가 변경될 때까지 더 이상 집계하지 않습니다
 Accessory part number, e.g. GEN.GLAND-M25	부속품 부품 번호(예: GEN.GLAND-M25)
-Activates (shows) or deactivates (hides) the content of a project option	프로젝트 옵션의 내용을 활성화(표시)하거나 비활성화(숨기기)합니다
+Activates (shows) or deactivates (hides) the content of a project option; activating one of a group deactivates the others of the group	프로젝트 옵션의 내용을 활성화(표시)하거나 비활성화(숨기기)합니다. 그룹의 한 옵션을 활성화하면 그룹의 다른 옵션은 비활성화됩니다
 Additional power loss in W	추가 전력 손실(W)
 Address scheme: siemens, iec or rockwell	주소 체계: siemens, iec 또는 rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	지붕에 태양광 어레이를 추가합니다: 경사 지붕면과 평행하게 레일과 지붕 후크 위에 모듈 열을 놓거나, 평지붕에는 기울여 또는 동서 방향으로 밸러스트 가대 위에 놓습니다. x와 z가 없으면 앞쪽 또는 오른쪽 지붕면의 가운데에 놓습니다. 건물과 지붕이 없으면 부지에 지상형 어레이를 만듭니다: 항타 말뚝 위에 기울어진 가대를 열로 놓으며, x와 z가 없으면 설비에 있는 것의 앞에 놓습니다. 모듈과 설치 자재는 자재 명세서에 들어갑니다
@@ -40,7 +41,7 @@ Adds a dimension between two points on a face of an enclosure; an end on a point
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	필드 경로 네트워크의 노드(분기점, 관통부, 외함 또는 장치 도달 지점)를 추가합니다
 Adds a page	페이지를 추가합니다
 Adds a planned device to a segment or changes it	세그먼트에 계획된 장치를 추가하거나 변경합니다
-Adds a project option or changes its description and condition	프로젝트 옵션을 추가하거나 설명과 조건을 변경합니다
+Adds a project option or changes its description, condition and group; what is not given stays	프로젝트 옵션을 추가하거나 설명, 조건 및 그룹을 변경합니다. 지정하지 않은 것은 그대로 유지됩니다
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	장착 플레이트 위에 경로가 우선 사용하는 배선 경로(케이블 트레이, 튜브 가이드)를 추가합니다
 Adds a segment below another one (or at the top)	다른 세그먼트 아래(또는 최상위)에 세그먼트를 추가합니다
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	두 노드 사이에 필드 경로 네트워크의 구간(케이블 트레이, 래더, 덕트, 전선관, 케이블 체인, 지중 매설 또는 자유 포설)을 추가합니다
@@ -171,6 +172,8 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	장착면의 이름, 위치, 크기, 종류 또는 부품을 변경합니다. 그 위에 장착된 것은 함께 이동합니다
 Changes the properties of a wire	전선의 속성을 변경합니다
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	외함의 시스템, 크기 및 구성 요소(받침대, 결합된 측면, 글랜드 플레이트)를 변경합니다. 앵커가 있는 항목이 따라갑니다
+Changes the version, the source and the description a macro box holds; what is not given stays. A macro generated from the box or saved from it gets them; an update of the box replaces them by those of its macro and lists what it replaced	매크로 박스의 버전, 원본, 설명을 변경합니다. 지정하지 않은 것은 유지됩니다. 박스에서 생성하거나 저장한 매크로가 이를 받습니다. 박스를 업데이트하면 매크로의 것으로 교체되고 교체된 내용이 표시됩니다
+Changes values of a placed macro in place: its symbols keep their device tags and wires. Lists what was added, removed and written over changes made by hand. Refused when a wire outside the macro would lose its connection point	배치된 매크로의 값을 제자리에서 변경합니다. 심볼의 장치 태그와 전선은 유지됩니다. 추가, 제거 및 수동 변경을 덮어쓰기한 항목을 나열합니다. 매크로 외부의 전선이 연결점이 없어지게 되면 거부됩니다
 Check only the messages accepted as checked: those still found stay, the others are listed as resolved	확인됨으로 승인된 메시지만 검사: 여전히 발견되는 메시지는 남고 나머지는 해결됨으로 나열됩니다
 Check scheme for this run only: one of the project by its name or ID, a check scheme file, or its JSON	이번 실행에만 쓰는 검사 스키마: 프로젝트의 스키마(이름 또는 ID), 검사 스키마 파일 또는 그 JSON
 Check the entire project whatever the scope says	범위와 관계없이 전체 프로젝트 검사
@@ -202,7 +205,7 @@ Column {} is listed twice	열 {}이(가) 두 번 지정되었습니다
 Columns of the pattern	패턴의 열
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	페이지별 열(page), 프로젝트 전체에서 이어지는 열(project) 또는 같은 구조의 페이지에서 이어지는 열(측면의 키: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	열(쉼표로 구분): Material, Category, Text, Count, Enclosure, Group, No
-Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	공통 이력이 없는 프로젝트를 위한 비교 스키마: 개체는 ID가 아니라 스키마의 일치 키로 짝지어집니다(standard: 제공된 스키마)
+Comparison scheme	비교 스키마
 Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	완료된 계획 데이터: 값을 가진 장치로 구체화된 계획 장치와 다른 내용이 없는 컨테이너 및 세그먼트. 계획된 전력과 전압도 제거됩니다(기본값: false)
 Conductive frame that needs equipotential bonding	등전위 본딩이 필요한 도전성 프레임
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	외함 제조업체 컨피규레이터용 외함 구성: 시스템, 크기, 구성 요소, 부속품 및 가공
@@ -308,6 +311,7 @@ Deletes a work area	작업 영역을 삭제합니다
 Deletes symbols, wires, texts and shapes	심볼, 전선, 텍스트 및 도형을 삭제합니다
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	구조 수준과 그 하위의 보고서 블록을 생성한 페이지와 함께 삭제합니다. 다른 프로젝트에서 출력된 고정 페이지는 유지됩니다
 Depth in mm	깊이(mm)
+Description of the macro	매크로 설명
 Device boxes	장치 박스
 Device description id (empty: from the parts)	장치 설명 ID(비우면 부품에서)
 Device description id of the head (list_device_descriptions)	헤드의 장치 설명 ID(list_device_descriptions)
@@ -403,6 +407,7 @@ End brackets and end plates from the tech data of the terminal parts	단자 부�
 End holes from the bar end as a multiple of the width	바 끝에서 끝 구멍까지의 거리(폭의 배수)
 End: device tag and connection point, e.g. -S1:14	끝: 장치 태그 및 연결 지점(예: -S1:14)
 Escape route: its id as calculate_emergency_lighting shows it	피난 경로: calculate_emergency_lighting이 표시하는 ID
+Every macro box of the project	프로젝트의 모든 매크로 박스
 Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	연결의 원본과 대상을 한 단계로 바꿉니다. 각 끝의 단말 처리와 기타 데이터는 해당 연결점에 남습니다
 Exchanges the symbol of a placement for one with the same number of connection points; the data and the wires stay. update_symbol also takes one with another number	배치의 심볼을 연결 지점 수가 같은 심볼로 교체합니다. 데이터와 전선은 유지됩니다. update_symbol은 연결 지점 수가 다른 심볼도 허용합니다
 Explain a page	페이지 설명
@@ -481,9 +486,11 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	구조 수준과 그 하위의 보고서 블록 페이지를 다시 생성합니다. 다른 블록과 고정 페이지는 그대로 유지됩니다
 Generates the program of the busbar machine: cuts, punched holes and bends	부스바 가공기 프로그램(절단, 펀칭 구멍 및 굽힘)을 생성합니다
 Give a device tag or a part number	장치 태그 또는 부품 번호를 입력하십시오
+Give a macro box, the name of a macro or all	매크로 박스, 매크로 이름 또는 전체를 지정하세요
 Give a macro or the name of one the project has	매크로 또는 프로젝트에 있는 매크로의 이름을 지정하십시오
 Give either a page or a building and a level	페이지 또는 건물과 층 중 하나를 지정하세요
 Give either view or definition	view 또는 definition 중 하나만 지정하십시오
+Give items to add or to release	추가하거나 해제할 항목을 지정하세요
 Give only one of {}	{} 중 하나만 지정하십시오
 Give the corners of the outline or a drawing, not both	외곽선의 모서리 또는 도면 중 하나만 지정하십시오
 Give the latitude and the longitude together	위도와 경도를 함께 지정하세요
@@ -493,10 +500,12 @@ Give the month and the day together	월과 일을 함께 지정하세요
 Give the name and the text of the file, or remove	파일의 이름과 텍스트를 지정하거나 remove
 Give the text of a weather file (epw), synthetic or remove	기상 파일(epw)의 텍스트, synthetic 또는 remove를 지정하세요
 Give the window (id) or the room	창문(ID) 또는 방을 지정하세요
+Give values or a value set	값 또는 값 세트를 지정하세요
 Give x and y or a symbol	x와 y 또는 기호를 지정하십시오
 Give x and z together	x와 z를 함께 지정하세요
 Give x and z with the number of one point: the point that is moved or the point a new one is added after	x, z와 함께 점 번호를 지정하세요: 이동할 점 또는 새 점을 뒤에 추가할 점
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	건물에 피뢰 시스템을 설정하거나 변경합니다: 등급, 인하 도선 수 및 도체 부품; 용마루와 추녀마루의 수뢰 도체(평지붕에서는 메시), 시험 단자가 있는 인하 도선이 접지극까지; 또는 삭제합니다
+Gives a cabinet the mounting planes, the area of the mounting plate and the settings of items (fastening, drilling pattern, collision class, closed and preferred ducts) that another cabinet has and it lacks; no item is added, and what is left to do by hand is listed in open	다른 외함에 있고 이 외함에 없는 장착면, 장착 플레이트 영역, 항목 설정(고정 방식, 드릴 패턴, 충돌 클래스, 닫힘 및 우선 덕트)을 추가합니다. 항목은 추가되지 않으며 직접 해야 할 일은 open에 나열됩니다
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	페이지에 그 종류의 기본 제공 유형을 기반으로 한 유형을 지정합니다. 기능이 있는 페이지에는 그래픽 유형을 지정할 수 없습니다
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	프로젝트의 부품에 EULUMDAT(.ldt) 또는 IES(.ies) 파일 텍스트의 제조사 배광을 지정하거나 제거합니다. 조명 계산은 이 부품을 사용하는 모든 조명기구에 이를 사용합니다
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	벽 또는 지붕의 창문, 또는 방의 모든 창문에 특정 시점의 주광을 위한 블라인드를 지정하거나 기존 블라인드를 변경합니다: 빛의 투과 비율과 개구부 비율을 가진 직물, 또는 너비, 간격, 기울기, 반사율을 가진 슬랫, 그리고 내려간 정도. 새 블라인드는 끝까지 내려갑니다. 블라인드가 덮는 창문 부분은 블라인드를 통해서만 햇빛과 하늘빛을 통과시키며, 블라인드를 통과한 나머지는 방 안으로 산란시킵니다. 주광률은 블라인드 없이 계산됩니다
@@ -505,6 +514,7 @@ Gives the plot a year of weather for the daylight of the rooms over a year (calc
 Greatest distance of the conductor holders, mm (default 1000)	도체 지지대 최대 간격, mm (기본값 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	레일을 따라 지붕 후크의 최대 간격 (지상형: 가대를 따라 말뚝의 최대 간격) (mm)
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor and the commands snap to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies in the editor and 4 mm in the commands	페이지의 그리드 크기(mm), 편집기의 그리드 크기 중 하나(보기 › 그리드 크기), 편집기와 명령이 이 페이지에서 여기에 스냅합니다 (회로도, 개요 및 그래픽 페이지만). 0: 자체 크기 없음, 편집기에서는 사용자의 그리드 크기, 명령에서는 4 mm 적용
+Group of options of which only one can be active, e.g. Voltage (empty: none); while another one of it is active, the option is switched off	하나만 활성일 수 있는 옵션 그룹, 예: Voltage(비워 두면 없음). 그룹의 다른 옵션이 활성 상태이면 이 옵션은 꺼집니다
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	항목을 함께 선택되고 이동되는 어셈블리로 그룹화합니다. 이름이 없으면 항목이 어셈블리에서 해제됩니다
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	생성할 그룹, 와일드카드 허용(-X*, -W1). 비우면 모두
 Handle of the item: start (left or top edge), center (default) or end of the rail clip of a device; top_left, top, top_right, left, middle, right, bottom_left, bottom or bottom_right of its back; hole1, hole2 … for the drill holes of its part	항목의 기준점: 기기의 레일 장착부의 start (왼쪽 또는 위쪽 끝), center (기본값) 또는 end; 후면의 top_left, top, top_right, left, middle, right, bottom_left, bottom 또는 bottom_right; 부품의 구멍은 hole1, hole2 …
@@ -604,6 +614,8 @@ Item id of the symbol (list_placements)	심볼의 항목 ID(list_placements)
 Item id of the symbol of the function or of one of its placements (list_placements)	기능의 심볼 또는 해당 배치 중 하나의 심볼의 항목 ID(list_placements)
 Item id of the symbol or the panel item (list_placements)	심볼 또는 패널 레이아웃 항목의 항목 ID(list_placements)
 Item ids	항목 ID
+Item ids to release from the box	박스에서 해제할 항목 id
+Item ids to take into the box	박스에 넣을 항목 id
 Item numbers	항목 번호
 Item the first end follows, 0 for the face	첫 번째 끝이 따라가는 요소, 면은 0
 Item the second end follows, 0 for the face	두 번째 끝이 따라가는 요소, 면은 0
@@ -747,6 +759,7 @@ Lists the source and target languages of the project texts with the number of un
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	구조 관리를 나열합니다: 페이지의 측면, 정의된 식별자와 사용된 식별자, 작업 영역
 Lists the subprojects taken out of the project, or the project it was taken from	프로젝트에서 반출된 하위 프로젝트 또는 이 프로젝트를 반출한 원본 프로젝트를 나열합니다
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	삽입점을 기준으로 한 연결 지점과 함께 배치 가능한 심볼을 나열합니다. 사용 중지된 심볼은 검색어가 해당 키 또는 이름일 때만 나열합니다
+Lists the ten cabinets of the project most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure	프로젝트에서 한 외함과 가장 유사한 외함 10개를 외함의 크기와 항목의 수, 크기, 위치, 부품에 따른 비율과 함께 나열합니다: take_over_enclosure의 템플릿
 Lists the terminal strips with their number of terminals and length on the rail	단자대를 단자 수 및 레일 위 길이와 함께 나열합니다
 Lists the terminations chosen for wire ends and the kinds there are	전선 끝단에 선택한 마감 방식과 사용 가능한 종류를 나열합니다
 Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	페이지의 심볼, 전선 및 케이블 정의 선의 텍스트를 텍스트 모드에 표시되는 대로 빈 텍스트도 포함하여 나열합니다: 필드 이름, 텍스트, mm 단위 영역 및 설정
@@ -799,7 +812,7 @@ Manufacturer to prefer	선호 제조업체
 Manufacturing package (CNC programs, JSON)	제조 패키지(CNC 프로그램, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	마커(쉼표로 구분): device, terminal, wire, cable(비워 두면 모두)
 Marks a panel item as mounted or as a problem, or as open again	패널 항목을 장착됨, 문제 또는 다시 미완료로 표시합니다
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	배선 경로가 지정된 전선을 배선 완료, 문제 또는 다시 미완료로 표시합니다. 전선은 양쪽 끝으로 지정합니다
+Marks a routed wire as wired, connected at one end, locked or a problem, or as open again; the wire is given by its two ends	배선 경로가 지정된 전선을 배선 완료, 한쪽 끝만 연결됨, 잠김, 문제 또는 다시 미완료로 표시합니다. 전선은 양쪽 끝으로 지정합니다
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	재질: galvanised_steel, stainless_steel, copper, copper_bonded_steel 또는 aluminium
 Maximum fill of a carrier in percent	케이블 지지대의 최대 충전율(%)
 Maximum operating pressure in bar	최대 작동 압력(bar)
@@ -900,6 +913,7 @@ New device tag	새 장치 태그
 New identifier	새 식별자
 New identifier of the pages at this aspect of the structure; empty: none; left out: it stays	구조의 이 측면에서 페이지의 새 식별자. 비어 있음: 없음, 생략: 유지
 New name (the wires of the class keep it)	새 이름 (클래스의 전선은 클래스를 유지합니다)
+New name of the section (without it the section is dissolved)	구역의 새 이름(없으면 구역이 해제됩니다)
 New name of the title block	표제란의 새 이름
 New page name	새 페이지 이름
 New pages for every value of the group column (default true)	그룹 열의 각 값마다 새 페이지(기본값 true)
@@ -1028,7 +1042,7 @@ Only the texts of this symbol, wire or cable definition line	이 심볼, 전선 
 Only these devices (tags separated by commas)	이 장치만 (쉼표로 구분한 태그)
 Only these identifying letters (separated by commas, e.g. K,Q)	이 식별 문자만(쉼표로 구분, 예: K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	이 항목만, <kind>:<key> 형식으로 쉼표로 구분 (응답이 나열하는 이름). uncertain으로 표시된 항목은 여기에 지정한 경우에만 전송됩니다. 해당 상태가 마스터 라이브러리의 상태에서 만든 것임을 기록이 보여 주지 않으며, 전송하면 모든 사용자의 상태를 덮어씁니다
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	이 종류만(쉼표로 구분): page, device, function_text, text, wire_number, terminal, cable, part, description, property
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro	이 종류만(쉼표로 구분): page, device, function_text, text, wire_number, terminal, cable, part, description, property, potential, macro
 Only these kinds, separated by commas: page, function_text, text, description	이 종류만(쉼표로 구분): page, function_text, text, description
 Only these objects (ids of page items)	이 개체만(페이지 항목의 ID)
 Only these pages (names separated by commas)	이 페이지만(이름은 쉼표로 구분)
@@ -1037,7 +1051,7 @@ Only this part number	이 부품 번호만
 Only those of this page	이 페이지의 것만
 Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	이 구조 안에 있는 것만(예: =A1+CAB1 또는 =A*): 식별자, 계획 데이터, 페이지·심볼·장치·케이블의 속성 값. 부품, 번역, 속성 배열, 페이지 코드는 구조에 위치가 없으므로 남습니다
 Only wire, cable or tube	wire, cable 또는 tube만
-Only wires with this state: open, wired, changed or problem	이 상태의 전선만: open, wired, changed 또는 problem
+Only wires with this state: open, one_end, locked, wired, changed or problem	이 상태의 전선만: open, one_end, locked, wired, changed 또는 problem
 Opaque background in the paper colour	용지 색상의 불투명 배경
 Openings: auto (punch of the size, else contour) or contour	개구부: auto(크기에 맞는 펀치, 없으면 윤곽) 또는 contour
 Operating pressure in bar (0 = hose ratings are not checked)	작동 압력(bar, 0 = 호스 정격을 검사하지 않음)
@@ -1242,7 +1256,7 @@ Removes a node (with its segments and places), segment, place, outline, bonding 
 Removes a parameter or formula of the template	템플릿의 매개 변수 또는 수식을 제거합니다
 Removes a planned device from a segment	세그먼트에서 계획된 장치를 제거합니다
 Removes a project function definition; its symbols go back to their built-in one	프로젝트 기능 정의를 제거합니다. 해당 심볼은 기본 제공 정의로 되돌아갑니다
-Removes a project option; its content stays in the project	프로젝트 옵션을 제거합니다. 해당 내용은 프로젝트에 남습니다
+Removes a project option; its content stays in the project, or is deleted with a switched-off option (content)	프로젝트 옵션을 제거합니다. 해당 내용은 프로젝트에 남거나 비활성 옵션과 함께 삭제됩니다(content)
 Removes a reference drawing from its page or level	참조 도면을 해당 페이지 또는 층에서 제거합니다
 Removes a report block; the pages it generated stay	보고서 블록을 제거합니다. 생성된 페이지는 유지됩니다
 Removes a routing path or reservation	배선 경로 또는 예약을 제거합니다
@@ -1250,6 +1264,7 @@ Removes a segment with everything below it	세그먼트와 그 아래의 모든 
 Removes a station; its cards stay unassigned, its bus connections are removed	스테이션을 제거합니다. 해당 카드는 지정되지 않은 상태로 남고 버스 연결은 제거됩니다
 Removes a symbol of a device. Where it holds the data of its function, a further placement takes it over; the only placement of a main function is not removed (delete_device deletes the device). It also takes a device out of the panel layout	장치의 심볼을 제거합니다. 심볼이 기능의 데이터를 가지고 있으면 추가 배치가 데이터를 넘겨받습니다. 주 기능의 유일한 배치는 제거되지 않습니다(delete_device는 장치를 삭제합니다). 패널 레이아웃에서 장치를 제거할 수도 있습니다
 Removes a user property with all its values and placements	사용자 속성을 모든 값 및 배치와 함께 제거합니다
+Removes macro boxes; their items stay on the pages and no longer follow the macro. Give one box, the name of a macro or all. Boxes of generated, released and locked pages stay	매크로 박스를 제거합니다. 항목은 페이지에 남고 더 이상 매크로를 따르지 않습니다. 박스 하나, 매크로 이름 또는 전체를 지정하세요. 생성된 페이지, 릴리스된 페이지, 잠긴 페이지의 박스는 유지됩니다
 Removes the bus connection of a port	포트의 버스 연결을 제거합니다
 Removes the bus system with its connections	버스 시스템을 해당 연결과 함께 제거합니다
 Removes the definition of a structure identifier (pages and devices keep it)	구조 식별자의 정의를 제거합니다(페이지와 장치는 식별자를 유지함)
@@ -1261,6 +1276,7 @@ Removes the wiring marks of wires that no longer exist	더 이상 없는 전선�
 Renames a device with all its functions	장치의 이름을 모든 기능과 함께 변경합니다
 Renames a layer together with the layer of its items	레이어 이름을 바꾸고 그 항목의 레이어도 바꿉니다
 Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	선 종류 표의 선 종류 이름을 바꿉니다. 이를 사용하는 도형, 레이어, 페이지 템플릿, 매크로, 개정 스타일은 그대로 유지합니다
+Renames a section of a project option (into one that exists: both become one) or dissolves it; its objects stay in the option	프로젝트 옵션의 구역 이름을 변경하거나(기존 이름이면 하나로 합쳐집니다) 해제합니다. 해당 개체는 옵션에 남습니다
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	전체 프로젝트에서 구조 식별자의 이름을 바꿉니다: 페이지, 장치, 케이블, 정의 및 작업 영역
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	프로젝트의 표제란 이름을 바꿉니다. 이를 선택한 페이지, 페이지 템플릿, 플롯 프레임, 페이지 유형도 따라갑니다
 Renames the bus system	버스 시스템 이름을 바꿉니다
@@ -1316,6 +1332,7 @@ Saves the properties placed at a symbol as a placement scheme	심볼에 배치�
 Saw cut	톱 절단폭
 Scale 1 : n: millimetres of the drawing per millimetre of the page (1 under a level)	배율 1 : n: 페이지 1밀리미터당 도면의 밀리미터 수(층 아래에서는 1)
 Seconds for the whole way (default: 1)	전체 이동 경로에 걸리는 시간(초, 기본값: 1)
+Section of the option that takes them, made when it is new; empty: no section (default: they stay in theirs)	개체를 넣을 옵션의 구역, 새 이름이면 만들어집니다. 비워 두면 구역 없음(기본값: 원래 구역에 남습니다)
 Segment name or id	구간 이름 또는 ID
 Segment path, e.g. Plant/Area 1	세그먼트 경로(예: Plant/Area 1)
 Segments not to use, comma separated	사용하지 않을 구간(쉼표로 구분)
@@ -1491,6 +1508,7 @@ Takes a task area out of its room	방에서 작업 영역을 제거합니다
 Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	심볼, 전선 또는 케이블 정의 선의 텍스트를 자동 위치와 설정으로 되돌립니다. 필드를 지정하지 않으면 심볼의 태그, 이름, 상호 참조 및 그래픽 텍스트의 위치만 되돌립니다
 Takes an escape route off its level	레벨에서 피난 경로를 제거합니다
 Takes an observer out of its room	방에서 관찰자를 제거합니다
+Takes items of the page into a macro box, out of another one they are in unless that is around the box, or releases them from it; nothing moves on the page. An update of the box replaces the items it has then	페이지의 항목을 매크로 박스에 넣고, 다른 박스에 있으면 그 박스가 이 박스를 둘러싸지 않는 한 거기에서 제거합니다. 또는 박스에서 해제합니다. 페이지에서 아무것도 이동하지 않습니다. 박스를 업데이트하면 그때 있는 항목이 교체됩니다
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	외함 제조업체 컨피규레이터에서 구성한 외함(JSON)을 적용합니다: 시스템, 크기, 구성 요소, 부속품 및 컷아웃
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	생산 피드백(CSV 또는 JSON)을 적용합니다: 작업, 프로그램, 공정, 항목, 상태, 편차, 시간, 메시지
 Takes pages or page items out of their project option (hidden content is shown again)	페이지 또는 페이지 항목을 프로젝트 옵션에서 제외합니다(숨겨진 내용이 다시 표시됨)
@@ -1521,6 +1539,8 @@ Text while a revision is in review or was rejected	개정이 검토 중이거나
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	텍스트. {page} 또는 {prop:Name} 같은 자리 표시자는 그릴 때 채워집니다
 The archive has no {}	아카이브에 {}이(가) 없습니다
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	모서리의 가지은 세로 방향 하나와 가로 방향 하나입니다, 예: down left. {}은(는) 아닙니다
+The boxes of the macro of this name	이 이름의 매크로 박스
+The cabinet to take over from: its name, or its id from similar_enclosures	적용할 원본 외함: 이름 또는 similar_enclosures의 id
 The cable definition line crosses no wire	케이블 정의 선이 어떤 전선과도 교차하지 않습니다
 The cable definition line has no length	케이블 정의 선의 길이가 없습니다
 The cable has an overall shield	케이블에 전체 차폐가 있음
@@ -1557,6 +1577,7 @@ The library items of the project with their IDs and content hashes	프로젝트�
 The line of a crossing is vertical or horizontal, not {}	교차의 선은 vertical 또는 horizontal입니다. {}은(는) 아닙니다
 The linked file, relative to the project folder or absolute	연결된 파일, 프로젝트 폴더 기준 상대 경로 또는 절대 경로
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	방의 천장에 있는 조명기구는 그대로 배열과 함께 빛을 냅니다. 없으면: 배열이 그 자리를 대신합니다
+The macro, or a macro library with it (JSON); needed for a macro without parameters, which the project does not keep	매크로 또는 그것을 포함하는 매크로 라이브러리(JSON). 프로젝트가 보관하지 않는, 매개변수 없는 매크로에 필요합니다
 The message text, kept for the list of accepted messages	승인된 메시지 목록에 보관되는 메시지 텍스트
 The name must not be empty	이름은 비워 둘 수 없습니다
 The name of a report definition must be snake_case: {}	보고서 정의의 이름은 snake_case여야 합니다: {}
@@ -1577,6 +1598,8 @@ The points of its centre line in the floor plan of the room (x, z in mm), from t
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	전위가 극을 통과합니다(1에서 2, 3에서 4, N에서 N'): 그 뒤의 전선은 색상과 단면적을 이어받습니다. 지정하지 않으면 기능 템플릿을 따릅니다
 The program as Structured Text	구조화 텍스트로 작성한 프로그램
 The program format template: settings, then sections of lines such as [header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch] and [footer] with placeholders in braces; empty: the ISO format to start from	프로그램 형식의 템플릿: 설정 다음에 [header], [tool], [drill], [tap], [mill_start], [line], [arc_cw], [arc_ccw], [mill_end], [punch], [footer]와 같은 행 구역이 오며 자리 표시자는 중괄호로 씁니다. 비우면 ISO 형식으로 시작합니다
+The program of this sheet leaves no holding tabs	이 판의 프로그램은 고정 탭을 남기지 않습니다
+The project does not have these schemes: {}	프로젝트에 없는 스키마: {}
 The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	보낼 프로젝트 폴더(또는 매니페스트) 또는 라이브러리 폴더; 기본값: 프로젝트의 마스터 라이브러리 (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	프로젝트에 검사 스키마 {}이(가) 없고 파일로도 읽을 수 없습니다: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	프로젝트에 문자 코드가 없습니다. 스키마를 선택하거나 클래스의 코드를 설정하십시오
@@ -1593,6 +1616,7 @@ The rotation must be 0, 90, 180 or 270	회전은 0, 90, 180 또는 270이어야 
 The rung numbers start with the page name (page 20: 2001)	가로줄 번호가 페이지 이름으로 시작합니다(페이지 20: 2001)
 The scanned or typed code	읽거나 입력한 코드
 The scheme names columns the report does not have: {}	스키마에 보고서에 없는 열이 지정되어 있습니다: {}
+The second program instead, which cuts only the holding tabs that the first one leaves	대신 첫 번째 프로그램이 남기는 고정 탭만 절단하는 두 번째 프로그램
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	순서대로 된 세그먼트: 키 key(세그먼트 points는 항목의 연결점과 비교됨), 표시되는 이름 name(기본값: 해당 키의 제공된 세그먼트 이름), 새 번호의 간격 step(기본값 1)을 가진 객체
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	창문 유리에 오염이 남기는 주광의 비율, 0 초과 1 이하 (기본값 0.9)
 The share of the wire's length must be from 0 to 1	전선 길이 비율은 0에서 1 사이여야 합니다
@@ -1752,6 +1776,7 @@ What it is made of: fabric or slats	재질: fabric 또는 slats
 What it is: motor, valve, sensor, …	장치 종류: 모터, 밸브, 센서, …
 What the circuit is to do, e.g. a motor starter with overload relay	회로가 할 일, 예: 과부하 계전기가 있는 전동기 기동기
 What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	시계가 UTC보다 빠른 시간(h); 없으면: 부지의 값, 그것도 없으면 경도에 따름
+What the name of that second program ends with (default: _rework)	두 번째 프로그램 이름의 끝(기본값: _rework)
 What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	그 시계가 UTC보다 빠른 시간(h), 서머타임 포함 (-12~14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	접점 이미지를 그리는 위치: symbol(심볼 아래, 기본값) 또는 bottom(페이지 아래쪽)
 Where its middle goes in the floor plan of the room, mm along x (with z)	방 평면도에서 중심이 가는 곳, x를 따라 mm (z와 함께)
@@ -1853,11 +1878,13 @@ text, multiline, integer, number, bool, choice, date, link or quantity (default 
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt 또는 it
 too long	너무 김
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray(기본값), ladder, trunking, conduit, drag_chain, buried 또는 free
+true: delete the pages and objects of the option too; it has to be switched off	true: 옵션의 페이지와 개체도 삭제합니다. 옵션이 꺼져 있어야 합니다
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: 수직 점의 도체를 따라 두 텍스트를 회전 (측면이 auto여야 하며 수동 배치 텍스트는 삭제). false: 다시 수평
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit 또는 other
-wired, problem or open	wired, problem 또는 open
+wired, from or to (this end is connected), locked (not to be wired for now), unlocked, problem or open	wired, from 또는 to (이 끝이 연결됨), locked (지금은 배선하지 않음), unlocked, problem 또는 open
 x of the foot of the rod in the floor plan of the building, mm	건물 평면도에서 피뢰침 밑동의 x, mm
 z of the foot of the rod in the floor plan of the building, mm	건물 평면도에서 피뢰침 밑동의 z, mm
+{} (holding tabs)	{}(고정 탭)
 {} and {} are both ends of one function: the wire would short-circuit it	{}과(와) {}은(는) 한 기능의 양 끝입니다: 이 전선은 그 기능을 단락시킵니다
 {} and {} are needed together	{}과(와) {}은(는) 함께 필요합니다
 {} cannot be bayed to itself	{}은(는) 자신에게 결합할 수 없습니다

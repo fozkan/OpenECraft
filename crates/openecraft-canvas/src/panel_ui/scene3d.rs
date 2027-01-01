@@ -10,7 +10,7 @@
 use openecraft_core::panel::EnclosureExt;
 use super::open_ways::{from_ducts, joined, pieces, Part};
 use super::routing_ui::RouteRef;
-use super::{door_swing, door_swing_dir, PanelUi, DOOR_OPEN_ANGLE, OUTER_WALLS, wire_highlight};
+use super::{door_swing, door_swing_dir, Others, PanelUi, DOOR_OPEN_ANGLE, OUTER_WALLS, wire_highlight};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::model::Project;
 use openecraft_core::panel::roofs::{self, Ceiling, Lin, RoofFaceKind};
@@ -22,6 +22,7 @@ use openecraft_core::production::{self, EndPiece, EndShape};
 use openecraft_core::routing3d::bundles::{self, Channel, Way};
 use openecraft_core::routing3d::RouteKind;
 use egui::Color32;
+use std::collections::BTreeSet;
 use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -945,6 +946,32 @@ pub(super) enum State {
     Dimmed,
 }
 
+/// The equipment that is not the current one in the view of an assistant ([`Others`]),
+/// shown see-through or not at all without a new scene.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Rest {
+    pub others: Others,
+    /// The items that stay solid (their ids).
+    pub kept: BTreeSet<u64>,
+}
+
+impl Rest {
+    /// How the item `id` is shown.
+    pub(super) fn of(&self, id: u64) -> Others {
+        if self.kept.contains(&id) { Others::Solid } else { self.others }
+    }
+
+    /// How a face is shown: what belongs to a wall or a door, the cutouts of the mounting
+    /// plate and what is no equipment stay solid.
+    pub(super) fn face(&self, f: &SceneFace) -> Others {
+        let equipment = f.side().is_none() && (f.obj().is_some() || f.item().is_some() && !f.decal);
+        if self.others == Others::Solid || !equipment {
+            return Others::Solid;
+        }
+        f.item().map_or(self.others, |(_, id)| self.of(id))
+    }
+}
+
 /// What the 3D view highlights without a new scene: the wire selected and the items at
 /// its ends, the cable or tube and the earthing line selected.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -955,6 +982,8 @@ pub(super) struct Highlight {
     pub earthing: Option<(usize, lightning::Owner)>,
     /// The other wires, cables and tubes that follow with the one selected ([`super::Tool::FollowRoute`]).
     pub also: Vec<WayOf>,
+    /// How the equipment that is not the current one is shown.
+    pub rest: Rest,
 }
 
 impl Highlight {
@@ -1098,6 +1127,8 @@ pub(super) struct SceneLabel {
     pub size: f32,
     pub tag: String,
     pub warning: bool,
+    /// The item it names (its id).
+    pub item: Option<u64>,
 }
 
 /// Faces in a run of [`Scene3d::face_runs`].
@@ -2016,7 +2047,19 @@ impl PanelUi {
     /// selected.
     pub(super) fn highlight_3d(&self, an: &Analysis, shown: &[(usize, SitePose)]) -> Highlight {
         let wire = self.wire_index(an).filter(|&i| shown.iter().any(|(k, _)| an.wiring[i].in_enclosure(*k)));
-        Highlight { wire, ends: wire.map(|i| an.wiring[i].items), route: self.selected_route.clone(), earthing: self.selected_earthing, also: self.other_followers(an) }
+        let ends = wire.map(|i| an.wiring[i].items);
+        Highlight { wire, ends, route: self.selected_route.clone(), earthing: self.selected_earthing, also: self.other_followers(an), rest: self.rest_3d(ends) }
+    }
+
+    /// What the view of an assistant shows besides the items selected and those at the `ends`
+    /// of the wire selected; everything is solid outside of the assistants and while nothing
+    /// is the current one.
+    fn rest_3d(&self, ends: Option<(u64, u64)>) -> Rest {
+        let kept: BTreeSet<u64> = self.selection.iter().copied().chain(ends.into_iter().flat_map(|(a, b)| [a, b])).collect();
+        if !self.look_only || self.others == Others::Solid || kept.is_empty() {
+            return Rest::default();
+        }
+        Rest { others: self.others, kept }
     }
 
     /// The wire selected in `shown` when it is drawn only while it is selected: a link of
@@ -2937,7 +2980,7 @@ impl PanelUi {
                         None => (up(q), [n[0], -n[1], n[2]]),
                     }
                 };
-                s.labels.push(SceneLabel { at: pose.apply(front), normal: pose.turn(normal), size: it.w.min(it.h), tag: it.tag.clone(), warning: false });
+                s.labels.push(SceneLabel { at: pose.apply(front), normal: pose.turn(normal), size: it.w.min(it.h), tag: it.tag.clone(), warning: false, item: Some(it.id) });
             }
         }
         // A wire through the cable passages between the cabinets is one tube, bent there.
@@ -2971,7 +3014,7 @@ impl PanelUi {
             for end in it.ends.iter().filter(|e| e.enclosure.is_some_and(|k| keys.contains(&k))) {
                 if let Some(q) = end.point {
                     let tag = format!("{} {}\n{}", it.kind.title(), it.label, it.status_text());
-                    s.labels.push(SceneLabel { at: to_view(end.enclosure, q), normal: [0.0; 3], size: 60.0, tag, warning: true });
+                    s.labels.push(SceneLabel { at: to_view(end.enclosure, q), normal: [0.0; 3], size: 60.0, tag, warning: true, item: None });
                 }
             }
         }

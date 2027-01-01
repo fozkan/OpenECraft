@@ -65,6 +65,8 @@ pub struct CompareUi {
     own: bool,
     /// The name of the comparison scheme that pairs the objects; none: by their ids ([`CompareUi::set_scheme`]).
     scheme: Option<String>,
+    /// Another project was chosen: the scheme the project uses for it is still to be taken.
+    first: bool,
     /// By a scheme: the objects not paired for a key several of them have, and how many of each kind were paired.
     pub ambiguous: Vec<Ambiguous>,
     pub paired: Vec<(&'static str, usize)>,
@@ -112,12 +114,12 @@ impl CompareUi {
     pub fn set_state(&mut self, name: String, prj: Project) {
         self.scheme = None;
         self.set_source(name, prj);
-        self.own = true;
+        (self.own, self.first) = (true, false);
     }
 
     pub fn set_source(&mut self, name: String, prj: Project) {
         self.source = Some((name, Arc::new(prj)));
-        self.own = false;
+        (self.own, self.first) = (false, true);
         self.incoming = Default::default();
         self.show = None;
         self.forget();
@@ -141,6 +143,7 @@ impl CompareUi {
 
     /// Pairs the objects by the comparison scheme `name` of the project from now on, or by their ids.
     pub fn set_scheme(&mut self, name: Option<String>) {
+        self.first = false;
         if self.scheme != name {
             self.scheme = name;
             self.forget();
@@ -211,6 +214,9 @@ impl CompareUi {
     /// what the running one found; the differences and their revision change only once it is done.
     pub fn update(&mut self, current: &Project, rev: u64) {
         let Some((_, other)) = &self.source else { return };
+        if std::mem::take(&mut self.first) && self.scheme.is_none() {
+            self.scheme = matching::in_use(current, other);
+        }
         let started = self.job.as_ref().is_some_and(|(r, _)| *r == rev);
         if self.diff_rev != rev && !started && !self.stopped.as_ref().is_some_and(|(r, _)| *r == rev) {
             if let Some((_, old)) = self.job.take() {

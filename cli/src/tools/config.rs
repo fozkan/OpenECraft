@@ -85,6 +85,9 @@ pub static TOOLS: &[Tool] = &[
             optional("variant", Kind::Str, tr_const!("Variant (default A): another variant of a macro of this name")),
             optional("category", Kind::Str, tr_const!("Category; \" / \" separates its levels, e.g. Motors / Star-delta")),
             optional("description", Kind::Str, tr_const!("Description (for a whole page: default the page description)")),
+            optional("version", Kind::Str, tr_const!("Version of the macro, e.g. 1.2")),
+            optional("source_project", Kind::Str, tr_const!("Project the macro was made in")),
+            optional("reference", Kind::Str, tr_const!("Source of the macro, e.g. a drawing number")),
         ],
         needs_project: true,
         run: save_macro,
@@ -246,7 +249,7 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
         let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, name, &[&limits]);
         Ok((openecraft_core::macro_boxes::update_except(prj, &lib, name, &kept), left))
     })?;
-    let mut told = json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages, "kept_by_working_sections": r.held });
+    let mut told = json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages, "kept_by_working_sections": r.held, "data_replaced": r.data_replaced });
     if let Some((_, why)) = left {
         told["kept_because"] = why.into();
     }
@@ -289,6 +292,12 @@ fn save_macro(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (kind, placeholders) = (kind_name(&m), m.placeholders());
     let existed = lib.get(name).is_some();
     let replaced = lib.upsert_variant(m, &variant);
+    // They are of the macro, not of the variant: what is not given stays.
+    for (key, field) in lib.macros.iter_mut().filter(|m| m.name == name).flat_map(|m| m.data.fields_mut()) {
+        if let Some(given) = a.str(key) {
+            *field = given.trim().to_string();
+        }
+    }
     write_library(path, &lib)?;
     let variant = if variant.is_empty() { FIRST_VARIANT.to_string() } else { variant };
     Ok(json!({ "macro": name, "variant": variant, "kind": kind, "new_macro": !existed, "replaced": replaced, "placeholders": placeholders }))
@@ -305,6 +314,9 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
                 "category": m.category,
                 "number": openecraft_core::item_numbers::number_of_macro(m).map(|n| n.to_string()),
                 "description": m.description,
+                "version": m.data.version,
+                "source_project": m.data.source_project,
+                "reference": m.data.reference,
                 "kind": kind_name(m),
                 "variants": m.variant_names(),
                 "representations": m.representation_keys(),

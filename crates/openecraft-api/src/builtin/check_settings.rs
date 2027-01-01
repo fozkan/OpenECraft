@@ -92,7 +92,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "suggest_check_change",
         help: tr_const!("Suggests a change of the check settings or the acceptance of a message, which a person confirms in the check settings: for what a program may not do itself"),
         params: &[
-            param("command", Kind::Str, tr_const!("accept_message, reopen_changed_messages, set_check, set_message_level, set_message_type, use_check_scheme, set_check_scheme_trades, delete_check_scheme, rule_sets or safety_functions")),
+            param("command", Kind::Str, tr_const!("accept_message, reopen_changed_messages, set_check, set_message_level, set_message_type, use_check_scheme, set_check_scheme_trades, delete_check_scheme, use_workflow_bundle, rule_sets or safety_functions")),
             param("args", Kind::Object, tr_const!("Parameters of the command")),
             optional("reason", Kind::Str, tr_const!("Why it is suggested")),
         ],
@@ -113,8 +113,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 /// The commands [`suggest`] takes, with their tables.
 fn suggestible(name: &str) -> Option<&'static CtxSpec> {
-    let known = matches!(name, "accept_message" | "reopen_changed_messages" | "set_check" | "set_message_level" | "set_message_type" | "use_check_scheme" | "set_check_scheme_trades" | "delete_check_scheme" | "rule_sets" | "safety_functions");
-    CTX_COMMANDS.iter().chain(schemes::CTX_COMMANDS).chain(super::electrical::CTX_COMMANDS).find(|c| known && c.name == name)
+    let known = matches!(name, "accept_message" | "reopen_changed_messages" | "set_check" | "set_message_level" | "set_message_type" | "use_check_scheme" | "set_check_scheme_trades" | "delete_check_scheme" | "use_workflow_bundle" | "rule_sets" | "safety_functions");
+    CTX_COMMANDS.iter().chain(schemes::CTX_COMMANDS).chain(super::workflow_bundles::CTX_COMMANDS).chain(super::electrical::CTX_COMMANDS).find(|c| known && c.name == name)
 }
 
 fn set_policy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

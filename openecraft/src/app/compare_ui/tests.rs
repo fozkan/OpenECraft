@@ -522,3 +522,27 @@ fn the_project_of_a_file_is_checked_against_the_open_one() {
     assert_eq!((report.compared, report.findings.len()), (false, all));
     frame(&mut session, &mut st);
 }
+
+/// Another project is compared by the comparison scheme the project uses, until the ids are chosen; a state of the same
+/// project goes by the ids.
+#[test]
+fn another_project_is_compared_by_the_scheme_the_project_uses() {
+    let mut prj = unrelated(3);
+    prj.info.id = "own".into();
+    prj.comparison_schemes.push(openecraft_core::model::comparison::ComparisonScheme { name: "By tag".into(), ..openecraft_core::model::comparison::ComparisonScheme::standard() });
+    prj.scheme_bundles.comparison = prj.scheme_named("comparison_scheme", "By tag").unwrap().id;
+    let state = prj.clone();
+    let mut session = Session::new(prj, None);
+    let mut st = CompareUi::default();
+    let mut other = unrelated(7);
+    other.info.id = "another".into();
+    st.set_source("other".into(), other);
+    frame(&mut session, &mut st);
+    assert!(!st.paired.is_empty(), "by the scheme");
+    st.set_scheme(None);
+    frame(&mut session, &mut st);
+    assert!(st.paired.is_empty(), "by the ids, as chosen");
+    st.set_source("copy".into(), state);
+    frame(&mut session, &mut st);
+    assert!(st.paired.is_empty(), "the same project");
+}

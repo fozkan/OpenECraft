@@ -836,6 +836,18 @@ für Groß-/Kleinschreibung und ganze Wörter, springt zu den Treffern und erset
 freien Texten, Funktionstexten und Beschreibungen
 (freigegebene Seiten bleiben). Befehle: `find`, `replace_text`.
 
+Der Text wird gelesen, wie er geschrieben ist, mit Platzhaltern (`*` beliebige Zeichen außer
+Leerzeichen, `?` eines davon: `M1*` findet `-M1` und `-M12`, nicht `-KM1`) oder als regulärer
+Ausdruck, dessen erste Gruppe in der Ersetzung `$1` ist. *Nur die aktuelle Seite* und *In der
+Struktur* (`=A1+L1`: Betriebsmittel, Klemmen und Kabel nach ihrem Kennzeichen, der Rest nach
+seiner Seite) begrenzen Suche und Ersetzung. Potenziale und platzierte Makros werden nach
+Namen gefunden.
+
+*Gehe zu* (*Start › Suchen*, auch mit einem Rechtsklick auf ein Betriebsmittel) listet alle
+Stellen des ausgewählten Betriebsmittels: seine Funktionen auf den Seiten und seine Elemente im
+Schaltschrankaufbau, dort in der 2D- und der 3D-Ansicht. Ein Klick geht dorthin. Befehl:
+`list_placements`.
+
 ## Navigatoren
 
 Seiten (wahlweise nach Struktur gruppiert, mit den Beschreibungen der

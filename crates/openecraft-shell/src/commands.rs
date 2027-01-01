@@ -165,6 +165,7 @@ pub enum Cmd {
     ShowInLayout,
     ShowIn3d,
     ShowInSchematic,
+    GoTo,
     CrossSelect,
     // View
     FitPage,
@@ -943,6 +944,7 @@ pub static ALL: &[Def] = &[
     d(C::RenameDevice, "rename_device", tr_const!("Rename device…"), I::Device),
     d(C::RenameCable, "rename_cable", tr_const!("Rename cable…"), I::CableDef),
     d(C::PartSelection, "part_selection", tr_const!("Part selection…"), I::Parts),
+    d(C::GoTo, "go_to", tr_const!("Go to"), I::CrossRef).menu().tip(tr_const!("Every place of the selected device: its functions on the pages, its items in the panel layout")),
     d(C::ShowInLayout, "show_in_layout", tr_const!("Show in panel layout"), I::Enclosure).tip(tr_const!("The selected device in the layout of its cabinet or room")),
     d(C::ShowIn3d, "show_in_3d", tr_const!("Show in 3D view"), I::Cube).keys("Ctrl+Shift+D").tip(tr_const!("The selected device in the 3D view of its cabinet or room, seen from close by")),
     d(C::ShowInSchematic, "show_in_schematic", tr_const!("Show in schematic"), I::SchematicPage)

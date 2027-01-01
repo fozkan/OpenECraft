@@ -420,3 +420,18 @@ fn the_menu_of_a_row_takes_its_tick_away() {
     choose(&ctx, tr("Select"), &mut pane);
     assert_eq!(st.checked, BTreeSet::from(["-K1".to_string()]));
 }
+
+/// A file is read by the import scheme the project uses until another one, or none, is chosen.
+#[test]
+fn a_file_is_read_by_the_scheme_the_project_uses() {
+    let mut prj = Project::default();
+    prj.integration.import_schemes.push(ImportScheme { name: "ERP".into(), system: "erp".into(), key: ColumnMap { column: "Kennzeichen".into(), convert: String::new() }, ..Default::default() });
+    prj.scheme_bundles.import = prj.scheme_named("import_scheme", "ERP").unwrap().id;
+    let session = Session::new(prj, None);
+    let mut st = preview(&session, ERP);
+    assert_eq!(st.scheme, "ERP");
+    assert!(matches!(st.proposal, Some(Ok(_))));
+    st.choose_scheme("");
+    st.refresh(&session);
+    assert!(st.scheme.is_empty() && matches!(st.proposal, Some(Err(_))));
+}

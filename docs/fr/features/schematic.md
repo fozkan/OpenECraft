@@ -832,6 +832,17 @@ casse et de mots entiers, saute aux résultats et remplace du texte dans les tex
 libres, les textes de fonction et les descriptions (les pages validées restent telles
 quelles). Commandes : `find`, `replace_text`.
 
+Le texte est lu tel qu'il est écrit, avec des caractères génériques (`*` des caractères
+quelconques sauf l'espace, `?` un seul : `M1*` trouve `-M1` et `-M12`, pas `-KM1`) ou comme une
+expression régulière, dont le premier groupe est `$1` dans le remplacement. *Seulement la page
+actuelle* et *Dans la structure* (`=A1+L1` : appareils, bornes et câbles selon leur repère, le
+reste selon sa page) limitent la recherche et le remplacement. Les potentiels et les macros
+placées se trouvent par leur nom.
+
+*Aller à* (*Accueil › Rechercher*, aussi d'un clic droit sur un appareil) liste tous les endroits
+de l'appareil sélectionné : ses fonctions sur les pages et ses éléments dans l'implantation
+d'armoire, en vue 2D et en vue 3D. Un clic y mène. Commande : `list_placements`.
+
 ## Navigateurs
 
 Pages (au choix regroupées par structure avec les descriptions de la

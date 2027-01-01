@@ -59,17 +59,25 @@ pub(super) fn speed(m: &Machine, n: u32) -> u32 {
     ((25_000.0 / (std::f32::consts::PI * d)) / 10.0).round() as u32 * 10
 }
 
-/// The path of the tool `n` in a milling operation, in pieces between its holding tabs.
+/// The path of the tool `n` in a milling operation, in pieces between its holding tabs, or over them in a rework.
 pub(super) fn pieces(o: &Operation, m: &Machine, n: u32) -> Vec<Vec<ContourMove>> {
     let d = m.tool_by_number(n).map(|t| t.diameter).unwrap_or(0.0);
-    contour::pieces(&contour::tool_path(o, d).unwrap_or_default(), &o.tabs)
+    let path = contour::tool_path(o, d).unwrap_or_default();
+    if o.rework { contour::tab_pieces(&path, &o.tabs) } else { contour::pieces(&path, &o.tabs) }
 }
+
+/// What the control shows while it waits before the holding tabs are cut.
+const REWORK_NOTE: &str = "REWORK CUTS THE TABS: BREAK OUT OR HOLD THE PIECES FIRST";
 
 fn iso(plan: &Plan, m: &Machine) -> String {
     let mut out = String::from("%\n");
-    let _ = writeln!(out, "O0001 (OPENECRAFT {} {})", plan.enclosure, plan.sheet.to_uppercase());
+    // A control that keeps programs by this number must not replace the first program with the second.
+    let _ = writeln!(out, "O000{} (OPENECRAFT {} {})", if plan.is_rework() { 2 } else { 1 }, plan.enclosure, plan.sheet.to_uppercase());
     let _ = writeln!(out, "(SHEET {} X {} X {})", num(plan.width), num(plan.height), num(plan.thickness));
     out.push_str("G21 G90 G17 G40 G49 G80\nG0 Z50\n");
+    if plan.is_rework() {
+        let _ = writeln!(out, "M0 ({REWORK_NOTE})");
+    }
     let depth = num(-(plan.thickness + 1.0));
     let mut tool = None;
     let mut cycle = "";
@@ -130,8 +138,13 @@ fn iso(plan: &Plan, m: &Machine) -> String {
                 let pieces = pieces(o, m, n);
                 for (i, path) in pieces.iter().enumerate() {
                     let (x, y) = xy(plan, path[0].to);
-                    // Over a tab the tool stays as low as it comes down before a cut.
-                    let _ = if i == 0 { writeln!(out, "G0 X{x} Y{y}\nG0 Z2") } else { writeln!(out, "G0 Z2\nG0 X{x} Y{y}") };
+                    let _ = match i {
+                        0 => writeln!(out, "G0 X{x} Y{y}\nG0 Z2"),
+                        // From tab to tab the way leads across the piece and what holds it.
+                        _ if o.rework => writeln!(out, "G0 Z50\nG0 X{x} Y{y}\nG0 Z2"),
+                        // Over a tab the tool stays as low as it comes down before a cut.
+                        _ => writeln!(out, "G0 Z2\nG0 X{x} Y{y}"),
+                    };
                     let _ = writeln!(out, "G1 Z{depth} F{}", num(m.feed / 2.0));
                     let mut feed = format!(" F{}", num(m.feed));
                     for w in path.windows(2) {
@@ -169,6 +182,9 @@ fn heidenhain(plan: &Plan, m: &Machine) -> String {
     lines.push(format!("BEGIN PGM {pgm} MM"));
     lines.push(format!("BLK FORM 0.1 Z X+0 Y+0 Z-{}", num(plan.thickness)));
     lines.push(format!("BLK FORM 0.2 X+{} Y+{} Z+0", num(plan.width), num(plan.height)));
+    if plan.is_rework() {
+        lines.push(format!("STOP M0 ; {REWORK_NOTE}"));
+    }
     let depth = num(plan.thickness + 1.0);
     let sign = |v: f32| if v < 0.0 { format!("-{}", num(-v)) } else { format!("+{}", num(v)) };
     let mut tool = None;
@@ -211,9 +227,13 @@ fn heidenhain(plan: &Plan, m: &Machine) -> String {
                 let pieces = pieces(o, m, n);
                 for (i, path) in pieces.iter().enumerate() {
                     if i > 0 {
-                        lines.push("L Z+2 R0 FMAX".into());
+                        // In a rework above the piece and what holds it.
+                        lines.push(format!("L Z+{} R0 FMAX", if o.rework { 50 } else { 2 }));
                     }
                     lines.push(format!("L {} R0 FMAX", at(path[0].to)));
+                    if o.rework {
+                        lines.push("L Z+2 R0 FMAX".into());
+                    }
                     lines.push(format!("L Z-{depth} F{}", num(m.feed / 2.0)));
                     let mut feed = format!(" F{}", num(m.feed));
                     for step in &path[1..] {

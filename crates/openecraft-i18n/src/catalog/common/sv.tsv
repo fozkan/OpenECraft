@@ -288,6 +288,7 @@ Floor plan	Planritning
 Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
+Fluid power	Fluidteknik
 Format	Format
 Forms and frames	Formulär och ramar
 Frame	Ram
@@ -378,6 +379,7 @@ Key	Nyckel
 Key of the setting, e.g. project.warn_moved or warn_moved	Inställningens nyckel, t.ex. project.warn_moved eller warn_moved
 Kind	Typ
 Label	Etikett
+Labeling scheme	Märkningsschema
 Language	Språk
 Languages	Språk
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Största tillåtna bländningsvärdering (UGR), 10 till 40; 0: den för användningen
@@ -586,6 +588,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	På
 Only rows containing this text	Endast rader som innehåller den här texten
 Only web and e-mail addresses (http, https, mailto) are links	Endast webb- och e-postadresser (http, https, mailto) är länkar
+Only {} connected	Endast {} ansluten
 Open	Öppen
 Open link	Öppna länk
 Open the dialogs again that were open at exit in the reopened project	Öppna dialogrutorna som var öppna vid avslut igen i det återöppnade projektet
@@ -716,6 +719,7 @@ Project management	Projekthantering
 Project manager	Projektledare
 Project name	Projektnamn
 Project properties	Projektegenskaper
+Project the macro was made in	Projektet som makrot skapades i
 Properties	Egenskaper
 Property	Egenskap
 Prospective fault current at the origin (kA)	Förväntad felström vid matningspunkten (kA)
@@ -791,6 +795,7 @@ Restore	Återställ
 Result	Resultat
 Reviewer	Granskare
 Revision	Revision
+Revision style	Revisionsstil
 Revision {}	Revision {}
 Rework	Omarbetning
 Right	Höger
@@ -827,6 +832,7 @@ Search	Sök
 Search parts	Sök artiklar
 Searching…	Söker…
 Section	Avsnitt
+Section of the option	Alternativets avsnitt
 Segment	Avsnitt
 Segment {} already exists	Segmentet {} finns redan
 Select	Markera
@@ -874,6 +880,7 @@ Smallest illuminance	Minsta belysningsstyrka
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
+Source of the macro, e.g. a drawing number	Makrots källa, t.ex. ett ritningsnummer
 Spare	Reserv
 Stairs	Trappor
 Stand-offs	Distanser
@@ -1035,6 +1042,7 @@ Value	Värde
 Variant	Variant
 Variant of the macro (default: its first)	Makrots variant (standard: den första)
 Version	Version
+Version of the macro, e.g. 1.2	Makrots version, t.ex. 1.2
 View	Visa
 Viewer	Visare
 Visual inspection	Okulär besiktning
@@ -1062,6 +1070,7 @@ Wired	Inkopplad
 Wires	Ledningar
 Wiring	Inkoppling
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Arbete som är farligt i mörker utförs där: området behåller en tiondel av sin belysningsstyrka, minst 15 lx, vid nöddrift
+Workflow bundles	Schemapaket
 Working plane	Arbetsplan
 X position in mm (not for a whole page)	X-position i mm (inte för en hel sida)
 Y position in mm, downwards (not for a whole page)	Y-position i mm, nedåt (inte för en hel sida)

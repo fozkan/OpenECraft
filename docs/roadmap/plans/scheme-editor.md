@@ -12,7 +12,7 @@ editor; workflow bundles choose one scheme per kind.
 | 2. Levels | Built with [3.6](3-6-standards.md): the kinds are rows of `held_kinds!` |
 | 3. The project keeps a copy | Built with #1163 and [3.8](3-8-master-data-sync.md): a sync shows what changed in the library |
 | 4. One generic editor | PR 2, below |
-| 5. Workflow bundles | Planned, below: roadmap item [2.53](../phase-2-object-model.md#2-53) |
+| 5. Workflow bundles | Built, below: roadmap item [2.53](../phase-2-object-model.md#2-53) |
 
 ## PR 2: the editor
 
@@ -33,6 +33,14 @@ editor; workflow bundles choose one scheme per kind.
 
 A bundle is a library item (`workflow_bundle`) that names one scheme per kind by ID, for example *Supplier handover*: a check
 scheme, a comparison scheme and an import scheme. Choosing it sets the schemes the project uses in one undo step.
+
+As built (`openecraft_core::model::workflow_bundle`): a bundle names a check, comparison, import and labeling scheme, a
+revision style and a numbering scheme of the revision index. An export profile is given to each export and is in use
+nowhere, so a bundle names none. The comparison and the import scheme had no place in a project either: the project now
+keeps the one it uses, taken where a comparison with another project or an import of records names none. Beside the ID a
+bundle keeps the name of a scheme, for the message about a missing one and for a scheme a library sync matched by its
+name, which keeps the project's ID. `use_workflow_bundle` needs the right to release, as it may set the marking of revisions.
+Where a project lets programs only suggest check settings, a program suggests a bundle with `suggest_check_change`.
 
 Test plan:
 

@@ -15,6 +15,7 @@
 (set, type to replace)	(ingesteld, typ om te vervangen)
 (standard columns)	(standaardkolommen)
 (top level)	(hoogste niveau)
+(unchanged)	(ongewijzigd)
 (whole project)	(hele project)
 (your grid size)	(je rastergrootte)
 * (all)	* (alle)
@@ -166,6 +167,7 @@ Add point	Punt toevoegen
 Add profile for this connector	Profiel voor deze connector toevoegen
 Add property	Eigenschap toevoegen
 Add rule	Regel toevoegen
+Add selection	Selectie toevoegen
 Add sort key	Sorteersleutel toevoegen
 Add task area	Taakgebied toevoegen
 Add the facing cutout in {}	De tegenoverliggende uitsparing in {} toevoegen
@@ -191,6 +193,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Voegt nieuwe artikelen toe en werkt bestaande bij in de lokale artikeldatabase
 Adds parts that only exist in the project to the database	Voegt artikelen die alleen in het project bestaan toe aan de database
 Adds the identifiers used on pages and in device tags	Voegt de aanduidingen toe die op pagina's en in apparaataanduidingen worden gebruikt
+Adds the mounting planes, the area of the mounting plate and the settings of items that this enclosure lacks; no item is added, and what it states itself stays	Voegt de montagevlakken, het oppervlak van de montageplaat en de instellingen van elementen toe die deze behuizing mist; er komt geen element bij en wat zij zelf opgeeft, blijft
 Adds the planned devices of the macro to the segment; a tag the segment has is left out	Voegt de geplande apparaten van de macro toe aan het segment; een code die het segment al heeft wordt weggelaten
 Adds the project files and archives of a folder and its subfolders	Voegt de projectbestanden en archieven van een map en de submappen ervan toe
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Voegt de werkruimten toe van een bestand dat op deze of een andere computer is geëxporteerd; een bezette naam krijgt een nummer
@@ -229,6 +232,7 @@ All own title blocks as library file	Alle eigen titelblokken als bibliotheekbest
 All pages	Alle pagina's
 All pages in the simulated state (PDF)	Alle pagina's in de gesimuleerde toestand (PDF)
 All report pages	Alle rapportpagina's
+All states	Alle statussen
 All the way down	Helemaal omlaag
 All user symbols as library file	Alle gebruikerssymbolen als bibliotheekbestand
 All wires of this potential are highlighted.	Alle draden van deze potentiaal zijn gemarkeerd.
@@ -310,6 +314,7 @@ Assign to cable	Aan kabel toewijzen
 Assign to existing device	Aan bestaand apparaat toewijzen
 Assign to harness	Aan kabelboom toewijzen
 Assign wires: select them in the schematic › Assign to cable.	Draden toewijzen: selecteer ze in het schema › Aan kabel toewijzen.
+Assigned objects and pages go into this section of the option; empty: those in a section stay there	Toegewezen objecten en pagina's komen in deze sectie van de optie; leeg: die al in een sectie staan, blijven daar
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Asynchrone motoren aan het net verhogen de hoogste kortsluitstroom (IEC 60909-0)
 At a moment	Op een moment
 At least, mm (0: any)	Minstens, mm (0: willekeurig)
@@ -397,6 +402,8 @@ Bus system	Bussysteem
 Bus systems	Bussystemen
 Bus topology	Bustopologie
 Busbar systems in the duct and rail totals	Stroomrailsystemen in de totalen van goten en rails
+By macro	Per macro
+By page	Per pagina
 By placement: the end placed first	Op plaatsing: het eerst geplaatste uiteinde
 By tag order: the end whose device tag comes first	Op volgorde van codes: het uiteinde waarvan de apparaatcode eerst komt
 Byte order mark	Bytevolgordemarkering (BOM)
@@ -626,6 +633,7 @@ Compare	Vergelijken
 Compare and checkpoints	Vergelijken en controlepunten
 Compare with	Vergelijken met
 Compare with a revision, a checkpoint or another project file and take differences over	Vergelijken met een revisie, een controlepunt of een ander projectbestand en verschillen overnemen
+Compares the size of the cabinets and the number, size, place and parts of their items	Vergelijkt de grootte van de kasten en het aantal, de grootte, de plaats en de onderdelen van hun elementen
 Comparison scheme {}	Vergelijkingsschema {}
 Compartments: {}	Compartimenten: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Volledige aanduiding: {}\nAspecten die hier ontbreken, worden overgenomen van de pagina (=functie +locatie) of van het structuurkader waarin het symbool ligt.
@@ -760,6 +768,7 @@ Dark grey	Donkergrijs
 Dark grid	Donker raster
 Dash-dot	Streep-punt
 Dashed	Gestreept
+Data entered by hand was replaced in {} macro boxes	Met de hand ingevoerde gegevens zijn vervangen in {} macrokaders
 Data of the project: {}	Gegevens van het project: {}
 Day	Dag
 Daylight	Daglicht
@@ -790,6 +799,7 @@ Delete enclosure	Behuizing verwijderen
 Delete enclosure {} with everything placed in it?	Behuizing {} verwijderen met alles wat erin geplaatst is?
 Delete group	Groep verwijderen
 Delete harness (its wires are removed from it)	Kabelboom verwijderen (de draden worden eruit verwijderd)
+Delete its content too	Inhoud ook verwijderen
 Delete link	Verbinding verwijderen
 Delete loop	Lus verwijderen
 Delete macro	Macro verwijderen
@@ -819,6 +829,7 @@ Deleted by {} on {}	Verwijderd door {} op {}
 Deleted completely: {} items of the layout, {} functions on the pages	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's; {} functies blijven op pagina's die niet bewerkt kunnen worden
 Deleted on {}	Verwijderd op {}
+Deletes the pages and objects of the option from the project	Verwijdert de pagina's en objecten van de optie uit het project
 Deletes the report blocks at and below this level with the pages they generated	Verwijdert de rapportblokken op en onder dit niveau met de pagina's die ze hebben gegenereerd
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Verwijdert de geselecteerde apparaten uit het hele project: hun functies op alle pagina's, hun plaatsen in de kastindeling en de 3D-weergave, hun apparaatgegevens; een geselecteerde klem wordt alleen verwijderd
 Deletes this copy of your changes for good	Verwijdert deze kopie van je wijzigingen definitief
@@ -885,6 +896,7 @@ Discard draft	Concept negeren
 Discard the corrected tags	Gecorrigeerde aanduidingen verwerpen
 Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
+Dissolve	Opheffen
 Distance	Afstand
 Distance between rungs (mm)	Afstand tussen de rungen (mm)
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
@@ -1074,6 +1086,7 @@ Every start begins without a project: recent projects, the demo and example proj
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Elk hulpmiddel is een paneel: sleep het tabblad naast de pagina, naar de navigators of los als venster.
 Every wire between two connection points gets its own number, e.g. for pre-cut wires: a connection looped from A over B to C gets two.	Elke draad tussen twee aansluitpunten krijgt een eigen nummer, bijv. voor voorgesneden draden: een verbinding van A via B naar C krijgt er twee.
 Everything	Alles
+Everything solid	Alles ondoorzichtig
 Example projects	Voorbeeldprojecten
 Example: {}	Voorbeeld: {}
 Exchange log	Uitwisselingslogboek
@@ -1144,6 +1157,7 @@ Find a command ({})	Een opdracht zoeken ({})
 Find a command…	Een opdracht zoeken…
 Find and replace in the whole project	Zoeken en vervangen in het hele project
 Find results	Zoekresultaten
+Find similar enclosures	Vergelijkbare behuizingen zoeken
 Find unused library items	Ongebruikte bibliotheekitems zoeken
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Zoekt de Vault-items van de projectartikelen op itemnummer of de eigenschap Part Number en toont de wijzigingen van item-ID, revisie en levenscyclusstatus ter beoordeling
 Find…	Zoeken…
@@ -1327,6 +1341,7 @@ Highest voltage (open circuit at the lowest temperature), mean and lowest voltag
 Highest: the lowest voltage	Hoogste: de laagste spanning
 Highlight device	Apparaat markeren
 Hinge	Scharnier
+Hold the view	Weergave vasthouden
 Holder distance	Houderafstand
 Holders on the roof	Houders op het dak
 Holders on the walls	Houders aan de muren
@@ -1494,6 +1509,7 @@ Junction boxes, device connection boxes for fixed equipment and smoke alarms	Aft
 K, Q, MM …	K, Q, MM …
 Keep	Behouden
 Keep connections	Verbindingen behouden
+Keep its content	Inhoud behouden
 Keep on this page	Op deze pagina bewaren
 Keep sub-pages (3.a, 3.1) with the page before	Subpagina's (3.a, 3.1) bij de vorige pagina houden
 Keep the degree of protection	Beschermingsgraad behouden
@@ -1524,7 +1540,6 @@ KiCad netlist	KiCad-netlijst
 LM Studio (on this computer)	LM Studio (op deze computer)
 Label (grey)	Label (grijs)
 Label field	Labelveld
-Labeling scheme	Markeringsschema
 Ladder rungs	Ladderrungen
 Landscape	Liggend
 Large dot	Grote punt
@@ -1621,6 +1636,7 @@ Local file	Lokaal bestand
 Local file: {}	Lokaal bestand: {}
 Local recovery copy of server project: {}	Lokale herstelkopie van serverproject: {}
 Local recovery copy with these changes written: {}	Lokale herstelkopie met deze wijzigingen geschreven: {}
+Lock	Vergrendelen
 Lock all	Alles vergrendelen
 Lock all pages	Alle pagina's vergrendelen
 Lock current page	Huidige pagina vergrendelen
@@ -1651,6 +1667,7 @@ Macro saved in the project only: it is pinned to General, and the macro library 
 Macro saved to the library	Macro opgeslagen in de bibliotheek
 Macro {} inserted as page {}	Macro {} ingevoegd als pagina {}
 Macro {} saved	Macro {} opgeslagen
+Macro, page or state	Macro, pagina of status
 Macros ({})	Macro's ({})
 Macros inserted from now on are recorded as macro boxes.	Macro's die vanaf nu worden ingevoegd, worden vastgelegd als macrokaders.
 Macros not read ({})	Niet gelezen macro's ({})
@@ -1789,6 +1806,7 @@ NC data of this face (DXF)	NC-gegevens van dit vlak (DXF)
 Nailboard (SVG)…	Spijkerbord (SVG)…
 Name and cross reference	Naam en kruisverwijzing
 Name on the server	Naam op de server
+Name or group	Naam of groep
 Name the inspector in the report data first.	Vul eerst de inspecteur in bij de rapportgegevens.
 Name, parameters, formulas and page conditions of the project as a template	Naam, parameters, formules en paginavoorwaarden van het project als sjabloon
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Naam; gegevenstype; logisch adres; commentaar – voor PLC-programmeertools
@@ -1911,11 +1929,15 @@ No importer reads {}	Geen importeerder leest {}
 No inverter	Geen omvormer
 No jump: plain crossing, connections have dots	Geen sprong: gewone kruising, verbindingen hebben punten
 No local recovery copy of these changes has been written yet	Er is nog geen lokale herstelkopie van deze wijzigingen geschreven
+No longer in the project: take it out if it was wired	Niet meer in het project: verwijder de draad als deze bedraad was
 No longer reported	Wordt niet meer gemeld
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Er is geen armatuur voor het plafond met een lichtverdeling of een lichtstroom bekend
+No macro box fits the filter.	Geen macrokader past bij het filter.
 No macros yet. Select items in a schematic and save them as a macro.	Nog geen macro's. Selecteer elementen in een schema en sla ze op als macro.
 No modules: plug in PLC cards of the schematic.	Geen modules: plaats PLC-kaarten uit het schema.
 No numbers for	Geen nummers voor
+No option fits the filter.	Geen optie voldoet aan het filter.
+No other cabinet in the project	Geen andere kast in het project
 No other symbol fits these placements	Geen ander symbool past bij deze plaatsingen
 No panel items: place the devices in the panel layout.	Geen elementen: plaats de apparaten in de kastlay-out.
 No part matches.	Geen artikel komt overeen.
@@ -1984,6 +2006,7 @@ Not set	Niet ingesteld
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	Niet overgenomen: de linkerknop alleen selecteert, tekent en verplaatst; houd een combinatietoets ingedrukt of gebruik een andere knop.
 Not the shared project: changes are saved locally until it is opened on the project server again	Niet het gedeelde project: wijzigingen worden lokaal opgeslagen tot het opnieuw op de projectserver wordt geopend
 Not this time	Deze keer niet
+Not to be wired for now; say why in the note	Voorlopig niet bedraden; geef de reden in de opmerking
 Not working	Niet in bedrijf
 Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Er kan niets in de projectmap worden geschreven: de wijzigingen staan alleen in het geheugen van dit programma. Houd het open en maak ruimte vrij op het station, sta schrijven in de map toe of herstel de verbinding ermee: het programma probeert het vanzelf opnieuw. Of sla het project op een andere plaats op met Opslaan als; kan een tekening daarvoor niet worden gelezen, houd het programma dan open tot de map er weer is.
 Nothing exchanged yet.	Nog niets uitgewisseld.
@@ -1997,6 +2020,7 @@ Nothing to send: the target has every library item of the project as it is.	Niet
 Nothing to show	Niets weer te geven
 Nothing to show.	Niets om weer te geven.
 Nothing to show: the other sections are hidden.	Niets om te tonen: de andere secties zijn verborgen.
+Nothing was taken over	Er is niets overgenomen
 Number contacts automatically (13/14, 21/22 …)	Contacten automatisch nummeren (13/14, 21/22 …)
 Number cores	Aders nummeren
 Number devices	Apparaten nummeren
@@ -2042,6 +2066,7 @@ Only in the project	Alleen in het project
 Only messages of the current page	Alleen meldingen van de huidige pagina
 Only of the same function category	Alleen van dezelfde functiecategorie
 Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze typen (geen aangevinkt: op alle)
+Only one option of a group is active	Slechts één optie van een groep is actief
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
 Only rows that pass all filters are shown	Alleen rijen die aan alle filters voldoen, worden weergegeven
 Only tags with a question mark (pasted to number later)	Alleen aanduidingen met een vraagteken (geplakt om later te nummeren)
@@ -2417,6 +2442,7 @@ Puts an observer into the room picked in the lighting view: someone at a place w
 Puts every device of the simulation back to rest and its time to zero	Zet elk apparaat van de simulatie terug in rust en de tijd ervan op nul
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Plaatst de DXF- / DWG-tekening van een ander vakgebied onder de pagina, gekoppeld aan het bestand en geplaatst op de oorsprong op de schaal van de pagina; de elementen ervan kunnen niet worden bewerkt
 Puts the page back into the main window	Zet de pagina terug in het hoofdvenster
+Puts the pages and objects of the option back into the project	Zet de pagina's en objecten van de optie terug in het project
 Puts the project into the folder it was opened from	Plaatst het project in de map waaruit het is geopend
 Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Zet het kleinste regelmatige veld van dit armatuur dat de vereiste verlichtingssterkte haalt op het plafond van de ruimte
 Quick fix: one undo step	Snelle correctie: één ongedaan-maakstap
@@ -2503,6 +2529,7 @@ Remove the folder from the database	De map uit de database verwijderen
 Remove the language (its translations stay in the dictionary)	De taal verwijderen (de vertalingen blijven in het woordenboek)
 Remove the macro box (its items stay)	Het macrokader verwijderen (de elementen ervan blijven)
 Remove the mounting plane with everything mounted on it	Het montagevlak verwijderen met alles wat erop gemonteerd is
+Remove the switched-off option {}? It has {} objects, {} of them pages.	De uitgeschakelde optie {} verwijderen? Ze heeft {} objecten, waarvan {} pagina's.
 Remove the value	Waarde verwijderen
 Remove the {} messages no longer reported	De {} niet meer gemelde meldingen verwijderen
 Remove unused	Ongebruikte verwijderen
@@ -2517,6 +2544,7 @@ Removes the definitions no page or device uses	Verwijdert de definities die door
 Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
 Removes the mounting plane with everything mounted on it	Verwijdert het montagevlak met alles wat erop gemonteerd is
 Removes the option; its content stays in the project	Verwijdert de optie; de inhoud ervan blijft in het project
+Removes the section; its objects stay in the option	Verwijdert de sectie; de objecten ervan blijven in de optie
 Rename	Naam wijzigen
 Rename device	Apparaat hernoemen
 Rename devices	Apparaten hernoemen
@@ -2603,7 +2631,6 @@ Review	Review
 Review ({})	Review ({})
 Revision marks	Revisiemarkeringen
 Revision overview	Revisieoverzicht
-Revision style	Revisiestijl
 Revision {} approved by {}	Revisie {} goedgekeurd door {}
 Revision {} created	Revisie {} gemaakt
 Revision {} rejected by {}	Revisie {} afgewezen door {}
@@ -2809,6 +2836,8 @@ Selection: {}	Selectie: {}
 Selective up to (kA)	Selectief tot (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectiviteit en back-upbeveiliging van apparaatparen zoals getest door de fabrikant, op artikelnummer. Ze vervangen de schatting uit de tijd-stroomkarakteristieken.
 Selects the item with this device tag or part number	Selecteert het element met deze apparaatcodering of dit artikelnummer
+Selects the items	Selecteert de elementen
+Selects the objects of the section on the open page	Selecteert de objecten van de sectie op de geopende pagina
 Selects the wire with this number, connection point or device, or this ID of the lists for wire machines	Selecteert de draad met dit nummer, dit aansluitpunt of apparaat, of deze ID van de lijsten voor draadmachines
 Semicircle	Halve cirkel
 Semicolon	Puntkomma
@@ -2884,6 +2913,7 @@ Show the pane beside its tabs	Het deelvenster naast zijn tabbladen tonen
 Show the pane in a window of its own, to move to another monitor and maximize	Het deelvenster in een eigen venster tonen, om naar een andere monitor te verplaatsen en te maximaliseren
 Show the ribbon	Het lint tonen
 Show the welcome page	De startpagina tonen
+Show the wire with its buttons	De draad met zijn knoppen tonen
 Show this wire	Deze draad weergeven
 Show who may use the project	Weergeven wie het project mag gebruiken
 Shown	Getoond
@@ -2935,6 +2965,7 @@ Signed out of Vault	Afgemeld bij Vault
 Signed with a key that nobody here confirmed: {}	Ondertekend met een sleutel die niemand hier heeft bevestigd: {}
 Signed with a trusted key: {}	Ondertekend met een vertrouwde sleutel: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en bewaart de aanmelding voor deze gebruiker van de computer; afmelden verwijdert haar.
+Similar enclosures	Vergelijkbare behuizingen
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	De stroomkringen van het project simuleren: de drukknoppen en schakelaars op de pagina bedienen en de draden, lampen en relais volgen
 Simulation control	Simulatiebesturing
 Simulation speed	Simulatiesnelheid
@@ -2973,6 +3004,7 @@ Source and target	Bron en doel
 Source and target of connections	Bron en doel van verbindingen
 Source language	Brontaal
 Source or target	Bron of doel
+Source project	Bronproject
 Space	Spatiebalk
 Space behind the door that devices must keep free (door-mounted devices, handles)	Ruimte achter de deur die apparaten vrij moeten houden (deurinbouwapparaten, handgrepen)
 Space kept free of routes, or for one class only: click two corners	Ruimte die vrij blijft van routes, of alleen voor één klasse is: klik op twee hoeken
@@ -3060,12 +3092,15 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	De zwenkframes uit de open kast zwenken of weer terug: wat op een frame gemonteerd is, draait mee, de draden tot aan het scharnier
 Switch off the check \"{}\"	De controle \"{}\" uitschakelen
 Switch the option on	Optie inschakelen
+Switched off	Uitgeschakeld
 Switched off for this installation ({})	Uitgeschakeld voor deze installatie ({})
 Switched off on this computer ({})	Uitgeschakeld op deze computer ({})
+Switched on	Ingeschakeld
 Switched-off option	Uitgeschakelde optie
 Switched-off options	Uitgeschakelde opties
 Switches	Schakelaars
 Switches the options with a condition by the configurator options	Schakelt de opties met een voorwaarde volgens de configuratoropties
+Switches the other options of its group off	Schakelt de andere opties van zijn groep uit
 Switches to this workspace with its panes at their default places	Schakelt naar deze werkruimte met de deelvensters op hun standaardplaats
 Switches, push buttons and room thermostats	Schakelaars, drukknoppen en ruimtethermostaten
 Symbol editor	Symbooleditor
@@ -3094,18 +3129,23 @@ Take out a subproject	Deelproject afsplitsen
 Take out of the building	Uit het gebouw halen
 Take out of the list (its items stay)	Uit de lijst halen (de items blijven)
 Take out {} pages…	{} pagina's afsplitsen…
+Take over	Overnemen
 Take over again	Opnieuw overnemen
 Take over cut lengths	Snijlengten overnemen
 Take over selected ({})	Geselecteerde overnemen ({})
 Take over {} changes	{} wijzigingen overnemen
 Take page out of its option	Pagina uit de optie halen
 Take pre-planning from the selected segment	Voorplanning overnemen van het geselecteerde segment
+Take selection out	Selectie eruit halen
 Take selection out of its option	Selectie uit de optie halen
 Take single-line from the open page	Eenpolig overnemen van de open pagina
 Take the acceptance back	Acceptatie intrekken
 Take the panel layout from the open mounting layout	De kastindeling overnemen van de open montageplaat
 Take the room out of the building; it stays where it stands	De ruimte uit het gebouw halen; ze blijft staan waar ze staat
+Take the selection into the macro box; an update of the box replaces it	De selectie in het macrokader opnemen; een update van het kader vervangt haar
+Take the selection out of the macro box; its items stay on the page	De selectie uit het macrokader halen; de elementen blijven op de pagina
 Taken into the drawing: drawn faded	Overgenomen in de tekening: vervaagd weergegeven
+Taken over: {} mounting plates and planes, {} items changed	Overgenomen: {} montageplaten en -vlakken, {} elementen gewijzigd
 Takes over the layers of a settings scheme, e.g. exported from another project	Neemt de lagen van een instellingenschema over, bijv. geëxporteerd uit een ander project
 Takes the comments as function texts (matched by address)	Neemt de commentaren over als functieteksten (gekoppeld via het adres)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Neemt de aansluitbenamingen van alle functies van dit apparaat over uit de functiesjablonen van de artikelen ervan
@@ -3346,6 +3386,7 @@ The project of the last session is now kept in the browser's file system.	Het pr
 The project server does not answer: changes are not saved on it until the connection is back	De projectserver antwoordt niet: wijzigingen worden daar pas opgeslagen als de verbinding terug is
 The project server has confirmed no save of this session yet	De projectserver heeft nog geen opslag van deze sessie bevestigd
 The project server {} could not open {}.	De projectserver {} kon {} niet openen.
+The project uses the schemes of {}	Het project gebruikt de schema's van {}
 The project would be saved as {}. There is a project already, which would be replaced.	Het project zou worden opgeslagen als {}. Daar staat al een project, dat zou worden vervangen.
 The project's list; a change here gives the kind a list of its own.	De lijst van het project; een wijziging hier geeft de soort een eigen lijst.
 The project's own page templates as a file	De eigen paginasjablonen van het project als bestand
@@ -3362,6 +3403,8 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Het rapport als tabellen en rapportpagina's
 The report block has changed	Het rapportblok is gewijzigd
 The report definition comes from the standard {}: give it another name to store it as the project's own	De rapportdefinitie komt uit norm {}: geef deze een andere naam om haar als eigen definitie van het project op te slaan
+The rest hidden	De rest verborgen
+The rest see-through	De rest doorzichtig
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Het lint met het tabblad Bestand vervangt de menu's; Ctrl+Shift+P vindt elke opdracht.
 The room has no window to the sky	De ruimte heeft geen raam naar de hemel
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	De ruimte of het armatuur die in de verlichtingsweergave is gekozen: gebruik, vereiste verlichtingssterkte, werkvlak en reflectiefactoren van een ruimte; plaats, ophanging, draaiing en licht van een armatuur
@@ -3418,7 +3461,9 @@ The unified glare rating (UGR) of the luminaires the observer sees, as new	De ve
 The update failed	De update is mislukt
 The values are texts in the source language: the dictionary translates them and the missing words list them	De waarden zijn teksten in de brontaal: het woordenboek vertaalt ze en de lijst met ontbrekende woorden toont ze
 The vertical wire	De verticale draad
+The view keeps its angle, zoom and place while you go from one to the next	De weergave houdt hoek, zoom en plaats terwijl u van de een naar de volgende gaat
 The web version is updated on its server.	De webversie wordt op haar server bijgewerkt.
+The wire is as it was before it was locked	De draad is weer zoals voor het vergrendelen
 The wire tool routes around symbols and other wires	Het draadgereedschap routeert om symbolen en andere draden heen
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	De draden na zijn polen (1 naar 2, 3 naar 4, N naar N') krijgen het potentiaal ervoor, met zijn kleur en doorsnede: de draad na een installatieautomaat blijft L1
 The wires get the free cores of the cable in order (left to right)	De draden krijgen op volgorde (van links naar rechts) de vrije aders van de kabel
@@ -3441,6 +3486,7 @@ Thin lines	Dunne lijnen
 Thinner air needs more air flow	IJlere lucht vereist een grotere luchtstroom
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Deze tekening is geen geëxporteerd titelblok. Exporteer er eerst een als DXF of DWG, plaats uw eigen titelblok erin met een CAD-programma en importeer dat bestand.
 This editor has the project open: close it, then try again	Deze editor heeft het project open: sluit het en probeer het opnieuw
+This end is connected; with the other end the wire is wired	Dit uiteinde is aangesloten; met het andere uiteinde is de draad bedraad
 This format is saved when the property is saved in the property database.	Deze indeling wordt opgeslagen wanneer de eigenschap in de eigenschappendatabase wordt opgeslagen.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Dit grafische stuurprogramma tekent een venster zonder de titelbalk van het systeem verschoven ten opzichte van de muisaanwijzer: OpenECraft houdt die
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Deze installatie wordt bijgewerkt door haar pakketbeheerder of met de hand: OpenECraft meldt alleen een nieuwe versie.
@@ -3473,6 +3519,7 @@ Title blocks and report schemes (JSON, DXF, DWG, SVG)	Titelblokken en rapportsch
 Title blocks, plot frames and page templates	Titelblokken, plotkaders en paginasjablonen
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Titelblokken, rapportschema's en plotkaders die alle projecten op de onderdelenserver delen (Onderdelen › Onderdelenserver)
 Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600
+To be set by hand:	Met de hand in te stellen:
 To do	Te doen
 To the element selected first	Ten opzichte van het eerst gekozen element
 Toggle corner direction while drawing wires	Hoekrichting wisselen bij het tekenen van draden
@@ -3528,6 +3575,7 @@ Units of the dimensions and of the sizes shown in the 2D views and on mounting l
 Units of the layout	Eenheden van de lay-out
 Unknown connection	Onbekende verbinding
 Unknown harness	Onbekende kabelboom
+Unlock	Ontgrendelen
 Unlock all	Alles ontgrendelen
 Unpin from the top of the list	Losmaken van de bovenkant van de lijst
 Unplaced ({})	Niet geplaatst ({})
@@ -3552,6 +3600,7 @@ Use as my default	Als mijn standaard gebruiken
 Use as project default	Als projectstandaard gebruiken
 Use for all pages	Voor alle pagina's gebruiken
 Use key	Sleutel gebruiken
+Use schemes	Schema's gebruiken
 Use the project's list	Lijst van het project gebruiken
 Use the title bar of the system	Titelbalk van het systeem gebruiken
 Used by {} pages	Gebruikt door {} pagina's
@@ -3584,6 +3633,7 @@ Verify the project against it	Het project hiertegen verifiëren
 Verify while reading	Controleren tijdens het inlezen
 Version history	Versiegeschiedenis
 Version {}	Versie {}
+Version, source and description of the macro	Versie, bron en beschrijving van de macro
 Vertical	Verticaal
 Vertical (mm, downwards)	Verticaal (mm, omlaag)
 Vertical centres	Verticale middens
@@ -3878,6 +3928,7 @@ x {}, z {}	x {}, z {}
 {} (fixed page from another project)	{} (vaste pagina uit een ander project)
 {} (in development)	{} (in ontwikkeling)
 {} (locked by {})	{} (vergrendeld door {})
+{} (missing)	{} (ontbreekt)
 {} (no such device)	{} (apparaat bestaat niet)
 {} (not placed in the layout)	{} (niet in de opbouw geplaatst)
 {} (own list)	{} (eigen lijst)
@@ -3934,6 +3985,7 @@ x {}, z {}	x {}, z {}
 {} comments are on pages the project does not have	{} opmerkingen staan op pagina's die het project niet heeft
 {} comments were imported before	{} opmerkingen zijn eerder al geïmporteerd
 {} comments, {} replies and {} markups imported	{} opmerkingen, {} antwoorden en {} markeringen geïmporteerd
+{} connected at one end · {} locked	{} aan één uiteinde aangesloten · {} vergrendeld
 {} connections	{} verbindingen
 {} connections assigned to {}	{} verbindingen toegewezen aan {}
 {} connections drawn automatically	{} verbindingen automatisch getekend
@@ -3958,6 +4010,7 @@ x {}, z {}	x {}, z {}
 {} devices placed, {} wires routed ({} m)	{} apparaten geplaatst, {} draden gerouteerd ({} m)
 {} devices renamed	{} apparaten hernoemd
 {} differences to {}	{} verschillen met {}
+{} do not fit	{} passen niet
 {} doors	{} deuren
 {} down conductors with test joints, {} m of conductors	{} afleidingen met meetverbindingen, {} m geleiders
 {} entries in {}	{} items in {}
@@ -4030,6 +4083,7 @@ x {}, z {}	x {}, z {}
 {} names were taken there and were given new ones.	{} namen waren daar al in gebruik en kregen nieuwe.
 {} new texts in the dictionary	{} nieuwe teksten in het woordenboek
 {} notes	{} opmerkingen
+{} objects	{} objecten
 {} objects copied to {}	{} objecten gekopieerd naar {}
 {} objects copied to {}, with 1 definition it lacked	{} objecten gekopieerd naar {}, met 1 definitie die er ontbrak
 {} objects copied to {}, with {} definitions it lacked	{} objecten gekopieerd naar {}, met {} definities die er ontbraken
@@ -4149,6 +4203,7 @@ x {}, z {}	x {}, z {}
 {}: strip {} mm, {}	{}: strippen {} mm, {}
 {}: the daylight of every hour of the year	{}: het daglicht van elk uur van het jaar
 {}: the year of {}	{}: het jaar van {}
+{}: {} %, {} of {} items alike	{}: {} %, {} van {} elementen vergelijkbaar
 {}: {} addresses changed	{}: {} adressen gewijzigd
 {}: {} changes in the open project (not saved yet)	{}: {} wijzigingen in het geopende project (nog niet opgeslagen)
 {}: {} changes saved	{}: {} wijzigingen opgeslagen

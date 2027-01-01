@@ -114,18 +114,19 @@ fn an_export_profile_gives_the_export_its_language_parameters_and_characters() {
 #[test]
 fn a_structure_node_holds_the_pages_of_its_identifiers() {
     let page = |s: &str| structure::Dt::parse_structure(s);
+    let holds = |dt: &structure::Dt, node: &str| dt.lies_in(&page(node));
     let full = page("==PRD=A1++P1+CAB1-U1");
     for node in ["=A1", "+CAB1", "=A1+CAB1", "++P1", "==PRD", "==PRD=A1", "-U1", "+CAB1-U1"] {
-        assert!(in_structure_node(&full, node), "{node}");
+        assert!(holds(&full, node), "{node}");
     }
     for node in ["=PRD", "+P1", "=A1+CAB2", "-U2", "==A1"] {
-        assert!(!in_structure_node(&full, node), "{node}");
+        assert!(!holds(&full, node), "{node}");
     }
-    assert!(in_structure_node(&page("=A1.2+L1"), "=A1"));
-    assert!(in_structure_node(&page("+L1-U1-A2"), "-U1"));
-    assert!(!in_structure_node(&page("=A10+L1"), "=A1"));
-    assert!(!in_structure_node(&page(""), "=A1"));
-    assert!(!in_structure_node(&full, ""));
+    assert!(holds(&page("=A1.2+L1"), "=A1"));
+    assert!(holds(&page("+L1-U1-A2"), "-U1"));
+    assert!(!holds(&page("=A10+L1"), "=A1"));
+    assert!(!holds(&page(""), "=A1"));
+    assert!(!holds(&full, ""));
 }
 
 /// The scope of a device is its symbols on every page; an issue of one of them is in it, one of

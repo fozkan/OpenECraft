@@ -120,6 +120,7 @@ Ampere	암페어
 Ampere-hour meter	암페어시 계량기
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	클라이언트 {}의 ID이지만 파일 {}이(가) 없습니다 (파일에 있는 이 클라이언트의 ID 수: {})
 An address expected instead of {}	{} 대신 주소가 필요합니다
+An enclosure cannot be its own template	외함은 자신의 템플릿이 될 수 없음
 An enclosure or panel item shows a tag other than the name of its device	외함 또는 패널 항목이 장치 이름과 다른 태그를 표시합니다
 An escape route has at least two points	피난 경로에는 점이 두 개 이상 있어야 합니다
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	피난 경로의 너비는 {}~{} mm입니다. 더 넓으면 개방 영역이거나 여러 경로입니다
@@ -742,7 +743,6 @@ Flow switch NO (NFPA)	유량 스위치 a접점(NFPA)
 Fluid	유체
 Fluid component	유체 구성 요소
 Fluid port connected to an electrical connection point: {}	유체 포트가 전기 연결 지점에 연결됨: {}
-Fluid power	유체 동력
 Fluid power (ISO 1219)	유체 동력(ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	유체 동력과 전기를 하나의 프로젝트에서: 서비스 유닛, 밸브 터미널, 5/2 밸브, 유량 제어 밸브 및 실린더가 있는 공압 회로; 솔레노이드 코일과 위치 스위치는 밸브 및 실린더와 연결됩니다.
 Fluid power and process	유체 동력 및 프로세스
@@ -1009,6 +1009,8 @@ It is not known whether {} was sent: the folder does not answer ({}). The next s
 Item	항목
 Item ID	품목 ID
 Items from standards further down the list	목록 아래쪽 표준의 항목
+Items that no longer fit on their face: {}	더 이상 면에 맞지 않는 항목: {}
+Items without a counterpart in {}: {}	{}에 대응 항목이 없는 항목: {}
 JIS (JIS C 0617)	JIS(JIS C 0617)
 Joule	줄
 Jumpers	점퍼
@@ -1100,6 +1102,8 @@ Machine frame	기계 프레임
 Machine number	기계 번호
 Macro {} comes from standard {}, further down the list than {}	매크로 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Macro {} has no variant {}	매크로 {}에 변형 {}이(가) 없습니다
+Macro {} has version {} and version {} (page {})	매크로 {}에 버전 {}와(과) 버전 {}이(가) 있습니다(페이지 {})
+Macro {}: the macro changed since this box was placed. Update the box first	매크로 {}: 이 박스를 배치한 후 매크로가 변경되었습니다. 먼저 박스를 업데이트하세요
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 먼저 상자를 업데이트하세요
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 상자를 업데이트하면 대신 표준 {}의 매크로가 그려집니다
 Macros {} and {} have the same item number {}	매크로 {} 및 {}의 항목 번호가 같습니다: {}
@@ -1233,6 +1237,8 @@ Mounting diameter	장착 직경
 Mounting layout pages	패널 레이아웃 페이지
 Mounting marks	장착 표시
 Mounting plane	장착면
+Mounting plane {} does not fit into {}	장착면 {}이(가) {}에 맞지 않음
+Mounting plane {} has another size than in {}: choose its part	장착면 {}의 크기가 {}에서와 다름: 부품을 선택하십시오
 Mounting position	장착 위치
 Mounting rails go on the walls and the ceiling	장착 레일은 벽과 천장에 설치합니다
 Mounting site	장착 장소
@@ -1293,6 +1299,7 @@ No enclosure in the panel layout yet.	패널 레이아웃에 아직 외함이 �
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	케이블이 나갈 수 있는 면에 케이블 글랜드를 놓을 빈 자리가 없습니다: 자리를 만들거나 케이블 인입 플랜지를 추가하십시오
 No furniture and no task area {}	가구와 작업 영역 {} 없음
 No identifying letter for the device tag.	장치 태그의 식별 문자가 없습니다.
+No item with id {} on page {}	페이지 {1}에 id {0} 항목이 없습니다
 No known column in the header row	머리글 행에 알려진 열이 없습니다
 No level {}	레벨 {} 없음
 No light	빛 없음
@@ -1357,6 +1364,7 @@ Nothing required	요구 없음
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	아무것도 보내지 않았습니다: 그동안 다른 프로그램이 마스터 라이브러리의 {}을(를) 변경했습니다. 다시 시도하세요
 Nothing was sent: {} cannot be written ({})	아무것도 보내지 않았습니다: {0}을(를) 쓸 수 없음 ({1})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	아무것도 보내지 않았습니다: {}이(가) 지금 이 마스터 라이브러리에 라이브러리 항목을 보내고 있습니다 ({}). 잠시 후 다시 시도하세요
+Nothing would be left in the macro box of {}: remove the box instead	{}의 매크로 박스에 남는 항목이 없습니다: 대신 박스를 제거하세요
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
 Number of auxiliary functions	보조 기능 수
@@ -1410,6 +1418,8 @@ Operator desk	조작 데스크
 Operator panel	조작 패널
 Option content {} is kept without a page: its page {} no longer exists	옵션 내용 {}은(는) 페이지 없이 유지됩니다: 해당 페이지 {}이(가) 더 이상 없습니다
 Option content {} is kept without a page: the project holds another state of it	옵션 내용 {}은(는) 페이지 없이 유지됩니다: 프로젝트에 다른 상태가 있습니다
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	옵션 그룹 {}: {}이(가) 동시에 활성 상태이지만 그룹에서는 옵션 하나만 활성일 수 있습니다. 그중 하나를 다시 켜면 나머지가 꺼집니다
+Option {} has no section {}	옵션 {}에 구역 {}이(가) 없습니다
 Option {} is inactive: its content is hidden	옵션 {}이(가) 비활성 상태입니다. 해당 내용이 숨겨져 있습니다
 Option {}: {}	옵션 {}: {}
 Option {}: {} assigned objects no longer exist	옵션 {}: 할당된 개체 {}개가 더 이상 존재하지 않습니다
@@ -2139,6 +2149,7 @@ Surge protective device	서지 보호 장치
 Surge suppressor	서지 억제기
 Surroundings (lx)	주변 (lx)
 Swing frame {}	회전 프레임 {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	먼저 옵션 {}을(를) 끄세요. 비활성 옵션의 내용만 옵션과 함께 삭제됩니다
 Switch, 1-pole (installation)	스위치, 단극(옥내 배선)
 Switch-disconnector (single-line)	부하 개폐기(단선)
 Switch-disconnector 1-pole	부하 개폐기 1극
@@ -2230,6 +2241,7 @@ The codes set class by class for this project; a project template passes them on
 The comment does not end	주석이 끝나지 않았습니다
 The comparison scheme {} has more than one rule for the kind {}	비교 스키마 {}에 종류 {}의 규칙이 둘 이상 있습니다
 The comparison scheme {} has no usable matching key for the kind {}	비교 스키마 {}에 종류 {}에 사용할 수 있는 일치 키가 없습니다
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	옵션 {} 및 {}의 조건이 모두 충족되지만 그룹 {}에서는 옵션 하나만 활성일 수 있습니다
 The configuration is not a JSON object	구성이 JSON 개체가 아닙니다
 The connection point at {} has no name.	{}의 연결 지점에 이름이 없습니다.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	첫 릴리스 이후의 컨베이어: 릴리스되어 잠긴 개정, 그 이후 표시된 변경 사항, 레드라인이 있는 검토 의견, 변경 요청, 승인 워크플로 중인 개정 B 및 비교할 기준선.
@@ -2301,6 +2313,7 @@ The middle of the furniture has to lie in the floor plan of {}	가구의 중심�
 The middle of the item would not be on its support	항목의 중심이 지지물 위에 있지 않게 됩니다
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The missing history of {} library items was added to the master library	라이브러리 항목 {}개의 누락된 기록이 마스터 라이브러리에 추가되었습니다
+The mounting plate of {} does not fit into {}	{}의 장착 플레이트가 {}에 맞지 않음
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
 The number of the simulation step is too large: {}	시뮬레이션 단계의 숫자가 너무 큽니다: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	개정 인덱스에 선택한 번호 매기기 구성표가 더 이상 프로젝트의 어느 표준에도 없어 적용되지 않습니다. 다른 것을 선택하거나 파일을 복원하십시오
@@ -2331,8 +2344,10 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	플롯 프레임 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	플롯 스타일 테이블은 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The program name is longer than {} characters	프로그램 이름이 {}자를 초과합니다
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	프로그램 이름 {}은(는) 첫 번째 프로그램의 이름과 같은 번호가 아닙니다. 끝을 숫자로 설정하십시오(rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	프로그램 이름 {}은(는) 이미 사용 중이거나 예약되었거나 너무 깁니다. 프로그램 이름은 {}입니다
 The project cannot send its library items to its own folder	프로젝트는 자신의 폴더로 라이브러리 항목을 보낼 수 없습니다
+The project does not have the macro {}: its macro library is needed to change the values	프로젝트에 매크로 {}이(가) 없습니다: 값을 변경하려면 해당 매크로 라이브러리가 필요합니다
 The project does not open: {}	프로젝트를 열 수 없습니다: {}
 The project folder holds a backup of {}: {}	프로젝트 폴더에 {}의 백업이 있습니다: {}
 The project folder is too large for the daily backup (more than {} MB)	프로젝트 폴더가 너무 커서 일일 백업을 만들 수 없습니다({} MB 초과)
@@ -2367,6 +2382,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	축척은 0보다 커야 합니다
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	구역 [mill_lift]은(는) {x} 및 {y} 앞의 행에서 공구를 올리고 뒤의 행에서 내려야 합니다
 The section [{}] needs the placeholders {}	구역 [{}]에는 자리 표시자 {}이(가) 필요합니다
+The section needs a name	구역에는 이름이 필요합니다
 The separator of join stays its first argument	join의 구분 기호는 첫 번째 인수로 유지됩니다
 The sides of the outline cross or touch each other	외곽선의 변이 서로 교차하거나 닿습니다
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	시뮬레이션이 {} s에서 단계 {} 중에 중단되었습니다: 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 더 짧게 기다리거나 PLC 사이클을 늘리세요
@@ -2388,6 +2404,7 @@ The view {} has no input named {}	보기 {}에 이름이 {}인 입력이 없습�
 The wall zone and the distance of the points cannot be negative	벽 구역과 점 간격은 음수일 수 없습니다
 The weather file has {} of the 8760 hours of a year	기상 파일에는 한 해 8760시간 중 {}시간이 있습니다
 The weather file states no latitude and longitude	기상 파일에 위도와 경도가 없습니다
+The wire {} – {} is locked: unlock it first	전선 {} – {}이(가) 잠겨 있습니다: 먼저 잠금을 해제하십시오
 The workbook has no sheet	통합 문서에 시트가 없습니다
 The working plane has to lie between the floor and the ceiling at {} mm	작업면은 바닥과 천장 사이 {} mm에 있어야 합니다
 The year of weather does not hold the 8760 hours of a year	연간 기상에 한 해 8760시간이 모두 있지 않습니다
@@ -2411,6 +2428,7 @@ Thermometer / pyrometer	온도계 / 고온계
 This format needs a page	이 형식에는 페이지가 필요합니다
 This is no file of a CNC machine	CNC 기계의 파일이 아닙니다
 This is subproject {} of {}	{1}의 하위 프로젝트 {0}입니다
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	이 프로그램은 고정 탭을 절단합니다. 아직 판에 있는 조각은 떨어집니다. 먼저 조각을 제거하거나 고정하십시오
 This project is not a subproject	이 프로젝트는 하위 프로젝트가 아닙니다
 Thousand circular mils	1000 원형 밀
 Threads	나사산
@@ -2620,6 +2638,7 @@ Wire no.	전선 번호
 Wire number {} is used for {} different potentials	전선 번호 {}이(가) 서로 다른 전위 {}개에 사용됨
 Wire refers to unknown connection class {}	연결이 알 수 없는 연결 클래스 {}을(를) 참조합니다
 Wire {} – {} changed after it was wired	전선 {} – {}이(가) 배선 후 변경되었습니다
+Wire {} – {} changed after one end of it was connected	전선 {} – {}이(가) 한쪽 끝을 연결한 후 변경되었습니다
 Wires at connection points	연결 지점의 전선
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	전선, 케이블 심볼, 연결 정의, 케이블 정의, 버스 연결, 필드 케이블을 태그의 케이블에 연결했습니다
 Wires, cables and tubes	전선, 케이블 및 튜브
@@ -2643,6 +2662,7 @@ Wrong number of values for {}	{}의 값 개수가 잘못되었습니다
 XLPE / EPR (90 °C)	XLPE / EPR(90 °C)
 Year of construction	제작 연도
 Zener diode	제너 다이오드
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\"은(는) 프로그램 이름의 끝으로 사용할 수 없습니다. A부터 Z까지의 문자, 숫자, -, _를 1~{}자 사용할 수 있습니다
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	\"{}\"은(는) 예외가 아닙니다. 직경과 공구를 지정하세요(예: 4.1 T4)
 \"{}\" is no setting	\"{}\"은(는) 설정이 아닙니다
 \"{}\" is no value of {}	\"{}\"은(는) {}의 값이 아닙니다
@@ -3010,6 +3030,8 @@ yellow	노랑
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{0}: 점퍼 {1}에 대한 점퍼 부품 없음(단자 부품의 기술 데이터 Jumper)
 {}: no light	{}: 빛 없음
 {}: no part assigned	{}: 지정된 부품 없음
+{}: no second program can cut the holding tabs, its program format names no path	{}: 두 번째 프로그램으로 고정 탭을 절단할 수 없습니다. 프로그램 형식에 경로가 없습니다
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: 두 번째 프로그램으로 고정 탭을 절단할 수 없습니다. 템플릿에 기계를 정지하는 행이 있는 [rework] 구역이 없습니다
 {}: no service space of {} mm in front of {} (the door is too close)	{}: {} mm의 서비스 공간이 {} 앞에 없습니다(도어가 너무 가까움)
 {}: none for this cross-section	{}: 이 단면적용 없음
 {}: not in the single-line diagram	{}: 단선도에 없습니다

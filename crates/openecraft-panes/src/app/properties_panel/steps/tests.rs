@@ -648,7 +648,7 @@ fn what_does_not_follow_the_values_of_a_macro_is_named() {
     let id = prj.pages[1].macro_boxes.last().unwrap().id;
     let mut session = Session::new(prj, None);
     let values = [("first".to_string(), Some("10".to_string()))].into();
-    let note = step(&mut session, Step::MacroValues { macro_box: id, values }).unwrap().expect("a notice");
+    let note = step(&mut session, Step::MacroValues { macro_box: id, values, library: None }).unwrap().expect("a notice");
     assert_eq!(session.prj.pages[1].symbols.last().unwrap().label, kept.label);
     assert!(note.contains(&format!("{}:{}", kept.tag, kept.label)), "{note}");
 }

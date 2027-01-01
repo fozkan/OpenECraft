@@ -288,6 +288,7 @@ Floor plan	Půdorys
 Fluid device	Tekutinový přístroj
 Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
+Fluid power	Tekutinová technika
 Format	Formát
 Forms and frames	Formuláře a rámečky
 Frame	Rámeček
@@ -378,6 +379,7 @@ Key	Klíč
 Key of the setting, e.g. project.warn_moved or warn_moved	Klíč nastavení, např. project.warn_moved nebo warn_moved
 Kind	Druh
 Label	Popisek
+Labeling scheme	Schéma popisování
 Language	Jazyk
 Languages	Jazyky
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Největší povolené hodnocení oslnění (UGR), 10 až 40; 0: hodnota využití
@@ -586,6 +588,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Zapnuto
 Only rows containing this text	Jen řádky s tímto textem
 Only web and e-mail addresses (http, https, mailto) are links	Odkazy jsou pouze webové a e-mailové adresy (http, https, mailto)
+Only {} connected	Připojeno jen {}
 Open	Otevřené
 Open link	Otevřít odkaz
 Open the dialogs again that were open at exit in the reopened project	Ve znovu otevřeném projektu znovu otevřít dialogy otevřené při ukončení
@@ -716,6 +719,7 @@ Project management	Správa projektů
 Project manager	Vedoucí projektu
 Project name	Název projektu
 Project properties	Vlastnosti projektu
+Project the macro was made in	Projekt, ve kterém makro vzniklo
 Properties	Vlastnosti
 Property	Vlastnost
 Prospective fault current at the origin (kA)	Předpokládaný poruchový proud v předávacím místě (kA)
@@ -791,6 +795,7 @@ Restore	Obnovit
 Result	Výsledek
 Reviewer	Kontrolor
 Revision	Revize
+Revision style	Styl revize
 Revision {}	Revize {}
 Rework	Přepracování
 Right	Vpravo
@@ -827,6 +832,7 @@ Search	Hledat
 Search parts	Hledat artikly
 Searching…	Hledání…
 Section	Oddíl
+Section of the option	Oddíl volby
 Segment	Úsek
 Segment {} already exists	Segment {} již existuje
 Select	Vybrat
@@ -874,6 +880,7 @@ Smallest illuminance	Nejmenší osvětlenost
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
 Source	Zdroj
+Source of the macro, e.g. a drawing number	Zdroj makra, např. číslo výkresu
 Spare	Rezerva
 Stairs	Schodiště
 Stand-offs	Distanční sloupky
@@ -1035,6 +1042,7 @@ Value	Hodnota
 Variant	Varianta
 Variant of the macro (default: its first)	Varianta makra (výchozí: první)
 Version	Verze
+Version of the macro, e.g. 1.2	Verze makra, např. 1.2
 View	Zobrazení
 Viewer	Prohlížející
 Visual inspection	Prohlídka
@@ -1062,6 +1070,7 @@ Wired	Zapojeno
 Wires	Vodiče
 Wiring	Zapojování
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Provádí se tam práce, která je ve tmě nebezpečná: oblast v nouzovém provozu udrží desetinu své osvětlenosti, nejméně 15 lx
+Workflow bundles	Sady schémat
 Working plane	Pracovní rovina
 X position in mm (not for a whole page)	Poloha X v mm (ne pro celou stránku)
 Y position in mm, downwards (not for a whole page)	Poloha Y v mm, směrem dolů (ne pro celou stránku)

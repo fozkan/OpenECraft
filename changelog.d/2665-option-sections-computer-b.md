@@ -1,0 +1,1 @@
+- **Sections of project options:** the content of an option can be divided into named sections, which are switched with it. *Project management › Options* assigns to a section, selects its objects on the page, renames and dissolves it. Commands: `assign_model_option` with `section`, `set_model_option_section`.

@@ -417,10 +417,10 @@ fn models_drawn_as_instances_leave_the_faces() {
 #[test]
 fn instances_out_of_view_are_left_out() {
     let g = geometry(&instanced_scene(), true);
-    assert_eq!(visible_instances(&g.spans, &[true, true]), (vec![0, 1, 2], vec![(0, 0, 2), (1, 2, 1)]));
+    assert_eq!(visible_instances(&g.spans, &[true, true], &|_| true), (vec![0, 1, 2], vec![(0, 0, 2), (1, 2, 1)]));
     // Object 0 out of view: the instance of no object stays.
-    assert_eq!(visible_instances(&g.spans, &[false, true]), (vec![1, 2], vec![(0, 0, 1), (1, 1, 1)]));
-    assert_eq!(visible_instances(&g.spans, &[false, false]), (vec![1], vec![(0, 0, 1)]));
+    assert_eq!(visible_instances(&g.spans, &[false, true], &|_| true), (vec![1, 2], vec![(0, 0, 1), (1, 1, 1)]));
+    assert_eq!(visible_instances(&g.spans, &[false, false], &|_| true), (vec![1], vec![(0, 0, 1)]));
 }
 
 #[test]
@@ -442,4 +442,52 @@ fn a_highlight_makes_only_the_lines_again() {
     let least = |v: i32| f32::from_ne_bytes(data[v as usize * LINE_STRIDE as usize + 36..][..4].try_into().unwrap());
     assert_eq!((color(wires.first), least(wires.first)), (&Color32::DARK_BLUE.to_array()[..], 1.0));
     assert_eq!((color(top.first), least(top.first)), (&super::super::wire_highlight().to_array()[..], 3.5));
+}
+
+#[test]
+fn the_equipment_that_is_not_the_current_one_is_drawn_apart() {
+    use super::super::scene3d::Rest;
+    let prj = openecraft_core::sample::demo_project();
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let mut ui = super::super::PanelUi { show_wires: true, ..Default::default() };
+    let shown = ui.shown_3d(&prj, 0);
+    let scene = ui.scene_3d(&egui::Context::default(), &prj, &an, 0, &shown);
+    let (eye, right, up, fwd) = super::super::view3d::default_cam(&prj, &shown).basis();
+    for instanced in [true, false] {
+        let g = geometry(&scene, instanced);
+        // The item a vertex belongs to, by its tint.
+        let item = |v: i32| {
+            let at = v as usize * FACE_STRIDE as usize + 20;
+            let tint = f32::from_ne_bytes(g.faces[at..at + 4].try_into().unwrap());
+            match scene.tints.get(tint as usize).filter(|_| tint >= 0.0) {
+                Some(Tint::Item((_, id))) => Some(*id),
+                _ => None,
+            }
+        };
+        let kept = prj.layout.enclosures[0].items.iter().find(|i| i.kind == openecraft_core::panel::ItemKind::Device).unwrap().id;
+        let plan_of = |others: Others| {
+            let mut frame = Frame { camera: Camera { eye, right, up, fwd, f: VIEWPORT.height() * 1.3 }, ..frame_of(eye, 1.0) };
+            frame.highlight.rest = Rest { others, kept: [kept].into() };
+            plan(&scene, &g.spans, &frame, VIEWPORT)
+        };
+        let (all, clear, hidden) = (plan_of(Others::Solid), plan_of(Others::SeeThrough), plan_of(Others::Hidden));
+        assert!(all.glass.iter().all(Vec::is_empty) && all.glass_instances.is_empty());
+        assert!(hidden.glass.iter().all(Vec::is_empty) && hidden.glass_instances.is_empty());
+        assert_eq!(hidden.runs, clear.runs);
+        // (The decals are the openings of the devices and the cutouts of the plate, which stay.)
+        for i in [0, 2] {
+            let (solid, glass) = (vertices(&clear.runs[i]), vertices(&clear.glass[i]));
+            assert!(solid.iter().all(|&v| item(v).is_none_or(|id| id == kept)));
+            let drawn: std::collections::HashSet<i32> = solid.iter().chain(&glass).copied().collect();
+            assert!(vertices(&all.runs[i]).iter().all(|v| drawn.contains(v)), "everything is drawn, one way or the other");
+        }
+        assert!(!clear.glass[2].is_empty(), "the cable ducts");
+        // The instances: the solid ones first in the buffer, each of them once.
+        let solid: i32 = clear.instances.1.iter().map(|g| g.2).sum();
+        let glass: i32 = clear.glass_instances.iter().map(|g| g.2).sum();
+        assert_eq!((solid + glass) as usize, all.instances.0.len());
+        assert_eq!(clear.instances.0.len(), all.instances.0.len());
+        assert!(clear.glass_instances.iter().all(|g| g.1 >= solid));
+        assert!(clear.instances.0[..solid as usize].iter().all(|&i| g.spans.instance_items[i as usize] == Some(kept)));
+    }
 }

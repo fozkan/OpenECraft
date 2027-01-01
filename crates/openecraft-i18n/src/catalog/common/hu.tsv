@@ -291,6 +291,7 @@ Floor plan	Alaprajz
 Fluid device	Fluidkészülék
 Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
+Fluid power	Fluidtechnika
 Format	Formátum
 Forms and frames	Űrlapok és keretek
 Frame	Keret
@@ -381,6 +382,7 @@ Key	Kulcs
 Key of the setting, e.g. project.warn_moved or warn_moved	A beállítás kulcsa, pl. project.warn_moved vagy warn_moved
 Kind	Fajta
 Label	Felirat
+Labeling scheme	Feliratozási séma
 Language	Nyelv
 Languages	Nyelvek
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Legnagyobb megengedett káprázási érték (UGR), 10–40; 0: a használaté
@@ -589,6 +591,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Be
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
 Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
+Only {} connected	Csak {} van bekötve
 Open	Nyitott
 Open link	Hivatkozás megnyitása
 Open the dialogs again that were open at exit in the reopened project	Az újra megnyitott projektben a kilépéskor nyitva lévő párbeszédablakok újbóli megnyitása
@@ -719,6 +722,7 @@ Project management	Projektkezelés
 Project manager	Projektvezető
 Project name	Projektnév
 Project properties	Projekttulajdonságok
+Project the macro was made in	Projekt, amelyben a makró készült
 Properties	Tulajdonságok
 Property	Tulajdonság
 Prospective fault current at the origin (kA)	Várható zárlati áram a betáplálási ponton (kA)
@@ -794,6 +798,7 @@ Restore	Visszaállítás
 Result	Eredmény
 Reviewer	Véleményező
 Revision	Revízió
+Revision style	Revízióstílus
 Revision {}	{}. revízió
 Rework	Utómunka
 Right	Jobb
@@ -830,6 +835,7 @@ Search	Keresés
 Search parts	Alkatrészek keresése
 Searching…	Keresés…
 Section	Szakasz
+Section of the option	Az opció szakasza
 Segment	Szakasz
 Segment {} already exists	A(z) {} szegmens már létezik
 Select	Kijelölés
@@ -878,6 +884,7 @@ Smallest illuminance	Legkisebb megvilágítás
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
+Source of the macro, e.g. a drawing number	A makró forrása, pl. egy rajzszám
 Spare	Tartalék
 Stairs	Lépcsők
 Stand-offs	Távtartók
@@ -1039,6 +1046,7 @@ Value	Érték
 Variant	Változat
 Variant of the macro (default: its first)	A makró változata (alapértelmezés: az első)
 Version	Verzió
+Version of the macro, e.g. 1.2	A makró verziója, pl. 1.2
 View	Nézet
 Viewer	Megtekintő
 Visual inspection	Szemrevételezés
@@ -1066,6 +1074,7 @@ Wired	Bekötve
 Wires	Vezetékek
 Wiring	Huzalozás
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ott sötétben veszélyes munkát végeznek: a terület biztonsági üzemben megtartja megvilágításának egytizedét, legalább 15 lx-et
+Workflow bundles	Sémacsomagok
 Working plane	Munkasík
 X position in mm (not for a whole page)	X pozíció mm-ben (teljes oldalnál nem)
 Y position in mm, downwards (not for a whole page)	Y pozíció mm-ben, lefelé (teljes oldalnál nem)

@@ -220,6 +220,31 @@ fn wiring_machine_feedback_sets_wiring_marks() {
 }
 
 #[test]
+fn a_wire_at_one_end_or_locked_is_open_for_other_systems() {
+    use crate::wiring::{Side, State};
+    let (mut prj, an) = setup();
+    let c = connector("wiring_machine").unwrap();
+    let (half, locked) = (&an.wiring[0], &an.wiring[1]);
+    wiring::set_state(&mut prj, half, State::End(Side::From), "first end").unwrap();
+    wiring::set_state(&mut prj, locked, State::Locked, "waits").unwrap();
+    for w in [half, locked] {
+        assert_eq!(current(&prj, &an, Target::Wire, &wire_key(w), Field::Status).unwrap(), "open");
+    }
+    // Its own export changes nothing.
+    let text = (c.export)(&prj, &an);
+    assert!(import(&prj, &an, c, &text, &BTreeMap::new()).unwrap().changes.is_empty());
+    // A comment keeps the end; a result neither unlocks a wire nor takes the reason.
+    let feedback = format!("from;to;result;comment\n{};{};open;checked\n{};{};OK;\n", half.from, half.to, locked.from, locked.to);
+    let p = import(&prj, &an, c, &feedback, &BTreeMap::new()).unwrap();
+    apply(&mut prj, &an, c, &p.changes, false, "");
+    assert_eq!((wiring::status(&prj, half), wiring::mark_of(&prj, half).unwrap().note.as_str()), (Status::OneEnd(Side::From), "checked"));
+    assert_eq!((wiring::status(&prj, locked), wiring::mark_of(&prj, locked).unwrap().note.as_str()), (Status::Locked, "waits"));
+    let p = import(&prj, &an, c, &format!("from;to;result\n{};{};OK\n", half.from, half.to), &BTreeMap::new()).unwrap();
+    apply(&mut prj, &an, c, &p.changes, false, "");
+    assert_eq!(wiring::status(&prj, half), Status::Done);
+}
+
+#[test]
 fn exchange_file_is_read_by_the_connectors() {
     let (prj, an) = setup();
     let text = exchange(&prj, &an);

@@ -1,5 +1,6 @@
 use super::*;
 use crate::builtin::testing::*;
+use openecraft_core::wiring::Mark;
 
 fn demo() -> Session {
     let mut s = demo_session();
@@ -284,7 +285,7 @@ fn the_typed_wiring_commands_make_typed_steps_that_undo() {
     }
     // Removing the marks of wires that are gone.
     let mut stale = prj.clone();
-    stale.wiring_marks.push(openecraft_core::wiring::WiringMark { from: "-Z1:1".into(), to: "-Z1:2".into(), mark: Mark::Done, note: String::new(), color: String::new(), cross_section: String::new(), number: String::new() });
+    stale.wiring_marks.push(openecraft_core::wiring::WiringMark { from: "-Z1:1".into(), to: "-Z1:2".into(), mark: Mark::Done, note: String::new(), color: String::new(), cross_section: String::new(), number: String::new(), ..Default::default() });
     let after = step(&p, &stale, "remove_old_wiring_marks", json!({}), true, &[]);
     assert!(after.wiring_marks.is_empty());
 }
@@ -502,4 +503,27 @@ fn a_code_finds_its_wires_and_items() {
     run(&mut s, "mark_mounted", json!({ "item": item["item"], "state": "mounted" })).unwrap();
     assert_eq!(run(&mut s, "find_by_code", json!({ "code": "-s1" })).unwrap()["items"][0]["state"], "mounted");
     assert_eq!(run(&mut s, "find_by_code", json!({ "code": "no such code" })).unwrap(), json!({ "wires": [], "items": [] }));
+}
+
+#[test]
+fn a_wire_is_connected_end_by_end_and_locked() {
+    let mut s = demo();
+    let wire = run(&mut s, "wiring_list", json!({})).unwrap()["wires"][0].clone();
+    // The ends as given, here the other way round than the wire is routed.
+    let (from, to) = (wire["to"].clone(), wire["from"].clone());
+    let mut mark = |state: &str| run(&mut s, "mark_wire", json!({ "from": from, "to": to, "state": state }));
+    assert_eq!(mark("from").unwrap()["status"], "one_end");
+    assert_eq!(mark("locked").unwrap()["status"], "locked");
+    for state in ["wired", "open", "to"] {
+        assert!(mark(state).unwrap_err().contains("locked"));
+    }
+    let list = run(&mut s, "wiring_list", json!({ "status": "locked" })).unwrap();
+    let locked = &list["wires"][0];
+    assert_eq!((&locked["before_lock"], &locked["connected"], &list["progress"]["locked"]), (&json!("one_end"), &from, &json!(1)));
+    run(&mut s, "mark_wire", json!({ "from": from, "to": to, "state": "locked", "note": "waits for the fan" })).unwrap();
+    assert_eq!(run(&mut s, "mark_wire", json!({ "from": from, "to": to, "state": "unlocked" })).unwrap()["status"], "one_end");
+    let list = run(&mut s, "wiring_list", json!({ "status": "one_end" })).unwrap();
+    assert_eq!((list["wires"].as_array().unwrap().len(), &list["wires"][0]["connected"], &list["progress"]["one_end"]), (1, &from, &json!(1)));
+    assert_eq!((&list["wires"][0]["note"], &list["wires"][0]["before_lock"]), (&json!("waits for the fan"), &json!(null)));
+    assert_eq!(run(&mut s, "mark_wire", json!({ "from": from, "to": to, "state": "to" })).unwrap()["status"], "wired");
 }

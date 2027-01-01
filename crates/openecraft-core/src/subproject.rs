@@ -67,7 +67,7 @@ fn keep_used(sub: &mut Project, prj: &Project) {
     sub.field = Default::default();
     let ids: BTreeSet<u64> = sub.pages.iter().flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();
     for o in &mut sub.model_options.options {
-        o.members.retain(|id| ids.contains(id));
+        o.retain(|id| ids.contains(&id));
     }
     sub.model_options.options.retain(|o| !o.members.is_empty());
 }
@@ -276,16 +276,20 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
 
     // Option assignments of the inserted pages.
     for o in &mut prj.model_options.options {
-        o.members.retain(|id| !removed_objects.contains(id));
+        o.retain(|id| !removed_objects.contains(&id));
     }
     for so in &sub.model_options.options {
-        let members: BTreeSet<u64> = so.members.iter().filter(|id| inserted_objects.contains(id)).map(|id| moved.get(id).copied().unwrap_or(*id)).collect();
-        if members.is_empty() {
+        let new = |id: u64| inserted_objects.contains(&id).then(|| moved.get(&id).copied().unwrap_or(id));
+        if !so.members.iter().any(|id| new(*id).is_some()) {
             continue;
         }
         match prj.model_options.options.iter_mut().find(|o| o.name == so.name) {
-            Some(o) => o.members.extend(members),
-            None => prj.model_options.options.push(crate::options::ModelOption { active: !off.contains(&so.name), members, ..so.clone() }),
+            Some(o) => o.take_members(so, new),
+            None => {
+                let mut o = crate::options::ModelOption { active: !off.contains(&so.name), members: Default::default(), sections: Default::default(), ..so.clone() };
+                o.take_members(so, new);
+                prj.model_options.options.push(o);
+            }
         }
     }
 

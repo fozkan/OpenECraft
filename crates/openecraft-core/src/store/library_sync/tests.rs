@@ -560,6 +560,41 @@ fn a_company_check_scheme_is_copied_with_its_id_and_a_later_change_shows_in_the_
     assert!(!after.checks().is_enabled("devices"));
 }
 
+/// A bundle is taken with the schemes it names, also one the project had removed, and works without the library.
+#[test]
+fn a_workflow_bundle_is_taken_with_its_schemes() {
+    use crate::model::comparison::ComparisonScheme;
+    use crate::model::workflow_bundle::WorkflowBundle;
+    let (p, prj) = pair("bundles");
+    let (mut w, mut wc) = (writer(&p.rec, || 1_000), writer(&p.rec, || 2_000));
+    let mut first = load(&p.fs, &p.copy);
+    let before = first.clone();
+    first.comparison_schemes.push(ComparisonScheme { name: "By tag".into(), ..Default::default() });
+    first.follow_library_ids(&before);
+    commit(&p.fs, &p.copy, &before, &first, &mut wc);
+    let (_, taken) = sync_and_save(&p.fs, &p.original, &prj, &p.copy, &[], &mut w);
+    let mut without = taken.clone();
+    without.comparison_schemes.clear();
+    without.follow_library_ids(&taken);
+    commit(&p.fs, &p.original, &taken, &without, &mut w);
+    let without = load(&p.fs, &p.original);
+    let (answer, kept) = sync_and_save(&p.fs, &p.original, &without, &p.copy, &[], &mut w);
+    assert_eq!(row(&answer, "By tag").unwrap()["taken"], false, "{answer}");
+    let company = load(&p.fs, &p.copy);
+    let mut bundled = company.clone();
+    let schemes = [("comparison_scheme".to_string(), bundled.scheme_named("comparison_scheme", "By tag").unwrap())].into();
+    bundled.scheme_bundles.bundles.push(WorkflowBundle { name: "Supplier".into(), schemes, ..Default::default() });
+    bundled.follow_library_ids(&company);
+    commit(&p.fs, &p.copy, &company, &bundled, &mut wc);
+    let (answer, mut taken) = sync_and_save(&p.fs, &p.original, &kept, &p.copy, &[], &mut w);
+    for name in ["Supplier", "By tag"] {
+        assert_eq!(row(&answer, name).unwrap()["taken"], true, "{name}: {answer}");
+    }
+    let bundle = taken.scheme_bundles.bundles[0].clone();
+    taken.use_workflow_bundle(&bundle).unwrap();
+    assert_eq!(taken.scheme_in_use("comparison_scheme").as_deref(), Some("By tag"));
+}
+
 #[test]
 fn the_diff_lists_changed_added_and_removed_fields_by_their_paths() {
     let before = json!({ "name": "X", "item": { "w": 10, "lines": [{ "to": [0, 1] }, { "to": [2, 3] }], "gone": true } });

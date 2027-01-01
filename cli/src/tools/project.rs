@@ -76,7 +76,7 @@ pub static TOOLS: &[Tool] = &[
             optional("dry_run", Kind::Bool, tr_const!("Only list what the import would change (default: true)")),
             optional("overwrite", Kind::Bool, tr_const!("Also take over values changed on both sides since the last export")),
             optional("only", Kind::Str, tr_const!("Imports only the rows of these keys (device tags, part numbers, pages), separated by commas (default: all but deletions; a device is deleted only when its tag is named here)")),
-            optional("scheme", Kind::Str, tr_const!("Import scheme of the project, else of its master library, that says which columns hold the tag, the ID and the fields (list_import_schemes)")),
+            optional("scheme", Kind::Str, tr_const!("Import scheme of the project, else of its master library, that says which columns hold the tag, the ID and the fields (list_import_schemes); empty: none. Left out: that of the workflow bundle the project uses")),
         ],
         needs_project: true,
         run: import_into,
@@ -340,7 +340,12 @@ fn import_into(s: &mut Session, a: &Args) -> Result<Value, String> {
         options.insert(k, value);
     }
     let options = openecraft_api::Args(&options);
-    let scheme = a.str("scheme").map(str::trim).filter(|n| !n.is_empty());
+    // Without one named, the scheme the project uses; an empty name: none.
+    let used = match (a.str("scheme"), &merger.run) {
+        (None, Merge::Records(_)) => s.project()?.scheme_in_use("import_scheme"),
+        _ => None,
+    };
+    let scheme = a.str("scheme").or(used.as_deref()).map(str::trim).filter(|n| !n.is_empty());
     // Only a merger that compares the file itself reads the analysis.
     let an = match merger.run {
         Merge::Records(_) => Analysis::default(),

@@ -592,7 +592,11 @@ fn a_file_with_other_column_names_is_imported_with_a_scheme_of_the_project() {
     assert_eq!(s.project().unwrap().devices.get("-K91").unwrap().parts[0].number, "3RT2015");
 
     std::fs::write(&file, "Kennzeichen;Materialnr;Artikel\nK91;100;3RT2015\n").unwrap();
-    let gone = run(&mut s, "import_into", json!({ "path": path, "scheme": "ERP", "dry_run": false })).unwrap();
+    run(&mut s, "set_workflow_bundle", json!({ "name": "Supplier", "schemes": { "import_scheme": "ERP" } })).unwrap();
+    assert!(run(&mut s, "import_into", json!({ "path": path })).is_err(), "no scheme in use yet");
+    run(&mut s, "use_workflow_bundle", json!({ "name": "Supplier" })).unwrap();
+    assert!(run(&mut s, "import_into", json!({ "path": path, "scheme": "" })).is_err(), "none, as asked");
+    let gone = run(&mut s, "import_into", json!({ "path": path, "dry_run": false })).unwrap();
     assert_eq!((gone["to_delete"].as_u64(), gone["deleted"].as_u64()), (Some(1), Some(0)), "a deletion only when named");
     assert!(s.project().unwrap().devices.get("-F91").is_some());
     let named = run(&mut s, "import_into", json!({ "path": path, "scheme": "ERP", "only": "-F91", "dry_run": false })).unwrap();

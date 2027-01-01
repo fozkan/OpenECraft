@@ -655,3 +655,100 @@ fn a_comparison_scheme_of_a_standard_decides() {
     let refused = run("set_comparison_scheme", json!({ "name": "Client", "remove": true })).unwrap_err();
     assert!(refused.starts_with("The comparison scheme Client comes from the standard acme"), "{refused}");
 }
+
+#[test]
+fn one_option_of_a_group_is_active() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, mut prj) = setup();
+    let active = |prj: &Project| prj.model_options.options.iter().filter(|o| o.active).map(|o| o.name.clone()).collect::<Vec<_>>();
+    // The first of the group stays on, those that join it are switched off.
+    for (name, page) in [("230 V", "2"), ("400 V", "3"), ("690 V", "4")] {
+        prj = step(&p, &prj, "define_model_option", json!({ "name": name }), true, &[]);
+        prj = step(&p, &prj, "assign_model_option", json!({ "name": name, "pages": page }), true, &[]);
+        prj = step(&p, &prj, "define_model_option", json!({ "name": name, "group": "Voltage" }), true, &[]);
+    }
+    assert_eq!(active(&prj), ["230 V"]);
+    let pages = prj.pages.len();
+    prj = step(&p, &prj, "set_model_option", json!({ "name": "690 V", "active": true }), true, &[]);
+    assert_eq!((active(&prj), prj.pages.len()), (vec!["690 V".to_string()], pages));
+    // What is not given stays; none needs to be active.
+    prj = step(&p, &prj, "define_model_option", json!({ "name": "690 V", "description": "Three-phase" }), true, &[]);
+    assert_eq!(prj.model_options.get("690 V").unwrap().group, "Voltage");
+    prj = step(&p, &prj, "set_model_option", json!({ "name": "690 V", "active": false }), true, &[]);
+    assert!(active(&prj).is_empty());
+}
+
+#[test]
+fn a_switched_off_option_is_removed_with_its_content_in_one_step() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, prj) = setup();
+    let with = |prj: &Project, name: &str, args: serde_json::Value| step(&p, prj, name, args, true, &[]);
+    let text = prj.pages.iter().flat_map(|pg| &pg.symbols).next().unwrap().id;
+    let mut on = with(&prj, "define_model_option", json!({ "name": "PLC" }));
+    on = with(&on, "assign_model_option", json!({ "name": "PLC", "pages": "4", "ids": [text] }));
+    refused(&p, &on, "remove_model_option", json!({ "name": "PLC", "content": true }));
+    let off = with(&on, "set_model_option", json!({ "name": "PLC", "active": false }));
+    let gone = with(&off, "remove_model_option", json!({ "name": "PLC", "content": true }));
+    assert!(gone.model_options.is_empty() && gone.switched_off().next().is_none());
+    assert_eq!(gone.pages.len(), prj.pages.len() - 1);
+    // Without it the content comes back.
+    let kept = with(&off, "remove_model_option", json!({ "name": "PLC" }));
+    assert_eq!(kept.pages.len(), prj.pages.len());
+}
+
+#[test]
+fn a_name_with_blanks_around_it_keeps_what_the_option_has() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let made = step(&p, &prj, "define_model_option", json!({ "name": "PLC", "description": "With PLC", "group": "Control" }), true, &[]);
+    let grouped = step(&p, &made, "define_model_option", json!({ "name": " PLC ", "group": "" }), true, &[]);
+    let [o] = &grouped.model_options.options[..] else { panic!("one option") };
+    assert_eq!((o.name.as_str(), o.description.as_str(), o.group.as_str()), ("PLC", "With PLC", ""));
+}
+
+#[test]
+fn a_report_block_goes_with_the_last_of_its_pages_when_they_are_deleted_with_an_option() {
+    use openecraft_core::report_blocks::{ReportBlock, ReportPart};
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.report_blocks = ["Kept", "Gone"].into_iter().zip([9001, 9002]).map(|(name, id)| ReportBlock { id, name: name.into(), auto: true, ..Default::default() }).collect();
+    let pages: Vec<u64> = prj.pages.iter().skip(1).take(3).map(|pg| pg.id).collect();
+    for (page, block) in pages.iter().zip([9001, 9001, 9002]) {
+        prj.pages.iter_mut().find(|pg| pg.id == *page).unwrap().report = Some(ReportPart { block_id: block, ..Default::default() });
+    }
+    options::define(&mut prj, "Reports", "", "").unwrap();
+    options::assign(&mut prj, "Reports", &pages[1..]).unwrap();
+    options::set_active(&mut prj, "Reports", false).unwrap();
+    assert_eq!(delete_option_content(&mut prj, "Reports").unwrap(), 2);
+    assert_eq!(prj.report_blocks.iter().map(|b| b.name.as_str()).collect::<Vec<_>>(), ["Kept"]);
+}
+
+#[test]
+fn the_sections_of_an_option_are_assigned_renamed_and_dissolved_in_steps() {
+    use crate::builtin::step_testing::{read, refused, setup, step};
+    let (p, prj) = setup();
+    let with = |prj: &Project, name: &str, args: serde_json::Value| step(&p, prj, name, args, true, &[]);
+    let id = prj.pages.iter().flat_map(|pg| &pg.symbols).next().unwrap().id;
+    let made = with(&prj, "define_model_option", json!({ "name": "PLC" }));
+    let made = with(&made, "assign_model_option", json!({ "name": "PLC", "pages": "4", "ids": [id], "section": "Inputs" }));
+    let listed = read(&p, &made, "list_model_options", json!({})).unwrap();
+    assert_eq!(listed[0]["sections"], json!({ "Inputs": 2 }));
+    assert!(listed[0]["content"].as_array().unwrap().iter().all(|c| c["section"] == "Inputs"));
+    let named = with(&made, "set_model_option_section", json!({ "name": "PLC", "section": "Inputs", "new_name": "Outputs" }));
+    assert_eq!(named.model_options.options[0].sections.keys().collect::<Vec<_>>(), ["Outputs"]);
+    refused(&p, &named, "set_model_option_section", json!({ "name": "PLC", "section": "Inputs" }));
+    let taken = with(&named, "assign_model_option", json!({ "name": "PLC", "ids": [id], "section": "" }));
+    assert_eq!(taken.model_options.options[0].sections["Outputs"].len(), 1);
+    let gone = with(&named, "set_model_option_section", json!({ "name": "PLC", "section": "Outputs" }));
+    assert_eq!((gone.model_options.options[0].sections.len(), gone.model_options.options[0].members.len()), (0, 2));
+}
+
+#[test]
+fn a_section_gets_no_empty_name() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, prj) = setup();
+    let id = prj.pages.iter().flat_map(|pg| &pg.symbols).next().unwrap().id;
+    let made = step(&p, &prj, "define_model_option", json!({ "name": "PLC" }), true, &[]);
+    let made = step(&p, &made, "assign_model_option", json!({ "name": "PLC", "ids": [id], "section": "Inputs" }), true, &[]);
+    // Empty is a name left out, not the wish to dissolve the section.
+    refused(&p, &made, "set_model_option_section", json!({ "name": "PLC", "section": "Inputs", "new_name": " " }));
+}

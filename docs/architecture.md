@@ -530,7 +530,8 @@ refer to each other (the registry kinds take an `&Analysis`).
   (`app/ribbon_ui.rs`), the backstage (`app/backstage.rs`), the status bar, the command
   search, the settings dialog and the running of commands (`app/commands_ui.rs`) are `impl App` blocks in modules of
   their own; `app/dock_ui.rs` hands every pane its state and keeps the dock and the panes floating
-  as windows (tools open floating unless the user docked them: `dock::Placement`);
+  as windows (most tools open floating, full-page ones docked, until the user chooses otherwise: `dock::Placement`;
+  `dock::SidePanels` hides the side panels a document does not use);
   `app/pane_windows_ui.rs` draws the windows of their own with panes, for another
   monitor, as egui viewports (`openecraft_shell::pane_windows`: a tile tree per window,
   each pane in one place, the page in the main window); `app/page_views_ui.rs` keeps the

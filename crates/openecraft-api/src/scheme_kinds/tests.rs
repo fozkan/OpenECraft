@@ -9,6 +9,7 @@ fn sample(k: &SchemeKind) -> Value {
         "revision_index_scheme" => json!({ "name": "Rev", "elements": [{ "kind": "separator", "text": "R" }, { "kind": "counter", "characters": "", "width": 2, "filler": "0" }] }),
         "import_scheme" => json!({ "name": "ERP", "system": "erp", "key": { "column": "Tag", "convert": "trim(value)" }, "id": { "column": "Id", "convert": "" }, "fields": [{ "field": "part", "column": "Part", "convert": "" }], "missing": "mark" }),
         "export_profile" => json!({ "name": "PLC", "exporter": "plc_variables", "language": "", "options": {}, "charset": { "extra": "_", "replacement": "_", "unicode": true, "max_len": 24, "no_leading_digit": true, "collapse": false } }),
+        "workflow_bundle" => json!({ "name": "Supplier", "description": "Handover", "schemes": {} }),
         other => panic!("no sample of {other}"),
     }
 }

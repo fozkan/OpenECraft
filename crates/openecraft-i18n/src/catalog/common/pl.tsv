@@ -292,6 +292,7 @@ Floor plan	Rzut
 Fluid device	Urządzenie płynowe
 Fluid device groups	Grupy urządzeń płynowych
 Fluid netlist	Lista sieci płynowych
+Fluid power	Technika płynowa
 Format	Format
 Forms and frames	Formularze i ramki
 Frame	Ramka
@@ -382,6 +383,7 @@ Key	Klucz
 Key of the setting, e.g. project.warn_moved or warn_moved	Klucz ustawienia, np. project.warn_moved lub warn_moved
 Kind	Rodzaj
 Label	Etykieta
+Labeling scheme	Schemat oznaczania
 Language	Język
 Languages	Języki
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Największy dopuszczalny wskaźnik olśnienia (UGR), od 10 do 40; 0: wartość dla przeznaczenia
@@ -590,6 +592,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	Wł.
 Only rows containing this text	Tylko wiersze zawierające ten tekst
 Only web and e-mail addresses (http, https, mailto) are links	Tylko adresy internetowe i e-mail (http, https, mailto) są linkami
+Only {} connected	Podłączono tylko {}
 Open	Otwarte
 Open link	Otwórz łącze
 Open the dialogs again that were open at exit in the reopened project	Otwórz ponownie w ponownie otwartym projekcie okna dialogowe otwarte przy zamykaniu
@@ -720,6 +723,7 @@ Project management	Zarządzanie projektami
 Project manager	Kierownik projektu
 Project name	Nazwa projektu
 Project properties	Właściwości projektu
+Project the macro was made in	Projekt, w którym powstało makro
 Properties	Właściwości
 Property	Właściwość
 Prospective fault current at the origin (kA)	Spodziewany prąd zwarciowy w złączu (kA)
@@ -795,6 +799,7 @@ Restore	Przywróć
 Result	Wynik
 Reviewer	Recenzent
 Revision	Rewizja
+Revision style	Styl rewizji
 Revision {}	Rewizja {}
 Rework	Poprawka
 Right	Prawo
@@ -831,6 +836,7 @@ Search	Wyszukaj
 Search parts	Wyszukaj artykuły
 Searching…	Wyszukiwanie…
 Section	Sekcja
+Section of the option	Sekcja opcji
 Segment	Odcinek
 Segment {} already exists	Segment {} już istnieje
 Select	Zaznacz
@@ -878,6 +884,7 @@ Smallest illuminance	Najmniejsze natężenie oświetlenia
 Solenoid not linked	Cewka niepowiązana
 Sort by	Sortuj według
 Source	Źródło
+Source of the macro, e.g. a drawing number	Źródło makra, np. numer rysunku
 Spare	Rezerwa
 Stairs	Schody
 Stand-offs	Kołki dystansowe
@@ -1039,6 +1046,7 @@ Value	Wartość
 Variant	Wariant
 Variant of the macro (default: its first)	Wariant makra (domyślnie: pierwszy)
 Version	Wersja
+Version of the macro, e.g. 1.2	Wersja makra, np. 1.2
 View	Widok
 Viewer	Przeglądający
 Visual inspection	Oględziny
@@ -1066,6 +1074,7 @@ Wired	Podłączone
 Wires	Przewody
 Wiring	Okablowanie
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Wykonuje się tam pracę niebezpieczną w ciemności: obszar zachowuje podczas pracy awaryjnej jedną dziesiątą swojego natężenia oświetlenia, co najmniej 15 lx
+Workflow bundles	Zestawy schematów
 Working plane	Płaszczyzna robocza
 X position in mm (not for a whole page)	Położenie X w mm (nie dla całej strony)
 Y position in mm, downwards (not for a whole page)	Położenie Y w mm, w dół (nie dla całej strony)

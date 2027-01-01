@@ -52,6 +52,28 @@ einen ein. **➕ Einfügen (in die Seite klicken)** platziert ein Fenstermakro m
 **➕ Als neue Seite einfügen** fügt ein Seitenmakro nach der offenen Seite ein, und
 **Makro löschen** entfernt das Makro aus der Bibliothek.
 
+**Objekte eines Makrokastens**: Ist auf der offenen Seite etwas ausgewählt, nimmt *Auswahl aufnehmen* in der Liste **Makrokästen (n)**
+es in einen Kasten auf, und *Auswahl herausnehmen* gibt es frei; auf der Seite bewegt sich nichts. Das Objekt verlässt jeden
+anderen Kasten, in dem es ist, außer einem um diesen Kasten herum, und ein Kasten wird nie leer. Ein herausgenommenes Objekt eines
+Makros mit Parametern folgt dessen Werten nicht mehr und wird nicht als fehlend gemeldet. Was ein Kasten enthält, wählt *Anzeigen* aus, übernimmt das Zurückspeichern und ersetzt eine
+Aktualisierung. Das Feld über der Liste filtert sie nach Makro, Seite oder Zustand. Befehle: `set_macro_box_items` (`macro_box`,
+`add`, `release`) und `remove_macro_boxes` (`macro_box`, `name` oder `all`), das Kästen entfernt und ihre Elemente lässt, für ein
+Projekt, das ohne sie weitergegeben werden soll.
+
+**Baum der Makrokästen**: Die Liste **Makrokästen (n)** zeigt die Kästen *Nach Makro* oder *Nach Seite*, jede Ebene mit der Anzahl
+ihrer Kästen. Die Schaltflächen unter dem Filter zeigen nur die eines Zustands: aktuell, in der Bibliothek geändert oder nicht in der
+Bibliothek. Text im Filter öffnet die Ebenen, die ihn haben.
+
+**Daten eines Makros**: Die Karte eines Makros hat **Version**, **Quellprojekt** und **Quelle** (eine Zeichnungsnummer, ein Datenblatt). Ein
+Makrokasten hält sie mit der Beschreibung seines Makros, sodass sie auch ohne die Bibliothek bekannt sind; die Liste **Makrokästen (n)**
+zeigt die Version. Ein Kasten, dessen Makro eine andere Version hat, ist *in der Bibliothek geändert*: Die Aktualisierung schreibt die
+neuen Daten und lässt die Elemente stehen, wenn der Inhalt derselbe ist. Ein Kasten ohne Version, wie alle, die platziert wurden, bevor das Makro
+eine hatte, wird nicht allein wegen der Version gemeldet und erhält sie beim Aktualisieren oder Zurückspeichern. *Daten* in der Liste ändert
+die eines Kastens: In einem Makroprojekt erhält sie das daraus generierte Makro, und das Zurückspeichern gibt das Eingegebene seinem Makro. Eine
+Aktualisierung ersetzt das Eingegebene durch das, was das Makro angibt, und meldet es. Zwei Kästen eines Makros mit verschiedenen Versionen werden beim
+Generieren abgelehnt. Befehle: `set_macro_box_data` (`macro_box`, `version`, `source_project`, `reference`, `description`) und dieselben
+Parameter von `define_macro_box`, `make_macro`, `define_macro` und `save_macro`.
+
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro
 speichern…*) oder durch *Bibliothek abgleichen*
@@ -193,6 +215,13 @@ sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt od
 Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
 Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
 (`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
+
+Das geht auch bei Makros, die nur Platzhalter haben. Das Projekt behält ein solches Makro nicht, seine Werte ändern sich
+deshalb mit dem Makro der Makrobibliothek (`macro` des Befehls), solange es das ist, aus dem der Kasten platziert wurde; ein
+*in der Bibliothek geändertes* wird zuerst aktualisiert. Auch ein **Wertesatz** lässt sich wählen (`preset`): Er tritt an die
+Stelle der angegebenen Parameter, und ein Platzhalter, den er leer lässt oder nicht nennt, bleibt. Angeboten werden nur die Wertesätze, die
+zur Variante und zu den Kombinationen passen, hier und unter *Einfügen mit*; der Mauszeiger auf *passen nicht* nennt die
+übrigen mit dem Grund.
 
 *Eigenschaften* zeigt diese Werte als Felder, wenn etwas von einem platzierten Makro ausgewählt
 ist oder auf einer Seite aus einem Makro nichts. Angeboten werden nur Werte, für die es eine

@@ -4108,3 +4108,128 @@ fn an_updated_macro_keeps_the_properties_set_for_its_devices() {
     }
     assert_eq!([owner, owned].map(|t| after.device_id(t)), [owner, owned].map(|t| prj.device_id(t)));
 }
+
+/// F12.3: a value set for a placed macro, also for one with placeholders alone, whose macro the project does not keep.
+#[test]
+fn a_placed_macro_takes_a_value_set_by_command() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let m = json!({
+        "name": "Pump",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "lamp", "tag": "-P90", "pins": ["1", "2"], "pos": {"x": 10, "y": 10}}],
+            "texts": [{"id": 2, "pos": {"x": 20, "y": 10}, "text": "{NAME} {POWER}", "size": 2.5}]
+        },
+        "value_sets": [{"name": "Large", "values": {"POWER": "5.5 kW"}}]
+    })
+    .to_string();
+    let placed = run(&mut s, "insert_macro", json!({"page": page, "macro": m, "x": 40, "y": 40, "values": {"NAME": "Feed", "POWER": "1 kW"}})).unwrap();
+    let id = placed["macro_box"].clone();
+    let texts = |s: &Session| s.project().unwrap().pages[1].texts.iter().map(|t| t.text.clone()).collect::<Vec<_>>();
+    let before = s.project().unwrap().clone();
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "preset": "Large"})).is_err(), "without the macro");
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "preset": "Small", "macro": m})).unwrap_err().contains("Small"));
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "macro": m})).is_err(), "nothing to set");
+    assert_eq!(*s.project().unwrap(), before);
+    let done = run(&mut s, "set_macro_values", json!({"macro_box": id, "preset": "Large", "macro": m})).unwrap();
+    assert_eq!(done["values"], json!({"NAME": "Feed", "POWER": "5.5 kW"}));
+    assert!(texts(&s).contains(&"Feed 5.5 kW".to_string()));
+    // Values given too come first.
+    run(&mut s, "set_macro_values", json!({"macro_box": id, "preset": "Large", "values": {"NAME": "Drain", "POWER": "7.5 kW"}, "macro": m})).unwrap();
+    assert!(texts(&s).contains(&"Drain 7.5 kW".to_string()));
+    let (p, _) = crate::builtin::step_testing::setup();
+    crate::builtin::step_testing::step(&p, &before, "set_macro_values", json!({"macro_box": id, "preset": "Large", "macro": m}), true, &[before.pages[1].id]);
+}
+
+/// F12.4: items go into a macro box and out of it by command, and boxes are removed without their items.
+#[test]
+fn the_items_of_a_macro_box_are_set_by_command() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let macro_of = |name: &str| json!({"name": name, "clip": {"symbols": [{"id": 1, "sym": "lamp", "tag": "-P90", "pins": ["1", "2"], "pos": {"x": 10, "y": 10}}, {"id": 2, "sym": "lamp", "tag": "-P91", "pins": ["1", "2"], "pos": {"x": 30, "y": 10}}]}}).to_string();
+    let place = |s: &mut Session, name: &str, y: i32| {
+        let placed = run(s, "insert_macro", json!({"page": page, "macro": macro_of(name), "x": 40, "y": y})).unwrap();
+        (placed["macro_box"].clone(), serde_json::from_value::<Vec<u64>>(placed["ids"].clone()).unwrap())
+    };
+    let ((a, in_a), (b, in_b)) = (place(&mut s, "A", 40), place(&mut s, "B", 200));
+    let ids = |s: &mut Session, of: &Value| -> BTreeSet<u64> {
+        let listed = run(s, "list_macro_boxes", json!({})).unwrap();
+        let found = listed.as_array().unwrap().iter().find(|x| x["id"] == *of).unwrap()["ids"].clone();
+        serde_json::from_value(found).unwrap()
+    };
+    let before = s.project().unwrap().clone();
+    let (p, _) = crate::builtin::step_testing::setup();
+    // An item is in one box: it leaves the other.
+    crate::builtin::step_testing::step(&p, &before, "set_macro_box_items", json!({"macro_box": a, "add": [in_b[0]]}), true, &[before.pages[1].id]);
+    assert_eq!(run(&mut s, "set_macro_box_items", json!({"macro_box": a, "add": [in_b[0]]})).unwrap()["changed"], 1);
+    assert_eq!((ids(&mut s, &a), ids(&mut s, &b)), ([in_a[0], in_a[1], in_b[0]].into(), [in_b[1]].into()));
+    run(&mut s, "set_macro_box_items", json!({"macro_box": a, "release": [in_a[0]]})).unwrap();
+    assert_eq!(ids(&mut s, &a), [in_a[1], in_b[0]].into());
+    let now = s.project().unwrap().clone();
+    assert_eq!(now.pages[1].symbols, before.pages[1].symbols, "nothing moves");
+    // Nothing left, an item that is not there, nothing asked.
+    for refused in [json!({"macro_box": b, "release": [in_b[1]]}), json!({"macro_box": a, "add": [in_b[1]]}), json!({"macro_box": a, "add": [999_999]}), json!({"macro_box": a})] {
+        assert!(run(&mut s, "set_macro_box_items", refused).is_err());
+    }
+    assert_eq!(*s.project().unwrap(), now);
+
+    assert!(run(&mut s, "remove_macro_boxes", json!({})).is_err());
+    assert_eq!(run(&mut s, "remove_macro_boxes", json!({"name": "B"})).unwrap(), json!({"removed": [b], "locked": 0}));
+    crate::builtin::step_testing::step(&p, &now, "remove_macro_boxes", json!({"macro_box": a}), true, &[now.pages[1].id]);
+    s.project_mut().unwrap().pages[1].locked = true;
+    assert_eq!(run(&mut s, "remove_macro_boxes", json!({"all": true})).unwrap(), json!({"removed": [], "locked": 1}));
+    assert!(run(&mut s, "remove_macro_boxes", json!({"macro_box": a})).is_err());
+    s.project_mut().unwrap().pages[1].locked = false;
+    run(&mut s, "remove_macro_boxes", json!({"all": true})).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!((prj.pages[1].macro_boxes.len(), prj.pages[1].symbols.len()), (0, before.pages[1].symbols.len()));
+}
+
+/// F12.4: a macro box states the version, the source and the description of its macro, which the macro made of it gets.
+#[test]
+fn the_data_of_a_macro_box_reach_the_macro_generated_from_it() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].clone();
+    let ids = [page.symbols[0].id, page.symbols[1].id];
+    run(&mut s, "set_properties", json!({"object": "project", "values": {"project.macro_project": "true"}})).unwrap();
+    let first = run(&mut s, "define_macro_box", json!({"page": page.name, "ids": [ids[0]], "name": "Motor", "version": "1.0", "description": "Direct on line"})).unwrap()["macro_box"].clone();
+    let second = run(&mut s, "define_macro_box", json!({"page": page.name, "ids": [ids[1]], "name": "Motor", "variant": "B", "reference": "D-17"})).unwrap()["macro_box"].clone();
+    let before = s.project().unwrap().clone();
+    let given = json!({"macro_box": first, "version": " 1.1 ", "source_project": "Standards"});
+    let (p, _) = setup();
+    step(&p, &before, "set_macro_box_data", given.clone(), true, &[page.id]);
+    let done = run(&mut s, "set_macro_box_data", given).unwrap();
+    assert_eq!((&done["version"], &done["source_project"], &done["description"]), (&json!("1.1"), &json!("Standards"), &json!("Direct on line")));
+    let listed = run(&mut s, "list_macro_boxes", json!({})).unwrap();
+    assert_eq!((&listed[0]["version"], &listed[0]["description"], &listed[1]["reference"]), (&json!("1.1"), &json!("Direct on line"), &json!("D-17")));
+    let lib: MacroLibrary = serde_json::from_value(run(&mut s, "generate_macros", json!({})).unwrap()["library"].clone()).unwrap();
+    let m = lib.get("Motor").unwrap();
+    // What one box leaves open another one of the macro says.
+    assert_eq!((m.data.version.as_str(), m.data.source_project.as_str(), m.data.reference.as_str(), m.description.as_str()), ("1.1", "Standards", "D-17", "Direct on line"));
+    // Two versions of one macro are refused.
+    run(&mut s, "set_macro_box_data", json!({"macro_box": second, "version": "2"})).unwrap();
+    let e = run(&mut s, "generate_macros", json!({})).unwrap_err();
+    assert!(e.contains("1.1") && e.contains("Motor"), "{e}");
+
+    assert!(run(&mut s, "set_macro_box_data", json!({"macro_box": 999_999, "version": "2"})).is_err());
+    s.project_mut().unwrap().pages[1].locked = true;
+    assert!(run(&mut s, "set_macro_box_data", json!({"macro_box": first, "version": "3"})).is_err());
+    s.project_mut().unwrap().pages[1].locked = false;
+    // A macro made of items has them too, and one with parameters is given others.
+    let made = run(&mut s, "make_macro", json!({"page": page.name, "ids": [ids[0]], "name": "Pump", "version": "3"})).unwrap()["macro"].clone();
+    assert_eq!(made["data"], json!({"version": "3"}));
+    let changed = run(&mut s, "define_macro", json!({"macro": made.to_string(), "version": "4", "reference": "D-18"})).unwrap();
+    assert_eq!(changed["macro"]["data"], json!({"version": "4", "reference": "D-18"}));
+}
+
+#[test]
+fn the_update_of_a_macro_lists_the_data_it_replaced() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let macro_of = |version: &str| json!({"name": "A", "data": {"version": version}, "clip": {"symbols": [{"id": 1, "sym": "lamp", "tag": "-P90", "pins": ["1", "2"], "pos": {"x": 10, "y": 10}}]}}).to_string();
+    let placed = run(&mut s, "insert_macro", json!({"page": page, "macro": macro_of("1"), "x": 40, "y": 40})).unwrap()["macro_box"].clone();
+    run(&mut s, "set_macro_box_data", json!({"macro_box": placed, "version": "1a"})).unwrap();
+    let done = run(&mut s, "update_macro", json!({"macro": macro_of("2")})).unwrap();
+    assert_eq!((&done["updated"], &done["data_replaced"]), (&json!(1), &json!([{"macro_box": placed, "version": "1a", "description": ""}])), "{done}");
+    assert_eq!(s.project().unwrap().pages[1].macro_boxes[0].data.version, "2");
+}

@@ -38,8 +38,8 @@ pub const JUDGED: [&str; 15] = [
 
 /// The kinds a person starts by hand, which leaves no trace of the item in the project: one nothing
 /// mentions may be in use all the same. It stays and is named.
-pub const BY_HAND: [&str; 10] =
-    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme"];
+pub const BY_HAND: [&str; 11] =
+    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme", "workflow_bundle"];
 
 /// The kinds this module leaves alone: [`crate::maintenance::compress`] judges the parts, the property
 /// arrangements and the dictionary; the plot style table is in effect for every page, a numbering scheme for
@@ -111,6 +111,7 @@ pub fn title(kind: &str) -> &'static str {
         "export_profile" => tr("Export profiles"),
         "script" => tr("Stored scripts"),
         "comparison_scheme" => tr("Comparison schemes"),
+        "workflow_bundle" => tr("Workflow bundles"),
         _ => tr("Library items"),
     }
 }
@@ -189,6 +190,7 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     prj.integration.export_profiles.iter().try_for_each(|x| l.add("export_profile", &x.name, &[], false, x))?;
     prj.scripts.iter().try_for_each(|x| l.add("script", &x.name, &[], false, x))?;
     prj.comparison_schemes.iter().try_for_each(|x| l.add("comparison_scheme", &x.name, &[], false, x))?;
+    prj.scheme_bundles.bundles.iter().try_for_each(|x| l.add("workflow_bundle", &x.name, &[], false, x))?;
     Ok(l.items)
 }
 
@@ -221,6 +223,7 @@ fn without_items(prj: &mut Project) {
     prj.integration.export_profiles.clear();
     prj.scripts.clear();
     prj.comparison_schemes.clear();
+    prj.scheme_bundles.bundles.clear();
 }
 
 /// Texts of a project, in lower case, that may name items.

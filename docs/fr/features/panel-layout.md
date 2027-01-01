@@ -509,6 +509,16 @@ chacun de ces bords en reçoit une de plus, pour qu'elle ne bascule pas. Le plan
 Les programmes des poinçonneuses n'en ont pas, et la liste CSV les compte seulement : une machine qui
 la lit doit laisser les attaches elle-même.
 
+Avec `machining_strategy rework=true`, chaque programme qui laisse des attaches est suivi d'un second,
+qui ne coupe que ces attaches, de sorte qu'aucun reste n'est à limer (`cnc_program rework=true` le
+montre). **Une chute encore dans la tôle se détache alors : enlevez ou maintenez d'abord les chutes.** Le
+programme s'arrête pour cela avant de commencer (`M0`, en Heidenhain `STOP M0`). Laissez la tôle bridée à
+sa place entre les deux programmes. D'une attache à l'autre, l'outil passe 50 mm au-dessus de la tôle :
+rien de ce qui maintient une chute ne doit être plus haut ni se trouver là où sont les attaches. Le nom
+se termine par `_rework`, ou comme le dit `rework_suffix` : par des chiffres pour une commande qui
+n'accepte que des numéros. Le programme existe en ISO, en Heidenhain et avec un modèle qui a une section
+`[rework]` ; pour les autres formats il n'y en a pas, et le plan le dit.
+
 Pour une machine qui lit un dessin, la commande `nc_dxf_settings` fixe la façon dont les
 données CN des tôles sont écrites en DXF et DWG (dans l'éditeur : *Plugins › Commandes de
 plugin*) : le calque et la couleur du contour, des perçages, des filetages, des goujons soudés
@@ -548,7 +558,7 @@ première section sont des commentaires ; dans une section, chaque ligne est éc
 | Sections | Variables |
 | --- | --- |
 | toutes | `{enclosure}`, `{sheet}`, `{program}`, `{width}`, `{height}`, `{thickness}`, `{depth}` (1 mm sous la tôle) |
-| `[header]`, `[footer]` | |
+| `[header]`, `[rework]`, `[footer]` | |
 | `[tool]`, `[drill_end]`, `[tap_end]`, `[mill_end]` | `{tool}`, `{tool_name}`, `{diameter}`, `{speed}`, `{feed}`, `{plunge}` |
 | `[drill]`, `[drill_next]`, `[punch]`, `[punch_turned]`, `[mill_start]`, `[line]`, `[mill_lift]` | celles de `[tool]`, et `{x}`, `{y}`, `{item}`, `{seq}` |
 | `[tap]`, `[tap_next]` | celles de `[drill]`, et `{thread}`, `{pitch}`, `{tap_feed}` |
@@ -556,7 +566,11 @@ première section sont des commentaires ; dans une section, chaque ligne est éc
 | `[manual]` | `{x}`, `{y}`, `{item}`, `{seq}`, `{text}` : le travail fait à la main |
 
 `[mill_lift]` mène l'outil au-dessus d'une attache ; sans elle, la coupe s'arrête et reprend derrière
-l'attache. Une variable en capitales écrit sa valeur en capitales, et `{{` est une accolade. Ce pour quoi
+l'attache. `[rework]` est écrite après l'en-tête du programme qui coupe les attaches et doit arrêter la
+machine, comme le fait `M0`. Sans une ligne qui soit plus qu'un commentaire, ce programme n'existe pas. Il
+va d'une attache à l'autre avec `[mill_end]` et `[mill_start]` : `[mill_end]` doit donc relever l'outil
+au-dessus de tout ce qui maintient les chutes.
+Une variable en capitales écrit sa valeur en capitales, et `{{` est une accolade. Ce pour quoi
 un modèle n'a pas de section est laissé au travail manuel, et le plan le nomme. Un modèle avec un réglage,
 une section ou une variable inconnus, un déplacement sans sa position ou un arc sans son centre est
 refusé. Rien ne vérifie que la machine comprend les lignes : essayez d'abord un nouveau modèle sans pièce.
@@ -1616,6 +1630,27 @@ montage ouverts n'en ont pas. Un projet avec des plans de montage est écrit dan
 format de fichier le plus récent, que les versions antérieures ne peuvent pas lire.
 L'exemple *Armoire avec une plaque sur entretoises* montre un relais sur une
 plaque devant la plaque de montage, avec les fils entre les deux niveaux.
+
+## Reprendre d'une armoire semblable
+
+*Armoires semblables* dans les propriétés d'une armoire la compare aux autres armoires du projet et
+liste les dix plus semblables, la meilleure d'abord, avec un pourcentage. Un quart en est la taille de
+l'armoire, le reste ses éléments : un élément compte avec sa taille, sa place sur sa face et son
+article, ou les mots de la description de l'article quand c'en est un autre. Un élément sans
+équivalent ne compte pas.
+
+*Reprendre* donne à l'armoire ce que l'autre a et qui lui manque : plans de montage, surface de la
+plaque de montage, ainsi que la fixation, le plan de perçage, la classe de collision et les réglages de
+goulotte (bloquée, préférée) des éléments qui ont un équivalent. Un plan garde ses distances aux bords
+de la face à laquelle il est parallèle, une séparation ou une barrière celles aux parois, un cadre
+pivotant celle à la porte ; une tôle qui change de taille perd son article. Ce que l'armoire ou
+l'article d'un élément indique reste. Aucun élément n'est ajouté, et un élément garde sa place sur sa
+face, sauf s'il est ancré à un bord qui s'est déplacé. La porte et la juxtaposition restent telles
+quelles.
+
+*À régler à la main* liste ce qui ne tient pas, les tôles auxquelles il faut un article et les
+éléments sans équivalent ; un clic sélectionne les éléments. C'est une seule étape d'annulation.
+Commandes : `similar_enclosures`, `take_over_enclosure`.
 
 ## Séparation interne (IEC 61439-2)
 

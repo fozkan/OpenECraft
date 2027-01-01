@@ -212,6 +212,9 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
             push(Severity::Info, tr_fmt!("Option {} is inactive: its content is hidden", o.name), None, false);
         }
     }
+    for (group, names) in crate::options::crowded_groups(prj) {
+        push(Severity::Warning, tr_fmt!("Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off", group, names.join(", ")), None, false);
+    }
     for (item, page) in prj.lost_content() {
         let name = match item {
             Item::Symbol(s) if !s.tag.is_empty() => s.tag.clone(),
@@ -366,8 +369,7 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
         .map(|o| o.members.iter().copied().filter(|id| off.contains(id) || crate::options::in_pages(prj, *id)).collect())
         .collect();
     for (o, keep) in prj.model_options.options.iter_mut().zip(exists) {
-        members += o.members.len() - keep.len();
-        o.members = keep;
+        members += o.retain(|id| keep.contains(&id));
     }
     if members > 0 {
         done.push(tr_fmt!("{} option assignments of deleted objects removed", members));

@@ -2,6 +2,7 @@
 //! short names or numbers only. Two programs of a project never get the same name.
 
 use super::machines::{self, Machine};
+use crate::model::manufacturing::REWORK_SUFFIX;
 use crate::model::Project;
 use crate::panel::Sheet;
 use crate::production::{sheets, SheetExt};
@@ -14,6 +15,8 @@ const PLACEHOLDERS: [&str; 6] = ["project", "revision", "enclosure", "sheet", "e
 const WIDEST: usize = 8;
 /// Characters of a format and of the name it gives: the name of a project can be longer than that of a file.
 const LONGEST: usize = 100;
+/// Characters of the end that the name of a second program gets.
+const LONGEST_SUFFIX: usize = 20;
 
 enum Piece<'a> {
     Text(&'a str),
@@ -110,26 +113,60 @@ fn reserved(name: &str) -> bool {
 /// two, gets a checksum of what it makes.
 pub fn name(prj: &Project, enc: usize, sheet: Option<Sheet>, m: &Machine) -> (String, Option<String>) {
     let mf = &prj.layout.manufacturing;
-    let all = &prj.layout.enclosures;
+    let e = &prj.layout.enclosures[enc];
     let name = plain(prj, enc, &super::program_stem(prj, enc), sheet, m);
     let problem = check(m).err();
     let own = !m.program_name.trim().is_empty();
     if !own && mf.machines.iter().all(|m| m.program_name.trim().is_empty()) {
         return (name, problem);
     }
-    let machines = machines::all(prj);
-    let taken = (0..all.len()).filter(|i| !all[*i].is_room()).any(|i| {
-        let stem = super::program_stem(prj, i);
-        let programs = sheets(&all[i]).into_iter().map(|s| (Some(s), mf.machine_of(s.face))).chain([(None, mf.bar_machine.as_str())]);
-        programs.filter(|(s, _)| (i, *s) != (enc, sheet)).any(|(s, id)| machines.iter().find(|m| m.id == id).is_some_and(|m| plain(prj, i, &stem, s, m).eq_ignore_ascii_case(&name)))
-    });
-    if !taken && !(own && (reserved(&name) || name.len() > LONGEST)) {
+    if !taken(prj, &name, Some((enc, sheet))) && !(own && (reserved(&name) || name.len() > LONGEST)) {
         return (name, problem);
     }
-    let sum = super::checksum(&format!("{} {} {}", all[enc].name, all[enc].id, key(prj, enc, sheet)));
-    let other = format!("{}-{}", name.chars().take(LONGEST).collect::<String>(), &sum[..8]);
-    let text = tr_fmt!("The program name {} is taken, reserved or too long: the program is called {}", name, other);
+    let (other, text) = with_sum(&name, &format!("{} {} {}", e.name, e.id, key(prj, enc, sheet)));
     (other, problem.or(Some(text)))
+}
+
+/// Whether a program of the project beside `own` has the name, in capitals or not.
+fn taken(prj: &Project, name: &str, own: Option<(usize, Option<Sheet>)>) -> bool {
+    let mf = &prj.layout.manufacturing;
+    let all = &prj.layout.enclosures;
+    let machines = machines::all(prj);
+    (0..all.len()).filter(|i| !all[*i].is_room()).any(|i| {
+        let stem = super::program_stem(prj, i);
+        let programs = sheets(&all[i]).into_iter().map(|s| (Some(s), mf.machine_of(s.face))).chain([(None, mf.bar_machine.as_str())]);
+        programs.filter(|(s, _)| Some((i, *s)) != own).any(|(s, id)| machines.iter().find(|m| m.id == id).is_some_and(|m| plain(prj, i, &stem, s, m).eq_ignore_ascii_case(name)))
+    })
+}
+
+/// The name with a checksum of `of`, and what tells of it.
+fn with_sum(name: &str, of: &str) -> (String, String) {
+    let other = format!("{}-{}", name.chars().take(LONGEST).collect::<String>(), &super::checksum(of)[..8]);
+    let text = tr_fmt!("The program name {} is taken, reserved or too long: the program is called {}", name, other);
+    (other, text)
+}
+
+/// Why a text cannot be the end of the name of a second program.
+pub fn check_suffix(s: &str) -> Result<(), String> {
+    let fits = (1..=LONGEST_SUFFIX).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if fits { Ok(()) } else { Err(tr_fmt!("\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _", s, LONGEST_SUFFIX)) }
+}
+
+/// The name of the program that cuts the holding tabs the program `first` leaves, and what is wrong with it. It gives
+/// way to the names of the other programs, which stay as they are.
+pub fn rework(prj: &Project, first: &str) -> (String, Option<String>) {
+    let suffix = prj.layout.manufacturing.strategy.rework_suffix.as_str();
+    // The file of a project can hold any text.
+    let problem = check_suffix(suffix).err();
+    let suffix = if problem.is_some() { REWORK_SUFFIX } else { suffix };
+    let name = format!("{first}{suffix}");
+    if reserved(&name) || name.len() > LONGEST || taken(prj, &name, None) {
+        let (other, text) = with_sum(&name, &name);
+        return (other, problem.or(Some(text)));
+    }
+    let number = |s: &str| s.chars().all(|c| c.is_ascii_digit());
+    let no_number = (number(first) && !number(suffix)).then(|| tr_fmt!("The program name {} is no number like that of the first program: set digits as its end (rework_suffix)", name));
+    (name, problem.or(no_number))
 }
 
 #[cfg(test)]

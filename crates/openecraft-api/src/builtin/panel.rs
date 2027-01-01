@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 
 mod constraints;
 mod dimensions;
+mod similar;
 mod views;
 
 const POINT: &str = tr_const!("Point of the item: origin (its left top corner on its mounting surface, default), start, center or end of a device's rail clip or of a rail, or a point of its back or a drill hole as mount_panel_item names them");
@@ -85,6 +86,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lists the 3D macros: the project's own and the built-in ones"),
         params: &[],
         run: |c, a| list_panel_macros(c.project(), a),
+    },
+    CtxSpec {
+        name: "similar_enclosures",
+        help: tr_const!("Lists the ten cabinets of the project most similar to one, with a percentage from the size of the cabinet and the number, size, place and part of its items: templates for take_over_enclosure"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| similar::list(c.project(), a),
     },
     CtxSpec {
         name: "list_mounting_planes",
@@ -361,6 +368,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Removes a mounting plane with everything mounted on it"),
         params: &[param("enclosure", Kind::Str, ENCLOSURE), param("plane", Kind::Str, PLANE)],
         run: |c, a| c.edit(|p| remove_mounting_plane(p, a)),
+    },
+    CtxSpec {
+        name: "take_over_enclosure",
+        help: tr_const!("Gives a cabinet the mounting planes, the area of the mounting plate and the settings of items (fastening, drilling pattern, collision class, closed and preferred ducts) that another cabinet has and it lacks; no item is added, and what is left to do by hand is listed in open"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("template", Kind::Str, tr_const!("The cabinet to take over from: its name, or its id from similar_enclosures")).no_file(),
+        ],
+        run: similar::take_over,
     },
     CtxSpec {
         name: "set_panel_item",

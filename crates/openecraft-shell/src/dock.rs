@@ -1030,10 +1030,9 @@ impl EdgeState {
 }
 
 /// Manages side-panel visibility across the left, right and bottom edges:
-/// - full-page editors ([`Pane::is_full_page_editor`]) auto-hide both the left and right
-///   side panels while active;
-/// - docked documents that do not use the right panel (`!Pane::uses_right_panel`) auto-hide
-///   the right side panel while active;
+/// - docked documents that do not use the left or the right panel ([`Pane::uses_left_panel`],
+///   [`Pane::uses_right_panel`]) auto-hide it while active, unless the user chose otherwise
+///   ([`PanelAutoHide`]);
 /// - manual toggles (`ToggleLeftPanel`, `ToggleBottomPanel`, `ToggleRightPanel`) work
 ///   independently and can override auto-hiding for the current visit, always preserving
 ///   exact `Linear` shares in the tile tree.

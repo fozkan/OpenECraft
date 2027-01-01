@@ -726,7 +726,7 @@ fn a_symbol_only_a_standard_has_is_not_lost_while_pages_place_it() {
     assert!(e.contains(&own) && e.contains(&page), "{e}");
 }
 
-const BY_ID: [&str; 4] = ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"];
+const BY_ID: [&str; 6] = ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme", "comparison_scheme", "import_scheme"];
 
 /// A session whose standards acme and beta (acme first) both hold an item `A` of every kind chosen by ID, General none,
 /// with acme's chosen: for the project, at the symbol the ID names and as the default of a symbol variant.
@@ -745,6 +745,8 @@ fn chosen_by_id() -> (Session, u64) {
     prj.check_settings.scheme_id = id(prj, "check_scheme");
     prj.revision_marking.style = id(prj, "revision_style");
     prj.revision_marking.index_scheme = id(prj, "revision_index_scheme");
+    prj.scheme_bundles.comparison = id(prj, "comparison_scheme");
+    prj.scheme_bundles.import = id(prj, "import_scheme");
     let arrangement = id(prj, "property_scheme");
     prj.property_db.symbol_schemes.insert("coil".into(), arrangement.clone());
     let symbol = prj.pages.iter_mut().filter(|p| p.is_editable()).flat_map(|p| p.symbols.iter_mut()).find(|x| !x.tag.is_empty()).unwrap();
@@ -754,10 +756,10 @@ fn chosen_by_id() -> (Session, u64) {
 }
 
 /// The references of [`chosen_by_id`], in the order of [`BY_ID`], then the default of the symbol variant.
-fn references_of(prj: &Project, symbol: u64) -> [String; 5] {
+fn references_of(prj: &Project, symbol: u64) -> [String; 7] {
     let placed = prj.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == symbol).unwrap().scheme.clone();
     let marking = &prj.revision_marking;
-    [placed, prj.check_settings.scheme_id.clone(), marking.style.clone(), marking.index_scheme.clone(), prj.property_db.symbol_schemes["coil"].clone()]
+    [placed, prj.check_settings.scheme_id.clone(), marking.style.clone(), marking.index_scheme.clone(), prj.scheme_bundles.comparison.clone(), prj.scheme_bundles.import.clone(), prj.property_db.symbol_schemes["coil"].clone()]
 }
 
 #[test]
@@ -768,8 +770,8 @@ fn a_choice_by_id_goes_along_when_the_item_goes_and_another_standard_has_its_nam
     }
     let prj = s.project().unwrap();
     let theirs = |kind: &str| prj.standard_library_id("beta", kind, "A");
-    let [a, b, c, d] = BY_ID.map(theirs);
-    assert_eq!(references_of(prj, symbol), [a.clone(), b, c, d, a]);
+    let [a, b, c, d, e, f] = BY_ID.map(theirs);
+    assert_eq!(references_of(prj, symbol), [a.clone(), b, c, d, e, f, a]);
     assert_eq!(prj.checks().scheme.map(|x| x.name.as_str()), Some("A"));
     // The last one with the name is refused, for every kind.
     for kind in BY_ID {
@@ -785,8 +787,8 @@ fn a_sync_that_takes_a_chosen_item_away_moves_the_choice_too() {
     let mut synced = now.clone();
     BY_ID.iter().for_each(|kind| synced.standards.libraries.get_mut("acme").unwrap().put(kind, "A", None).unwrap());
     super::sync_changes(now, &mut synced).unwrap();
-    let [a, b, c, d] = BY_ID.map(|kind| now.standard_library_id("beta", kind, "A"));
-    assert_eq!(references_of(&synced, symbol), [a.clone(), b, c, d, a]);
+    let [a, b, c, d, e, f] = BY_ID.map(|kind| now.standard_library_id("beta", kind, "A"));
+    assert_eq!(references_of(&synced, symbol), [a.clone(), b, c, d, e, f, a]);
 }
 
 #[test]
@@ -839,7 +841,7 @@ fn a_sync_takes_a_chosen_item_under_its_new_name() {
     let prj = s.project_mut().unwrap();
     prj.standards.libraries.remove("beta");
     prj.standards.masters.insert("acme".into(), "/mem/acme-names".into());
-    // The master renamed all four, each with the ID it had.
+    // The master renamed all six, each with the ID it had.
     let mut company = Project::default();
     company.standards.order = vec!["acme".into()];
     company.standards.libraries.insert("acme".into(), prj.standards.libraries["acme"].clone());
@@ -889,12 +891,14 @@ fn a_choice_made_on_a_branch_goes_along_when_the_project_took_the_item_away() {
     prj.check_settings.scheme_id.clear();
     prj.revision_marking.style.clear();
     prj.revision_marking.index_scheme.clear();
+    prj.scheme_bundles = Default::default();
     prj.property_db.symbol_schemes.remove("coil");
     prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == symbol).for_each(|x| x.scheme.clear());
     let start = prj.clone();
     let choose = |head: &mut Project| {
         head.check_settings.scheme_id = chosen.check_settings.scheme_id.clone();
         head.revision_marking = chosen.revision_marking.clone();
+        head.scheme_bundles = chosen.scheme_bundles.clone();
         head.property_db.symbol_schemes = chosen.property_db.symbol_schemes.clone();
         let id = chosen.property_db.symbol_schemes["coil"].clone();
         head.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == symbol).for_each(|x| x.scheme = id.clone());
@@ -907,14 +911,14 @@ fn a_choice_made_on_a_branch_goes_along_when_the_project_took_the_item_away() {
         main
     };
     let after = merged(&start, without(&["acme"]), choose);
-    let [a, b, c, d] = BY_ID.map(|kind| start.standard_library_id("beta", kind, "A"));
-    assert_eq!(references_of(&after, symbol), [a.clone(), b, c, d, a]);
+    let [a, b, c, d, e, f] = BY_ID.map(|kind| start.standard_library_id("beta", kind, "A"));
+    assert_eq!(references_of(&after, symbol), [a.clone(), b, c, d, e, f, a]);
     assert_eq!(after.checks().scheme.map(|x| x.name.as_str()), Some("A"), "what it switches off stays off");
-    // No standard has them any more: the merge keeps the references and the check names all four.
+    // No standard has them any more: the merge keeps the references and the check names all six.
     let lost = merged(&start, without(&["acme", "beta"]), choose);
     assert_eq!(references_of(&lost, symbol), references_of(&chosen, symbol));
     *s.project_mut().unwrap() = lost;
-    assert_eq!(standards_issues(&s).iter().filter(|i| i.message().contains("in no standard of the project any more")).count(), 4);
+    assert_eq!(standards_issues(&s).iter().filter(|i| i.message().contains("in no standard of the project any more")).count(), 6);
 }
 
 #[test]

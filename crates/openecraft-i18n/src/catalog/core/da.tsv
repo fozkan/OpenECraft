@@ -131,6 +131,7 @@ Ampere-hour meter	Amperetimetæller
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Et ID for klient {}, som ikke har filen {} ({} ID'er for denne klient i filerne)
 An accessory list needs a name	En tilbehørsliste skal have et navn
 An address expected instead of {}	Der forventes en adresse i stedet for {}
+An enclosure cannot be its own template	En kapsling kan ikke være sin egen skabelon
 An enclosure or panel item shows a tag other than the name of its device	En kapsling eller et layoutelement viser en anden betegnelse end navnet på sin enhed
 An escape route has at least two points	En flugtvej har mindst to punkter
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	En flugtvej er {} til {} mm bred; en bredere er et antipanikområde eller flere veje
@@ -778,7 +779,6 @@ Flow switch NO (NFPA)	Strømningsafbryder, slutte (NFPA)
 Fluid	Fluid
 Fluid component	Fluidkomponent
 Fluid port connected to an electrical connection point: {}	Fluidport forbundet med et elektrisk tilslutningspunkt: {}
-Fluid power	Fluidteknik
 Fluid power (ISO 1219)	Fluidteknik (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluidteknik og el i ét projekt: pneumatikdiagram med luftbehandlingsenhed, ventilø, 5/2-ventiler, drøvlekontraventiler og cylindre; magnetspoler og positionsafbrydere er knyttet til ventilerne og cylindrene.
 Fluid power and process	Fluidteknik og procesteknik
@@ -1060,6 +1060,8 @@ Item number {} of symbol {} does not fit the numbering scheme of symbols	Element
 Item number {} of symbol {} names {} connection points, the symbol has {}	Elementnummer {} for symbol {} angiver {} tilslutningspunkter, symbolet har {}
 Item numbers of the project's symbols and function definitions	Elementnumre for projektets symboler og funktionsdefinitioner
 Items from standards further down the list	Elementer fra standarder længere nede i listen
+Items that no longer fit on their face: {}	Elementer, der ikke længere passer på deres flade: {}
+Items without a counterpart in {}: {}	Elementer uden modstykke i {}: {}
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Broer
@@ -1168,6 +1170,8 @@ Machine frame	Maskinramme
 Machine number	Maskinnummer
 Macro {} comes from standard {}, further down the list than {}	Makroen {} kommer fra standarden {}, længere nede i listen end {}
 Macro {} has no variant {}	Makroen {} har ingen variant {}
+Macro {} has version {} and version {} (page {})	Makroen {} har version {} og version {} (side {})
+Macro {}: the macro changed since this box was placed. Update the box first	Makro {}: makroen er ændret, siden denne boks blev placeret. Opdater boksen først
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projektet har ikke længere den makro, denne boks blev placeret fra. Opdater boksen først
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projektet har ikke længere den makro, denne boks blev placeret fra. En opdatering af boksen tegner i stedet den fra standarden {}
 Macros {} and {} have the same item number {}	Makroerne {} og {} har samme elementnummer {}
@@ -1304,6 +1308,8 @@ Mounting diameter	Monteringsdiameter
 Mounting layout pages	Sider med monteringslayout
 Mounting marks	Monteringsmarkeringer
 Mounting plane	Monteringsplan
+Mounting plane {} does not fit into {}	Monteringsplanet {} passer ikke i {}
+Mounting plane {} has another size than in {}: choose its part	Monteringsplanet {} har en anden størrelse end i {}: vælg dets del
 Mounting position	Monteringsposition
 Mounting rails go on the walls and the ceiling	Monteringsskinner sidder på væggene og loftet
 Mounting site	Monteringssted
@@ -1366,6 +1372,7 @@ No enclosure in the panel layout yet.	Der er endnu ingen kapsling i tavlelayoute
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Ingen ledig plads til en kabelforskruning på de flader, kablet kan gå ud gennem: skab plads eller tilføj en kabelindføringsflange
 No furniture and no task area {}	Intet møbel og intet synsopgaveområde {}
 No identifying letter for the device tag.	Intet kendebogstav til enhedsmærkningen.
+No item with id {} on page {}	Intet element med id {} på side {}
 No known column in the header row	Ingen kendt kolonne i overskriftsrækken
 No level {}	Intet niveau {}
 No light	Intet lys
@@ -1437,6 +1444,7 @@ Nothing required	Intet krævet
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Intet blev sendt: et andet program har imens ændret {} i hovedbiblioteket. Prøv igen
 Nothing was sent: {} cannot be written ({})	Intet blev sendt: {} kan ikke skrives ({})
 Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Intet blev sendt: {} sender bibliotekselementer til dette hovedbibliotek lige nu ({}). Prøv igen om et øjeblik
+Nothing would be left in the macro box of {}: remove the box instead	Der ville ikke være noget tilbage i makroboksen for {}: fjern i stedet boksen
 Number of NC contacts	Antal brydekontakter
 Number of NO contacts	Antal sluttekontakter
 Number of auxiliary functions	Antal hjælpefunktioner
@@ -1491,6 +1499,8 @@ Operator desk	Betjeningspult
 Operator panel	Betjeningspanel
 Option content {} is kept without a page: its page {} no longer exists	Optionsindhold {} bevares uden side: dets side {} findes ikke længere
 Option content {} is kept without a page: the project holds another state of it	Optionsindhold {} bevares uden side: projektet har en anden tilstand af det
+Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Optionsgruppe {}: {} er aktive samtidig, men kun én option i en gruppe kan være det. Slå en af dem til igen for at slå de andre fra
+Option {} has no section {}	Optionen {} har intet afsnit {}
 Option {} is inactive: its content is hidden	Option {} er inaktiv: dens indhold er skjult
 Option {}: {}	Option {}: {}
 Option {}: {} assigned objects no longer exist	Option {}: {} tildelte objekter findes ikke længere
@@ -2235,6 +2245,7 @@ Surge protective device	Overspændingsbeskyttelse
 Surge suppressor	Overspændingsafleder
 Surroundings (lx)	Omgivelser (lx)
 Swing frame {}	Svingramme {}
+Switch the option {} off first: only the content of a switched-off option is deleted with it	Slå først optionen {} fra: kun indholdet af en slukket option slettes sammen med den
 Switch, 1-pole (installation)	Afbryder, 1-polet (installation)
 Switch-disconnector (single-line)	Lastadskiller (enstreget)
 Switch-disconnector 1-pole	Lastadskiller 1-polet
@@ -2336,6 +2347,7 @@ The comment does not end	Kommentaren afsluttes ikke
 The comparison scheme {} has more than one rule for the kind {}	Sammenligningsskemaet {} har mere end én regel for typen {}
 The comparison scheme {} has no usable matching key for the kind {}	Sammenligningsskemaet {} har ingen brugbar tilordningsnøgle for typen {}
 The computer ID does not belong to project {}	Computer-ID'et hører ikke til projektet {}
+The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Betingelserne for optionerne {} og {} er begge opfyldt, men kun én option i gruppen {} kan være aktiv
 The configuration is not a JSON object	Konfigurationen er ikke et JSON-objekt
 The connection point at {} has no name.	Tilslutningspunktet ved {} har intet navn.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Transportbåndet efter den første frigivelse: en frigivet og låst revision, ændringer markeret siden, gennemgangskommentarer med rødmarkering, en ændringsanmodning, revision B i godkendelsesforløbet og en baseline at sammenligne med.
@@ -2417,6 +2429,7 @@ The middle of the furniture has to lie in the floor plan of {}	Møblets midte sk
 The middle of the item would not be on its support	Midten af elementet ville ikke ligge på dets underlag
 The middle of the task area has to lie in the floor plan of {}	Synsopgaveområdets midte skal ligge i plantegningen for {}
 The missing history of {} library items was added to the master library	Den manglende historik for {} bibliotekselementer blev føjet til masterbiblioteket
+The mounting plate of {} does not fit into {}	Monteringspladen fra {} passer ikke i {}
 The netlist has no component {} with connected pins	Netlisten har ingen komponent {} med tilsluttede ben
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlisten har ingen stik (referencer J, P, X, CN, TB): angiv de komponenter, hvis ben er printkortets tilslutninger
 The next free id is already in use	Det næste ledige id er allerede i brug
@@ -2449,9 +2462,11 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Plotrammen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Plotstiltabellen kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The program name is longer than {} characters	Programnavnet er længere end {} tegn
+The program name {} is no number like that of the first program: set digits as its end (rework_suffix)	Programnavnet {} er ikke et nummer som det første programs: angiv cifre som slutning (rework_suffix)
 The program name {} is taken, reserved or too long: the program is called {}	Programnavnet {} er optaget, reserveret eller for langt: programmet hedder {}
 The project cannot be written as files: {}	Projektet kan ikke skrives som filer: {}
 The project cannot send its library items to its own folder	Projektet kan ikke sende sine bibliotekselementer til sin egen mappe
+The project does not have the macro {}: its macro library is needed to change the values	Projektet har ikke makroen {}: dens makrobibliotek er nødvendigt for at ændre værdierne
 The project does not open: {}	Projektet kan ikke åbnes: {}
 The project file {} is missing	Projektfilen {} mangler
 The project folder holds a backup of {}: {}	Projektmappen indeholder en sikkerhedskopi fra {}: {}
@@ -2489,6 +2504,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Målestokken skal være større end 0
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	Sektionen [mill_lift] skal løfte værktøjet på en linje før {x} og {y} og sænke det på en linje efter dem
 The section [{}] needs the placeholders {}	Sektionen [{}] skal have pladsholderne {}
+The section needs a name	Afsnittet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The sides of the outline cross or touch each other	Omridsets sider krydser eller rører hinanden
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simuleringen stoppede ved {} s i trinnet {}: kredsløbet og PLC-programmet har for meget at beregne. Vent kortere tid, eller giv PLC'en en længere cyklus
@@ -2511,6 +2527,7 @@ The view {} has no input named {}	Visningen {} har intet input med navnet {}
 The wall zone and the distance of the points cannot be negative	Vægzonen og afstanden mellem punkterne kan ikke være negative
 The weather file has {} of the 8760 hours of a year	Vejrfilen har {} af et års 8760 timer
 The weather file states no latitude and longitude	Vejrfilen angiver ingen breddegrad og længdegrad
+The wire {} – {} is locked: unlock it first	Ledningen {} – {} er låst: lås den op først
 The workbook has no sheet	Projektmappen har intet ark
 The working plane has to lie between the floor and the ceiling at {} mm	Arbejdsplanet skal ligge mellem gulvet og loftet i {} mm højde
 The year of weather does not hold the 8760 hours of a year	Vejråret indeholder ikke et års 8760 timer
@@ -2537,6 +2554,7 @@ This computer keeps no record of its working copies	Denne computer fører intet 
 This format needs a page	Dette format kræver en side
 This is no file of a CNC machine	Dette er ikke en fil for en CNC-maskine
 This is subproject {} of {}	Dette er delprojekt {} af {}
+This program cuts the holding tabs: a piece that is still in the sheet comes loose. Break out or hold the pieces first	Dette program skærer holdetapperne: et stykke, der stadig sidder i pladen, løsner sig. Bryd stykkerne ud, eller hold dem fast først
 This project is not a subproject	Dette projekt er ikke et delprojekt
 Thousand circular mils	Tusind circular mils
 Threads	Gevind
@@ -2746,6 +2764,7 @@ Wire no.	Ledningsnr.
 Wire number {} is used for {} different potentials	Ledningsnummeret {} bruges til {} forskellige potentialer
 Wire refers to unknown connection class {}	Forbindelsen henviser til den ukendte forbindelsesklasse {}
 Wire {} – {} changed after it was wired	Ledningen {} – {} blev ændret, efter at den blev trukket
+Wire {} – {} changed after one end of it was connected	Ledningen {} – {} blev ændret, efter at den ene ende blev tilsluttet
 Wires at connection points	Ledninger ved tilslutningspunkter
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	Ledninger, kabelsymboler, forbindelsesdefinitioner, kabeldefinitioner, busforbindelser og feltkabler bundet til kablet for deres betegnelse
 Wires, cables and tubes	Ledninger, kabler og slanger
@@ -2769,6 +2788,7 @@ Wrong number of values for {}	Forkert antal værdier for {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Byggeår
 Zener diode	Zenerdiode
+\"{}\" cannot be the end of a program name: it takes 1 to {} letters from A to Z, digits, - and _	\"{}\" kan ikke være slutningen på et programnavn: det tager 1 til {} bogstaver fra A til Z, cifre, - og _
 \"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	\"{}\" er ikke en undtagelse: en diameter og et værktøj, f.eks. 4.1 T4
 \"{}\" is no setting	\"{}\" er ikke en indstilling
 \"{}\" is no value of {}	\"{}\" er ikke en værdi for {}
@@ -3152,6 +3172,8 @@ yellow	gul
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen broartikel til broen {} (tekniske data Jumper for klemmeartiklen)
 {}: no light	{}: intet lys
 {}: no part assigned	{}: ingen artikel tildelt
+{}: no second program can cut the holding tabs, its program format names no path	{}: intet andet program kan skære holdetapperne, programformatet angiver ingen bane
+{}: no second program can cut the holding tabs, the template has no section [rework] with a line that stops the machine	{}: intet andet program kan skære holdetapperne, skabelonen har intet afsnit [rework] med en linje, der stopper maskinen
 {}: no service space of {} mm in front of {} (the door is too close)	{}: intet serviceområde på {} mm foran {} (døren er for tæt på)
 {}: none for this cross-section	{}: ingen til dette tværsnit
 {}: not in the single-line diagram	{}: ikke i enstregsdiagrammet

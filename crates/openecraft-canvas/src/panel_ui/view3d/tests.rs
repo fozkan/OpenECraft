@@ -194,7 +194,7 @@ fn faces_of_no_object_are_picked_through_their_groups_as_one_by_one() {
         for gy in 0..40 {
             let ptr = egui::pos2(-1000.0 + gx as f32 * 33.0 + 0.37, -1000.0 + gy as f32 * 50.0 + 0.61);
             let expect = one_by_one(ptr);
-            assert_eq!(pick_face(&s, &cam, rect, ptr), expect, "at {ptr:?}");
+            assert_eq!(pick_face(&s, &Rest::default(), &cam, rect, ptr), expect, "at {ptr:?}");
             hits += expect.is_some() as usize;
         }
     }
@@ -233,4 +233,20 @@ fn the_segments_near_the_pointer_are_found_through_their_tree() {
         assert!(near.len() < s.picks.len() / 10, "{} of {}", near.len(), s.picks.len());
     }
     assert!(found > 50, "{found}");
+}
+
+#[test]
+fn items_not_shown_are_not_picked_and_those_seen_through_hold_no_zoom() {
+    let (cam, rect) = camera();
+    let mut s = faces_at(&[(500.0, Some((0, 1)), None), (900.0, Some((0, 2)), None)]);
+    s.index_picks();
+    let ptr = Pos2::new(50.0, 50.0);
+    let seen = |others: Others| {
+        let rest = Rest { others, kept: [2].into() };
+        let item = pick_face(&s, &rest, &cam, rect, ptr).and_then(|t| t.0).map(|i| i.1);
+        (item, solid_depth_at(&s, &rest, &cam, ptr.to_vec2(), 1.0, false).map(f32::round))
+    };
+    assert_eq!(seen(Others::Solid), (Some(1), Some(500.0)));
+    assert_eq!(seen(Others::SeeThrough), (Some(1), Some(900.0)));
+    assert_eq!(seen(Others::Hidden), (Some(2), Some(900.0)));
 }

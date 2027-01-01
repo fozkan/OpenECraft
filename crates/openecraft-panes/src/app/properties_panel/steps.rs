@@ -249,8 +249,8 @@ pub enum Step {
     /// drawing plugin.
     SymbolInput { symbol: u64, name: String, value: Option<String> },
     /// Changes the values of a placed macro in place (none: not given any more) by the command `set_macro_values` of
-    /// the drawing plugin.
-    MacroValues { macro_box: u64, values: BTreeMap<String, Option<String>> },
+    /// the drawing plugin; `library` (JSON) has the macro when the project does not keep it.
+    MacroValues { macro_box: u64, values: BTreeMap<String, Option<String>>, library: Option<String> },
     /// Moves the function to the device with the complete tag.
     MoveToDevice { page: PageRef, symbol: u64, tag: String },
     /// Binds the cable shield symbol to a shield of the cable (none: the overall one) by the command
@@ -544,8 +544,8 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         .map(|()| None),
         Step::SymbolInput { symbol, name, value } => run_named(session, plugins, "set_symbol_inputs", serde_json::json!({ "id": symbol, "values": { name: value } })).map(|_| None),
         Step::ShieldPoint { symbol, cable, shield } => run_named(session, plugins, "set_shield_point", serde_json::json!({ "id": symbol, "cable": cable, "shield": shield })).map(|_| None),
-        Step::MacroValues { macro_box, values } => {
-            let done = run_named(session, plugins, "set_macro_values", serde_json::json!({ "macro_box": macro_box, "values": values }))?;
+        Step::MacroValues { macro_box, values, library } => {
+            let done = run_named(session, plugins, "set_macro_values", serde_json::json!({ "macro_box": macro_box, "values": values, "macro": library.unwrap_or_default() }))?;
             let title = |key: &str| properties::valid_key(&session.prj, key).map_or(key.to_string(), |d| d.title().to_string());
             let text = |o: &serde_json::Value, key: &str| o[key].as_str().unwrap_or_default().to_string();
             let lost: Vec<String> = done["overwritten"].as_array().into_iter().flatten().map(|o| format!("{} {}: {}", text(o, "device"), title(&text(o, "property")), text(o, "value")).trim().to_string()).collect();

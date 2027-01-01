@@ -637,6 +637,29 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
+/// A folder of layout 31, before the workflow bundles: it opens as it is, and the save that brings the first bundle
+/// raises the layout and writes its file.
+#[test]
+fn a_folder_of_layout_31_opens_and_is_raised_by_the_next_save() {
+    let dir = temp_dir("layout-31").join("plant");
+    let prj = with_items();
+    ProjectFolder::create(&dir, &prj).unwrap();
+    let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
+    let mut manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    manifest["layout"] = 31.into();
+    std::fs::write(&path, manifest.to_string()).unwrap();
+    let old = ProjectFolder::open(&path).unwrap();
+    let mut read = old.load().unwrap().project;
+    assert!(old.manifest.layout == 31 && read == prj);
+    read.scheme_bundles.bundles.push(crate::model::workflow_bundle::WorkflowBundle { name: "Supplier".into(), ..Default::default() });
+    read.sync_library_ids(&prj);
+    old.save(&read).unwrap();
+    let new = ProjectFolder::open(&path).unwrap();
+    assert_eq!(new.manifest.layout, 32);
+    assert!(new.load().unwrap().project == read && library_files(&dir).iter().any(|f| f.starts_with("library/general/workflow_bundle/")));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
 #[test]
 fn removing_the_only_arrangement_removes_its_library_file() {
     let dir = temp_dir("library-arrangement").join("plant");

@@ -4,7 +4,7 @@
 
 use openecraft_core::item_numbers;
 use openecraft_core::model::comparison::ComparisonScheme;
-use openecraft_core::model::Project;
+use openecraft_core::model::{workflow_bundle, Project};
 use openecraft_i18n::tr_const;
 use serde_json::{json, Map, Value};
 
@@ -30,6 +30,8 @@ pub enum Edit {
     Optional(&'static [Field]),
     /// A list of objects.
     List(&'static [Field]),
+    /// A scheme of this library kind by its `id` and `name`, or nothing.
+    Scheme(&'static str),
 }
 
 /// A field of a scheme.
@@ -64,6 +66,8 @@ pub struct SchemeKind {
     pub command: Command,
     /// The schemes the program ships, which one of the project takes the place of.
     pub shipped: fn() -> Vec<Value>,
+    /// The command that lets the project use the scheme of a name.
+    pub uses: Option<&'static str>,
 }
 
 const fn field(key: &'static str, title: &'static str, help: &'static str, edit: Edit) -> Field {
@@ -110,6 +114,16 @@ const CHARSET: &[Field] = &[
     field("collapse", tr_const!("No two replacements in a row"), "", Edit::Flag),
 ];
 
+/// The schemes a workflow bundle can name (`workflow_bundle::SCHEMES`).
+const BUNDLED: &[Field] = &[
+    field("check_scheme", tr_const!("Check scheme"), "", Edit::Scheme("check_scheme")),
+    field("comparison_scheme", tr_const!("Comparison scheme"), tr_const!("Compares another project with this one"), Edit::Scheme("comparison_scheme")),
+    field("import_scheme", tr_const!("Import scheme"), tr_const!("Reads the lists of other systems"), Edit::Scheme("import_scheme")),
+    field("labeling_scheme", tr_const!("Labeling scheme"), "", Edit::Scheme("labeling_scheme")),
+    field("revision_style", tr_const!("Revision style"), "", Edit::Scheme("revision_style")),
+    field("revision_index_scheme", tr_const!("Numbering scheme of the revision index"), "", Edit::Scheme("revision_index_scheme")),
+];
+
 /// The kinds the editor offers. Marking, check, property and report schemes and revision styles are edited where
 /// they are used, with previews a form cannot give.
 pub const KINDS: &[SchemeKind] = &[
@@ -123,6 +137,7 @@ pub const KINDS: &[SchemeKind] = &[
         ],
         command: Command::Fields("set_comparison_scheme"),
         shipped: || vec![json!(ComparisonScheme::standard())],
+        uses: None,
     },
     SchemeKind {
         kind: "numbering_scheme",
@@ -137,6 +152,7 @@ pub const KINDS: &[SchemeKind] = &[
                 .map(|s| json!({ "kind": s.kind, "segments": s.segments.iter().map(|g| json!({ "key": g.key, "name": g.name, "step": g.step })).collect::<Vec<_>>() }))
                 .collect()
         },
+        uses: None,
     },
     SchemeKind {
         kind: "revision_index_scheme",
@@ -145,6 +161,7 @@ pub const KINDS: &[SchemeKind] = &[
         fields: &[field("elements", tr_const!("Elements"), tr_const!("Separators and one counter"), Edit::List(ELEMENTS))],
         command: Command::Fields("set_revision_index_scheme"),
         shipped: Vec::new,
+        uses: None,
     },
     SchemeKind {
         kind: "import_scheme",
@@ -159,6 +176,7 @@ pub const KINDS: &[SchemeKind] = &[
         ],
         command: Command::Object { set: "set_import_scheme", param: "scheme", remove: "remove_import_scheme" },
         shipped: Vec::new,
+        uses: None,
     },
     SchemeKind {
         kind: "export_profile",
@@ -172,6 +190,19 @@ pub const KINDS: &[SchemeKind] = &[
         ],
         command: Command::Object { set: "set_export_profile", param: "profile", remove: "remove_export_profile" },
         shipped: Vec::new,
+        uses: None,
+    },
+    SchemeKind {
+        kind: workflow_bundle::KIND,
+        title: tr_const!("Workflow bundles"),
+        name: NAME,
+        fields: &[
+            field("description", tr_const!("Description"), "", Edit::Text),
+            field("schemes", tr_const!("Schemes"), tr_const!("A kind without a scheme keeps the one the project uses"), Edit::Group(BUNDLED)),
+        ],
+        command: Command::Fields("set_workflow_bundle"),
+        shipped: Vec::new,
+        uses: Some("use_workflow_bundle"),
     },
 ];
 
@@ -185,7 +216,7 @@ pub fn initial(edit: Edit) -> Value {
         Edit::Texts | Edit::List(_) => json!([]),
         Edit::Map => json!({}),
         Edit::Group(fields) => object(fields),
-        Edit::Optional(_) => Value::Null,
+        Edit::Optional(_) | Edit::Scheme(_) => Value::Null,
     }
 }
 
@@ -219,6 +250,7 @@ fn fits(fields: &[Field], v: &Value) -> bool {
             Edit::Map => v.as_object().is_some_and(|all| all.values().all(Value::is_string)),
             Edit::Group(inner) => fits(inner, v),
             Edit::Optional(inner) => v.is_null() || fits(inner, v),
+            Edit::Scheme(_) => v.is_null() || (v["id"].is_string() && v["name"].is_string()),
             Edit::List(inner) => v.as_array().is_some_and(|rows| rows.iter().all(|row| fits(inner, row))),
         }
     })

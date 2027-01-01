@@ -19,3 +19,15 @@ Rows covered by an item elsewhere: parts import and export modes, parts XML, EDZ
 | <a id="f21-10"></a>F21.10 | Export and import actions as commands with schemes: one export command taking a scheme and a language, the per-kind export commands as profiles of it, the import command with scale, offset, verify and balance-parts switches, and PDF comment import by command | 2.44, 3.22, F21.1, F21.3, F21.5, F21.6, F21.7 | M | E-21-062, E-21-064, E-21-065, E-21-096, E-21-111 | Every export and import of this area runs from the command line and MCP with a scheme name and gives the same files as the editor. |
 | <a id="f21-11"></a>F21.11 | Panel, machine and pipe exchange: BREP data in JT, property import from IFC, layout space export and import, devices and routing connections import with field assignment, drilling patterns from DXF and NC files, panel machine formats, pipe bending and hose line data, and Cable proD and Harness proD project exchange | 2.26, 2.27, 2.29, 3.22, 1.11, 2.42 | XL | E-21-087, E-21-089 to E-21-094, E-21-102 | A layout space exports and imports with its placements, IFC properties import onto devices, and each machine format has an exporter whose output matches a reference file. |
 | <a id="f21-12"></a>F21.12 | Foreign project files and other products' formats: EPLAN backup archives read, plot frame exchange, favourites, tags and property arrangement files, and the Engineering Configuration (EOX, IMX, PX and others) and eBuild formats | 4.1, 3.22, 3.4, 2.8, 2.24 | L | E-21-069, E-21-072, E-21-074, E-21-103, E-21-104 | An EPLAN backup of a sample project opens as an import, favourites export and import between two workstations, and each configuration format named in the inventory has a read or a reason to leave it out. |
+
+**Formats of F21.12 left out.** The [clean room pledge](../../../CONTRIBUTING.md#the-clean-room-pledge) takes a file
+format from a published specification, from a library whose licence allows it, or from files we made ourselves or may
+share. We know of none of these for the formats below, so they are not read or written:
+
+- EPLAN backup archives (`.zw1`). The way in is EPLAN's own project export (`.epj`, [4.1](README.md#4-1)).
+- The files of Engineering Configuration (EOX, IMX, PX and others) and of eBuild. Configurations are planned to come in
+  from tables ([F28.9](28-engineering-configuration.md#f28-9)).
+
+A format leaves this list when its layout is published or somebody gives sample files that may be shared. Of the rest of
+the item, favorites are exported and imported in the Insert center already, and plot frames and property arrangements
+are library items ([3.4](../phase-3-project-file.md#3-4)), which a library sync shares.

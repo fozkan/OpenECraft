@@ -7,7 +7,7 @@
 use crate::ops::ClipExt;
 use openecraft_i18n::tr_fmt;
 use crate::macro_class::MacroClassExt;
-pub use crate::model::macros::{page_representation, Macro, MacroKind, MacroRepresentation, MacroVariant, ValueSet, FIRST_VARIANT, MULTI_LINE, PANEL_2D, PREPLANNING, REPRESENTATIONS, SINGLE_LINE};
+pub use crate::model::macros::{page_representation, Macro, MacroData, MacroKind, MacroRepresentation, MacroVariant, ValueSet, FIRST_VARIANT, MULTI_LINE, PANEL_2D, PREPLANNING, REPRESENTATIONS, SINGLE_LINE};
 use crate::model::*;
 use crate::ops::{self, Clip};
 use serde::{Deserialize, Serialize};

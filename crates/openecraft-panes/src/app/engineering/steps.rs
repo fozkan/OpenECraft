@@ -236,6 +236,9 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             if let Some(outside) = outside {
                 msg = format!("{msg}\n{}", outside.done());
             }
+            if !done.data_replaced.is_empty() {
+                msg = format!("{msg}\n{}", tr_fmt!("Data entered by hand was replaced in {} macro boxes", done.data_replaced.len()));
+            }
             for reason in &done.refused {
                 msg = format!("{msg}\n{reason}");
             }

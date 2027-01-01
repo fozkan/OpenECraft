@@ -13,6 +13,7 @@ pub struct PropertiesKit {
     pub session: Session,
     pub plugins: Plugins,
     pub parts_db: PartsDb,
+    pub macro_lib: openecraft_core::macros::MacroLibrary,
     pub editor: Editor,
     pub tab: PropTab,
     pub grids: super::properties_ui::PropertiesUi,
@@ -27,7 +28,7 @@ impl PropertiesKit {
         let plugins = Plugins::new(Vec::<String>::new());
         session.wait_opened(&plugins);
         session.refresh(&plugins, false);
-        PropertiesKit { session, plugins, parts_db: PartsDb::default(), editor: Editor::default(), tab: PropTab::Device, grids: Default::default(), mounting_defaults: Default::default() }
+        PropertiesKit { session, plugins, parts_db: PartsDb::default(), macro_lib: Default::default(), editor: Editor::default(), tab: PropTab::Device, grids: Default::default(), mounting_defaults: Default::default() }
     }
 
     pub fn state(&mut self) -> PropertiesState<'_> {
@@ -35,6 +36,7 @@ impl PropertiesKit {
             session: &mut self.session,
             plugins: &self.plugins,
             parts_db: &self.parts_db,
+            macro_lib: &self.macro_lib,
             editor: &mut self.editor,
             tab: &mut self.tab,
             grids: &mut self.grids,

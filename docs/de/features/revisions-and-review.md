@@ -150,6 +150,14 @@ enthalten kann: `set_comparison_scheme` legt je Objektart die Zuordnungsschlüss
 Reihe nach versucht) und die verglichenen Eigenschaften fest oder entfernt ein Schema;
 `list_comparison_schemes` listet die, die `scheme` nennen kann.
 
+Ein *Ablaufpaket* nennt je Art ein Schema: ein Prüfschema, ein Vergleichsschema, ein Importschema, ein
+Beschriftungsschema, einen Revisionsstil und ein Nummernschema des Revisionsindex. Es zu verwenden setzt alle in einem
+Rückgängig-Schritt, zum Beispiel für die Übergabe an einen Lieferanten; eine nicht genannte Art behält ihr Schema, und
+fehlt ein Schema, ändert sich nichts. Pakete werden unter *Stammdaten › Schemata* oder mit `set_workflow_bundle`,
+`use_workflow_bundle` und `list_workflow_bundles` angelegt und verwendet. Ein anderes Projekt wird dann nach dem Schema des
+Pakets verglichen und eine Geräteliste damit importiert, solange Sie kein anderes wählen. Ein Paket aus einer
+Firmenbibliothek bringt die Schemata mit, die es nennt.
+
 Im Vergleich wählt *Objekte zuordnen nach* zwischen der ID und einem Vergleichsschema. Mit einem Schema sagt das
 Fenster auch, wie viele Objekte jeder Art zugeordnet sind, und listet die, deren Schlüssel nicht eindeutig ist.
 Übernehmen lässt sich dann nichts, denn das geht nach den IDs. Das Schema kommt aus dem geöffneten Projekt.

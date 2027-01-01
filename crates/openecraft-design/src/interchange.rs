@@ -331,6 +331,9 @@ pub fn put_scheme(prj: &mut Project, mut scheme: ImportScheme) -> Result<(), Str
 /// shadows.
 pub fn remove_scheme(prj: &mut Project, name: &str) -> Result<bool, String> {
     prj.refuse_shadowed("import_scheme", name)?;
+    if prj.scheme_bundles.import == prj.library_id("import_scheme", name) {
+        prj.scheme_bundles.import.clear();
+    }
     let before = prj.integration.import_schemes.len();
     prj.integration.import_schemes.retain(|s| s.name != name);
     prj.drop_general_pin("import_scheme", name);

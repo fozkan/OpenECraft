@@ -10,8 +10,8 @@
 //! and doors seen from the outside are translucent, the selected wire or route is on top.
 
 use super::instancing::tri_normal;
-use super::scene3d::{light, packed_normal, shade, Highlight, Scene3d, SceneFace, SceneLine, SceneSide, NO_TINT};
-use super::OUTER_WALLS;
+use super::scene3d::{light, packed_normal, shade, Highlight, Scene3d, SceneFace, SceneLine, SceneSide, Tint, GLASS_ALPHA, NO_TINT};
+use super::{Others, OUTER_WALLS};
 use egui::{Color32, Pos2, Rect, Vec2};
 use glow::HasContext;
 use openecraft_core::parts::bvh::Frustum;
@@ -142,10 +142,14 @@ struct Spans {
     /// Faces of each object of `base`, `decal` and `ducts`: grouped by object, after the
     /// faces of no object (tubes, rails, ...), so that the objects in view are a few runs.
     objects: [Vec<(usize, Span)>; 3],
+    /// Faces of `base` of each item that is no object (a rail; its id), between those of
+    /// nothing and the objects.
+    loose: Vec<(u64, Span)>,
     /// The vertices of each mesh drawn as instances, and the mesh and object of each
-    /// instance in the order of their data ([`Geometry::instances`]).
+    /// instance in the order of their data ([`Geometry::instances`]), and its item (the id).
     meshes: Vec<Span>,
     instances: Vec<(usize, Option<usize>)>,
+    instance_items: Vec<Option<u64>>,
 }
 
 /// Runs closer than this many vertices are drawn as one: a few extra vertices cost less
@@ -213,9 +217,9 @@ fn put(v: &mut Vec<u8>, xs: &[f32]) {
 
 /// The faces of `scene` the graphics card draws on their own, in buckets: base, decal,
 /// ducts, then one per side ([`Scene3d::sides`]); the models drawn as instances (with
-/// `instanced`) are left out. Faces of no object come first in each of the first three,
-/// then each object's; the tubes go after the faces of no object of the base
-/// ([`tubes_at`]).
+/// `instanced`) are left out. Faces of no object come first in each of the first three (in
+/// the base those of no item before those of each item), then each object's; the tubes go
+/// after the faces of no object and no item of the base ([`tubes_at`]).
 fn face_buckets(scene: &Scene3d, instanced: bool) -> Vec<Vec<&SceneFace>> {
     let mut as_instance = vec![false; scene.tints.len()];
     if instanced {
@@ -231,16 +235,16 @@ fn face_buckets(scene: &Scene3d, instanced: bool) -> Vec<Vec<&SceneFace>> {
         };
         buckets[bucket].push(face);
     }
-    for b in buckets.iter_mut().take(3) {
+    for (n, b) in buckets.iter_mut().take(3).enumerate() {
         // Faces of no object first, then each object's (stable: the order within stays).
-        b.sort_by_key(|f| f.obj());
+        b.sort_by_key(|f| (f.obj(), if n == 0 && f.obj().is_none() { f.item() } else { None }));
     }
     buckets
 }
 
-/// Where the tubes go among the faces of the base: after those of no object.
+/// Where the tubes go among the faces of the base: after those of no object and no item.
 fn tubes_at(base: &[&SceneFace]) -> usize {
-    base.partition_point(|f| f.obj().is_none())
+    base.partition_point(|f| f.obj().is_none() && f.item().is_none())
 }
 
 /// Corners drawn of a face of `n` corners: two triangles for a quadrilateral.
@@ -290,6 +294,7 @@ fn geometry(scene: &Scene3d, instanced: bool) -> Geometry {
     };
     let mut spans: Vec<Span> = Vec::new();
     let mut objects: [Vec<(usize, Span)>; 3] = Default::default();
+    let mut loose: Vec<(u64, Span)> = Vec::new();
     for (n, b) in buckets.iter().enumerate() {
         let first = faces.len() as i32 / FACE_STRIDE;
         // The round tubes of the wires, cables and tubes with the faces of no object.
@@ -309,6 +314,11 @@ fn geometry(scene: &Scene3d, instanced: bool) -> Geometry {
                     Some((last, span)) if *last == o => span.count += count,
                     _ => objects[n].push((o, Span { first: at, count })),
                 }
+            } else if let (0, Some((_, id))) = (n, face.item()) {
+                match loose.last_mut() {
+                    Some((last, span)) if *last == id => span.count += count,
+                    _ => loose.push((id, Span { first: at, count })),
+                }
             }
         }
         if n == 0 && tubes == b.len() {
@@ -318,6 +328,7 @@ fn geometry(scene: &Scene3d, instanced: bool) -> Geometry {
     }
     let (lines, [wires, stripes, top]) = lines(scene, &Highlight::default(), lines_size);
     // The meshes, and the instances mesh by mesh.
+    let mut instance_items = Vec::new();
     let (mut meshes, mut mesh_spans, mut instances, mut order) = (Vec::with_capacity(meshes_size), Vec::new(), Vec::with_capacity(instances_size), Vec::new());
     if instanced {
         for m in &inst.meshes {
@@ -340,19 +351,23 @@ fn geometry(scene: &Scene3d, instanced: bool) -> Geometry {
             instances.extend_from_slice(&[r, g, b, if i.all { 255 } else { 0 }]);
             put(&mut instances, &[if i.tint == NO_TINT { -1.0 } else { i.tint as f32 }]);
             order.push((i.mesh, i.obj));
+            instance_items.push(match scene.tints.get(i.tint as usize) {
+                Some(Tint::Item((_, id))) => Some(*id),
+                _ => None,
+            });
         }
     }
-    let spans = Spans { base: spans[0], decal: spans[1], ducts: spans[2], sides: spans[3..].to_vec(), wires, stripes, top, objects, meshes: mesh_spans, instances: order };
+    let spans = Spans { base: spans[0], decal: spans[1], ducts: spans[2], sides: spans[3..].to_vec(), wires, stripes, top, objects, loose, meshes: mesh_spans, instances: order, instance_items };
     Geometry { faces, lines, meshes, instances, spans }
 }
 
 /// The instances to draw of those `spans` has (their indices) and, mesh by mesh, where
-/// they are among them: `(mesh, first, count)`. Those of objects out of view (`seen`) are
-/// left out.
-fn visible_instances(spans: &Spans, seen: &[bool]) -> (Vec<u32>, Vec<(usize, i32, i32)>) {
+/// they are among them: `(mesh, first, count)`. Those of objects out of view (`seen`) and
+/// those `wanted` does not take (by their index) are left out.
+fn visible_instances(spans: &Spans, seen: &[bool], wanted: &dyn Fn(usize) -> bool) -> (Vec<u32>, Vec<(usize, i32, i32)>) {
     let (mut drawn, mut groups): (Vec<u32>, Vec<(usize, i32, i32)>) = (Vec::new(), Vec::new());
     for (i, &(mesh, obj)) in spans.instances.iter().enumerate() {
-        if obj.is_some_and(|o| !seen.get(o).copied().unwrap_or(true)) {
+        if obj.is_some_and(|o| !seen.get(o).copied().unwrap_or(true)) || !wanted(i) {
             continue;
         }
         match groups.last_mut() {
@@ -700,6 +715,59 @@ struct Plan {
     runs: [Vec<Span>; 3],
     /// The instances in view and their groups ([`visible_instances`]).
     instances: (Vec<u32>, Vec<(usize, i32, i32)>),
+    /// The runs and the groups of instances drawn see-through after all of these: the
+    /// equipment that is not the current one in the view of an assistant.
+    glass: [Vec<Span>; 3],
+    glass_instances: Vec<(usize, i32, i32)>,
+}
+
+/// Spans that follow each other joined, without a vertex between them.
+fn joined(spans: impl Iterator<Item = Span>) -> Vec<Span> {
+    let mut out: Vec<Span> = Vec::new();
+    for s in spans.filter(|s| s.count > 0) {
+        match out.last_mut() {
+            Some(last) if last.first + last.count == s.first => last.count += s.count,
+            _ => out.push(s),
+        }
+    }
+    out
+}
+
+/// Parts what `plan` draws into what stays solid and what the highlight of the `frame`
+/// shows see-through or not at all. The see-through runs may take in solid items between
+/// them: those are drawn over themselves in their own colour.
+fn set_apart(plan: &mut Plan, scene: &Scene3d, spans: &Spans, frame: &Frame, seen: &[bool]) {
+    let rest = &frame.highlight.rest;
+    let solid = |id: u64| rest.of(id) == Others::Solid;
+    let object_stays = |o: usize| scene.object_item.get(o).copied().flatten().is_some_and(|(_, id)| solid(id));
+    let in_view = |o: usize| seen.get(o).copied().unwrap_or(true);
+    let see_through = rest.others == Others::SeeThrough;
+    for (i, whole) in [spans.base, spans.decal, spans.ducts].into_iter().enumerate() {
+        let loose: &[(u64, Span)] = if i == 0 { &spans.loose } else { &[] };
+        let objects = &spans.objects[i];
+        let end = whole.first + whole.count;
+        // What is no equipment comes before the items.
+        let first = loose.first().map(|l| l.1).or(objects.first().map(|o| o.1)).map_or(end, |s| s.first);
+        let items = loose.iter().filter(|l| solid(l.0)).map(|l| l.1);
+        let kept = objects.iter().filter(|(o, _)| in_view(*o) && object_stays(*o)).map(|o| o.1);
+        plan.runs[i] = joined(std::iter::once(Span { first: whole.first, count: first - whole.first }).chain(items).chain(kept));
+        if see_through {
+            // (An item that is no object has no box: always drawn.)
+            let items = loose.iter().filter(|l| !solid(l.0)).map(|l| (usize::MAX, l.1));
+            let others: Vec<(usize, Span)> = items.chain(objects.iter().filter(|(o, _)| !object_stays(*o)).copied()).collect();
+            if !others.is_empty() {
+                plan.glass[i] = runs(Span { first, count: end - first }, &others, seen);
+            }
+        }
+    }
+    let stays = |i: usize| spans.instance_items[i].is_some_and(solid);
+    plan.instances = visible_instances(spans, seen, &stays);
+    if see_through {
+        let (drawn, groups) = visible_instances(spans, seen, &|i| !stays(i));
+        let after = plan.instances.0.len() as i32;
+        plan.instances.0.extend(drawn);
+        plan.glass_instances = groups.into_iter().map(|(mesh, first, count)| (mesh, first + after, count)).collect();
+    }
 }
 
 /// The processor's share of a frame, without the graphics card.
@@ -715,7 +783,19 @@ fn plan(scene: &Scene3d, spans: &Spans, frame: &Frame, viewport: Rect) -> Plan {
     // The boxes of the tree reach the faces of their objects, so nothing in view is left out.
     let seen = super::view3d::visible_objects(scene, cam, viewport);
     let part = |whole: Span, i: usize| runs(whole, &spans.objects[i], &seen);
-    Plan { matrix, looks, translucent, runs: [part(spans.base, 0), part(spans.decal, 1), part(spans.ducts, 2)], instances: visible_instances(spans, &seen) }
+    let mut plan = Plan {
+        matrix,
+        looks,
+        translucent,
+        runs: [part(spans.base, 0), part(spans.decal, 1), part(spans.ducts, 2)],
+        instances: visible_instances(spans, &seen, &|_| true),
+        glass: Default::default(),
+        glass_instances: Vec::new(),
+    };
+    if frame.highlight.rest.others != Others::Solid {
+        set_apart(&mut plan, scene, spans, frame, &seen);
+    }
+    plan
 }
 
 struct Renderer {
@@ -868,8 +948,9 @@ impl Renderer {
                 self.sent = vec![u32::MAX];
                 self.lined = Some((scene.id, Highlight::default(), highlight_colors()));
             }
-            // A new highlight of the wires sends the lines again (not those drawn as tubes).
-            let lined = (scene.id, frame.highlight.clone(), highlight_colors());
+            // A new highlight of the wires sends the lines again (not those drawn as tubes, nor
+            // how the other equipment is shown).
+            let lined = (scene.id, Highlight { rest: Default::default(), ..frame.highlight.clone() }, highlight_colors());
             if self.lined.as_ref() != Some(&lined) {
                 let (data, [wires, stripes, top]) = lines(scene, &frame.highlight, 0);
                 gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.line_vbo));
@@ -903,9 +984,9 @@ impl Renderer {
         }
     }
 
-    /// Draws the groups of instances in view; `false` when instances are not drawn (the
-    /// program of the faces is then still in use).
-    fn draw_instances(&self, gl: &glow::Context, matrix: &[f32; 16], eye: [f32; 3], groups: &[(usize, i32, i32)]) -> bool {
+    /// Draws the groups of instances in view with the opacity `alpha`; `false` when instances
+    /// are not drawn (the program of the faces is then still in use).
+    fn draw_instances(&self, gl: &glow::Context, matrix: &[f32; 16], eye: [f32; 3], alpha: f32, groups: &[(usize, i32, i32)]) -> bool {
         let Some(meshes) = &self.meshes else {
             return false;
         };
@@ -915,7 +996,7 @@ impl Renderer {
             gl.use_program(Some(meshes.program));
             gl.uniform_matrix_4_f32_slice(meshes.uniform(gl, F_MATRIX).as_ref(), false, matrix);
             gl.uniform_3_f32(meshes.uniform(gl, F_EYE).as_ref(), eye[0], eye[1], eye[2]);
-            gl.uniform_1_f32(meshes.uniform(gl, F_ALPHA).as_ref(), 1.0);
+            gl.uniform_1_f32(meshes.uniform(gl, F_ALPHA).as_ref(), alpha);
             gl.uniform_1_i32(meshes.uniform(gl, F_TINTS).as_ref(), 0);
             gl.uniform_3_f32(meshes.uniform(gl, F_LIGHT).as_ref(), l[0], l[1], l[2]);
             gl.bind_vertex_array(Some(self.mesh_vao));
@@ -940,7 +1021,7 @@ impl Renderer {
         let cam = &frame.camera;
         // The scene is uploaded first: the parts the frame is planned from are known then.
         self.upload(gl, scene, frame);
-        let Plan { matrix, looks, translucent, runs: seen_runs, instances: (drawn, groups) } = plan(scene, &self.spans, frame, info.viewport);
+        let Plan { matrix, looks, translucent, runs: seen_runs, instances: (drawn, groups), glass, glass_instances } = plan(scene, &self.spans, frame, info.viewport);
         self.send_instances(gl, drawn);
         // SAFETY: plain OpenGL calls on the context egui paints with, on its thread; the
         // state egui needs is set again after the callback.
@@ -1003,7 +1084,7 @@ impl Renderer {
             // Everything solid but the ducts.
             use_faces(1.0);
             draw_all(&seen_runs[0]);
-            if !groups.is_empty() && self.draw_instances(gl, &matrix, cam.eye, &groups) {
+            if !groups.is_empty() && self.draw_instances(gl, &matrix, cam.eye, 1.0, &groups) {
                 use_faces(1.0);
             }
             decal(true);
@@ -1026,12 +1107,27 @@ impl Renderer {
             gl.stencil_op(glow::KEEP, glow::KEEP, glow::KEEP);
             use_faces(1.0);
             draw_all(&seen_runs[2]);
+            // The equipment that is not the current one, see-through: it hides nothing.
+            if glass.iter().any(|g| !g.is_empty()) || !glass_instances.is_empty() {
+                gl.depth_mask(false);
+                use_faces(GLASS_ALPHA);
+                draw_all(&glass[2]);
+                gl.disable(glow::STENCIL_TEST);
+                draw_all(&glass[0]);
+                if !glass_instances.is_empty() && self.draw_instances(gl, &matrix, cam.eye, GLASS_ALPHA, &glass_instances) {
+                    use_faces(GLASS_ALPHA);
+                }
+                decal(true);
+                draw_all(&glass[1]);
+                decal(false);
+                gl.depth_mask(true);
+            }
             gl.disable(glow::STENCIL_TEST);
             // Walls seen from the outside, far to near, over everything.
             if !translucent.is_empty() {
                 gl.depth_mask(false);
                 for i in translucent {
-                    use_faces(if scene.sides[i].glass { super::scene3d::GLASS_ALPHA } else { frame.opacity });
+                    use_faces(if scene.sides[i].glass { GLASS_ALPHA } else { frame.opacity });
                     decal(scene.sides[i].decal);
                     draw(spans.sides[i]);
                 }

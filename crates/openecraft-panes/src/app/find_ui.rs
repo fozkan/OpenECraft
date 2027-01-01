@@ -6,7 +6,7 @@ use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use crate::session::Session;
 use super::edit_copy;
 use crate::dock::{LeftTab, Pane, ToolPane};
-use openecraft_core::search::{self, Hit, Kind, Query};
+use openecraft_core::search::{self, Hit, Kind, Mode, Query};
 use egui::RichText;
 
 #[derive(Default)]
@@ -18,6 +18,8 @@ pub struct FindUi {
     /// Revision of the history the hits were found in.
     pub rev: u64,
     pub searched: bool,
+    /// Only the page shown when the search starts.
+    pub this_page: bool,
 }
 
 impl FindUi {
@@ -40,6 +42,16 @@ pub fn kind_title(k: Kind) -> &'static str {
         Kind::Part => tr("Parts"),
         Kind::Description => tr("Descriptions"),
         Kind::Property => tr("Properties"),
+        Kind::Potential => tr("Potentials"),
+        Kind::Macro => tr("Macros"),
+    }
+}
+
+fn mode_title(m: Mode) -> (&'static str, &'static str) {
+    match m {
+        Mode::Text => (tr("Text"), tr("The text as it is written")),
+        Mode::Wildcard => (tr("Wildcards"), tr("* stands for any characters but blanks, ? for one: M1* finds -M1 and -M12, not -KM1")),
+        Mode::Regex => (tr("Regular expression"), tr("In the replacement $1 is the first group of the match")),
     }
 }
 
@@ -78,12 +90,49 @@ pub fn find_step(session: &mut Session, step: Step) -> Result<usize, String> {
         Step::ReplaceAll(query, with) => {
             let mut n = 0;
             edit_copy(session, "replace_all", |prj| {
-                n = search::replace(prj, &query, &with);
+                n = search::replace(prj, &query, &with)?;
                 Ok(())
             })?;
             Ok(n)
         }
     }
+}
+
+/// How and where to search: the pattern, the page or structure and the kinds.
+fn query_options(st: &mut FindUi, ui: &mut egui::Ui) {
+    ui.horizontal_wrapped(|ui| {
+        for m in Mode::ALL {
+            let (title, tip) = mode_title(m);
+            ui.radio_value(&mut st.query.mode, m, title).on_hover_text(tip);
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.checkbox(&mut st.query.case_sensitive, tr("Match case"));
+        ui.add_enabled(st.query.mode != Mode::Wildcard, egui::Checkbox::new(&mut st.query.whole_word, tr("Whole words")));
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.checkbox(&mut st.this_page, tr("Only the current page"));
+        ui.label(tr("In the structure"));
+        ui.add(egui::TextEdit::singleline(&mut st.query.structure).hint_text("=A1+L1").desired_width(90.0))
+            .on_hover_text(tr("Only below these identifiers: devices, terminals and cables by their tag, the rest by its page"));
+    });
+    ui.horizontal_wrapped(|ui| {
+        for k in Kind::ALL {
+            let mut on = st.query.kinds.is_empty() || st.query.kinds.contains(&k);
+            if ui.checkbox(&mut on, kind_title(k)).changed() {
+                if st.query.kinds.is_empty() {
+                    st.query.kinds = Kind::ALL.to_vec();
+                }
+                st.query.kinds.retain(|x| *x != k);
+                if on {
+                    st.query.kinds.push(k);
+                }
+                if st.query.kinds.len() == Kind::ALL.len() {
+                    st.query.kinds.clear();
+                }
+            }
+        }
+    });
 }
 
 pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> FindOut {
@@ -103,27 +152,7 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                     search_now = true;
                 }
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut st.query.case_sensitive, tr("Match case"));
-                ui.checkbox(&mut st.query.whole_word, tr("Whole words"));
-            });
-            ui.horizontal_wrapped(|ui| {
-                for k in Kind::ALL {
-                    let mut on = st.query.kinds.is_empty() || st.query.kinds.contains(&k);
-                    if ui.checkbox(&mut on, kind_title(k)).changed() {
-                        if st.query.kinds.is_empty() {
-                            st.query.kinds = Kind::ALL.to_vec();
-                        }
-                        st.query.kinds.retain(|x| *x != k);
-                        if on {
-                            st.query.kinds.push(k);
-                        }
-                        if st.query.kinds.len() == Kind::ALL.len() {
-                            st.query.kinds.clear();
-                        }
-                    }
-                }
-            });
+            query_options(st, ui);
             openecraft_ui::ui_kit::hairline(ui);
             openecraft_ui::ui_kit::row_from_right(ui, |ui| {
                 replace = ui
@@ -220,6 +249,9 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
             });
         }
     });
+    if replace || search_now {
+        st.query.pages = if st.this_page { session.prj.pages.get(session.page).map(|p| p.id).into_iter().collect() } else { Vec::new() };
+    }
     if replace {
         notice = Some(match find_step(session, Step::ReplaceAll(st.query.clone(), st.with.clone())) {
             Ok(1) => tr("1 text changed").to_string(),
@@ -229,7 +261,10 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
         search_now = true;
     }
     if search_now {
-        st.hits = search::find(&session.prj, &st.query);
+        st.hits = search::find(&session.prj, &st.query).unwrap_or_else(|error| {
+            notice = Some(error);
+            Vec::new()
+        });
         st.rev = session.history.rev;
         st.searched = true;
     }

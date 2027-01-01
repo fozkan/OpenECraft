@@ -43,6 +43,7 @@ fn stocked() -> Project {
     prj.integration.export_profiles.push(crate::model::integration::ExportProfile { name: "Own export".into(), ..Default::default() });
     prj.scripts.push(crate::model::scripts::Script { name: "own_script".into(), ..Default::default() });
     prj.comparison_schemes.push(crate::model::comparison::ComparisonScheme { name: "Own comparison".into(), ..Default::default() });
+    prj.scheme_bundles.bundles.push(crate::model::workflow_bundle::WorkflowBundle { name: "Own bundle".into(), ..Default::default() });
     prj
 }
 
@@ -97,6 +98,16 @@ fn an_item_a_text_names_stays() {
             }
         }
     }
+}
+
+/// A bundle is used by hand, so the schemes it names stay with it.
+#[test]
+fn a_scheme_only_a_workflow_bundle_names_stays() {
+    let mut prj = stocked();
+    let schemes = [("check_scheme", "Own checks"), ("revision_style", "Own style"), ("labeling_scheme", "Own labels"), ("revision_index_scheme", "Own index")];
+    prj.scheme_bundles.bundles[0].schemes = schemes.map(|(kind, name)| (kind.to_string(), prj.scheme_named(kind, name).unwrap())).into();
+    let p = plan(&prj, &all).unwrap();
+    assert!(schemes.iter().all(|(kind, _)| !p.remove.contains_key(kind)) && p.remove.len() == JUDGED.len() - schemes.len(), "{:?}", p.remove);
 }
 
 #[test]

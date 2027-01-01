@@ -362,8 +362,8 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
     let contained = prj.configuration.instances.iter().flat_map(|i| openecraft_core::macro_class::instances::contained(prj, i)).map(|m| m.name.clone());
     let macros = prj.pages.iter().flat_map(|p| &p.macro_boxes).map(|b| b.name.clone()).chain(contained).map(|name| ("component_class", name));
     let arrangements = prj.scheme_usage().into_keys().map(|name| ("property_scheme", name));
-    let marking = &prj.revision_marking;
-    let chosen = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
+    let (marking, bundled) = (&prj.revision_marking, &prj.scheme_bundles);
+    let chosen = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme), ("comparison_scheme", &bundled.comparison), ("import_scheme", &bundled.import)];
     let chosen = chosen.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| (kind, key)));
     frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).chain(numbering).chain(arrangements).chain(chosen).chain(macros).collect()
 }
@@ -496,12 +496,15 @@ fn lost_choices(prj: &Project) -> Vec<(&'static str, usize)> {
     let lost = |r: &str| !r.is_empty() && openecraft_core::props::scheme(prj, r).is_none();
     let placed: usize = prj.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
     let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
-    let marking = &prj.revision_marking;
+    let (marking, bundled) = (&prj.revision_marking, &prj.scheme_bundles);
+    let gone = |kind: &str, id: &str| usize::from(!id.is_empty() && prj.scheme_in_use(kind).is_none());
     let chosen = [
         ("property_scheme", placed + defaults),
         ("check_scheme", usize::from(!prj.check_settings.scheme_id.is_empty() && prj.checks().scheme.is_none())),
         ("revision_style", usize::from(!marking.style.is_empty() && prj.revision_style_by_id(&marking.style).is_none())),
         ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && prj.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+        ("comparison_scheme", gone("comparison_scheme", &bundled.comparison)),
+        ("import_scheme", gone("import_scheme", &bundled.import)),
     ];
     chosen.into_iter().filter(|(_, n)| *n > 0).collect()
 }
@@ -513,6 +516,8 @@ fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
         .map(|(kind, n)| match *kind {
             "check_scheme" => issue!(Severity::Warning, None, "The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
             "revision_style" => issue!(Severity::Warning, None, "The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "comparison_scheme" => issue!(Severity::Warning, None, "The comparison scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "import_scheme" => issue!(Severity::Warning, None, "The import scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
             "revision_index_scheme" => issue!(Severity::Warning, None, "The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file"),
             _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
         })
@@ -564,6 +569,8 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
             "check_scheme" => issue!(Severity::Warning, None, "Check scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "component_class" => issue!(Severity::Warning, None, "Macro {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "revision_style" => issue!(Severity::Warning, None, "Revision style {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "comparison_scheme" => issue!(Severity::Warning, None, "Comparison scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "import_scheme" => issue!(Severity::Warning, None, "Import scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "revision_index_scheme" => issue!(Severity::Warning, None, "The numbering scheme of the revision index {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
@@ -1621,6 +1628,7 @@ fn check_wiring_marks(prj: &Project, wiring: &[RoutedWire]) -> Vec<Issue> {
     for w in wiring {
         match openecraft_core::wiring::status(prj, w) {
             openecraft_core::wiring::Status::Changed => v.push(openecraft_core::issue!(Severity::Warning, None, "Wire {} – {} changed after it was wired", w.from, w.to)),
+            openecraft_core::wiring::Status::OneEndChanged(_) => v.push(openecraft_core::issue!(Severity::Warning, None, "Wire {} – {} changed after one end of it was connected", w.from, w.to)),
             openecraft_core::wiring::Status::Problem => {
                 let note = openecraft_core::wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default();
                 v.push(openecraft_core::issue!(Severity::Warning, None, "Wiring problem {} – {}: {}", w.from, w.to, note));

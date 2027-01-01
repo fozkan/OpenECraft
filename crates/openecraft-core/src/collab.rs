@@ -1258,6 +1258,7 @@ fn with_data(out: &mut Project, src: &Project) {
         scripts,
         numbering_schemes,
         comparison_schemes,
+        scheme_bundles,
         collected_files,
         component_classes,
         record_kinds,
@@ -1293,11 +1294,7 @@ fn with_data(out: &mut Project, src: &Project) {
         standards,
         property_rows,
         extra,
-        next_id: _,
-        client: _,
-        id_floor: _,
-        symbol_cache: _,
-        function_places: _,
+        next_id: _, client: _, id_floor: _, symbol_cache: _, function_places: _,
     } = src;
     out.info = info.clone();
     out.sections = sections.clone();
@@ -1338,6 +1335,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.scripts = scripts.clone();
     out.numbering_schemes = numbering_schemes.clone();
     out.comparison_schemes = comparison_schemes.clone();
+    out.scheme_bundles = scheme_bundles.clone();
     out.collected_files = collected_files.clone();
     out.component_classes = component_classes.clone();
     out.record_kinds = record_kinds.clone();
@@ -1416,6 +1414,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         scripts,
         numbering_schemes,
         comparison_schemes,
+        scheme_bundles,
         collected_files,
         component_classes,
         record_kinds,
@@ -1495,6 +1494,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *scripts == b.scripts
         && *numbering_schemes == b.numbering_schemes
         && *comparison_schemes == b.comparison_schemes
+        && *scheme_bundles == b.scheme_bundles
         && *collected_files == b.collected_files
         && *component_classes == b.component_classes
         && *record_kinds == b.record_kinds

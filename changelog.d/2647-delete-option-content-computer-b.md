@@ -1,0 +1,1 @@
+- **Delete an option with its content:** when a switched-off option with content is removed in *Project management › Options*, the pane asks whether to delete its pages and objects too or to put them back; deleting is one undo step and refused for released pages. Command: `remove_model_option` with `content`.

@@ -282,6 +282,7 @@ Floor plan	平面図
 Fluid device	流体デバイス
 Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
+Fluid power	流体技術
 Format	書式
 Forms and frames	フォームと図枠
 Frame	枠
@@ -371,6 +372,7 @@ Key	キー
 Key of the setting, e.g. project.warn_moved or warn_moved	設定のキー（例: project.warn_moved または warn_moved）
 Kind	種類
 Label	ラベル
+Labeling scheme	ラベリングスキーム
 Language	言語
 Languages	言語
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	許容される最大のグレア評価(UGR)、10～40。0: 用途の値
@@ -578,6 +580,7 @@ Older versions of OpenECraft, also those of colleagues, cannot open the upgraded
 On	オン
 Only rows containing this text	このテキストを含む行のみ
 Only web and e-mail addresses (http, https, mailto) are links	リンクにできるのは Web アドレスとメールアドレス（http、https、mailto）だけです
+Only {} connected	{} のみ接続済み
 Open	未完了
 Open link	リンクを開く
 Open the dialogs again that were open at exit in the reopened project	再び開いたプロジェクトで終了時に開いていたダイアログを再び開く
@@ -708,6 +711,7 @@ Project management	プロジェクト管理
 Project manager	プロジェクトマネージャー
 Project name	プロジェクト名
 Project properties	プロジェクトプロパティ
+Project the macro was made in	マクロを作成したプロジェクト
 Properties	プロパティ
 Property	プロパティ
 Prospective fault current at the origin (kA)	引込口の推定故障電流 (kA)
@@ -781,6 +785,7 @@ Restore	復元
 Result	結果
 Reviewer	レビュー担当者
 Revision	リビジョン
+Revision style	リビジョンスタイル
 Revision {}	リビジョン {}
 Rework	手直し
 Right	右
@@ -817,6 +822,7 @@ Search	検索
 Search parts	部品を検索
 Searching…	検索しています…
 Section	セクション
+Section of the option	オプションのセクション
 Segment	区間
 Segment {} already exists	セグメント {} はすでに存在します
 Select	選択
@@ -864,6 +870,7 @@ Smallest illuminance	最小照度
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
+Source of the macro, e.g. a drawing number	マクロのソース (例: 図面番号)
 Spare	予備
 Stairs	階段
 Stand-offs	スペーサー
@@ -1020,6 +1027,7 @@ Value	値
 Variant	バリアント
 Variant of the macro (default: its first)	マクロのバリアント (既定: 最初のバリアント)
 Version	バージョン
+Version of the macro, e.g. 1.2	マクロのバージョン (例: 1.2)
 View	表示
 Viewer	ビューアー
 Visual inspection	目視点検
@@ -1046,6 +1054,7 @@ Wired	配線済み
 Wires	電線
 Wiring	配線作業
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	暗い場所で危険な作業が行われます: 非常時、この領域はその照度の10分の1、少なくとも 15 lx を保ちます
+Workflow bundles	スキームセット
 Working plane	作業面
 X position in mm (not for a whole page)	X 位置 (mm、ページ全体には使用しません)
 Y position in mm, downwards (not for a whole page)	Y 位置 (mm、下向き、ページ全体には使用しません)

@@ -128,6 +128,7 @@ Channel designation	Kanalbezeichnung	Désignation du canal	Designación del cana
 Characteristic	Charakteristik	Caractéristique	Característica
 Charging points	Ladepunkte	Points de charge	Puntos de carga
 Check	Prüfung	Contrôle	Revisión
+Check scheme	Prüfschema	Schéma de vérification	Esquema de comprobación
 Check settings	Prüfeinstellungen	Réglages de vérification	Ajustes de comprobación
 Check {} failed: {}	Prüfung {} fehlgeschlagen: {}	La vérification {} a échoué : {}	La comprobación {} ha fallado: {}
 Checking the project	Projekt wird geprüft	Vérification du projet	Comprobando el proyecto
@@ -339,6 +340,7 @@ Floor plan	Grundriss	Plan	Plano
 Fluid device	Fluidgerät	Appareil fluidique	Dispositivo de fluidos
 Fluid device groups	Fluid-Gerätegruppen	Groupes d'appareils fluidiques	Grupos de dispositivos de fluidos
 Fluid netlist	Fluid-Netzliste	Liste des réseaux fluidiques	Lista de redes de fluidos
+Fluid power	Fluidtechnik	Technique des fluides	Técnica de fluidos
 Format	Format	Format	Formato
 Forms and frames	Formulare und Rahmen	Formulaires et cadres	Formularios y marcos
 Frame	Rahmen	Cadre	Marco
@@ -398,6 +400,7 @@ Image	Bild	Image	Imagen
 Images	Bilder	Images	Imágenes
 Images (PNG, JPEG)	Bilder (PNG, JPEG)	Images (PNG, JPEG)	Imágenes (PNG, JPEG)
 Import	Import	Import	Importación
+Import scheme	Importschema	Schéma d'importation	Esquema de importación
 Import schemes	Importschemata	Schémas d'importation	Esquemas de importación
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importiert eine SPS-Hardwarekonfiguration aus AutomationML (z. B. aus dem TIA Portal exportiert): Stationen, Baugruppen, Adressen, Subnetze, Portverbindungen und Variablenkommentare	Importe une configuration matérielle automate depuis AutomationML (p. ex. exportée de TIA Portal) : stations, modules, adresses, sous-réseaux, liaisons de ports et commentaires de variables	Importa una configuración de hardware PLC desde AutomationML (p. ej. exportada de TIA Portal): estaciones, módulos, direcciones, subredes, conexiones de puertos y comentarios de variables
 Inch	Zoll	Pouce	Pulgada
@@ -448,6 +451,7 @@ Key	Schlüssel	Clé	Clave
 Key of the setting, e.g. project.warn_moved or warn_moved	Schlüssel der Einstellung, z. B. project.warn_moved oder warn_moved	Clé du réglage, p. ex. project.warn_moved ou warn_moved	Clave del ajuste, p. ej. project.warn_moved o warn_moved
 Kind	Art	Type	Tipo
 Label	Beschriftung	Libellé	Etiqueta
+Labeling scheme	Beschriftungsschema	Schéma de repérage	Esquema de marcado
 Language	Sprache	Langue	Idioma
 Languages	Sprachen	Langues	Idiomas
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Größte zulässige Blendungsbewertung (UGR), 10 bis 40; 0: die der Nutzung	Indice d'éblouissement (UGR) maximal admis, 10 à 40 ; 0 : celui de l'usage	Índice de deslumbramiento (UGR) máximo admitido, de 10 a 40; 0: el del uso
@@ -696,6 +700,7 @@ On	Ein	Activé	Activado
 On the head station	Auf der Kopfstation	Sur la station de tête	En la estación de cabecera
 Only rows containing this text	Nur Zeilen mit diesem Text	Seulement les lignes contenant ce texte	Solo filas que contienen este texto
 Only web and e-mail addresses (http, https, mailto) are links	Nur Web- und E-Mail-Adressen (http, https, mailto) sind Links	Seules les adresses web et e-mail (http, https, mailto) sont des liens	Solo las direcciones web y de correo (http, https, mailto) son enlaces
+Only {} connected	Nur {} angeschlossen	Seulement {} raccordé	Solo {} conectado
 Open	Offen	Ouvert	Pendiente
 Open link	Link öffnen	Ouvrir le lien	Abrir enlace
 Open the dialogs again that were open at exit in the reopened project	Im wieder geöffneten Projekt die beim Beenden offenen Dialoge wieder öffnen	Rouvrir dans le projet rouvert les boîtes de dialogue ouvertes à la fermeture	Volver a abrir en el proyecto reabierto los diálogos abiertos al salir
@@ -835,6 +840,7 @@ Project management	Projektverwaltung	Gestion de projets	Gestión de proyectos
 Project manager	Projektleiter	Chef de projet	Jefe de proyecto
 Project name	Projektname	Nom du projet	Nombre del proyecto
 Project properties	Projekteigenschaften	Propriétés du projet	Propiedades del proyecto
+Project the macro was made in	Projekt, in dem das Makro erstellt wurde	Projet dans lequel la macro a été créée	Proyecto en el que se creó la macro
 Properties	Eigenschaften	Propriétés	Propiedades
 Property	Eigenschaft	Propriété	Propiedad
 Propose to delete it	Zum Löschen vorschlagen	Proposer de le supprimer	Proponer su eliminación
@@ -917,6 +923,7 @@ Restore	Wiederherstellen	Restaurer	Restaurar
 Result	Ergebnis	Résultat	Resultado
 Reviewer	Prüfer	Réviseur	Revisor
 Revision	Revision	Révision	Revisión
+Revision style	Revisionsstil	Style de révision	Estilo de revisión
 Revision {}	Revision {}	Révision {}	Revisión {}
 Rework	Nacharbeit	Reprise	Retrabajo
 Right	Rechts	Droite	Derecha
@@ -955,11 +962,13 @@ Scale of the drawing: 100 for 1:100	Maßstab der Zeichnung: 100 für 1:100	Éche
 Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Maßstab der Zeichnung: 20 bei 1:20, wenn das Schriftfeld 20-mal so groß gezeichnet ist (Vorgabe: 1)	Échelle du dessin : 20 pour un dessin au 1:20, dont le cartouche est dessiné 20 fois plus grand (par défaut : 1)	Escala del dibujo: 20 para uno a 1:20, cuyo cajetín está dibujado 20 veces más grande (por defecto: 1)
 Scenarios	Szenarien	Scénarios	Escenarios
 Schematic	Schaltplan	Schéma	Esquema
+Schemes	Schemata	Schémas	Esquemas
 Screw	Schraube	Vis	Tornillo
 Search	Suchen	Rechercher	Buscar
 Search parts	Artikel suchen	Rechercher des articles	Buscar artículos
 Searching…	Suche läuft…	Recherche…	Buscando…
 Section	Abschnitt	Section	Sección
+Section of the option	Abschnitt der Option	Section de l'option	Sección de la opción
 Segment	Abschnitt	Tronçon	Tramo
 Segment {} already exists	Segment {} gibt es schon	Le segment {} existe déjà	El segmento {} ya existe
 Select	Auswählen	Sélectionner	Seleccionar
@@ -1012,6 +1021,7 @@ Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinc
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
 Source discrepancies	Quellenabweichungen	Écarts entre sources	Discrepancias de fuentes
+Source of the macro, e.g. a drawing number	Quelle des Makros, z. B. eine Zeichnungsnummer	Source de la macro, p. ex. un numéro de plan	Origen de la macro, p. ej. un número de plano
 Sources	Quellen	Sources	Fuentes
 Spare	Reserve	Réserve	Reserva
 Stairs	Treppen	Escaliers	Escaleras
@@ -1215,6 +1225,7 @@ Variant	Variante	Variante	Variante
 Variant of the macro (default: its first)	Variante des Makros (Standard: seine erste)	Variante de la macro (par défaut : la première)	Variante de la macro (por defecto: la primera)
 Verified	Nachgewiesen	Vérifié	Verificado
 Version	Version	Version	Versión
+Version of the macro, e.g. 1.2	Version des Makros, z. B. 1.2	Version de la macro, p. ex. 1.2	Versión de la macro, p. ej. 1.2
 View	Ansicht	Affichage	Ver
 Viewer	Betrachter	Lecteur	Lector
 Visual inspection	Besichtigung	Examen visuel	Inspección visual
@@ -1246,6 +1257,7 @@ Wires	Leitungen	Fils	Hilos
 Wiring	Verdrahtung	Câblage	Cableado
 Without a branch there is nothing to pull into or push: switch to a branch with git first	Ohne Zweig ist weder Pull noch Push möglich: Wechseln Sie zuerst mit git auf einen Zweig	Sans branche, ni pull ni push n'est possible : passez d'abord sur une branche avec git	Sin una rama no se puede hacer pull ni push: cambie primero a una rama con git
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Dort wird Arbeit getan, die im Dunkeln gefährlich ist: der Bereich behält im Notbetrieb ein Zehntel seiner Beleuchtungsstärke, mindestens 15 lx	On y fait un travail dangereux dans l'obscurité : la zone garde un dixième de son éclairement, au moins 15 lx, en fonctionnement de secours	Allí se hace un trabajo peligroso a oscuras: el área conserva una décima parte de su iluminancia, al menos 15 lx, en funcionamiento de emergencia
+Workflow bundles	Ablaufpakete	Ensembles de schémas	Conjuntos de esquemas
 Working plane	Nutzebene	Plan utile	Plano de trabajo
 Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released	Arbeitsabschnitt, auf den der Zweig beschränkt ist: Er ändert nichts anderes, und das Projekt lässt den Abschnitt, wie er ist, bis der Zweig zusammengeführt oder der Abschnitt freigegeben wird	Section de travail à laquelle la branche est limitée : elle ne modifie rien d'autre, et le projet laisse la section telle quelle jusqu'à la fusion de la branche ou la libération de la section	Sección de trabajo a la que se limita la rama: no cambia nada más, y el proyecto deja la sección como está hasta que se fusione la rama o se libere la sección
 Working sections	Arbeitsabschnitte	Sections de travail	Secciones de trabajo

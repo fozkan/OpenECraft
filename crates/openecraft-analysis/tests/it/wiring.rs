@@ -30,3 +30,14 @@ fn marks_track_progress_and_changes() {
     set_mark(&mut prj, &w, None, "");
     assert!(prj.wiring_marks.is_empty());
 }
+
+#[test]
+fn a_wire_changed_after_its_first_end_is_reported() {
+    let mut prj = demo_project();
+    let w = openecraft_analysis::checked_analysis(&prj).wiring[0].clone();
+    set_state(&mut prj, &w, State::End(Side::From), "").unwrap();
+    let said = |prj: &_| openecraft_analysis::checked_analysis(prj).issues.iter().filter(|i| i.message().contains("after one end of it was connected")).count();
+    assert_eq!(said(&prj), 0);
+    prj.wiring_marks[0].color = "other".into();
+    assert_eq!(said(&prj), 1);
+}

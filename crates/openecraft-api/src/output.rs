@@ -582,7 +582,8 @@ pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
         }
         Some("structure") => {
             let node = a.req("structure").trim();
-            let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| in_structure_node(&structure::Dt::of_page(pg), node)).map(|(i, _)| i).collect();
+            let within = structure::Dt::parse_structure(node);
+            let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| structure::Dt::of_page(pg).lies_in(&within)).map(|(i, _)| i).collect();
             if pages.is_empty() {
                 return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page belongs to the structure node {}", node)));
             }
@@ -612,20 +613,6 @@ pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
         }
     };
     Ok(CheckRun { scope, entire_project: a.flag("entire_project"), completed_only: a.flag("completed_only") })
-}
-
-/// The page with the structure `page` lies in `node` (`=A1`, `+L1`, `==PRD=A1+L1-U1`): each aspect
-/// the node names is the page's or a level above it (`=A1` above `=A1.2`, the product `U1` above `U1-A2`).
-fn in_structure_node(page: &structure::Dt, node: &str) -> bool {
-    use structure::Aspect;
-    let node = structure::Dt::parse_structure(node);
-    let named: Vec<Aspect> = Aspect::ALL.into_iter().filter(|a| !node.get(*a).is_empty()).collect();
-    !named.is_empty()
-        && named.into_iter().all(|a| {
-            let (n, p) = (node.get(a), page.get(a));
-            let below: &[char] = if a == Aspect::Product { &['.', '-'] } else { &['.'] };
-            p == n || p.strip_prefix(n).is_some_and(|rest| rest.starts_with(below))
-        })
 }
 
 fn check(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {

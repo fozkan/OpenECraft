@@ -152,6 +152,14 @@ norme peut contenir aussi : `set_comparison_scheme` fixe pour chaque type d'obje
 d'association (des formats, essayés dans l'ordre) et les propriétés comparées, ou supprime un
 schéma ; `list_comparison_schemes` liste ceux que `scheme` peut nommer.
 
+Un *ensemble de schémas* nomme un schéma par type : un schéma de vérification, un schéma de comparaison, un schéma
+d'importation, un schéma de repérage, un style de révision et un schéma de numérotation de l'indice de révision. L'utiliser
+les règle tous en une seule étape d'annulation, par exemple pour une remise à un fournisseur ; un type qu'il ne nomme pas
+garde son schéma, et s'il manque un schéma, rien ne change. Les ensembles se créent et s'utilisent sous *Données de base ›
+Schémas* ou avec `set_workflow_bundle`, `use_workflow_bundle` et `list_workflow_bundles`. Un autre projet est alors comparé,
+et une liste d'appareils importée, selon le schéma de l'ensemble, sauf si vous en choisissez un autre. Un ensemble repris
+d'une bibliothèque d'entreprise apporte les schémas qu'il nomme.
+
 Dans la fenêtre de comparaison, *Associer les objets par* choisit entre l'ID et un schéma de comparaison. Avec un
 schéma, la fenêtre indique aussi combien d'objets de chaque type sont associés et liste ceux dont la clé n'est pas
 unique. Rien ne peut alors être repris, car la reprise se fait par les ID. Le schéma vient du projet ouvert.

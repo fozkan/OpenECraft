@@ -34,6 +34,8 @@ pub struct PropertiesState<'a> {
     pub session: &'a mut Session,
     pub plugins: &'a Plugins,
     pub parts_db: &'a PartsDb,
+    /// Has the macros of the boxes the project does not keep.
+    pub macro_lib: &'a openecraft_core::macros::MacroLibrary,
     pub editor: &'a mut Editor,
     /// The tab of a symbol's properties shown.
     pub tab: &'a mut PropTab,
@@ -389,9 +391,9 @@ impl PropertiesState<'_> {
                 ui.disable();
             }
         }
-        if let Some((b, m)) = super::macro_values_ui::placed_macro(&self.session.prj, pi, &self.editor.selection) {
-            if let Some(values) = super::macro_values_ui::values_card(ui, &self.session.prj, b, m) {
-                out.steps.push(Step::MacroValues { macro_box: b.id, values });
+        if let Some((b, m)) = super::macro_values_ui::placed_macro(&self.session.prj, self.macro_lib, pi, &self.editor.selection) {
+            if let Some(values) = super::macro_values_ui::values_card(ui, &self.session.prj, self.session.prj.generation(), b, m) {
+                out.steps.push(Step::MacroValues { macro_box: b.id, values, library: super::macro_values_ui::to_hand(&self.session.prj, b, m) });
             }
             ui.add_space(6.0);
         }

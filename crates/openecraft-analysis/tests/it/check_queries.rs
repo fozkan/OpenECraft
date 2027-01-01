@@ -181,7 +181,7 @@ fn a_choice_whose_item_is_gone_from_every_standard_is_reported() {
     prj.standards.kinds.insert("symbol".into(), Vec::new());
     prj.standards.order = vec!["acme".into()];
     let library = prj.standards.libraries.entry("acme".into()).or_default();
-    for kind in ["property_scheme", "check_scheme", "revision_style"] {
+    for kind in ["property_scheme", "check_scheme", "revision_style", "comparison_scheme", "import_scheme"] {
         library.put(kind, "A", Some(serde_json::json!({ "name": "A" }))).unwrap();
     }
     library.put("revision_index_scheme", "A", Some(serde_json::json!({ "name": "A", "elements": [{ "kind": "counter", "width": 2 }] }))).unwrap();
@@ -189,6 +189,8 @@ fn a_choice_whose_item_is_gone_from_every_standard_is_reported() {
     prj.check_settings.scheme_id = id(&prj, "check_scheme");
     prj.revision_marking.style = id(&prj, "revision_style");
     prj.revision_marking.index_scheme = id(&prj, "revision_index_scheme");
+    prj.scheme_bundles.comparison = id(&prj, "comparison_scheme");
+    prj.scheme_bundles.import = id(&prj, "import_scheme");
     let arrangement = id(&prj, "property_scheme");
     prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).take(2).for_each(|s| s.scheme = arrangement.clone());
     let (check, mut q) = (declared("standards"), CheckQueries::default());
@@ -197,8 +199,8 @@ fn a_choice_whose_item_is_gone_from_every_standard_is_reported() {
     prj.standards.libraries.remove("acme");
     let found = q.issues(&check, &prj, &Analysis::default()).unwrap();
     let texts: Vec<String> = found.iter().map(|i| i.message()).collect();
-    assert_eq!(texts.len(), 4, "{texts:?}");
-    for part in ["2 symbols", "check scheme", "revision style", "revision index"] {
+    assert_eq!(texts.len(), 6, "{texts:?}");
+    for part in ["2 symbols", "check scheme", "revision style", "revision index", "comparison scheme", "import scheme"] {
         assert!(texts.iter().any(|t| t.contains(part)), "{part}: {texts:?}");
     }
 }

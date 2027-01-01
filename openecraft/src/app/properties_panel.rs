@@ -82,6 +82,7 @@ impl App {
             session: &mut self.session,
             plugins: &self.plugins,
             parts_db: &self.parts_db,
+            macro_lib: &self.macro_lib,
             editor: &mut self.editor,
             tab: &mut self.props_tab,
             grids: &mut self.properties_ui,

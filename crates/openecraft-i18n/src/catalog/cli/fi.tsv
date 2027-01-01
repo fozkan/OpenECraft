@@ -177,7 +177,6 @@ Id of the plugin (default: all installed ones)	Lisäosan tunnus (oletus: kaikki 
 Id of the plugin (default: all)	Lisäosan tunnus (oletus: kaikki)
 Id of the plugin to disable	Poistettavan laajennuksen ID
 Id of the plugin to enable	Otettavan laajennuksen ID
-Import scheme of the project, else of its master library, that says which columns hold the tag, the ID and the fields (list_import_schemes)	Projektin tai muuten sen pääkirjaston tuontimääritys, joka kertoo, missä sarakkeissa ovat laitetunnus, ID ja kentät (list_import_schemes)
 Imports EPLAN symbols from a file, a selected article in a folder or all window macros of a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library like the command import_eplan_symbol_definitions, so that window macros get their connection points	Tuo EPLAN-symboleja tiedostosta, valitusta osasta kansiossa tai kansion kaikista ikkunamakroista; EPLAN-projektiviennistä (PXF) se lukee symbolimäärittelyt symbolikirjastoon komennon import_eplan_symbol_definitions tavoin, jotta ikkunamakrot saavat liitäntäpisteensä
 Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page	Tuo DWG-piirustuksen (AutoCAD R12 … 2018) grafiikkana (viivat, kaaret, tekstit, lohkot) uudelle piirikaaviosivulle
 Imports a DXF drawing as graphics (lines, arcs, texts, blocks) on a new schematic page	Tuo DXF-piirustuksen grafiikkana (viivat, kaaret, tekstit, lohkot) uudelle piirikaaviosivulle

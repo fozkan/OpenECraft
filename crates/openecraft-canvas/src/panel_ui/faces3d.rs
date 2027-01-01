@@ -107,7 +107,7 @@ impl Space {
         // Zooming closes in on the face under the pointer, never through it.
         let surface = |o: &Orbit, at: Vec2| {
             let (eye, right, up, fwd) = o.basis();
-            solid_depth_at(scene, &Camera { eye, right, up, fwd, f }, at, 1.0, false)
+            solid_depth_at(scene, &Default::default(), &Camera { eye, right, up, fwd, f }, at, 1.0, false)
         };
         let mods = ui.input(|i| i.modifiers);
         let gestures = crate::gestures::get(ui.ctx());

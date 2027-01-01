@@ -7,6 +7,8 @@ use egui::RichText;
 use openecraft_api::scheme_kinds::{self, Edit, Field, SchemeKind, KINDS};
 use openecraft_api::Plugins;
 use openecraft_core::model::standards::GENERAL;
+use openecraft_core::model::workflow_bundle::Named;
+use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
@@ -119,7 +121,7 @@ pub fn schemes_pane(session: &mut Session, plugins: &Plugins, st: &mut SchemesUi
     let chosen = st.draft.as_ref().and_then(|d| d.of.clone());
     let own = listed.iter().any(|(s, standard)| Some(kind.name_of(s)) == chosen.as_deref() && standard.as_deref() == Some(GENERAL));
     let named = kind.has_names();
-    let (mut apply, mut delete) = (false, None);
+    let (mut apply, mut delete, mut used) = (false, None, None);
     ui_kit::toolbar(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             let before = st.kind;
@@ -191,8 +193,8 @@ pub fn schemes_pane(session: &mut Session, plugins: &Plugins, st: &mut SchemesUi
             ui.weak(tr("Choose a scheme or make a new one."));
             return;
         };
-        fields_ui(ui, std::slice::from_ref(&kind.name), &mut d.scheme);
-        fields_ui(ui, kind.fields, &mut d.scheme);
+        fields_ui(ui, &session.prj, std::slice::from_ref(&kind.name), &mut d.scheme);
+        fields_ui(ui, &session.prj, kind.fields, &mut d.scheme);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             let changed = d.scheme != d.chosen;
@@ -200,8 +202,16 @@ pub fn schemes_pane(session: &mut Session, plugins: &Plugins, st: &mut SchemesUi
             if d.of.is_some() && ui.add_enabled(changed, egui::Button::new(tr("Revert"))).clicked() {
                 d.scheme = d.chosen.clone();
             }
+            if let (Some(command), Some(name)) = (kind.uses, &d.of) {
+                if ui.add_enabled(!changed, egui::Button::new(tr("Use schemes"))).on_hover_text(tr("The project uses the schemes it names")).clicked() {
+                    used = Some((command, name.clone()));
+                }
+            }
         });
     });
+    if let Some((command, name)) = used {
+        st.run(session, plugins, (command, json!({ "name": name })), tr_fmt!("The project uses the schemes of {}", name));
+    }
     if apply {
         st.apply(session, plugins);
     }
@@ -226,7 +236,7 @@ fn file_of(kind: &SchemeKind, scheme: &Value) -> (String, String) {
 }
 
 /// The form of an object: a row for each field.
-fn fields_ui(ui: &mut egui::Ui, fields: &[Field], v: &mut Value) {
+fn fields_ui(ui: &mut egui::Ui, prj: &Project, fields: &[Field], v: &mut Value) {
     for f in fields {
         let help = |r: egui::Response| if f.help.is_empty() { r } else { r.on_hover_text(tr(f.help)) };
         let v = &mut v[f.key];
@@ -243,21 +253,21 @@ fn fields_ui(ui: &mut egui::Ui, fields: &[Field], v: &mut Value) {
                     *v = if on { scheme_kinds::object(inner) } else { Value::Null };
                 }
                 if on {
-                    ui.indent(f.key, |ui| fields_ui(ui, inner, v));
+                    ui.indent(f.key, |ui| fields_ui(ui, prj, inner, v));
                 }
             }
             Edit::Group(inner) => {
                 help(ui.label(RichText::new(tr(f.title)).strong()));
-                ui.indent(f.key, |ui| fields_ui(ui, inner, v));
+                ui.indent(f.key, |ui| fields_ui(ui, prj, inner, v));
             }
             Edit::List(inner) => {
                 help(ui.label(RichText::new(tr(f.title)).strong()));
-                ui.indent(f.key, |ui| rows_ui(ui, inner, v));
+                ui.indent(f.key, |ui| rows_ui(ui, prj, inner, v));
             }
             _ => {
                 ui.horizontal(|ui| {
                     help(ui.label(tr(f.title)));
-                    help(value_ui(ui, f, v));
+                    help(value_ui(ui, prj, f, v));
                 });
             }
         }
@@ -265,7 +275,7 @@ fn fields_ui(ui: &mut egui::Ui, fields: &[Field], v: &mut Value) {
 }
 
 /// The field of a single value.
-fn value_ui(ui: &mut egui::Ui, f: &Field, v: &mut Value) -> egui::Response {
+fn value_ui(ui: &mut egui::Ui, prj: &Project, f: &Field, v: &mut Value) -> egui::Response {
     match f.edit {
         Edit::Count(_) => {
             let mut n = v.as_u64().unwrap_or_default();
@@ -284,6 +294,30 @@ fn value_ui(ui: &mut egui::Ui, f: &Field, v: &mut Value) -> egui::Response {
                     for (value, title) in all {
                         if ui.selectable_label(*value == now, tr(title)).clicked() {
                             *v = json!(value);
+                        }
+                    }
+                })
+                .response
+        }
+        Edit::Scheme(kind) => {
+            let named: Option<Named> = serde_json::from_value(v.clone()).ok();
+            let now = named.as_ref().and_then(|n| prj.bundled_scheme(kind, n));
+            let shown = match (&now, &named) {
+                (Some(now), _) => now.name.clone(),
+                (None, Some(gone)) => tr_fmt!("{} (missing)", gone.name),
+                (None, None) => tr("(unchanged)").to_string(),
+            };
+            egui::ComboBox::from_id_salt(ui.next_auto_id())
+                .selected_text(shown)
+                .width(280.0)
+                .show_ui(ui, |ui| {
+                    if ui.selectable_label(named.is_none(), tr("(unchanged)")).clicked() {
+                        *v = Value::Null;
+                    }
+                    let keys = prj.resolved_keys().into_iter().find(|(k, _)| *k == kind).map(|(_, keys)| keys).unwrap_or_default();
+                    for s in keys.iter().filter_map(|(name, _)| prj.scheme_named(kind, name)) {
+                        if ui.selectable_label(now.as_ref() == Some(&s), &s.name).clicked() {
+                            *v = json!(s);
                         }
                     }
                 })
@@ -327,7 +361,7 @@ fn lines_ui(ui: &mut egui::Ui, f: &Field, v: &mut Value) -> egui::Response {
 }
 
 /// The rows of a list, each with its fields and buttons to move and delete it.
-fn rows_ui(ui: &mut egui::Ui, fields: &[Field], v: &mut Value) {
+fn rows_ui(ui: &mut egui::Ui, prj: &Project, fields: &[Field], v: &mut Value) {
     let Some(rows) = v.as_array_mut() else { return };
     let (mut swap, mut delete, count) = (None, None, rows.len());
     for (i, row) in rows.iter_mut().enumerate() {
@@ -345,7 +379,7 @@ fn rows_ui(ui: &mut egui::Ui, fields: &[Field], v: &mut Value) {
                         delete = Some(i);
                     }
                 });
-                fields_ui(ui, fields, row);
+                fields_ui(ui, prj, fields, row);
             });
         });
     }

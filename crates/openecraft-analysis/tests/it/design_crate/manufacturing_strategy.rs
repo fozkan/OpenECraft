@@ -333,6 +333,14 @@ fn milled_cutouts_keep_their_holding_tabs() {
     let p = plan(&prj, 0, Face::Door, &mill, &s);
     assert!(p.problems.len() == 2 && p.problems.iter().all(|t| t.contains("holding tabs of 20 mm cannot hold the piece")), "{:?}", p.problems);
     assert!(p.ops.iter().all(|o| o.tabs.is_empty() == (o.item != 3)));
+    // The second program for the tabs changes no plan, but one that cannot have it says so.
+    let list = Machine { dialect: openecraft_core::manufacturing::Dialect::Csv, ..mill.clone() };
+    let tabs = Strategy { tab_width: 2.0, tabs_from: [80.0, 400.0, 800.0], ..Default::default() };
+    let asked = Strategy { rework: true, ..tabs.clone() };
+    assert_eq!(plan(&prj, 0, Face::Door, &mill, &asked), plan(&prj, 0, Face::Door, &mill, &tabs));
+    let (silent, named) = (plan(&prj, 0, Face::Door, &list, &tabs), plan(&prj, 0, Face::Door, &list, &asked));
+    assert!(silent.problems.is_empty() && named.problems.len() == 1 && named.ops == silent.ops, "{:?}", named.problems);
+    assert!(plan(&prj, 0, Face::Door, &list, &Strategy { rework: true, ..Default::default() }).problems.is_empty());
     // A punching machine mills nothing.
     let punch = machine("punch_turret");
     assert_eq!(plan(&prj, 0, Face::Door, &punch, &s), plan(&prj, 0, Face::Door, &punch, &Strategy::default()));
@@ -340,6 +348,7 @@ fn milled_cutouts_keep_their_holding_tabs() {
     let lengths = Strategy { tabs_from: [1.0; 3], ..Default::default() };
     assert_eq!(plan(&prj, 0, Face::Door, &mill, &lengths), off);
     let text = serde_json::to_string(&Strategy::default()).unwrap();
-    assert!(!text.contains("tab_width") && !text.contains("tabs_from"), "{text}");
+    assert!(!text.contains("tab_width") && !text.contains("tabs_from") && !text.contains("rework"), "{text}");
+    let s = Strategy { rework: true, rework_suffix: "_2".into(), ..s };
     assert_eq!(serde_json::from_str::<Strategy>(&serde_json::to_string(&s).unwrap()).unwrap(), s);
 }

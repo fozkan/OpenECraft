@@ -83,6 +83,47 @@ pub fn page_representation(page: &Page) -> &'static str {
     }
 }
 
+/// Which release of a macro it is and where it comes from, as entered; a macro box holds that of the macro it was placed
+/// from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct MacroData {
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub version: String,
+    /// The project the macro was made in.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub source_project: String,
+    /// Where its content comes from, such as a drawing number or a data sheet.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub reference: String,
+}
+
+impl MacroData {
+    pub fn is_empty(&self) -> bool {
+        *self == MacroData::default()
+    }
+
+    /// Its fields by the names the file and the commands have for them.
+    pub fn fields_mut(&mut self) -> [(&'static str, &mut String); 3] {
+        [("version", &mut self.version), ("source_project", &mut self.source_project), ("reference", &mut self.reference)]
+    }
+
+    /// Whether both state a version and not the same one.
+    pub fn other_version(&self, other: &MacroData) -> bool {
+        let (a, b) = (self.version.trim(), other.version.trim());
+        !a.is_empty() && !b.is_empty() && a != b
+    }
+
+    /// Takes from `other` what is not stated here.
+    pub fn fill(&mut self, mut other: MacroData) {
+        for ((_, to), (_, from)) in self.fields_mut().into_iter().zip(other.fields_mut()) {
+            if to.is_empty() {
+                std::mem::swap(to, from);
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Macro {
@@ -92,6 +133,8 @@ pub struct Macro {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub number: String,
     pub description: String,
+    #[serde(skip_serializing_if = "MacroData::is_empty")]
+    pub data: MacroData,
     pub kind: MacroKind,
     pub clip: Clip,
     /// Page macros: description of the inserted page.

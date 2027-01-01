@@ -53,6 +53,7 @@ mod routing_ui;
 mod rules_ui;
 mod scene3d;
 mod section3d;
+mod similar_ui;
 pub mod site_plan;
 mod site_tools;
 mod terminations;
@@ -769,6 +770,11 @@ pub struct PanelUi {
     pub hide_pv_modules: bool,
     /// The 3D view shows the modules of the PV arrays see-through: their wiring is seen.
     pub see_through_pv: bool,
+    /// The camera stays as it is while an assistant of the workshop goes from wire to wire or
+    /// from item to item.
+    pub hold_view: bool,
+    /// How the 3D view of the assistants shows the equipment that is not the current one.
+    pub others: Others,
     /// The PV array selected in the 3D view (its id): its properties are shown.
     pub selected_array: Option<u64>,
     /// The earth electrode, the lightning protection or the air-termination rod selected
@@ -885,6 +891,8 @@ pub struct PanelUi {
     handles_3d: Vec<(Pos2, routing_ui::Handle, [f32; 3], f32)>,
     /// The mounting plane selected in the 3D view (its id): it shows its grips there.
     selected_plane: Option<u64>,
+    /// The cabinets found as templates of the one shown.
+    templates: similar_ui::Templates,
     /// A grip of the selected plane dragged in the 3D view.
     plane_drag: Option<planes_ui::PlaneDrag>,
     /// Where the grips of the selected plane were drawn in the 3D view (on the screen,
@@ -1085,6 +1093,8 @@ impl Default for PanelUi {
             menu_on_duct: false,
             hide_pv_modules: false,
             see_through_pv: false,
+            hold_view: false,
+            others: Others::default(),
             selected_array: None,
             selected_earthing: None,
             selected_roof: None,
@@ -1145,6 +1155,7 @@ impl Default for PanelUi {
             control_watch: None,
             handles_3d: Vec::new(),
             selected_plane: None,
+            templates: similar_ui::Templates::default(),
             plane_drag: None,
             plane_grips_3d: Vec::new(),
             selected_object: None,
@@ -1188,6 +1199,28 @@ pub(super) fn wire_look(palette: WireColors, code: &str, selected: bool, done: b
         (own.gamma_multiply(0.3), stripe.map(|s| s.gamma_multiply(0.3)), 1.0)
     } else {
         (own, stripe, 1.5)
+    }
+}
+
+/// How the 3D view of the workshop assistants shows the equipment but the current item, or
+/// the devices at the ends of the current wire.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Others {
+    #[default]
+    Solid,
+    SeeThrough,
+    Hidden,
+}
+
+impl Others {
+    pub const ALL: [Others; 3] = [Others::Solid, Others::SeeThrough, Others::Hidden];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Others::Solid => tr("Everything solid"),
+            Others::SeeThrough => tr("The rest see-through"),
+            Others::Hidden => tr("The rest hidden"),
+        }
     }
 }
 
@@ -1602,7 +1635,8 @@ impl PanelUi {
         self.delete_completely_entry(ui);
     }
 
-    fn select_wire(&mut self, key: (String, String)) {
+    /// Makes the wire the selected one; the view stays where it is.
+    pub fn select_wire(&mut self, key: (String, String)) {
         if self.selected_wire.as_ref() != Some(&key) {
             self.hand.marker = None;
             self.end_rule_pick();
@@ -1756,13 +1790,37 @@ impl PanelUi {
         }
     }
 
-    /// Selects a wire and turns the 3D camera towards it (wiring assistant).
+    /// The camera held while an assistant goes to enclosure `ei`: as it is where that one is
+    /// seen in the same view, otherwise from the same side on all that is shown with it, also
+    /// when nothing of it is in sight. `None` when the view is not held or not drawn yet.
+    fn held_camera(&self, prj: &Project, ei: usize) -> Option<Orbit> {
+        let cam = self.cam.filter(|_| self.hold_view)?;
+        let shown = self.shown_3d(prj, ei);
+        let same = || {
+            let before = self.shown_3d(prj, self.enclosure);
+            before.len() == shown.len() && shown.iter().all(|s| before.contains(s))
+        };
+        let same = self.enclosure == ei || self.enclosure < prj.layout.enclosures.len() && same();
+        // A view three times as wide as high: the size of the window is not known here.
+        let (eye, right, up, fwd) = cam.basis();
+        let sight = gpu3d::Camera { eye, right, up, fwd, f: 1.3 }.frustum(vec2(3.0, 1.0), 0.0);
+        let stays = same && sight.may_contain(&view3d::range(prj, &shown));
+        Some(if stays { cam } else { Orbit { yaw: cam.yaw, pitch: cam.pitch, ..default_cam(prj, &shown) } })
+    }
+
+    /// Goes to enclosure `ei` for an assistant, with the camera held or a new one.
+    fn go_to_enclosure(&mut self, prj: &Project, ei: usize) {
+        if self.hold_view || self.enclosure != ei {
+            self.cam = self.held_camera(prj, ei);
+        }
+        self.enclosure = ei;
+    }
+
+    /// Selects a wire and turns the 3D camera towards it (wiring assistant) unless the view
+    /// is held.
     pub fn focus_wire(&mut self, prj: &Project, w: &panel::RoutedWire) {
         let Some(e) = prj.layout.enclosures.get(w.enclosure) else { return };
-        if self.enclosure != w.enclosure {
-            self.cam = None;
-        }
-        self.enclosure = w.enclosure;
+        self.go_to_enclosure(prj, w.enclosure);
         self.select_wire(w.key());
         if w.door.0.is_some() || w.door.1.is_some() {
             self.door_open = true;
@@ -1781,6 +1839,9 @@ impl PanelUi {
     /// zoomed out as far as the whole view, frames everything shown instead: centred on
     /// `at` its zoom would push the rest of the line-up out of the view.
     fn aim_camera(&mut self, prj: &Project, enclosure: usize, at: [f32; 3]) {
+        if self.hold_view && self.cam.is_some() {
+            return;
+        }
         let shown = self.shown_3d(prj, enclosure);
         let pose = shown.iter().find(|s| s.0 == enclosure).map(|s| s.1).unwrap_or_default();
         let full = default_cam(prj, &shown);
@@ -1791,14 +1852,12 @@ impl PanelUi {
         }
     }
 
-    /// Selects a panel item and turns the 3D view to it (mounting assistant).
+    /// Selects a panel item and turns the 3D view to it (mounting assistant) unless the view
+    /// is held.
     pub fn focus_item(&mut self, prj: &Project, enclosure: usize, id: u64) {
         let Some(e) = prj.layout.enclosures.get(enclosure) else { return };
         let Some(it) = e.items.iter().find(|i| i.id == id) else { return };
-        if self.enclosure != enclosure {
-            self.cam = None;
-        }
-        self.enclosure = enclosure;
+        self.go_to_enclosure(prj, enclosure);
         if self.face != it.face {
             self.path_points.clear();
         }
@@ -1818,8 +1877,12 @@ impl PanelUi {
     /// cabinet or room, a device on the floor of a room in the floor plan; in the 3D
     /// view with the camera close to it.
     pub fn focus_device(&mut self, prj: &Project, tag: &str, three_d: bool) -> bool {
-        let Some((ei, it)) = panel::locate(prj, tag) else { return false };
-        let e = &prj.layout.enclosures[ei];
+        panel::locate(prj, tag).is_some_and(|(ei, it)| self.show_item(prj, ei, it.id, three_d))
+    }
+
+    /// [`PanelUi::focus_device`] for the item `id` of the enclosure `ei`; false when it is not there.
+    pub fn show_item(&mut self, prj: &Project, ei: usize, id: u64, three_d: bool) -> bool {
+        let Some((e, it)) = prj.layout.enclosures.get(ei).and_then(|e| Some((e, e.item(id)?))) else { return false };
         if self.enclosure != ei {
             self.cam = None;
         }
@@ -2771,6 +2834,7 @@ impl PanelUi {
             });
         });
         self.planes_section(ui, prj, ei);
+        self.similar_section(ui, prj, ei);
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);
         self.rules_section(ui, prj, an, ei);

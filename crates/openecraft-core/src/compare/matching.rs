@@ -103,6 +103,13 @@ pub fn matched_by_steps(a: &Project, b: &Project, scheme: &ComparisonScheme, mut
     Ok(out)
 }
 
+/// The comparison scheme `prj` uses for the comparison with `other`, a project without a common history; none for
+/// another state of `prj`, which is compared by ids.
+pub fn in_use(prj: &Project, other: &Project) -> Option<String> {
+    let same = !prj.info.id.is_empty() && prj.info.id == other.info.id;
+    prj.scheme_in_use(crate::model::comparison::KIND).filter(|_| !same)
+}
+
 /// The comparison scheme `name`: that of the project or of a standard of it, else the shipped one of the name.
 pub fn scheme(prj: &Project, name: &str) -> Option<ComparisonScheme> {
     prj.library_comparison_scheme(name).cloned().or_else(|| (name == STANDARD).then(ComparisonScheme::standard))

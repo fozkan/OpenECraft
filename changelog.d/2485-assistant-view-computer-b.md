@@ -1,0 +1,1 @@
+- **3D view of the workshop assistants:** *Hold the view* keeps its angle, zoom and place while you go from wire to wire or item to item, and the other equipment can be see-through or hidden, so that a wire is seen behind the devices and in the ducts. The current item, or the devices at both ends of the wire, stay solid (roadmap F26.13, #2485).

@@ -7,13 +7,19 @@ fn filters_split_the_checklist() {
     assert!(!Filter::Todo.shows(Status::Done));
     assert!(Filter::Wired.shows(Status::Done) && Filter::Wired.shows(Status::Changed));
     assert!(!Filter::Wired.shows(Status::Open) && !Filter::Wired.shows(Status::Problem));
-    assert!([Status::Open, Status::Done, Status::Changed, Status::Problem].into_iter().all(|s| Filter::All.shows(s)));
+    // One end is still to be connected, and a lock is not the end of the work.
+    let half = Status::OneEnd(Side::From);
+    let all = [Status::Open, half, Status::OneEndChanged(Side::To), Status::Locked, Status::Done, Status::Changed, Status::Problem];
+    assert!([half, Status::OneEndChanged(Side::To), Status::Locked].into_iter().all(|s| Filter::Todo.shows(s) && !Filter::Wired.shows(s)));
+    let changed: Vec<Status> = all.into_iter().filter(|s| Filter::Changed.shows(*s)).collect();
+    assert_eq!(changed, [Status::OneEndChanged(Side::To), Status::Changed]);
+    assert!(all.into_iter().all(|s| Filter::All.shows(s)));
 }
 
 #[test]
 fn every_status_has_its_own_icon() {
-    let badges: std::collections::BTreeSet<StepBadge> = [Status::Open, Status::Done, Status::Changed, Status::Problem].into_iter().map(badge_of).collect();
-    assert_eq!(badges.len(), 4);
+    let badges: std::collections::BTreeSet<StepBadge> = [Status::Open, Status::OneEnd(Side::To), Status::Locked, Status::Done, Status::Changed, Status::Problem].into_iter().map(badge_of).collect();
+    assert_eq!(badges.len(), 6);
 }
 
 
@@ -89,14 +95,14 @@ fn a_mark_is_one_step_on_a_copy_from_the_wires_of_the_analysis_and_goes_on_with_
     let mut held = session.analysis.wiring.clone();
     held[wire].color = "held".into();
     session.analysis.wiring = held;
-    let mark = |mark, note: &str, advance| Action::Mark { wire, key: w.key(), mark, note: note.into(), advance };
-    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(Some(Mark::Done), " ok ", true)));
+    let mark = |state, note: &str, advance| Action::Mark { wire, key: w.key(), state, note: note.into(), advance };
+    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(State::Wired, " ok ", true)));
     let m = wiring::mark_of(&after, &w).unwrap();
     assert_eq!((m.mark, m.note.as_str(), m.color.as_str()), (Mark::Done, "ok", "held"));
     assert_eq!(st.current, Some(session.analysis.wiring[next].key()), "the next open wire");
-    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(Some(Mark::Problem), "too short", true)));
+    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(State::Problem, "too short", true)));
     assert_eq!(wiring::mark_of(&after, &w).unwrap().mark, Mark::Problem);
-    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(None, "", false)));
+    let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, mark(State::Open, "", false)));
     assert!(wiring::mark_of(&after, &w).is_none());
 }
 
@@ -105,11 +111,11 @@ fn a_mark_of_a_moved_row_follows_the_ends_and_one_of_a_removed_wire_is_refused()
     let mut session = demo(openecraft_core::sample::demo_project());
     let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
     let w = session.analysis.wiring[1].clone();
-    let moved = Action::Mark { wire: 0, key: w.key(), mark: Some(Mark::Done), note: String::new(), advance: false };
+    let moved = Action::Mark { wire: 0, key: w.key(), state: State::Wired, note: String::new(), advance: false };
     let after = one_step(&mut session, "set_wire_mark", |se| st.apply(se, &mut panel, moved));
     assert!(wiring::mark_of(&after, &w).is_some());
     let current = st.current.clone();
-    let gone = Action::Mark { wire: 1, key: ("-Z1:1".into(), "-Z1:2".into()), mark: Some(Mark::Done), note: String::new(), advance: true };
+    let gone = Action::Mark { wire: 1, key: ("-Z1:1".into(), "-Z1:2".into()), state: State::Wired, note: String::new(), advance: true };
     let error = refused(&mut session, |se| st.apply(se, &mut panel, gone));
     assert!(error.contains("No routed wire"), "{error}");
     assert_eq!(st.current, current);
@@ -118,7 +124,7 @@ fn a_mark_of_a_moved_row_follows_the_ends_and_one_of_a_removed_wire_is_refused()
 #[test]
 fn removing_old_marks_is_one_step_on_a_copy() {
     let mut prj = openecraft_core::sample::demo_project();
-    prj.wiring_marks.push(openecraft_core::wiring::WiringMark { from: "-Z1:1".into(), to: "-Z1:2".into(), mark: Mark::Done, note: String::new(), color: String::new(), cross_section: String::new(), number: String::new() });
+    prj.wiring_marks.push(openecraft_core::wiring::WiringMark { from: "-Z1:1".into(), to: "-Z1:2".into(), mark: Mark::Done, note: String::new(), color: String::new(), cross_section: String::new(), number: String::new(), ..Default::default() });
     let mut session = demo(prj);
     let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
     let after = one_step(&mut session, "remove_stale_wire_marks", |se| st.apply(se, &mut panel, Action::RemoveStale));
@@ -134,7 +140,7 @@ fn a_mark_and_an_edit_of_the_3d_view_of_one_frame_both_stay() {
     let item = &mut viewed.layout.enclosures[0].items[0];
     item.x += 10.0;
     let x = item.x;
-    let actions = [Action::Mark { wire: 0, key: w.key(), mark: Some(Mark::Done), note: String::new(), advance: true }, Action::View(openecraft_core::engine::diff(&session.prj, &viewed))];
+    let actions = [Action::Mark { wire: 0, key: w.key(), state: State::Wired, note: String::new(), advance: true }, Action::View(openecraft_core::engine::diff(&session.prj, &viewed))];
     for action in actions {
         st.apply(&mut session, &mut panel, action).unwrap();
     }
@@ -247,4 +253,103 @@ fn a_code_goes_to_another_enclosure_only_if_the_one_shown_has_no_wire_of_it() {
     assert_eq!(find("-K1"), ("-X1:2".to_string(), Some(1)));
     assert_eq!(find("-K1"), ("-X1:3".to_string(), Some(1)));
     assert_eq!(find("-K1"), ("-X1:1".to_string(), None));
+}
+
+#[test]
+fn the_ends_are_connected_one_after_the_other_and_a_locked_wire_is_only_unlocked() {
+    let mut session = demo(openecraft_core::sample::demo_project());
+    let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
+    let ctx = egui::Context::default();
+    let w = session.analysis.wiring[0].clone();
+    st.select(&session.prj, &mut panel, &w);
+    // Clicks the button and runs what it asked for; the button of an end carries its connection point.
+    let mut press = |session: &mut Session, text: &str, now: Status| {
+        st.select(&session.prj, &mut panel, &w);
+        let actions = crate::test_steps::click(&ctx, text, |ui| st.workbench(ui, &session.prj, &session.analysis, &mut panel));
+        let action = actions.into_iter().find(|a| matches!(a, Action::Mark { .. })).expect("the button marks the wire");
+        let after = one_step(session, "set_wire_mark", |se| st.apply(se, &mut panel, action));
+        assert_eq!(wiring::status(&after, &w), now);
+    };
+    press(&mut session, &w.from, Status::OneEnd(Side::From));
+    press(&mut session, "Lock", Status::Locked);
+    press(&mut session, "Unlock", Status::OneEnd(Side::From));
+    press(&mut session, &w.to, Status::Done);
+    press(&mut session, "Reset", Status::Open);
+    press(&mut session, "Lock", Status::Locked);
+    let wired = Action::Mark { wire: 0, key: w.key(), state: State::Wired, note: String::new(), advance: false };
+    let error = refused(&mut session, |se| st.apply(se, &mut panel, wired));
+    assert!(error.contains("locked"), "{error}");
+}
+
+#[test]
+fn a_code_goes_to_a_locked_wire_last() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut an = Analysis::build(&prj);
+    let wire = |to: &str| RoutedWire { from: "-K1:A1".into(), to: to.into(), ..an.wiring[0].clone() };
+    an.wiring = vec![wire("-X1:1"), wire("-X1:2")];
+    wiring::set_state(&mut prj, &an.wiring[0], State::Locked, "waits").unwrap();
+    let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
+    st.find(&prj, &an, &mut panel, "-K1");
+    assert_eq!(st.current.clone().unwrap().1, "-X1:2");
+    st.find(&prj, &an, &mut panel, "-K1");
+    assert_eq!(st.current.clone().unwrap().1, "-X1:1");
+}
+
+#[test]
+fn the_changed_wires_are_listed_with_those_that_are_gone() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let gone = |to: &str| RoutedWire { from: "-Z1:1".into(), to: to.into(), ..Analysis::build(&openecraft_core::sample::demo_project()).wiring[0].clone() };
+    wiring::set_state(&mut prj, &gone("-Z1:2"), State::End(Side::From), "").unwrap();
+    wiring::set_state(&mut prj, &gone("-Z1:3"), State::Locked, "never begun").unwrap();
+    let session = demo(prj);
+    let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
+    for filter in Filter::ALL {
+        st.filter = filter;
+        let texts = texts_seen(&egui::Context::default(), |ui| {
+            st.checklist(ui, &session.prj, &session.analysis, &mut panel);
+        });
+        let seen = |text: &str| texts.iter().any(|t| t == text);
+        assert_eq!(seen("-Z1:1 – -Z1:2"), filter == Filter::Changed, "{texts:?}");
+        assert!(!seen("-Z1:1 – -Z1:3"), "nothing of it is in the cabinet");
+    }
+}
+
+#[test]
+fn the_current_wire_is_shown_again_after_the_mounting_assistant() {
+    let session = demo(openecraft_core::sample::demo_project());
+    let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
+    st.sync(&session.prj, &session.analysis, &mut panel);
+    let current = st.current.clone();
+    assert!(current.is_some() && panel.selected_wire == current);
+    crate::mounting_ui::MountingUi::default().sync(&session.prj, &mut panel);
+    assert_eq!(panel.selected_wire, None);
+    st.sync(&session.prj, &session.analysis, &mut panel);
+    assert_eq!((&panel.selected_wire, &st.current), (&current, &current));
+}
+
+#[test]
+fn the_settings_of_the_view_stay_in_a_narrow_pane() {
+    let session = demo(openecraft_core::sample::demo_project());
+    let (mut wiring, mut mounting, mut panel) = (WiringUi::default(), crate::mounting_ui::MountingUi::default(), PanelUi::default());
+    let ctx = egui::Context::default();
+    for mounts in [false, true] {
+        let mut draw = |ui: &mut egui::Ui| {
+            let narrow = ui.max_rect().with_max_x(ui.max_rect().left() + 420.0);
+            ui.scope_builder(egui::UiBuilder::new().max_rect(narrow), |ui| {
+                if mounts {
+                    mounting.sync(&session.prj, &mut panel);
+                    mounting.workbench(ui, &session.prj, &session.analysis, &mut panel);
+                } else {
+                    wiring.sync(&session.prj, &session.analysis, &mut panel);
+                    wiring.workbench(ui, &session.prj, &session.analysis, &mut panel);
+                }
+            });
+        };
+        crate::app::testkit::frame(&ctx, Vec::new(), &mut draw);
+        let (_, texts) = crate::app::testkit::frame(&ctx, Vec::new(), &mut draw);
+        for text in [tr("Hold the view"), Others::default().title(), tr("Fit")] {
+            let (_, at) = texts.iter().find(|(t, _)| t == text).unwrap_or_else(|| panic!("no {text}"));
+            assert!(at.right() <= 430.0, "mounting {mounts}: {text} ends at {}", at.right());
+        }
+    }
 }

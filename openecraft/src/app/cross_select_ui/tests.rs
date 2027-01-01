@@ -535,3 +535,32 @@ fn the_context_menus_of_the_layout_run_the_same_step_as_the_command() {
     app.run_delete_request(&ctx);
     assert_eq!(app.session.history.rev, rev);
 }
+
+#[test]
+fn go_to_leads_from_the_page_to_the_layout_and_back() {
+    use openecraft_panes::app::go_to_ui::{entries, Target};
+    let (mut app, _) = app();
+    let (page, sym, item) = placed_main(&app);
+    let tag = app.session.prj.pages[page].symbols.iter().find(|s| s.id == sym).unwrap().tag.clone();
+    app.active_doc = Pane::Page;
+    app.session.page = page;
+    app.editor.selection.clear();
+    assert!(!app.cmd_enabled(Cmd::GoTo), "nothing is selected");
+    app.editor.selection = [sym].into_iter().collect();
+    assert!(app.cmd_enabled(Cmd::GoTo));
+    let rev = app.session.history.rev;
+    let all = entries(&app.session.prj, &tag);
+    let to = |f: &dyn Fn(&Target) -> bool| all.iter().map(|e| e.1).find(|t| f(t)).unwrap();
+    app.go_to(to(&|t| matches!(t, Target::Layout { three_d: true, .. })));
+    assert_eq!((app.panel_ui.pick().items, app.panel_ui.view == View::ThreeD), (vec![item], true));
+    app.go_to(to(&|t| matches!(t, Target::Layout { three_d: false, .. })));
+    assert_eq!((app.panel_ui.pick().items, app.panel_ui.view == View::ThreeD), (vec![item], false));
+    assert!(app.pane_shown(Pane::LayoutView));
+    // From the item back to the function of the device.
+    app.active_doc = Pane::LayoutView;
+    app.session.page = (page + 1) % app.session.prj.pages.len();
+    assert_eq!(app.go_to_tag(), Some(tag));
+    app.go_to(Target::Page { page, id: sym });
+    assert_eq!((app.session.page, app.editor.selection.contains(&sym)), (page, true));
+    assert_eq!(app.session.history.rev, rev, "nothing is written");
+}

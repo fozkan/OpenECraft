@@ -101,3 +101,25 @@ fn a_name_windows_reserves_or_that_is_too_long_is_changed_and_named() {
     let names = [Face::Plate, Face::Door].map(|f| name(&prj, 0, sheet(f), &machine("{project}{enclosure}{sheet}")).0);
     assert!(names.iter().all(|n| n.len() < 120) && names[0] != names[1], "{names:?}");
 }
+
+#[test]
+fn a_second_program_gives_way_to_the_names_of_the_others() {
+    let mut prj = project(&["+CAB1", "+CAB1_door"]);
+    assert_eq!(rework(&prj, "CAB1_door"), ("CAB1_door_rework".to_string(), None));
+    // The left side of the other enclosure is called so.
+    prj.layout.manufacturing.strategy.rework_suffix = "_LEFT".into();
+    let (taken, problem) = rework(&prj, "CAB1_door");
+    assert!(taken.starts_with("CAB1_door_LEFT-") && problem.unwrap().contains(&taken), "{taken}");
+    assert_eq!(rework(&prj, "CAB1_plate"), ("CAB1_plate_LEFT".to_string(), None));
+    // A control that takes only numbers needs digits at the end too.
+    assert!(rework(&prj, "1001").1.unwrap().contains("rework_suffix"));
+    prj.layout.manufacturing.strategy.rework_suffix = "9".into();
+    assert_eq!(rework(&prj, "1001"), ("10019".to_string(), None));
+    assert!(rework(&prj, "COM").0.starts_with("COM9-"));
+    // A text in the file of the project that leads out of the folder or is none.
+    for bad in ["", "/../x", "a b", "{sheet}", "x.exe", "abcdefghijklmnopqrstu"] {
+        prj.layout.manufacturing.strategy.rework_suffix = bad.into();
+        let (name, problem) = rework(&prj, "CAB1_door");
+        assert!(check_suffix(bad).is_err() && name == "CAB1_door_rework" && problem.is_some(), "{bad}");
+    }
+}

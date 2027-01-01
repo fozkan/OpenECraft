@@ -188,6 +188,19 @@ impl Dt {
         }
     }
 
+    /// Whether it lies in the structure node `node` (`=A1`, `+L1`, `==PRD=A1+L1-U1`): each aspect the node
+    /// names is its own or a level above it (`=A1` above `=A1.2`, the product `U1` above `U1-A2`). A node
+    /// that names none holds nothing.
+    pub fn lies_in(&self, node: &Dt) -> bool {
+        let mut named = Aspect::ALL.into_iter().filter(|a| !node.get(*a).is_empty()).peekable();
+        named.peek().is_some()
+            && named.all(|a| {
+                let (n, own) = (node.get(a), self.get(a));
+                let below: &[char] = if a == Aspect::Product { &['.', '-'] } else { &['.'] };
+                own == n || own.strip_prefix(n).is_some_and(|rest| rest.starts_with(below))
+            })
+    }
+
     /// `==PRD=A1++HALL1+CAB1#S1-U1` (empty without structure).
     pub fn structure(&self) -> String {
         Aspect::ALL.into_iter().filter(|a| !self.get(*a).is_empty()).map(|a| a.format(self.get(a))).collect()

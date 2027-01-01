@@ -218,6 +218,17 @@ impl App {
                 }
             }
             Some(MacroAction::SaveBox(at)) => self.engineering_step(ctx, Step::SaveBox(at)),
+            Some(MacroAction::BoxItems { id, release }) => {
+                let ids: Vec<u64> = self.editor.selection.iter().copied().collect();
+                self.named_step(ctx, "set_macro_box_items", serde_json::json!({ "macro_box": id, if release { "release" } else { "add" }: ids }));
+            }
+            Some(MacroAction::BoxData { id, data, description }) => {
+                let args = serde_json::json!({ "macro_box": id, "version": data.version, "source_project": data.source_project, "reference": data.reference, "description": description });
+                // Refused, as on a released page, the form keeps what was typed.
+                if self.named_step(ctx, "set_macro_box_data", args).is_some() {
+                    self.eng.box_data = None;
+                }
+            }
             Some(MacroAction::RemoveBox(at)) => self.engineering_step(ctx, Step::RemoveBox(at)),
             Some(MacroAction::Export) => {
                 let json = serde_json::to_string_pretty(&self.macro_lib).unwrap_or_default();

@@ -326,6 +326,7 @@ const WIRING_MARKS: Kinds = &[
     (
         &[
             "Wire {} – {} changed after it was wired",
+            "Wire {} – {} changed after one end of it was connected",
         ],
         tr_const!("The wire was marked as wired, and its ends, colour, cross-section or length changed since, so the enclosure may differ from the project. Fix: check the wire in the enclosure, change it if needed, and mark it again."),
     ),
