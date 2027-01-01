@@ -266,6 +266,7 @@ Face	Plocha
 Failed	Selhalo
 Fastening	Upevnění
 Favorites	Oblíbené
+Ferrule	Dutinka
 Field	Pole
 Field cables	Polní kabely
 Field wiring	Polní kabeláž
@@ -436,7 +437,9 @@ Main	Hlavní
 Main earthing busbar (device) it is connected to; empty: none	Hlavní uzemňovací přípojnice (zařízení), ke které je připojen; prázdné: žádná
 Main earthing terminal	Hlavní uzemňovací svorka
 Main equipotential bonding (Ω)	Hlavní ochranné pospojování (Ω)
+Main function	Hlavní funkce
 Maintenance factor	Udržovací činitel
+Manual	Příručka
 Manufacturer	Výrobce
 Manufacturers	Výrobci
 Manufacturing	Výroba
@@ -499,6 +502,7 @@ No connection point {}	Žádný připojovací bod {}
 No connection {}	Žádné spojení {}
 No core {} on cable {}	Žádná žíla {} na kabelu {}
 No device {}	Přístroj {} neexistuje
+No enclosure named {}	Žádná skříň s názvem {}
 No enclosure {}	Žádná skříň {}
 No escape route {}	Žádná úniková cesta {}
 No fixing {}	Žádné upevnění {}
@@ -791,6 +795,7 @@ Revision {}	Revize {}
 Rework	Přepracování
 Right	Vpravo
 Right side	Pravá strana
+Rights	Práva
 Role	Role
 Roles	Role
 Roof	Střecha
@@ -874,6 +879,7 @@ Stairs	Schodiště
 Stand-offs	Distanční sloupky
 Standard	Norma
 Standards	Normy
+Star source	Zdroj hvězdy
 Start	Začátek
 Started	Zahájeno
 State	Stav

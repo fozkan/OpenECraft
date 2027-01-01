@@ -330,6 +330,12 @@ emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'att
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
 
+*Renvois par ligne*, dans la même boîte de dialogue, dispose les renvois d'un point qui en a beaucoup : 0 les écrit tous
+sur une ligne, 1 l'un sous l'autre, un nombre plus grand en lignes et colonnes. Les lignes descendent depuis la place du
+texte, au-dessus du conducteur elles montent. *Renvois dessinés* les limite : le nombre des autres suit, par exemple
+`+12` (0 : tous). `list_cross_references` les garde tous. Commande :
+`set_cross_references --interruption_columns --interruption_limit`.
+
 *Sur les lignes de fluide* donne aux points d'interruption dont la ligne atteint un appareil fluide un texte propre (vide :
 comme les autres points). `{medium}` y est la lettre du fluide : `P` air comprimé et vide, `H` huile hydraulique, `C`
 liquide de refroidissement, `L` lubrifiant, `G` gaz, aucune pour les fluides d'un bâtiment ou d'une installation de
@@ -349,6 +355,10 @@ nom, les fils et le point de connexion. *Selon la flèche* retire le type. Comma
 Sous le type, les propriétés montrent à quoi les points d'interruption renvoient et le
 changent, pour tout le projet (commande : `set_cross_references --interruptions`). Le type ne
 décide des renvois que dans une chaîne ; avec un autre choix, les propriétés le signalent.
+*Source en étoile* fait d'un nom une étoile, quoi que règle le projet : tous les autres points
+du nom renvoient à la source et la source à eux, si bien qu'un projet peut avoir des étoiles à
+côté de ses chaînes. De plusieurs sources, chacune renvoie aux points qui n'en sont pas.
+Commande : `set_star_source`.
 Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
 sien (Entrée : le suivant). Commande : `rename_interruption_points`.
 

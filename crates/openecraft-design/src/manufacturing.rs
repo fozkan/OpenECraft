@@ -5,7 +5,7 @@
 //! ([`bars`]), the exchange with enclosure-system configurators ([`configurator`]),
 //! the hand-off of manufacturing jobs to the machines ([`handoff`]) and the feedback
 //! of the panel production ([`feedback`]). The drilling pattern itself is in
-//! [`crate::production`].
+//! [`crate::production`], its files for other machines in [`nc_files`].
 
 pub mod bars;
 pub mod configurator;
@@ -13,6 +13,7 @@ pub mod contour;
 pub mod feedback;
 pub mod handoff;
 pub mod machines;
+pub mod nc_files;
 pub mod post;
 pub mod strategy;
 

@@ -40,7 +40,7 @@ pub fn programs(prj: &Project, enc: usize) -> Result<Vec<Program>, String> {
         let m = machines::get(prj, mf.machine_of(sheet.face))?;
         let plan = strategy::plan(prj, enc, sheet, &m, &mf.strategy);
         let content = post::program(&plan, &m);
-        v.push(Program { name: post::file_name(&plan, &m), machine: m.id.clone(), face: Some(sheet.face), leaf: sheet.leaf, sheet: plan.sheet.clone(), operations: plan.ops.len(), time: plan.time, factor: m.time_factor, problems: plan.problems, content });
+        v.push(Program { name: post::file_name(&plan, &m), machine: m.id.clone(), face: Some(sheet.face), leaf: sheet.leaf, sheet: plan.sheet.clone(), operations: plan.ops.len(), time: plan.time, factor: m.time_factor, problems: plan.problems, other_size: plan.other_size, content });
     }
     if has_bars(prj, enc) {
         let m = machines::get(prj, &mf.bar_machine)?;
@@ -48,7 +48,7 @@ pub fn programs(prj: &Project, enc: usize) -> Result<Vec<Program>, String> {
         let operations = content.lines().count().saturating_sub(1);
         let time = operations as f32 * m.hit_time * m.time_factor.max(0.01);
         let name = format!("{}_bars.{}", super::program_stem(prj, enc), m.dialect.extension());
-        v.push(Program { name, machine: m.id.clone(), face: None, leaf: None, sheet: "bars".into(), operations, time, factor: m.time_factor, problems, content });
+        v.push(Program { name, machine: m.id.clone(), face: None, leaf: None, sheet: "bars".into(), operations, time, factor: m.time_factor, problems, other_size: Vec::new(), content });
     }
     Ok(v)
 }
@@ -82,7 +82,7 @@ pub fn package(prj: &Project, job: Option<&Job>, list: &[Program]) -> Value {
         "revision": prj.info.revision,
         "programs": list.iter().map(|p| {
             let r = reference(p);
-            json!({ "file": p.name, "machine": p.machine, "face": r.face, "operations": p.operations, "time_s": p.time.round(), "checksum": r.checksum, "problems": p.problems, "content": p.content })
+            json!({ "file": p.name, "machine": p.machine, "face": r.face, "operations": p.operations, "time_s": p.time.round(), "checksum": r.checksum, "problems": p.problems, "other_size": p.other_size, "content": p.content })
         }).collect::<Vec<_>>(),
     });
     // A package handed off as a job names it; the plain export has no job.

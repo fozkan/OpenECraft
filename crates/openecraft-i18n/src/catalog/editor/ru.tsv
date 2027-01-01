@@ -1204,6 +1204,7 @@ Freeze page	Закрепить лист
 Freeze page: cross references and jumps from the navigators open their target in a second page	Закрепить лист: перекрёстные ссылки и переходы из навигаторов открывают цель на втором листе
 Freeze route	Зафиксировать трассу
 From / to	От / к
+From a drawing…	Из чертежа…
 From a region that contains it	Из содержащей его области
 From a template file…	Из файла шаблона…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой
@@ -2610,7 +2611,6 @@ Right edges	По правому краю
 Right neighbour	Сосед справа
 Right or bottom end	Правый или нижний конец
 Right-click the route to add a control point, then drag it	Щёлкните трассу правой кнопкой, чтобы добавить опорную точку, затем перетащите её
-Rights	Права
 Risers	Подъёмы
 Rod holder	Держатель стержня
 Roof pitch	Уклон крыши
@@ -3164,6 +3164,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копия последнего сеанса может содержать изменения, которых нет в исправленной папке: она остаётся открытой, а исправленный проект откроется в отдельном окне.
 The crossed wires get free cores of the cable in order	Пересекаемые провода по порядку получают свободные жилы кабеля
 The current page belongs to option {}.	Текущий лист относится к опции {}.
+The cutout has the outline of the drawing	Вырез получил контур чертежа
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Самая тёмная точка на краях полосы вдвое уже пути: половина того, что требует осевая линия
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	День, время и небо, для которых показан дневной свет в момент времени, и где тогда стоит солнце
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Коэффициент естественной освещённости, которого должна достигать половина рабочей плоскости при пасмурном небе; 0: как у назначения
@@ -3219,6 +3220,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Выделенные на листе элементы прилагаются к запросу
 The key {} cannot be written in a format.	Ключ {} нельзя записать в формате.
 The labeling scheme comes from the standard {}: copy it to change it	Схема маркировки взята из стандарта {}: чтобы изменить, скопируйте её
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Самый большой замкнутый контур чертежа DXF или DWG становится вырезом
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Последнее сохранение не удалось: {}. Ваши изменения не сохранены на сервере проектов; автоматическое сохранение повторит попытку.
 The level whose rooms the lighting view shows, or all levels beside each other	Уровень, помещения которого показывает вид освещения, или все уровни рядом
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Уровни листов, сгруппированных по структуре: навигатор, закладки PDF, содержание и сортировка. Без уровней листы группируются по полному обозначению.

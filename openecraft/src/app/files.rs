@@ -1846,6 +1846,26 @@ impl App {
         Ok(prj)
     }
 
+    fn import_pdf_comments(&mut self, ctx: &egui::Context, bytes: &[u8]) {
+        let (user, date) = (self.user_name(), self.today());
+        match step(&mut self.session, "import_pdf_comments", |prj| {
+            openecraft_pdf::pdf_comments::import(prj, bytes, &user, &openecraft_core::settings::default_names(), &date)
+        }) {
+            Ok(r) => {
+                self.editor.review_layer = true;
+                let mut msg = tr_fmt!("{} comments, {} replies and {} markups imported", r.comments, r.replies, r.markups);
+                if r.skipped > 0 {
+                    msg = format!("{msg}\n{}", tr_fmt!("{} comments were imported before", r.skipped));
+                }
+                if r.outside > 0 {
+                    msg = format!("{msg}\n{}", tr_fmt!("{} comments are on pages the project does not have", r.outside));
+                }
+                self.notify(ctx, msg);
+            }
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
     fn take_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
         match loaded.purpose {
             Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => {
@@ -1903,6 +1923,7 @@ impl App {
             Purpose::ImportInto => self.import_into_loaded(ctx, &loaded),
             Purpose::MissingWords => self.missing_words_loaded(ctx, &loaded),
             Purpose::Drawing => self.import_drawing(ctx, &loaded),
+            Purpose::CutoutOutline(id) => self.cutout_outline(ctx, id, &loaded.bytes),
             Purpose::RefDrawing(target) => self.ref_drawing_file(ctx, target, &loaded),
             Purpose::KicadBoard => self.import_kicad_board(ctx, &loaded),
             Purpose::FloorPlan(level) => {
@@ -1952,25 +1973,7 @@ impl App {
                 Ok((added, updated)) => self.notify(ctx, tr_fmt!("{} change requests added, {} updated", added, updated)),
                 Err(e) => self.notify_error(ctx, e),
             },
-            Purpose::PdfComments => {
-                let (user, date) = (self.user_name(), self.today());
-                match step(&mut self.session, "import_pdf_comments", |prj| {
-                    openecraft_pdf::pdf_comments::import(prj, &loaded.bytes, &user, &openecraft_core::settings::default_names(), &date)
-                }) {
-                    Ok(r) => {
-                        self.editor.review_layer = true;
-                        let mut msg = tr_fmt!("{} comments, {} replies and {} markups imported", r.comments, r.replies, r.markups);
-                        if r.skipped > 0 {
-                            msg = format!("{msg}\n{}", tr_fmt!("{} comments were imported before", r.skipped));
-                        }
-                        if r.outside > 0 {
-                            msg = format!("{msg}\n{}", tr_fmt!("{} comments are on pages the project does not have", r.outside));
-                        }
-                        self.notify(ctx, msg);
-                    }
-                    Err(e) => self.notify_error(ctx, e),
-                }
-            }
+            Purpose::PdfComments => self.import_pdf_comments(ctx, &loaded.bytes),
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
             Purpose::SettingsScheme => {
                 let left_out = openecraft_core::settings_scheme::left_out(&self.session.prj, &loaded.text());

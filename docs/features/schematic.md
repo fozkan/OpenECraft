@@ -292,6 +292,11 @@ a value takes the text up to the next one along, so that a point whose conductor
 no device shows only `/3.2`. An interruption point can have a text of its own in its
 property *Cross reference text*. Command: `set_cross_references --interruption_text`.
 
+*References in a row* in the same dialog arranges the references of a point that has many: 0 writes all in one line, 1
+one below the other, a larger number rows and columns. The rows run down from the place of the text, above the conductor
+up. *References drawn* limits them: the number of the others follows, such as `+12` (0: all). `list_cross_references`
+keeps all. Command: `set_cross_references --interruption_columns --interruption_limit`.
+
 *On fluid lines* gives the interruption points whose line reaches a fluid device a text of their own (empty: as the
 other points). `{medium}` is the letter of the medium there: `P` compressed air and vacuum, `H` hydraulic oil, `C`
 coolant, `L` lubricant, `G` gas, none for the media of a building or a process plant. *As in ISO 1219-2* fills in
@@ -310,6 +315,9 @@ connection point. *From the arrow* takes the type away again. Command:
 Below the type the properties show what interruption points refer to and change it, for the
 whole project (command: `set_cross_references --interruptions`). The type decides the cross
 references only in a chain; with another choice the properties say so.
+*Star source* makes a name a star whatever the project sets: all other points of the name
+refer to the source and the source to them, so that one project can have stars beside its
+chains. Of several sources each refers to the points that are none. Command: `set_star_source`.
 With several points selected, the properties give all of them one name or each its own
 (Enter: the next one). Command: `rename_interruption_points`.
 

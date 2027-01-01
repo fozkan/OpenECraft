@@ -1205,6 +1205,7 @@ Freeze page	Fixează pagina
 Freeze page: cross references and jumps from the navigators open their target in a second page	Fixează pagina: referințele încrucișate și salturile din navigatoare își deschid ținta într-o a doua pagină
 Freeze route	Fixare traseu
 From / to	De la / la
+From a drawing…	Dintr-un desen…
 From a region that contains it	Dintr-o regiune care îl conține
 From a template file…	Dintr-un fișier șablon…
 From row to row; 0: free of shade in winter	De la rând la rând; 0: fără umbrire iarna
@@ -2611,7 +2612,6 @@ Right edges	Marginile din dreapta
 Right neighbour	Vecin din dreapta
 Right or bottom end	Capătul drept sau de jos
 Right-click the route to add a control point, then drag it	Faceți clic dreapta pe traseu pentru a adăuga un punct de trecere, apoi trageți-l
-Rights	Drepturi
 Risers	Contratrepte
 Rod holder	Suport de tijă
 Roof pitch	Panta acoperișului
@@ -3165,6 +3165,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Copia ultimei sesiuni poate conține modificări care lipsesc din dosarul reparat: rămâne deschisă, iar proiectul reparat se deschide într-o fereastră proprie.
 The crossed wires get free cores of the cable in order	Conductoarele intersectate primesc pe rând fire libere ale cablului
 The current page belongs to option {}.	Pagina curentă aparține opțiunii {}.
+The cutout has the outline of the drawing	Decupajul are conturul desenului
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Cel mai întunecat punct de pe marginile benzii cu jumătate din lățimea căii: jumătate din ce cere axa
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Ziua, ora și cerul la care este afișată lumina naturală la un moment dat, și unde se află atunci soarele
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Factorul de lumină naturală pe care jumătate din planul util trebuie să îl atingă sub cer înnorat; 0: cel al utilizării
@@ -3220,6 +3221,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
 The labeling scheme comes from the standard {}: copy it to change it	Schema de marcare provine din standardul {}: copiați-o pentru a o modifica
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Cel mai mare contur închis al unui desen DXF sau DWG devine decupajul
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ultima salvare a eșuat: {}. Modificările dvs. nu sunt salvate pe serverul de proiecte; salvarea automată încearcă din nou.
 The level whose rooms the lighting view shows, or all levels beside each other	Nivelul ale cărui încăperi le afișează vizualizarea iluminatului sau toate nivelurile unul lângă altul
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Nivelurile paginilor grupate după structură: navigator, marcaje PDF, cuprins și sortare. Fără niveluri, paginile sunt grupate după denumirea lor completă.

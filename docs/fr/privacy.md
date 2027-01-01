@@ -63,7 +63,8 @@ Ces services ont leurs propres politiques de confidentialité. Certains traitent
 
 Un serveur conserve ce que ses utilisateurs y enregistrent, pour qu'une équipe puisse travailler ensemble :
 
-- **Comptes :** nom d'utilisateur, rôle, groupes et, pour les comptes locaux, le mot de passe sous forme
+- **Comptes :** nom d'utilisateur, rôle, groupes, le profil saisi par un administrateur ou l'utilisateur (nom complet, code, téléphone,
+  e-mail) et, pour les comptes locaux, le mot de passe sous forme
   d'empreinte Argon2. Avec un annuaire d'entreprise ou Cloudflare Access, le nom (qui peut être une adresse e-mail)
   et les groupes en proviennent. Une connexion prend fin après 30 jours.
 - **Projets et articles :** leur contenu et leurs fichiers, avec qui les a créés et modifiés et quand. Un serveur de

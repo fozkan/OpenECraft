@@ -43,6 +43,7 @@ impl PartialEq for SymbolsIn {
 pub struct PageIndex {
     devices: BTreeMap<String, DeviceEntry>,
     interruptions: BTreeMap<String, Vec<Loc>>,
+    star_sources: BTreeMap<String, Vec<Loc>>,
 }
 
 static PAGE_INDEX: Query<PageKey, PageIndex> = Query { name: "page_index", run: page_index };
@@ -61,6 +62,9 @@ fn page_index(db: &Db, key: PageKey) -> Result<PageIndex, Error> {
         if s.func(&def) == Func::Interruption {
             if scope == DeviceScope::Functions {
                 idx.interruptions.entry(s.interruption_key()).or_default().push(loc);
+                if crate::references::star_source(s) {
+                    idx.star_sources.entry(s.interruption_key()).or_default().push(loc);
+                }
             }
         } else if let Some(role) = device_role(scope, &def, s) {
             idx.devices.entry(s.tag.clone()).or_default().add(role, loc);
@@ -90,6 +94,9 @@ fn add_page(idx: &mut Index, pi: usize, part: &PageIndex, only: Option<&str>) {
     if only.is_none() {
         for (name, locs) in &part.interruptions {
             idx.interruptions.entry(name.clone()).or_default().extend(locs.iter().map(at));
+        }
+        for (name, locs) in &part.star_sources {
+            idx.star_sources.entry(name.clone()).or_default().extend(locs.iter().map(at));
         }
     }
     for (tag, d) in part.devices.iter().filter(|(t, _)| only.is_none_or(|o| o == t.as_str())) {
@@ -132,6 +139,12 @@ fn patch(idx: &mut Index, pi: usize, old: &PageIndex, new: &PageIndex, tags: &mu
         if old.interruptions.get(name) != new.interruptions.get(name) {
             let locs = new.interruptions.get(name).into_iter().flatten().map(at).collect();
             patch_entry(&mut idx.interruptions, name, |l| l.page, pi, locs);
+        }
+    }
+    for name in &both(&old.star_sources, &new.star_sources) {
+        if old.star_sources.get(name) != new.star_sources.get(name) {
+            let locs = new.star_sources.get(name).into_iter().flatten().map(at).collect();
+            patch_entry(&mut idx.star_sources, name, |l| l.page, pi, locs);
         }
     }
     for tag in &both(&old.devices, &new.devices) {

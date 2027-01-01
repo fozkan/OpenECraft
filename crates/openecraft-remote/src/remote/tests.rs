@@ -163,7 +163,7 @@ fn cancelling_waits_for_the_lock_answer_before_releasing() {
     r.release_cancelled(&project);
     assert!(!r.busy(), "sending release first could leave a later lock held forever");
     assert_eq!(r.cancelled_locks.len(), 1);
-    r.take_status(Status { revision: 0, locks: vec![Lock { target, user: "anna".into(), session: "s1".into() }] }, &[target]);
+    r.take_status(Status { revision: 0, locks: vec![Lock { target, user: "anna".into(), session: "s1".into() }], people: Vec::new() }, &[target]);
     r.release_cancelled(&project);
     assert!(r.busy(), "the acquired unused lock is now released");
     assert!(r.cancelled_locks.is_empty());
@@ -270,7 +270,7 @@ impl Server {
         for t in targets {
             self.locks.push(openecraft_core::collab::Lock { target: *t, user: s.user.clone(), session: s.session.clone() });
         }
-        Ok(Status { revision: self.revision, locks: self.locks.clone() })
+        Ok(Status { revision: self.revision, locks: self.locks.clone(), people: Vec::new() })
     }
 
     /// A save of `prj` edited from the client's base revision; `strict` saves nothing
@@ -755,7 +755,7 @@ fn a_newer_project_announced_while_saving_is_loaded_after_the_save() {
     ben.url = "http://127.0.0.1:9".into();
     edit(&mut b, 1, "A");
     let sent = ben.begin_save(&b.prj, Vec::new(), false).unwrap();
-    ben.take_status(Status { revision: 2, locks: Vec::new() }, &[]);
+    ben.take_status(Status { revision: 2, locks: Vec::new(), people: Vec::new() }, &[]);
     assert!(!ben.fetching && ben.refetch == Some(2));
     let reply = answered(&mut server, &ben, sent);
     apply_reply(&mut ben, &mut b, reply);
@@ -764,7 +764,7 @@ fn a_newer_project_announced_while_saving_is_loaded_after_the_save() {
     assert!(!ben.fetching && ben.refetch.is_none());
     // Announced newer than the answer: loaded once the save is answered.
     ben.begin_save(&b.prj, Vec::new(), false).unwrap();
-    ben.take_status(Status { revision: 9, locks: Vec::new() }, &[]);
+    ben.take_status(Status { revision: 9, locks: Vec::new(), people: Vec::new() }, &[]);
     ben.flush(&b);
     assert!(!ben.fetching);
     ben.saving = None;

@@ -266,6 +266,7 @@ Face	Грань
 Failed	Збій
 Fastening	Кріплення
 Favorites	Вибране
+Ferrule	Наконечник
 Field	Поле
 Field cables	Польові кабелі
 Field wiring	Польовий монтаж
@@ -436,7 +437,9 @@ Main	Головн.
 Main earthing busbar (device) it is connected to; empty: none	Головна заземлювальна шина (пристрій), до якої він під'єднаний; порожньо: немає
 Main earthing terminal	Головна заземлювальна шина
 Main equipotential bonding (Ω)	Основне зрівнювання потенціалів (Ом)
+Main function	Головна функція
 Maintenance factor	Коефіцієнт обслуговування
+Manual	Посібник
 Manufacturer	Виробник
 Manufacturers	Виробники
 Manufacturing	Виготовлення
@@ -499,6 +502,7 @@ No connection point {}	Немає точки підключення {}
 No connection {}	Немає з’єднання {}
 No core {} on cable {}	Немає жили {} у кабелі {}
 No device {}	Немає пристрою {}
+No enclosure named {}	Немає корпусу з назвою {}
 No enclosure {}	Немає корпусу {}
 No escape route {}	Немає евакуаційного шляху {}
 No fixing {}	Немає кріплення {}
@@ -791,6 +795,7 @@ Revision {}	Ревізія {}
 Rework	Доопрацювання
 Right	Праворуч
 Right side	Права сторона
+Rights	Права
 Role	Роль
 Roles	Ролі
 Roof	Дах
@@ -874,6 +879,7 @@ Stairs	Сходи
 Stand-offs	Дистанційні стійки
 Standard	Стандарт
 Standards	Стандарти
+Star source	Джерело зірки
 Start	Пуск
 Started	Розпочато
 State	Стан

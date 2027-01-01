@@ -1,0 +1,1 @@
+- **Fluid fittings (F17.7):** the symbols *T fitting*, *Cross fitting*, *Straight fitting* and *Elbow fitting* join hoses and pipes as devices with a tag and a part; they are in the bill of materials and at the ends of the hose list, and the pressure simulation passes through them.

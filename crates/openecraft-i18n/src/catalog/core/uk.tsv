@@ -133,6 +133,7 @@ An escape route has at least two points	Евакуаційний шлях має
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Евакуаційний шлях має ширину від {} до {} mm; ширший є антипанічною зоною або кількома шляхами
 An observer has to stand in the floor plan of {}	Спостерігач має стояти на плані {}
 An option cannot hide all pages	Опція не може приховати всі сторінки
+An outline has 3 to {} corners, not {}	Контур має від 3 до {} кутів, а не {}
 Analog input module	Модуль аналогових входів
 Analog output module	Модуль аналогових виходів
 Analysis	Аналіз
@@ -440,6 +441,7 @@ Cores and cross-section	Жили та переріз
 Cores used	Зайняті жили
 Cores × cross-section	Жили × переріз
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Кут на сторінці {} не відповідає своїм проводам: потрібен один провід у кожному з його двох напрямків і жодної точки підключення там
+Corner radius (mm)	Радіус кута (мм)
 Corridor	Коридор
 Counter contact NC	Контакт лічильника, розмикальний
 Counter contact NC, cam operated	Контакт лічильника, розмикальний, з кулачковим приводом
@@ -454,6 +456,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульний аркуш, зміст, сторінки схем із функцією та місцем, перелік пристроїв, специфікація, схеми клем і кабелів
 Create projects	Створювати проєкти
 Creation date	Дата створення
+Cross fitting	Хрестовина
 Cross reference display	Відображення перехресних посилань
 Cross-section of the motor circuit	Переріз кола двигуна
 Cross-section {} carries {} A, less than the {} A of {}	Переріз {} витримує {} A, менше ніж {} A для {}
@@ -481,6 +484,7 @@ Customer phone	Телефон замовника
 Customs tariff number	Код митного тарифу
 Cut length (m)	Довжина відрізання (м)
 Cut length (mm)	Довжина відрізання (мм)
+Cutout legend	Експлікація вирізів
 Cylinder	Циліндр
 Cylinder, double-acting	Циліндр двосторонньої дії
 Cylinder, single-acting	Циліндр односторонньої дії
@@ -632,6 +636,7 @@ Edit project data	Редагувати дані проєкту
 Edit the library	Редагувати бібліотеку
 Efficiency	ККД
 Efficiency class	Клас енергоефективності
+Elbow fitting	Кутовий фітинг
 Electrical data	Електричні дані
 Electrical device	Електричний пристрій
 Electrical endurance (operating cycles)	Електрична зносостійкість (цикли комутації)
@@ -720,7 +725,6 @@ Fan 3-phase	Вентилятор трифазний
 Fan 3-phase, 6 terminals	Вентилятор трифазний, 6 виводів
 Feeder 1	Фідер 1
 Feeder 2	Фідер 2
-Ferrule	Наконечник
 Ferrule from	Наконечник від
 Ferrule to	Наконечник до
 Ferrule {} mm² {}	Наконечник-гільза {} мм² {}
@@ -787,6 +791,7 @@ Foundation earth electrode	Фундаментний заземлювач
 Frame size	Типорозмір
 Free	Вільно
 Free air (mm)	Вільне прокладання (мм)
+Free outline	Вільний контур
 Free run	Вільне прокладання
 FreeCAD panel layout (macro, .FCStd)	Компонування шафи для FreeCAD (макрос, .FCStd)
 Freestanding on posts	Наземне на стійках
@@ -896,6 +901,7 @@ Heating (W)	Обігрів (W)
 Heating element	Нагрівальний елемент
 Heating element three-phase	Нагрівальний елемент трифазний
 Heating, ventilation and air conditioning	Опалення, вентиляція та кондиціонування
+Height (mm)	Висота (мм)
 Height of the room	Висота приміщення
 Hertz	Герц
 Hexagon	Шестикутник
@@ -912,6 +918,7 @@ Hip roof	Вальмовий дах
 Hold-up time	Час утримання при збої мережі
 Holding power	Потужність утримання
 Holds both sides of a merge conflict of git	Містить обидві сторони конфлікту злиття git
+Holes	Отвори
 Horizontal, above the floor	Горизонтальна, над підлогою
 Horizontal, below the ceiling	Горизонтальна, під стелею
 Horn (NFPA)	Сирена (NFPA)
@@ -1169,7 +1176,6 @@ Main contacts 3-pole NC	Головні контакти, 3-полюсні, ро�
 Main contacts 3-pole, automatic tripping	Головні контакти, 3-полюсні, з автоматичним розчепленням
 Main contacts 4-pole	Головні контакти, 4-полюсні
 Main distribution board	Головний розподільний щит
-Main function	Головна функція
 Main function with contact image	Головна функція із зображенням контактів
 Main functions	Головні функції
 Main switch	Головний вимикач
@@ -1189,7 +1195,6 @@ Make the drawing on page {} a pair cross-reference of the function on page {}	З
 Maker's enclosure models	Моделі корпусів виробника
 Manage project access	Керувати доступом до проєкту
 Manifold	Розподільна плита
-Manual	Посібник
 Manual switch NC	Ручний вимикач, розмикальний
 Manual switch NC, latching	Ручний вимикач, розмикальний, з фіксацією
 Manual switch NO	Ручний вимикач, замикальний
@@ -1350,6 +1355,8 @@ No client number is left for this working copy	Для цієї робочої к
 No connection between {} and {}	Немає з'єднання між {} і {}
 No devices to add to the single-line diagram	Немає пристроїв для додавання до однолінійної схеми
 No document embedded - choose a file in the page properties	Документ не вбудовано – виберіть файл у властивостях сторінки
+No enclosure has a hole or a cutout	Жоден корпус не має отвору або вирізу
+No enclosure in the panel layout yet.	У компонуванні шафи ще немає корпусу.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Немає вільного місця для кабельного вводу на сторонах, через які може вийти кабель: звільніть місце або додайте фланець кабельного вводу
 No furniture and no task area {}	Немає ні меблів, ні зони зорової задачі {}
 No identifying letter for the device tag.	Немає літерного коду для позначення пристрою.
@@ -2165,6 +2172,7 @@ Stop category	Категорія зупинки
 Storage temperature range	Діапазон температури зберігання
 Storeroom	Склад
 Straight	Прямі
+Straight fitting	Прямий фітинг
 Straight through from {} to {}, across from {} to {} and from {} to {}	Прямо від {} до {}, упоперек від {} до {} і від {} до {}
 Strain relief	Розвантаження від натягу
 Stretched	Розтягнуто
@@ -2243,6 +2251,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Символи як окремі лінії й тексти замість блоків із позначеннями пристроїв і точками підключення як атрибутами
 Symbols {} and {} have the same item number {}	Символи {} і {} мають однаковий номер елемента {}
 Syntax error in the formula at {}	Синтаксична помилка у формулі в місці {}
+T fitting	Трійник
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	Т-подібний вузол на сторінці {} не відповідає своїм проводам: потрібен один провід у його напрямку, два впоперек і жодної точки підключення там
 Tabloid landscape	Tabloid альбомна
 Tachometer	Тахометр
@@ -2328,11 +2337,13 @@ The drawing has more than one symbol (block OEC_SYMBOL)	У кресленні б
 The drawing has more than {} MB	Креслення більше за {} МБ
 The drawing has more than {} objects	У кресленні понад {} об'єктів
 The drawing has more than {} points	Креслення має понад {} точок
+The drawing has no closed outline	Креслення не має замкненого контуру
 The drawing of page {} cannot be read: {}	Не вдається прочитати креслення сторінки {}: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Креслення більше за область креслення сторінки (аркушів: {}): параметр припасування зменшує його
 The drawing refers to the block {}, which it does not define	Креслення посилається на блок {}, якого не визначає
 The embedded copy of the reference drawing is damaged	Вбудована копія опорного креслення пошкоджена
 The embedded document {} is damaged	Вбудований документ {} пошкоджено
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	Для винятку Ø{} потрібне свердло, на координатно-пробивному пресі – круглий пуансон: T{} ним не є
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Профіль експорту {} походить зі стандарту {}: щоб змінити профіль проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Очі спостерігача розташовані щонайменше на 300 mm над підлогою та під стелею на {} mm
 The file holds no symbols: export the symbol library itself in EPLAN	Файл не містить символів: експортуйте в EPLAN саму бібліотеку символів
@@ -2368,12 +2379,14 @@ The key {} is written more than once	Ключ {} записано більше �
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Вид пристроїв, намальованих на планах приміщень як {}: вони стоять у своїх приміщеннях як коробки підключення пристроїв
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема маркування {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The last page cannot be deleted	Останню сторінку не можна видалити
+The layer {} has two colours	Шар {} має два кольори
 The letter code scheme needs a name	Системі літерних кодів потрібна назва
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Рівні багаторівневих клем: клеми з однаковим номером розміщено на рівнях у їхньому порядку
 The library files could not be applied: {}	Не вдалося застосувати файли бібліотеки: {}
 The library holds {} macros; name one	Макросів у бібліотеці: {}; вкажіть один із них
 The light transmittance of a glass is above 0 and at most 1	Коефіцієнт світлопропускання скла більший за 0 і не більший за 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Освітлення офісного поверху: відкритий офіс, коридор і переговорна з їхніми призначеннями, світлодіодні панелі з власним світлорозподілом і даунлайти як поля, які область Освітлення розташовує для освітленості, яку вимагає кожне призначення; карта люксів рівня, звіт про приміщення з тим, що вони вимагають і досягають, світильники на плані встановлення.
+The limit diameter is not a length	Граничний діаметр не є довжиною
 The lock {} was left by a program that stopped and was taken over	Блокування {}, залишене зупиненою програмою, перехоплено
 The loop does not end within a cycle	Оператор циклу не завершується за один цикл ПЛК
 The luminaire can hang 0 to {} mm below the ceiling	Світильник може висіти на 0–{} mm під стелею
@@ -2399,6 +2412,7 @@ The operation journal cannot be written ({}): {}	Не вдається запи�
 The operation journal stopped: its lines are not written	Журнал операцій зупинено: його рядки не записуються
 The option needs a name	Опції потрібна назва
 The outer walls of a room are 0 to 2000 mm thick	Зовнішні стіни приміщення мають товщину від 0 до 2000 mm
+The outline encloses no area	Контур не охоплює жодної площі
 The outline of region {} on page {} crosses itself	Контур області {} на сторінці {} перетинає сам себе
 The outline of the region crosses itself	Контур області перетинає сам себе
 The outline of the region encloses no area	Контур області не охоплює площі
@@ -2426,6 +2440,7 @@ The project folder holds a backup of {}: {}	У теці проєкту є рез
 The project folder is too large for the daily backup (more than {} MB)	Тека проєкту завелика для щоденної резервної копії (понад {} МБ)
 The project has no panel layout	Проєкт не має компонування шафи
 The project has no report blocks	У проєкті немає блоків звітів
+The project has several enclosures: name one	У проєкті кілька корпусів: вкажіть один
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Проєкт збережено у форматі файлу {} новішою версією OpenECraft; ця версія ({}) відкриває формати файлів до {}. Оновіть OpenECraft, щоб відкрити його.
 The project is in the older file format {}: upgrade it first	Проєкт має застарілий формат файлу {}: спочатку перетворіть його
 The project name must not contain these characters: {}	Назва проєкту не повинна містити ці символи: {}
@@ -2455,6 +2470,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Приміщення з рядом шаф і насосами: двигуни насосів, живлені через кабельні вводи в дахах шаф, насос і бак на підлозі, кульові крани та манометр на стіні, а також труби DN25 водяного контуру, прокладені в 3D уздовж траси трубопроводу на стіні.
 The scale must be greater than 0	Масштаб має бути більшим за 0
 The separator of join stays its first argument	Роздільник join залишається його першим аргументом
+The sides of the outline cross or touch each other	Сторони контуру перетинаються або торкаються одна одної
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляція зупинилася на {} с у кроці {}: схемі та програмі ПЛК потрібно забагато обчислень. Задайте менше очікування або довший цикл ПЛК
 The slanted walls of {} rooms: they got corners at right angles	Похилі стіни приміщень (кількість: {}): вони отримали прямі кути
 The subproject needs a name	Підпроєкту потрібна назва
@@ -2499,6 +2515,7 @@ This format needs a page	Цей формат потребує сторінки
 This is subproject {} of {}	Це підпроєкт {} проєкту {}
 This project is not a subproject	Цей проєкт не є підпроєктом
 Thousand circular mils	Тисяча кругових мілів
+Threads	Різьби
 Through hole	Наскрізний отвір
 Through hole with nut	Наскрізний отвір із гайкою
 Through-beam receiver, 3-wire	Однопроменевий датчик, приймач, 3-провідний
@@ -2568,6 +2585,7 @@ Tubes	Шланги
 Tubing	Труби
 Tubing / piping list	Перелік труб / шлангів
 Tubing {}	Труба {}
+Turn (°)	Поворот (°)
 Turned once (quarter landing)	З одним поворотом (кутовий майданчик)
 Turned twice (two quarter landings)	З двома поворотами (два кутові майданчики)
 Twin ferrule	Подвійний наконечник-гільза
@@ -2679,6 +2697,7 @@ Wattmeter, recording	Ватметр, самописний
 Wavemeter	Хвилемір
 Wearing part	Швидкозношувана деталь
 Weld stud	Приварна шпилька
+Weld studs	Приварні шпильки
 Wetted material	Матеріал, що контактує із середовищем
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Те, що забруднення залишає від денного світла на склі, більше за 0 і не більше за 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Те, що аркуші планів приміщень малюють поруч зі своїми приміщеннями, наприклад легенди та примітки
@@ -2723,6 +2742,8 @@ Wrong number of values for {}	Неправильна кількість знач
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Рік виготовлення
 Zener diode	Стабілітрон
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	«{}» не є винятком: потрібні діаметр та інструмент, напр. 4.1 T4
+\"{}\" is not a file name	«{}» не є назвою файлу
 above	зверху
 accepted	прийнято
 added	додано
@@ -2881,6 +2902,7 @@ yellow	жовтий
 {} from the right	{} – вигляд справа
 {} frozen routes changed their length	Зафіксованих трас, довжина яких змінилася: {}
 {} further placements repaired	Виправлено додаткових розміщень: {}
+{} has an unknown placeholder. Known are: {}	{} містить невідомий заповнювач. Відомі: {}
 {} has neither a light distribution nor a luminous flux	{} не має ні світлорозподілу, ні світлового потоку
 {} has no MTTFd, B10d, PL or PFHd	{} не має MTTFd, B10d, PL або PFHd
 {} has no door or window {}	{} не має дверей чи вікна {}
@@ -3020,6 +3042,8 @@ yellow	жовтий
 {}: PV arrays {} and {} lie over each other	{}: фотоелектричні поля {} і {} перекриваються
 {}: \"{}\" is not one of {}	{}: «{}» не входить до {}
 {}: a TT system needs a residual current device	{}: система TT потребує пристрою захисного вимкнення
+{}: a layer name has at most {} characters	{}: назва шару містить не більше {} знаків
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: назва шару містить лише літери від A до Z, цифри та знаки _ - $ .
 {}: a shield is drawn, but the cable is set to have none	{}: екран намальовано, але для кабелю задано відсутність екрана
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: номер клеми з ярусом задається через set_terminal, таблицю клем або властивості редактора
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: провід {} мм² товщий, ніж приймає точка підключення (не більше {} мм²)
@@ -3059,6 +3083,7 @@ yellow	жовтий
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: струм замикання {} A на {} не забезпечує вимкнення протягом {} s (потрібно {} A)
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: визначення функції {} не задає пар, що відповідають точкам підключення, потенціал зупиняється там
 {}: function texts differ in the single-line diagram and the schematic	{}: тексти функцій в однолінійній схемі та на схемі відрізняються
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}: утримувальні перемички шириною {} мм не можуть утримати деталь цього вирізу, вона відокремлюється
 {}: hole of {} is too close to the cutout of {} on the {}	{}: отвір {} розташовано надто близько до вирізу {} на {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: отвір {} на {} розташовано в зоні, забороненій для вирізів
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{}: отвір Ø{} для {} на {} розташовано на {} мм від краю, потрібно щонайменше {} мм
@@ -3140,6 +3165,7 @@ yellow	жовтий
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: система збірних шин з {} шинами з'єднує {} провідники ({}): коротке замикання
 {}: the busbar {} of earth electrode {} does not exist	{}: шини {} заземлювача {} не існує
 {}: the class {} has the letter code {} in {}	{}: клас {} має літерний код {} у {}
+{}: the colour is a number from 1 to 255	{}: колір є числом від 1 до 255
 {}: the constraint {} ({}) names an item or a point that does not exist	{}: залежність {} ({}) вказує елемент або точку, яких немає
 {}: the constraint {} ({}) of {} is off by {}	{}: залежність {} ({}) для {} порушено на {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: виріз для {} виходить за стик між стулками дверей і виконується вручну
@@ -3162,6 +3188,7 @@ yellow	жовтий
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: історія не показує, що стан проєкту отримано зі стану в головній бібліотеці ({}). Надсилання перезапише цей стан для всіх
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: історію проєкту не вдається прочитати повністю, і проєкт міг видалити цей елемент. Його буде взято, лише якщо ви його виберете
 {}: the labels of the two symbols differ	{}: мітки двох символів різняться
+{}: the layer has no name	{}: шар не має назви
 {}: the lightning protection has no earth electrode	{}: у блискавкозахисту немає заземлювача
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: блискавкозахист не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: the module {} of PV array {} has no electrical data	{}: модуль {} фотоелектричного поля {} не має електричних даних
@@ -3213,6 +3240,7 @@ yellow	жовтий
 {}: {} is too large (at most {})	{}: {} завелике (щонайбільше {})
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} розташовано на {} … {} мм над підлогою, допустимо {} … {} мм
 {}: {} kg on the {} exceed its load of {} kg	{}: {} кг на {} перевищують його допустиме навантаження {} кг
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}: {} залишає до {} мм контуру в куті або вузькому місці, доробити вручну
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} пропускає {} A²s при {} kA, система збірних шин {} витримує {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} розташовано в зоні, забороненій для розміщення, на {}
 {}: {} lx, {}	{}: {} lx, {}
@@ -3239,6 +3267,8 @@ yellow	жовтий
 {}: {} values of undefined properties	{}: значень невизначених властивостей: {}
 {}: {} wires end there, the connection point takes {}	{}: там закінчується {} проводів, точка підключення приймає {}
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} розміщено, призначені вироби надають {}
+{}: Ø{} with {}	{}: Ø{} інструментом {}
 {}{} has to be reworked: {}	{}{} потрібно доопрацювати: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} відхиляється від своєї позиції на {} мм (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ довжину прийнято: жоден провід роз’єму не має довжини
+Ø{} has two exceptions	Для Ø{} задано два винятки

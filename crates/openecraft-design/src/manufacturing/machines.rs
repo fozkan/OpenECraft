@@ -4,7 +4,7 @@
 
 use crate::model::Project;
 use openecraft_i18n::tr_fmt;
-pub use crate::model::manufacturing::{Dialect, Machine, MachineKind, Tool, ToolKind};
+pub use crate::model::manufacturing::{Dialect, Exception, Machine, MachineKind, Tool, ToolKind};
 
 pub use crate::model::manufacturing::{DEFAULT_BAR, DEFAULT_SHEET};
 
@@ -45,6 +45,36 @@ pub fn parse_tools(text: &str) -> Result<Vec<Tool>, String> {
 /// Tool list as text (the inverse of [`parse_tools`]).
 pub fn tools_text(tools: &[Tool]) -> String {
     tools.iter().map(|t| format!("{} T{}", t.name(), t.number)).collect::<Vec<_>>().join("; ")
+}
+
+/// Exceptions of the form `4.1 T4; 22 T116`: a diameter and the number of the tool that makes it.
+pub fn parse_exceptions(text: &str) -> Result<Vec<Exception>, String> {
+    let one = |entry: &str| {
+        let (diameter, tool) = entry.split_once(char::is_whitespace)?;
+        let diameter = diameter.trim_start_matches('Ø').replace(',', ".").parse::<f32>().ok().filter(|v| *v > 0.0 && v.is_finite())?;
+        Some(Exception { diameter, tool: tool.trim().trim_start_matches(['T', 't']).parse().ok()? })
+    };
+    let entries = text.split([';', '\n']).map(str::trim).filter(|s| !s.is_empty());
+    entries.map(|e| one(e).ok_or_else(|| tr_fmt!("\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4", e))).collect()
+}
+
+/// Exceptions as text (the inverse of [`parse_exceptions`]).
+pub fn exceptions_text(list: &[Exception]) -> String {
+    list.iter().map(|x| format!("{} T{}", super::num(x.diameter), x.tool)).collect::<Vec<_>>().join("; ")
+}
+
+/// Why the exceptions of a machine cannot be used.
+pub fn check_exceptions(m: &Machine) -> Result<(), String> {
+    for (i, x) in m.exceptions.iter().enumerate() {
+        let Some(kind) = m.kind.hole_tool() else { return Err(tr_fmt!("{} is a busbar machine and makes no sheets", m.name)) };
+        if m.tool_by_number(x.tool).is_none_or(|t| t.kind != kind) {
+            return Err(tr_fmt!("The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none", super::num(x.diameter), x.tool));
+        }
+        if m.exceptions[..i].iter().any(|y| (y.diameter - x.diameter).abs() < 0.005) {
+            return Err(tr_fmt!("Ø{} has two exceptions", super::num(x.diameter)));
+        }
+    }
+    Ok(())
 }
 
 fn tools(list: &str) -> Vec<Tool> {

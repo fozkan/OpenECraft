@@ -1,0 +1,1 @@
+- **Large Visio drawings (#2810):** the import of `.vsdx` and `.vdx` files draws each shape as it is read and no longer keeps the whole file in memory as a tree, so drawings with very many shapes can be imported.

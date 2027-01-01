@@ -59,7 +59,7 @@ impl Users {
         let user = ProjectUser { name: name.trim().to_string(), role: Some(openecraft_core::collab::ProjectRole::Admin), ..Default::default() };
         match self.find_mut(name) {
             Some(a) => {
-                a.user = user;
+                a.user = ProjectUser { profile: std::mem::take(&mut a.user.profile), ..user };
                 a.password = hash;
                 a.sessions.clear();
             }

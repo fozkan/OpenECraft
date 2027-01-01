@@ -270,6 +270,7 @@ Face	Powierzchnia
 Failed	Niepowodzenie
 Fastening	Mocowanie
 Favorites	Ulubione
+Ferrule	Tulejka kablowa
 Field	Pole
 Field cables	Kable obiektowe
 Field wiring	Okablowanie obiektowe
@@ -440,7 +441,9 @@ Main	Główny
 Main earthing busbar (device) it is connected to; empty: none	Główna szyna uziemiająca (urządzenie), do której jest podłączony; puste: brak
 Main earthing terminal	Główna szyna uziemiająca
 Main equipotential bonding (Ω)	Połączenia wyrównawcze główne (Ω)
+Main function	Funkcja główna
 Maintenance factor	Współczynnik utrzymania
+Manual	Instrukcja
 Manufacturer	Producent
 Manufacturers	Producenci
 Manufacturing	Produkcja
@@ -503,6 +506,7 @@ No connection point {}	Brak punktu przyłączeniowego {}
 No connection {}	Brak połączenia {}
 No core {} on cable {}	Brak żyły {} w kablu {}
 No device {}	Brak urządzenia {}
+No enclosure named {}	Brak obudowy o nazwie {}
 No enclosure {}	Brak obudowy {}
 No escape route {}	Brak drogi ewakuacyjnej {}
 No fixing {}	Brak mocowania {}
@@ -795,6 +799,7 @@ Revision {}	Rewizja {}
 Rework	Poprawka
 Right	Prawo
 Right side	Prawa strona
+Rights	Uprawnienia
 Role	Rola
 Roles	Role
 Roof	Dach
@@ -878,6 +883,7 @@ Stairs	Schody
 Stand-offs	Kołki dystansowe
 Standard	Norma
 Standards	Normy
+Star source	Źródło gwiazdy
 Start	Początek
 Started	Rozpoczęto
 State	Stan

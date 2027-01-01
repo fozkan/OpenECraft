@@ -1,0 +1,1 @@
+- **Cutout legend:** the report *Cutout legend* (`cutout_legend`) lists every cutout of the enclosures with its letter on the drilling pattern page, shape, position, width, height, corner radius, turn and item (roadmap F26.7, #2595).

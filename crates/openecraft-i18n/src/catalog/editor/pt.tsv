@@ -1205,6 +1205,7 @@ Freeze page	Fixar página
 Freeze page: cross references and jumps from the navigators open their target in a second page	Fixar página: referências cruzadas e saltos dos navegadores abrem o destino em uma segunda página
 Freeze route	Congelar rota
 From / to	De / para
+From a drawing…	De um desenho…
 From a region that contains it	De uma região que o contém
 From a template file…	A partir de um arquivo de modelo…
 From row to row; 0: free of shade in winter	De fileira a fileira; 0: sem sombra no inverno
@@ -2611,7 +2612,6 @@ Right edges	Bordas direitas
 Right neighbour	Vizinho à direita
 Right or bottom end	Extremidade direita ou inferior
 Right-click the route to add a control point, then drag it	Clique com o botão direito na rota para adicionar um ponto de passagem e depois arraste-o
-Rights	Direitos
 Risers	Espelhos
 Rod holder	Suporte de haste
 Roof pitch	Inclinação do telhado
@@ -3165,6 +3165,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	A cópia da última sessão pode conter alterações que faltam na pasta reparada: ela permanece aberta, e o projeto reparado abre em uma janela própria.
 The crossed wires get free cores of the cable in order	Os fios cruzados recebem veias livres do cabo em ordem
 The current page belongs to option {}.	A página atual pertence à opção {}.
+The cutout has the outline of the drawing	O recorte tem o contorno do desenho
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	O ponto mais escuro nas bordas da faixa com metade da largura da rota: metade do que a linha central exige
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	O dia, a hora e o céu em que a luz do dia em um momento é mostrada, e onde o sol está então
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	O fator de luz do dia que metade do plano de trabalho precisa atingir sob um céu nublado; 0: o do uso
@@ -3220,6 +3221,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Os itens selecionados na página acompanham a solicitação
 The key {} cannot be written in a format.	A chave {} não pode ser escrita em um formato.
 The labeling scheme comes from the standard {}: copy it to change it	O esquema de etiquetagem vem da norma {}: copie-o para alterá-lo
+The largest closed outline of a DXF or DWG drawing becomes the cutout	O maior contorno fechado de um desenho DXF ou DWG passa a ser o recorte
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	O último salvamento falhou: {}. As suas alterações não estão salvas no servidor de projetos; o salvamento automático tenta novamente.
 The level whose rooms the lighting view shows, or all levels beside each other	O nível cujas salas a vista de iluminação mostra, ou todos os níveis lado a lado
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Os níveis das páginas agrupadas por estrutura: navegador, marcadores PDF, sumário e ordenação. Sem níveis, as páginas são agrupadas por sua designação completa.

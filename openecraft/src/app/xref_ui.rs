@@ -76,6 +76,14 @@ impl App {
                         }
                     });
                     ui.end_row();
+                    ui.label(tr("References in a row"));
+                    ui.add(egui::DragValue::new(&mut x.interruption_columns).range(0..=1000).clamp_existing_to_range(false))
+                        .on_hover_text(tr("0: all in one line, 1: one below the other, more: rows and columns"));
+                    ui.end_row();
+                    ui.label(tr("References drawn"));
+                    ui.add(egui::DragValue::new(&mut x.interruption_limit).range(0..=1000).clamp_existing_to_range(false))
+                        .on_hover_text(tr("0: all; otherwise the number of the others follows, such as +12. The list of cross references keeps all."));
+                    ui.end_row();
                 });
                 ui.label(RichText::new(tr("Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}")).small().weak());
                 let reference = format!("{}3{}2{}", x.prefix, x.separator, if x.row { format!("{}B", x.effective_row_separator()) } else { String::new() });

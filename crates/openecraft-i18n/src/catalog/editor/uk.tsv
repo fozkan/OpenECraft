@@ -1204,6 +1204,7 @@ Freeze page	Закріпити сторінку
 Freeze page: cross references and jumps from the navigators open their target in a second page	Закріпити сторінку: перехресні посилання та переходи з навігаторів відкривають ціль на другій сторінці
 Freeze route	Зафіксувати трасу
 From / to	Від / до
+From a drawing…	З креслення…
 From a region that contains it	З області, що його містить
 From a template file…	Із файлу шаблону…
 From row to row; 0: free of shade in winter	Від ряду до ряду; 0: без затінення взимку
@@ -2610,7 +2611,6 @@ Right edges	Праві краї
 Right neighbour	Сусід праворуч
 Right or bottom end	Правий або нижній кінець
 Right-click the route to add a control point, then drag it	Клацніть трасу правою кнопкою, щоб додати опорну точку, потім перетягніть її
-Rights	Права
 Risers	Підйоми
 Rod holder	Тримач стрижня
 Roof pitch	Ухил даху
@@ -3164,6 +3164,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копія останнього сеансу може містити зміни, яких немає у виправленій папці: вона залишається відкритою, а виправлений проєкт відкриється в окремому вікні.
 The crossed wires get free cores of the cable in order	Перетнуті проводи по черзі отримують вільні жили кабелю
 The current page belongs to option {}.	Поточна сторінка належить до опції {}.
+The cutout has the outline of the drawing	Виріз отримав контур креслення
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Найтемніша точка на краях смуги, вдвічі вужчої за шлях: половина того, чого вимагає осьова лінія
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	День, час і небо, для яких показується денне світло в момент часу, і де тоді стоїть сонце
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Коефіцієнт денного світла, який має досягати половина робочої площини під похмурим небом; 0: значення призначення
@@ -3219,6 +3220,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Виділені на сторінці елементи додаються до запиту
 The key {} cannot be written in a format.	Ключ {} не можна записати у форматі.
 The labeling scheme comes from the standard {}: copy it to change it	Схема маркування походить зі стандарту {}: скопіюйте її, щоб змінити
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Найбільший замкнений контур креслення DXF або DWG стає вирізом
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Останнє збереження не вдалося: {}. Ваші зміни не збережено на сервері проєктів; автоматичне збереження повторить спробу.
 The level whose rooms the lighting view shows, or all levels beside each other	Рівень, приміщення якого показує вигляд освітлення, або всі рівні поряд
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Рівні сторінок, згрупованих за структурою: навігатор, закладки PDF, зміст і сортування. Без рівнів сторінки групуються за повним позначенням.

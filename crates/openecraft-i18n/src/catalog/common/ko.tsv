@@ -259,6 +259,7 @@ Face	면
 Failed	실패
 Fastening	고정 방식
 Favorites	즐겨찾기
+Ferrule	페룰
 Field	필드
 Field cables	필드 케이블
 Field wiring	필드 배선
@@ -428,7 +429,9 @@ Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
 Main equipotential bonding (Ω)	주 등전위 본딩 (Ω)
+Main function	주 기능
 Maintenance factor	보수율
+Manual	매뉴얼
 Manufacturer	제조업체
 Manufacturers	제조업체
 Manufacturing	제조
@@ -490,6 +493,7 @@ No connection point {}	연결 지점 {} 없음
 No connection {}	연결 {} 없음
 No core {} on cable {}	케이블 {1}에 심선 {0}이(가) 없습니다
 No device {}	장치 {} 없음
+No enclosure named {}	이름이 {}인 외함 없음
 No enclosure {}	외함 {} 없음
 No escape route {}	피난 경로 {} 없음
 No fixing {}	고정 부품 {} 없음
@@ -780,6 +784,7 @@ Revision {}	개정 {}
 Rework	재작업
 Right	오른쪽
 Right side	오른쪽 측면
+Rights	권한
 Role	역할
 Roles	역할
 Roof	지붕

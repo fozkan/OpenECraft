@@ -25,8 +25,8 @@ struct Entry {
 pub enum LockError {
     /// Unknown or expired session.
     Expired,
-    /// Held by another session.
-    Held(Lock),
+    /// Held by other sessions, by target.
+    Held(Vec<Lock>),
 }
 
 #[derive(Default)]
@@ -170,7 +170,8 @@ impl Sessions {
     /// Locks all `targets` or none of them.
     pub fn lock(&mut self, project: &str, session: &Session, targets: &[Target], now: Instant) -> Result<(), LockError> {
         self.touch(project, session, now)?;
-        if let Some(held) = self.locks(project).into_iter().find(|l| l.session != session.session && targets.contains(&l.target)) {
+        let held: Vec<Lock> = self.locks(project).into_iter().filter(|l| l.session != session.session && targets.contains(&l.target)).collect();
+        if !held.is_empty() {
             return Err(LockError::Held(held));
         }
         self.entry(project, session)?.locks.extend(targets.iter().copied());

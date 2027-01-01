@@ -106,9 +106,28 @@ async function showProjects() {
     document.querySelectorAll("tr[data-name]").forEach(r => r.onclick = e => { if (e.target.closest("a")) return; openProject(r.dataset.name); });
   };
   content('<div class="toolbar"><strong>' + tf("{} projects", list.length) + '</strong><input id="filter" type="search" placeholder="' + esc(t("Filter projects…")) + '" aria-label="' + esc(t("Filter projects…")) + '" value="' + esc(filter) +
-    '"></div><div class="table-wrap" id="project-list"></div>');
+    '">' + (session && session.user ? '<button id="my-contact">' + esc(t("My contact data…")) + "</button>" : "") + '</div><div id="contact-form"></div><div class="table-wrap" id="project-list"></div>');
+  const contact = document.getElementById("my-contact");
+  if (contact) contact.onclick = contactForm;
   document.getElementById("filter").oninput = e => { filter = e.target.value; draw(); };
   draw();
+}
+
+/// The signed-in user changes how the others reach them.
+function contactForm() {
+  const box = document.getElementById("contact-form");
+  const p = session.user.profile || {};
+  box.innerHTML = '<div class="box section"><h3>' + esc(t("My contact data")) + "</h3><p>" + esc(t("Shown to the signed-in users who work on the same project. An administrator changes your name and code.")) + '</p><div class="form">' +
+    field("Phone", '<input id="cf-phone" type="tel" autocomplete="tel" value="' + esc(p.phone || "") + '">') + field("Email", '<input id="cf-email" type="email" autocomplete="email" value="' + esc(p.email || "") + '">') +
+    '</div><div class="buttons"><button class="primary" id="cf-save">' + esc(t("Save")) + '</button><button id="cf-cancel">' + esc(t("Cancel")) + '</button><span id="cf-msg"></span></div></div>';
+  const value = id => document.getElementById(id).value.trim();
+  document.getElementById("cf-cancel").onclick = () => { box.innerHTML = ""; };
+  document.getElementById("cf-save").onclick = async () => {
+    try {
+      session.user = await api("/session/contact", { method: "PUT", json: { phone: value("cf-phone"), email: value("cf-email") } });
+      box.innerHTML = "";
+    } catch (e) { message("cf-msg", e.message); }
+  };
 }
 
 /// A value of the server, or that it is not known (projects of earlier servers).
@@ -344,6 +363,7 @@ function privacy() {
   return [
     t("The server records who works on which project and when: the open sessions, the locked pages and the latest ended sessions with their saves. The other users of a project see who has locked a page; administrators see the sessions."),
     t("A project names who changed it last."),
+    t("The profile of an account (full name, code, phone, email), as an administrator or the user entered it, is shown to the signed-in users who work on the same project."),
   ];
 }
 

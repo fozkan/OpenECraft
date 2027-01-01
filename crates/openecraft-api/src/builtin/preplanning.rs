@@ -42,7 +42,7 @@ impl Plugin for Preplanning {
             .command_ctx(
                 "add_segment",
                 tr_const!("Adds a segment below another one (or at the top)"),
-                vec![param("name", Kind::Str, tr_const!("Name of the segment")), optional("parent", Kind::Str, SEGMENT)],
+                vec![param("name", Kind::Str, tr_const!("Name of the segment")), optional("parent", Kind::Str, SEGMENT), optional("template", Kind::Str, tr_const!("Segment template the new segment takes its values and devices from")).no_file()],
                 add_segment,
             )
             .command_ctx(
@@ -159,6 +159,22 @@ impl Plugin for Preplanning {
                 },
             )
             .command_ctx(
+                "set_segment_template",
+                tr_const!("Sets a value the segments made from a segment template start with"),
+                vec![
+                    param("template", Kind::Str, tr_const!("Name of the template")).no_file(),
+                    param("property", Kind::Str, tr_const!("description, function, location or level")),
+                    optional("value", Kind::Str, tr_const!("The value (empty: none)")),
+                ],
+                |ctx, a| {
+                    ctx.edit(|prj| {
+                        let name = a.req("template");
+                        pp::set_preset(prj, name, a.req("property").trim(), a.str("value").unwrap_or_default())?;
+                        Ok(json!({ "template": name, "presets": prj.preplanning.templates.iter().find(|t| t.name == name).map(|t| t.presets.clone()) }))
+                    })
+                },
+            )
+            .command_ctx(
                 "apply_segment_template",
                 tr_const!("Adds the devices of a template to a segment"),
                 vec![param("segment", Kind::Str, SEGMENT), param("template", Kind::Str, tr_const!("Name of the template")).no_file()],
@@ -229,11 +245,12 @@ fn tree_json(prj: &Project) -> Value {
         })
         .collect();
     let templates: Vec<String> = prj.preplanning.templates.iter().map(|t| t.name.clone()).collect();
+    let presets: serde_json::Map<String, Value> = prj.preplanning.templates.iter().filter(|t| !t.presets.is_empty()).map(|t| (t.name.clone(), json!(t.presets))).collect();
     let definitions: Vec<Value> = pp::definitions(prj)
         .into_iter()
         .map(|d| json!({ "key": d.key, "name": d.name, "kind": d.kind.key(), "properties": d.properties, "children": d.children.iter().map(|c| json!({ "key": c.key, "count": c.count.max(1) })).collect::<Vec<_>>(), "user_defined": d.user_defined }))
         .collect();
-    json!({ "segments": segments, "templates": templates, "definitions": definitions })
+    json!({ "segments": segments, "templates": templates, "template_presets": presets, "definitions": definitions })
 }
 
 fn add_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -249,7 +266,10 @@ fn add_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if prj.preplanning.segments.iter().any(|s| s.parent == parent && s.name == name) {
             return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Segment {} already exists", name)));
         }
-        let id = pp::add_segment(prj, parent, name);
+        let id = match a.str("template").filter(|t| !t.trim().is_empty()) {
+            Some(t) => pp::add_segment_from(prj, parent, name, t)?,
+            None => pp::add_segment(prj, parent, name),
+        };
         Ok(json!({ "path": pp::path(prj, id) }))
     })
 }

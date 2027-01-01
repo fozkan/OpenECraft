@@ -1806,6 +1806,7 @@ Freeze route	Lukitse reitti
 Freeze the value of the format as a value of its own	Kiinnitä muodon arvo omaksi arvokseen
 From / to	Mistä / mihin
 From a Git repository (a folder of it may follow: <repository>/folder), a folder or a ZIP archive. A plugin that is a program runs with your rights, a WASM plugin in a sandbox: install only plugins you trust.	Git-tietovarastosta (sen kansio voi seurata: <repository>/folder), kansiosta tai ZIP-arkistosta. Ohjelmana toimiva lisäosa ajetaan sinun oikeuksillasi, WASM-lisäosa hiekkalaatikossa: asenna vain lisäosia, joihin luotat.
+From a drawing…	Piirustuksesta…
 From a region that contains it	Sen sisältävältä alueelta
 From a template file…	Mallitiedostosta…
 From page	Sivulta
@@ -3796,7 +3797,6 @@ Right edges	Oikeat reunat
 Right neighbour	Oikea naapuri
 Right or bottom end	Oikea tai alapää
 Right-click the route to add a control point, then drag it	Lisää ohjauspiste napsauttamalla reittiä hiiren oikealla painikkeella ja vedä sitä sitten
-Rights	Oikeudet
 Risers	Nousut
 Rod holder	Tangon pidike
 Roof pitch	Katon kaltevuus
@@ -4634,6 +4634,7 @@ The cores part at the device again	Johtimet haarautuvat jälleen laitteella
 The cover sheet has its own layout now	Kansilehdellä on nyt oma asettelunsa
 The crossed wires get free cores of the cable in order	Ristityt johdot saavat kaapelin vapaat johtimet järjestyksessä
 The current page belongs to option {}.	Nykyinen sivu kuuluu vaihtoehtoon {}.
+The cutout has the outline of the drawing	Aukolla on piirustuksen ääriviiva
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Tummin piste reitin puolta kapeamman kaistan reunoilla: puolet siitä, mitä keskilinja vaatii
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Päivä, kellonaika ja taivas, joilla päivänvalo hetkellä näytetään, ja missä aurinko silloin on
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Päivänvalokerroin, jonka puolen työtasosta on saavutettava pilvisellä taivaalla; 0: käyttötarkoituksen arvo
@@ -4721,6 +4722,7 @@ The key of this computer, for others to compare:	Tämän tietokoneen avain muide
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
 The labeling scheme comes from the standard {}: copy it to change it	Merkintäskeema tulee standardista {}: kopioi se muuttaaksesi sitä
 The languages the pages show the project texts in, in this order; without any the source language alone	Kielet, joilla sivut näyttävät projektin tekstit, tässä järjestyksessä; ilman valintaa vain lähdekieli
+The largest closed outline of a DXF or DWG drawing becomes the cutout	DXF- tai DWG-piirustuksen suurimmasta suljetusta ääriviivasta tulee aukko
 The last changes are not in the files of the project: save it and commit them, then pull	Viimeisimmät muutokset eivät ole projektin tiedostoissa: tallenna projekti, commitoi muutokset ja suorita sitten pull
 The last changes are not in the files of the project: save it, then commit	Viimeisimmät muutokset eivät ole projektin tiedostoissa: tallenna projekti ja commitoi sitten
 The last save failed: {}. Your changes are not saved on the project server.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle.

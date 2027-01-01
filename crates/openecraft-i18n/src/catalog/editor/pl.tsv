@@ -1205,6 +1205,7 @@ Freeze page	Zablokuj stronę
 Freeze page: cross references and jumps from the navigators open their target in a second page	Zablokuj stronę: odsyłacze i skoki z nawigatorów otwierają cel na drugiej stronie
 Freeze route	Zamroź trasę
 From / to	Od / do
+From a drawing…	Z rysunku…
 From a region that contains it	Z obszaru, który go zawiera
 From a template file…	Z pliku szablonu…
 From row to row; 0: free of shade in winter	Od rzędu do rzędu; 0: bez zacienienia zimą
@@ -2612,7 +2613,6 @@ Right edges	Prawe krawędzie
 Right neighbour	Prawy sąsiad
 Right or bottom end	Prawy lub dolny koniec
 Right-click the route to add a control point, then drag it	Kliknij trasę prawym przyciskiem, aby dodać punkt pośredni, a potem go przeciągnij
-Rights	Uprawnienia
 Risers	Podstopnie
 Rod holder	Uchwyt iglicy
 Roof pitch	Nachylenie dachu
@@ -3166,6 +3166,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopia z ostatniej sesji może zawierać zmiany, których brakuje w naprawionym folderze: pozostaje otwarta, a naprawiony projekt otwiera się we własnym oknie.
 The crossed wires get free cores of the cable in order	Przecięte przewody otrzymują kolejno wolne żyły kabla
 The current page belongs to option {}.	Bieżąca strona należy do opcji {}.
+The cutout has the outline of the drawing	Wycięcie ma obrys z rysunku
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Najciemniejszy punkt na krawędziach pasa o połowę węższego niż droga: połowa tego, czego wymaga oś
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Dzień, godzina i niebo, dla których pokazywane jest światło dzienne w danym momencie, oraz to, gdzie wtedy stoi słońce
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Współczynnik światła dziennego, który musi osiągnąć połowa płaszczyzny roboczej pod pochmurnym niebem; 0: wartość dla przeznaczenia
@@ -3221,6 +3222,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Elementy zaznaczone na stronie są dołączane do żądania
 The key {} cannot be written in a format.	Klucza {} nie można zapisać w formacie.
 The labeling scheme comes from the standard {}: copy it to change it	Schemat oznaczania pochodzi z normy {}: skopiuj go, aby go zmienić
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Największy zamknięty obrys rysunku DXF lub DWG staje się wycięciem
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ostatni zapis nie powiódł się: {}. Twoje zmiany nie są zapisane na serwerze projektów; automatyczny zapis ponowi próbę.
 The level whose rooms the lighting view shows, or all levels beside each other	Poziom, którego pomieszczenia pokazuje widok oświetlenia, lub wszystkie poziomy obok siebie
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Poziomy stron pogrupowanych według struktury: nawigator, zakładki PDF, spis treści i sortowanie. Bez poziomów strony są grupowane według całego oznaczenia.

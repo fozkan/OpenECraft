@@ -370,6 +370,20 @@ fn interruption_points_are_made_incoming_or_outgoing_in_one_step() {
 }
 
 #[test]
+fn interruption_points_are_made_the_source_of_a_star_in_one_step() {
+    let (mut session, page, rows) = interruption_points();
+    let sources = |s: &Session| rows.iter().filter(|&&(i, _)| references::star_source(&s.prj.pages[page].symbols[i])).count();
+    one_step(&mut session, "set_star_source", |s| run(s, Step::StarSource(page, rows.clone(), true)));
+    assert_eq!(sources(&session), rows.len());
+    let rev = session.history.rev;
+    run(&mut session, Step::StarSource(page, rows.clone(), true));
+    assert_eq!(session.history.rev, rev, "the same again writes nothing");
+    one_step(&mut session, "set_star_source", |s| run(s, Step::StarSource(page, rows.clone(), false)));
+    assert_eq!(sources(&session), 0);
+    refused(&mut session, Step::StarSource(page, vec![(rows[0].0, rows[0].1 + 1)], true));
+}
+
+#[test]
 fn interruption_points_get_one_name_in_one_step() {
     let (mut session, page, rows) = interruption_points();
     one_step(&mut session, "rename_interruption_points", |s| run(s, Step::InterruptionName(page, rows.clone(), "L1".into())));

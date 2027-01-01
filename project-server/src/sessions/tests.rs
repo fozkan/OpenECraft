@@ -11,7 +11,7 @@ fn locks_are_exclusive() {
     s.lock("p", &ben, &[Target::Page(2)], now).unwrap();
     // All or nothing.
     match s.lock("p", &ben, &[Target::Page(3), Target::Page(1)], now) {
-        Err(LockError::Held(l)) => assert_eq!((l.user.as_str(), l.target), ("anna", Target::Page(1))),
+        Err(LockError::Held(held)) => assert_eq!(held.iter().map(|l| (l.user.as_str(), l.target)).collect::<Vec<_>>(), [("anna", Target::Page(1))]),
         other => panic!("{other:?}"),
     }
     let locks = s.locks("p");

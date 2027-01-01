@@ -9,6 +9,9 @@ nets (not mixed with electrical potentials; a fluid port on an electrical net is
 error), numbered apart from the wires (`H1`, `H2` …), with medium, nominal size, colour
 and length, listed in the *hose list*.
 
+- *Fittings*: the symbols *T fitting*, *Cross fitting*, *Straight fitting* and *Elbow fitting* join lines as
+  devices with a tag and a part: each arm ends a hose, and the part is in the bill of materials. A plain branch of the drawn lines stays a tee without a part.
+
 - *Fluid netlist*: every port gets its function from its ISO 1219 / ISO 5599
   designation (supply, pressure P/1, working A/B/2/4, exhaust R/S/3/5, return T,
   pilot X/Y/Z/12/14, leakage L, in-line) and every hose line its kind (pressure,
@@ -51,7 +54,9 @@ engineered in the schematic.
 **Pre-planning** (*Devices › Pre-planning…*): the plant as a tree of segments
 (plant, area, unit, …) with function and location inherited down the tree and the
 devices planned in them (tag, kind, description, power, voltage, part, macro);
-the planned power per segment, segment templates, the state of every planned device
+the planned power per segment, segment templates (the devices of a segment, and the description,
+function, location and level of detail a new segment made from the template starts with:
+*New sub-segment from template*, `add_segment` with `template`, `set_segment_template`), the state of every planned device
 against the schematic (planned, engineered, part differs; also a check and the
 report *Pre-planning*), schematic pages generated from the macros of the
 devices not engineered yet, and the exchange as CSV / Excel (commands

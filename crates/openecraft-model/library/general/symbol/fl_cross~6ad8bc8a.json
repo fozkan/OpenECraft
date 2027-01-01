@@ -1,0 +1,110 @@
+{
+  "id": "b83d5e1470fa4c29965e0d7ab2c41f68",
+  "name": "Cross fitting",
+  "format": 1,
+  "kind": "symbol",
+  "standard": "general",
+  "key": "fl_cross",
+  "item": {
+    "name": "Cross fitting",
+    "key": "fl_cross",
+    "library": "",
+    "letter": "XM",
+    "func": {
+      "Main": {
+        "mirror": false
+      }
+    },
+    "domain": "Fluid",
+    "default_label": "",
+    "auto_number": false,
+    "show_tag": true,
+    "show_pin_labels": false,
+    "prims": [
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": 0, "y": -4},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": -1, "y": -2},
+          "b": {"x": 1, "y": -2},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": 0, "y": 4},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": -1, "y": 2},
+          "b": {"x": 1, "y": 2},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": 4, "y": 0},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": 2, "y": -1},
+          "b": {"x": 2, "y": 1},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": -4, "y": 0},
+          "dashed": false
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": -2, "y": -1},
+          "b": {"x": -2, "y": 1},
+          "dashed": false
+        }
+      },
+      {
+        "Circle": {
+          "c": {"x": 0, "y": 0},
+          "r": 0.6,
+          "fill": true
+        }
+      }
+    ],
+    "pins": [
+      {
+        "pos": {"x": 0, "y": -4},
+        "label": "1"
+      },
+      {
+        "pos": {"x": 0, "y": 4},
+        "label": "2"
+      },
+      {
+        "pos": {"x": 4, "y": 0},
+        "label": "3"
+      },
+      {
+        "pos": {"x": -4, "y": 0},
+        "label": "4"
+      }
+    ],
+    "bridges": [],
+    "category": "fluid",
+    "function_kind": "FluidComponent"
+  }
+}

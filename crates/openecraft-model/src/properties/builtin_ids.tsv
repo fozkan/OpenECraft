@@ -558,3 +558,4 @@
 558	project.path_text_terminals
 559	project.path_text_plugs
 560	project.path_text_plc
+561	function.star_source

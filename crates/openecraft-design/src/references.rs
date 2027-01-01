@@ -38,6 +38,15 @@ pub fn direction_value(outgoing: bool) -> &'static str {
     if outgoing { "Outgoing" } else { "Incoming" }
 }
 
+/// Whether an interruption point is the source of a star (roadmap F07.3): the points of a name with such a source refer
+/// to it and it to them, whatever [`crate::model::InterruptionMode`] says.
+pub const STAR_PROPERTY: &str = "function.star_source";
+
+/// Is the interruption point the source of a star? By its own value: a default for all points would leave none to refer to it.
+pub fn star_source(symbol: &SymbolInst) -> bool {
+    symbol.is_star_source()
+}
+
 /// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
 /// (see [`Display`]); a function without a value takes its device's
 /// ([`DEVICE_DISPLAY_PROPERTY`]).
