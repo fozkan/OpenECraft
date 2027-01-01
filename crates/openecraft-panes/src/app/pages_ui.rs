@@ -581,7 +581,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
             Column::new("actions", "").fixed(140.0),
         ];
         let mut table = Table::new(ui, "page_templates", &cols);
-        let meta: Vec<(Option<String>, bool, String, String, String, String, String)> = all.iter().map(|t| {
+        let meta: Vec<_> = all.iter().map(|t| {
             let standard = session.prj.shadowed("page_template", &t.name).map(str::to_string);
             let own = standard.is_none() && session.prj.page_templates.iter().any(|x| x.name == t.name);
             let base_name = page_templates::display_name(&t.name);

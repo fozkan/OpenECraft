@@ -1495,7 +1495,7 @@ impl PanelUi {
             Column::new("to", tr("To")),
         ];
         let mut table = Table::new(ui, ("rcores", cable), &cols).max_height(220.0);
-        let rows: Vec<(String, String, String, String, Option<(String, String)>, Option<(usize, u64)>, Option<(usize, u64)>)> = cores
+        let rows: Vec<_> = cores
             .iter()
             .map(|c| {
                 let (from, to) = (openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b));

@@ -290,7 +290,7 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
         Column::new("held_by", tr(tr_const!("Held by"))),
     ];
     let mut table = Table::new(ui, "working_sections", &cols).max_height((ui.available_height() * 0.4).max(120.0));
-    let rows_data: Vec<(String, String, &str, String, bool, String, &str)> = sections
+    let rows_data: Vec<_> = sections
         .iter()
         .map(|s| {
             let name = text(s, "name");

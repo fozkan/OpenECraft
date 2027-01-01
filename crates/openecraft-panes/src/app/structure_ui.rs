@@ -660,7 +660,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                     siblings.entry((*a, parent(*a, id))).or_default().push(id.clone());
                 }
                 let mut hidden: Option<(Aspect, usize)> = None;
-                let mut visible: Vec<(usize, Aspect, String, Option<usize>, bool, String, String, String, String)> = Vec::new();
+                let mut visible = Vec::new();
                 for (i, (depth, aspect, id, own)) in tree.iter().enumerate() {
                     let (aspect, depth) = (*aspect, *depth);
                     let r = own.map(|k| &rows[k]);
