@@ -471,8 +471,11 @@ impl<'a> Table<'a> {
         );
         ui.painter().rect_filled(corner_rect, ui.visuals().widgets.inactive.corner_radius, ui.visuals().table.header_fill);
         let mut corner_ui = ui.new_child(egui::UiBuilder::new().id_salt(self.id.with("corner_menu")).max_rect(corner_rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
-        let menu_button = icons::toggle_button(&mut corner_ui, Icon::Dots, tr("Table options"), self.state.wrap || self.state.sort.is_some());
-        egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None));
+        let menu_button = icons::button(&mut corner_ui, Icon::Dots, tr("Table options"));
+        let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None)).is_some();
+        if !open && menu_button.has_focus() {
+            menu_button.surrender_focus();
+        }
         ui.data_mut(|data| data.insert_persisted(self.id, self.state));
     }
 }
