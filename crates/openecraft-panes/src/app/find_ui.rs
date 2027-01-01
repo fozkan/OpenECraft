@@ -2,6 +2,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use crate::session::Session;
 use super::edit_copy;
 use crate::dock::{LeftTab, Pane, ToolPane};
@@ -140,19 +141,63 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
         if st.searched {
             ui.label(if st.hits.len() == 1 { tr("1 found").to_string() } else { tr_fmt!("{} found", st.hits.len()) });
         }
-        egui::ScrollArea::both().id_salt("find_hits").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("hits").striped(true).num_columns(3).spacing([12.0, 4.0]).show(ui, |ui| {
-                if !st.hits.is_empty() {
-                    ui.label(RichText::new(tr("Type")).strong());
-                    ui.label(RichText::new(tr("Page")).strong());
-                    ui.label(RichText::new(tr("Text")).strong());
-                    ui.end_row();
+        if !st.hits.is_empty() {
+            let table_columns = [Column::new("type", tr("Type")), Column::new("page", tr("Page")), Column::new("text", tr("Text"))];
+            let mut table = Table::new(ui, "find_hits", &table_columns);
+            let pages: Vec<String> = st.hits.iter().map(|h| h.page.map(|p| openecraft_core::structure::page_full_name(&session.prj.pages[p])).unwrap_or_default()).collect();
+            let types: Vec<&str> = st.hits.iter().map(|h| kind_title(h.kind)).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |column| -> Vec<&str> {
+                    match column {
+                        0 => types.iter().take(500).copied().collect(),
+                        1 => pages.iter().take(500).map(String::as_str).collect(),
+                        _ => st.hits.iter().take(500).map(|h| h.text.as_str()).collect(),
+                    }
+                });
+            } else if let Some(column) = table.auto_size_column() {
+                match column {
+                    0 => table.fit_content(ui, column, types.iter().copied()),
+                    1 => table.fit_content(ui, column, pages.iter().map(String::as_str)),
+                    _ => table.fit_content(ui, column, st.hits.iter().map(|h| h.text.as_str())),
                 }
-                for h in &st.hits {
-                    let menu = row_menu::begin(ui, (h.page, h.item, &h.text));
-                    ui.weak(kind_title(h.kind));
-                    let page = h.page.map(|p| openecraft_core::structure::page_full_name(&session.prj.pages[p])).unwrap_or_default();
-                    ui.label(RichText::new(page).monospace());
+            }
+            let mut order: Vec<usize> = (0..st.hits.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&left, &right| {
+                    let cell = |i: usize| match sort.column {
+                        0 => types[i],
+                        1 => pages[i].as_str(),
+                        _ => st.hits[i].text.as_str(),
+                    };
+                    sort.compare(cell(left), cell(right))
+                });
+            }
+            let wrap = table.wrap();
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&i| {
+                    [types[i], pages[i].as_str(), st.hits[i].text.as_str()].iter().enumerate().fold(base_height, |max_h, (col, text)| {
+                        let Some(&w) = widths.get(col) else { return max_h };
+                        max_h.max(wrapped_cell_height(ui, text, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let h = &st.hits[i];
+                let menu = row_menu::begin(row_ui, (h.page, h.item, &h.text));
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(RichText::new(types[i]).weak()).wrap() } else { egui::Label::new(RichText::new(types[i]).weak()).truncate() };
+                    ui.add(label).on_hover_text(types[i]);
+                });
+                row.col(|ui| {
+                    let text = RichText::new(&pages[i]).monospace();
+                    let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                    ui.add(label).on_hover_text(&pages[i]);
+                });
+                row.col(|ui| {
+                    if wrap {
+                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                    }
                     match (h.page, pane_of(h.kind)) {
                         (Some(p), _) => {
                             if ui.link(&h.text).offered(tr("Show")).clicked() {
@@ -165,14 +210,14 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                             }
                         }
                         (None, None) => {
-                            ui.label(&h.text).on_hover_text(tr("Not on a page"));
+                            let label = if wrap { egui::Label::new(h.text.as_str()).wrap() } else { egui::Label::new(h.text.replace('\n', " ")).truncate() };
+                            ui.add(label).on_hover_text(tr("Not on a page"));
                         }
                     }
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
-        });
+        }
     });
     if replace {
         notice = Some(match find_step(session, Step::ReplaceAll(st.query.clone(), st.with.clone())) {

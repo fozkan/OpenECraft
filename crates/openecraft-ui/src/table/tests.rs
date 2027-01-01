@@ -214,7 +214,7 @@ fn wrap_toggle_persists_and_measures_multiline_row_height() {
 fn reset_sort_button_clears_active_sort() {
     let ctx = egui::Context::default();
     let cols = columns();
-    let initial = frame(&ctx, &cols, 1);
+    let initial = frame(&ctx, &cols, 2);
     let mut sorted = initial.state.clone();
     sorted.sort = Some(Sort { column: 1, descending: true });
     ctx.data_mut(|data| data.insert_persisted(initial.id, sorted));
@@ -223,7 +223,7 @@ fn reset_sort_button_clears_active_sort() {
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
         let size = ui.spacing().interact_size.y;
         pos = Some(egui::pos2(ui.max_rect().right() - size * 0.5, ui.max_rect().top() + size * 0.5));
-        Table::new(ui, "test_table", &cols).show(ui, 1, |_, _| {}, |_, mut row| {
+        Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
             for _column in &cols {
                 row.col(|ui| { ui.label("cell"); });
             }
@@ -235,7 +235,7 @@ fn reset_sort_button_clears_active_sort() {
         vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }],
     ] {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), events, ..Default::default() }, |ui| {
-            Table::new(ui, "test_table", &cols).show(ui, 1, |_, _| {}, |_, mut row| {
+            Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
                 for _column in &cols {
                     row.col(|ui| { ui.label("cell"); });
                 }
@@ -244,6 +244,32 @@ fn reset_sort_button_clears_active_sort() {
     }
     let after: State = ctx.data_mut(|data| data.get_persisted(initial.id)).unwrap();
     assert!(after.sort.is_none());
+}
+
+#[test]
+fn single_row_table_hides_top_toolbar_and_still_tracks_width() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let mut one_row_header_y = None;
+    let mut two_row_header_y = None;
+    for (rows, slot) in [(1, &mut one_row_header_y), (2, &mut two_row_header_y)] {
+        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
+            Table::new(ui, ("single_row_test", rows), &cols).show(ui, rows, |_, _| {}, |_, mut row| {
+                for _column in &cols {
+                    row.col(|ui| { ui.label("x"); });
+                }
+            });
+        });
+        for shape in &out.shapes {
+            if let egui::Shape::Text(text) = &shape.shape {
+                if text.galley.job.text == "Name" {
+                    *slot = Some(text.pos.y);
+                }
+            }
+        }
+        out.drop_without_applying_deltas();
+    }
+    assert!(one_row_header_y.unwrap() + 10.0 < two_row_header_y.unwrap(), "{one_row_header_y:?} vs {two_row_header_y:?}");
 }
 
 #[test]

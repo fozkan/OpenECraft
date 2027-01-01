@@ -3,6 +3,7 @@
 
 use openecraft_core::model::records::{FieldKind, RecordKind};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::{json, Value};
@@ -71,44 +72,84 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
         ui.weak(tr("(no entries)"));
         return out;
     }
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new(("plugin_records", key)).striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-            for (name, field) in &kind.fields {
-                ui.label(egui::RichText::new(if field.title.is_empty() { name } else { &field.title }).strong());
-            }
-            ui.end_row();
-            for (&id, record) in records {
-                let menu = row_menu::begin(ui, ("record", id));
-                for (name, field) in &kind.fields {
-                    let value = record.fields.get(name);
-                    let set = |v: Value| Ok(("set_record", json!({ "id": id, "fields": { name.as_str(): v } })));
-                    if field.kind == FieldKind::Flag {
-                        let mut on = value.and_then(Value::as_bool).unwrap_or_default();
-                        if ui.add_enabled(editable, egui::Checkbox::without_text(&mut on)).changed() {
-                            out = Some(set(on.into()));
-                        }
-                        continue;
-                    }
-                    let shown = cell_text(prj, field.kind, value);
-                    let typed = cell.as_ref().filter(|(r, f, _)| *r == id && f == name).map(|(_, _, t)| t.clone());
-                    let mut text = typed.unwrap_or_else(|| shown.clone());
-                    let r = ui.add_enabled(editable, egui::TextEdit::singleline(&mut text).id_salt((key, id, name)).desired_width(140.0));
-                    if r.lost_focus() {
-                        *cell = None;
-                        if text != shown {
-                            out = Some(cell_value(prj, field.kind, &text).and_then(set));
-                        }
-                    } else if r.changed() {
-                        *cell = Some((id, name.clone(), text));
-                    }
-                }
-                if ui.add_enabled(editable, egui::Button::new(tr("Delete"))).offered(tr("Delete")).clicked() {
-                    out = Some(Ok(("delete_record", json!({ "id": id }))));
-                }
-                ui.end_row();
-                menu.end(ui);
+    let fields: Vec<(&String, _)> = kind.fields.iter().collect();
+    let mut columns: Vec<Column> = fields.iter().map(|(name, field)| Column::new(name.as_str(), if field.title.is_empty() { name.as_str() } else { field.title.as_str() })).collect();
+    columns.push(Column::new("_delete", "").fixed(72.0));
+    let mut table = Table::new(ui, ("plugin_records", key), &columns);
+    let shown_rows: Vec<Vec<String>> = records.iter().map(|(_, record)| {
+        fields.iter().map(|(name, field)| cell_text(prj, field.kind, record.fields.get(*name))).collect()
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |column| -> Vec<&str> {
+            if column >= fields.len() {
+                Vec::new()
+            } else {
+                shown_rows.iter().take(500).map(|row| row[column].as_str()).collect()
             }
         });
+    } else if let Some(column) = table.auto_size_column().filter(|&column| column < fields.len()) {
+        table.fit_content(ui, column, shown_rows.iter().map(|row| row[column].as_str()));
+    }
+    let mut order: Vec<usize> = (0..records.len()).collect();
+    if let Some(sort) = table.sort().filter(|sort| sort.column < fields.len()) {
+        order.sort_by(|&left, &right| sort.compare(&shown_rows[left][sort.column], &shown_rows[right][sort.column]));
+    }
+    let wrap = table.wrap();
+    let draft_snap = if wrap { cell.clone() } else { None };
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let pad_x = (ui.spacing().button_padding.x * 2.0 + 4.0).max(8.0);
+        let pad_y = (ui.spacing().button_padding.y * 2.0 + 4.0).max(6.0);
+        order.iter().map(|&idx| {
+            let id = *records[idx].0;
+            fields.iter().enumerate().fold(base_height, |max_h, (col, (name, field))| {
+                if field.kind == FieldKind::Flag {
+                    return max_h;
+                }
+                let Some(&w) = widths.get(col) else { return max_h };
+                let text = draft_snap.as_ref().filter(|(r, f, _)| *r == id && f == *name).map_or(shown_rows[idx][col].as_str(), |(_, _, t)| t.as_str());
+                max_h.max(wrapped_cell_height(ui, text, &font, (w - pad_x).max(16.0)) + pad_y)
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let idx = order[row.index()];
+        let (&id, record) = records[idx];
+        let menu = row_menu::begin(row_ui, ("record", id));
+        for (col, (name, field)) in fields.iter().enumerate() {
+            row.col(|ui| {
+                let value = record.fields.get(*name);
+                let set = |v: Value| Ok(("set_record", json!({ "id": id, "fields": { name.as_str(): v } })));
+                if field.kind == FieldKind::Flag {
+                    let mut on = value.and_then(Value::as_bool).unwrap_or_default();
+                    if ui.add_enabled(editable, egui::Checkbox::without_text(&mut on)).changed() {
+                        out = Some(set(on.into()));
+                    }
+                    return;
+                }
+                let shown = &shown_rows[idx][col];
+                let typed = cell.as_ref().filter(|(r, f, _)| *r == id && f == *name).map(|(_, _, t)| t.clone());
+                let mut text = typed.unwrap_or_else(|| shown.clone());
+                let r = if wrap {
+                    ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).id_salt((key, id, *name)).desired_rows(1).desired_width(ui.available_width()))
+                } else {
+                    ui.add_enabled(editable, egui::TextEdit::singleline(&mut text).id_salt((key, id, *name)).desired_width(ui.available_width()))
+                };
+                if r.lost_focus() {
+                    *cell = None;
+                    if text != *shown {
+                        out = Some(cell_value(prj, field.kind, &text).and_then(set));
+                    }
+                } else if r.changed() {
+                    *cell = Some((id, (*name).clone(), text));
+                }
+            });
+        }
+        row.col(|ui| {
+            if ui.add_enabled(editable, egui::Button::new(tr("Delete"))).offered(tr("Delete")).clicked() {
+                out = Some(Ok(("delete_record", json!({ "id": id }))));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     out
 }

@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
+use openecraft_ui::table::{wrapped_cell_height, Column, Table as UiTable};
 use openecraft_i18n::{tr, tr_fmt};
 use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
@@ -43,35 +44,76 @@ pub fn table_grid(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usi
         ui.weak(tr("Nothing to show."));
         return;
     }
-    egui::ScrollArea::both().id_salt(id).max_height(260.0).auto_shrink([false, true]).show(ui, |ui| table_rows(ui, id, t, jump));
+    table_rows_with_height(ui, id, t, jump, Some(260.0));
 }
 
-/// The header and the rows of [`table_grid`], without a scroll area of their own.
+/// The header and the rows of [`table_grid`], without a height cap.
 pub fn table_rows(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usize, u64)>) {
-    egui::Grid::new(id).striped(true).spacing([10.0, 3.0]).show(ui, |ui| {
-        ui.label("");
-        for h in t.header_texts() {
-            ui.label(RichText::new(h).strong());
-        }
-        ui.end_row();
-        for (row, target) in t.rows.iter().zip(&t.targets) {
-            let menu = row_menu::begin(ui, (target, row));
-            match target {
-                Some(tg) => {
-                    if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
-                        *jump = Some(*tg);
-                    }
-                }
-                None => {
-                    ui.label("");
+    table_rows_with_height(ui, id, t, jump, None);
+}
+
+fn table_rows_with_height(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usize, u64)>, max_height: Option<f32>) {
+    let headers = t.header_texts();
+    let mut columns = vec![Column::new("jump", "").fixed(32.0)];
+    columns.extend(headers.iter().enumerate().map(|(index, &title)| Column::new(format!("col:{index}"), title)));
+    let mut ui_table = UiTable::new(ui, ("table_grid", id), &columns);
+    if let Some(height) = max_height {
+        ui_table = ui_table.max_height(height);
+    }
+    if ui_table.fit_all_requested() {
+        let sample: Vec<Vec<String>> = (0..columns.len()).map(|column| {
+            if column == 0 {
+                Vec::new()
+            } else {
+                t.rows.iter().take(500).filter_map(|row| row.get(column - 1)).map(|cell| cell.replace('\n', " ")).collect()
+            }
+        }).collect();
+        ui_table.fit_all_content(ui, |column| sample[column].iter().map(String::as_str));
+    } else if let Some(column) = ui_table.auto_size_column().filter(|&column| column > 0) {
+        let cells: Vec<_> = t.rows.iter().filter_map(|row| row.get(column - 1)).map(|cell| cell.replace('\n', " ")).collect();
+        ui_table.fit_content(ui, column, cells.iter().map(String::as_str));
+    }
+    let mut order: Vec<usize> = (0..t.rows.len()).collect();
+    if let Some(sort) = ui_table.sort() {
+        order.sort_by(|&left, &right| {
+            sort.compare(
+                t.rows[left].get(sort.column - 1).map_or("", String::as_str),
+                t.rows[right].get(sort.column - 1).map_or("", String::as_str),
+            )
+        });
+    }
+    let wrap = ui_table.wrap();
+    ui_table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&row_index| {
+            t.rows[row_index].iter().enumerate().fold(base_height, |max_h, (column, cell)| {
+                let Some(&width) = widths.get(column + 1) else { return max_h };
+                max_h.max(wrapped_cell_height(ui, cell, &font, width))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let row_index = order[row.index()];
+        let data = &t.rows[row_index];
+        let target = t.targets.get(row_index).copied().flatten();
+        let menu = row_menu::begin(row_ui, (target, data));
+        row.col(|ui| {
+            if let Some(tg) = target {
+                if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
+                    *jump = Some(tg);
                 }
             }
-            for c in row {
-                ui.label(c);
-            }
-            ui.end_row();
-            menu.end(ui);
+        });
+        for cell in data {
+            row.col(|ui| {
+                let label = if wrap {
+                    egui::Label::new(cell.as_str()).wrap()
+                } else {
+                    egui::Label::new(cell.replace('\n', " ")).truncate()
+                };
+                ui.add(label).on_hover_text(cell);
+            });
         }
+        menu.end_at(row_ui, &[row.response().rect]);
     });
 }
 

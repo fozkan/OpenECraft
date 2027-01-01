@@ -4,6 +4,7 @@ use openecraft_api::params::{text, Kind};
 use openecraft_api::Command;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use serde_json::Value;
 pub(crate) use openecraft_panes::app::plugins_ui::*;
 
@@ -246,29 +247,64 @@ impl App {
             ui.separator();
             match &table {
                 Ok(t) => {
-                    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-                        egui::Grid::new("plugin_report_grid").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-                            for h in t.header_texts() {
-                                ui.label(RichText::new(h).strong());
-                            }
-                            ui.end_row();
-                            for (row, target) in t.rows.iter().zip(t.targets.iter().chain(std::iter::repeat(&None))) {
-                                for (i, cell) in row.iter().enumerate() {
+                    if t.rows.is_empty() {
+                        ui.weak(tr("(no entries)"));
+                    } else {
+                        let headers = t.header_texts();
+                        let columns: Vec<Column> = headers.iter().enumerate().map(|(index, &title)| Column::new(format!("col:{index}"), title)).collect();
+                        let mut ui_table = Table::new(ui, ("plugin_report_grid", &name), &columns);
+                        if ui_table.fit_all_requested() {
+                            let sample: Vec<Vec<String>> = (0..columns.len()).map(|column| {
+                                t.rows.iter().take(500).filter_map(|row| row.get(column)).map(|cell| cell.replace('\n', " ")).collect()
+                            }).collect();
+                            ui_table.fit_all_content(ui, |column| sample[column].iter().map(String::as_str));
+                        } else if let Some(column) = ui_table.auto_size_column() {
+                            let cells: Vec<_> = t.rows.iter().filter_map(|row| row.get(column)).map(|cell| cell.replace('\n', " ")).collect();
+                            ui_table.fit_content(ui, column, cells.iter().map(String::as_str));
+                        }
+                        let mut order: Vec<usize> = (0..t.rows.len()).collect();
+                        if let Some(sort) = ui_table.sort() {
+                            order.sort_by(|&left, &right| {
+                                sort.compare(
+                                    t.rows[left].get(sort.column).map_or("", String::as_str),
+                                    t.rows[right].get(sort.column).map_or("", String::as_str),
+                                )
+                            });
+                        }
+                        let wrap = ui_table.wrap();
+                        ui_table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                            let font = egui::TextStyle::Body.resolve(ui.style());
+                            order.iter().map(|&idx| {
+                                t.rows[idx].iter().enumerate().fold(base_height, |max_h, (col, cell)| {
+                                    let Some(&w) = widths.get(col) else { return max_h };
+                                    max_h.max(wrapped_cell_height(ui, cell, &font, w))
+                                })
+                            }).collect()
+                        }, |_, _| {}, |_, mut row| {
+                            let idx = order[row.index()];
+                            let data = &t.rows[idx];
+                            let target = t.targets.get(idx).copied().flatten();
+                            for (i, cell) in data.iter().enumerate() {
+                                row.col(|ui| {
+                                    if wrap {
+                                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                                    }
                                     if i == 0 && target.is_some() {
                                         if ui.link(cell).clicked() {
-                                            jump = *target;
+                                            jump = target;
                                         }
                                     } else {
-                                        ui.label(cell);
+                                        let label = if wrap {
+                                            egui::Label::new(cell.as_str()).wrap()
+                                        } else {
+                                            egui::Label::new(cell.replace('\n', " ")).truncate()
+                                        };
+                                        ui.add(label).on_hover_text(cell);
                                     }
-                                }
-                                ui.end_row();
+                                });
                             }
                         });
-                        if t.rows.is_empty() {
-                            ui.weak(tr("(no entries)"));
-                        }
-                    });
+                    }
                 }
                 Err(e) => {
                     ui.label(RichText::new(e).color(crate::style::error()));

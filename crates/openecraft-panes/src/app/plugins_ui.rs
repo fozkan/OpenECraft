@@ -644,7 +644,7 @@ pub fn plugin_panes(ui: &mut egui::Ui, st: &mut PluginsUi, plugins: &openecraft_
             ui.weak(tr("Nothing to show."));
         }
         Ok(t) => {
-            egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| crate::app::electrical_ui::table_rows(ui, "plugin_pane_grid", t, &mut jump));
+            crate::app::electrical_ui::table_rows(ui, "plugin_pane_grid", t, &mut jump);
         }
         Err(e) => {
             ui.label(egui::RichText::new(e).color(crate::style::error()));
