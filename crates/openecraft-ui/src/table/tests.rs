@@ -219,57 +219,63 @@ fn reset_sort_button_clears_active_sort() {
     sorted.sort = Some(Sort { column: 1, descending: true });
     ctx.data_mut(|data| data.insert_persisted(initial.id, sorted));
 
-    let mut pos = None;
-    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
-        let size = ui.spacing().interact_size.y;
-        pos = Some(egui::pos2(ui.max_rect().right() - size * 0.5, ui.max_rect().top() + size * 0.5));
-        Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
-            for _column in &cols {
-                row.col(|ui| { ui.label("cell"); });
-            }
-        });
-    }).drop_without_applying_deltas();
-    let pos = pos.unwrap();
-    for events in [
-        vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }],
-        vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }],
-    ] {
-        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), events, ..Default::default() }, |ui| {
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0));
+    let mut menu_pos = None;
+    let run = |events: Vec<egui::Event>, slot: &mut Option<egui::Pos2>| {
+        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            let size = ui.spacing().interact_size.y;
+            let header_h = size + ui.visuals().table.cell_margin.sum().y + ui.visuals().table.outer_stroke.width;
+            let btn = size.min(header_h);
+            *slot = Some(egui::pos2(ui.max_rect().right() - btn * 0.5, ui.max_rect().top() + header_h * 0.5));
             Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
                 for _column in &cols {
                     row.col(|ui| { ui.label("cell"); });
                 }
             });
-        }).drop_without_applying_deltas();
-    }
+        });
+        let shapes = out.shapes.clone();
+        out.drop_without_applying_deltas();
+        shapes
+    };
+    run(Vec::new(), &mut menu_pos);
+    let pos = menu_pos.unwrap();
+    run(vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }], &mut menu_pos);
+    let popup_shapes = run(vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }], &mut menu_pos);
+    let reset_pos = popup_shapes.iter().find_map(|shape| {
+        if let egui::Shape::Text(text) = &shape.shape {
+            if text.galley.job.text == "Reset sort" {
+                return Some(text.galley.rect.translate(text.pos.to_vec2()).center());
+            }
+        }
+        None
+    }).expect("Reset sort menu item");
+    run(vec![egui::Event::PointerMoved(reset_pos), egui::Event::PointerButton { pos: reset_pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }], &mut menu_pos);
+    run(vec![egui::Event::PointerButton { pos: reset_pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }], &mut menu_pos);
     let after: State = ctx.data_mut(|data| data.get_persisted(initial.id)).unwrap();
     assert!(after.sort.is_none());
 }
 
 #[test]
-fn single_row_table_hides_top_toolbar_and_still_tracks_width() {
+fn single_row_table_starts_at_top_without_extra_toolbar_and_tracks_width() {
     let ctx = egui::Context::default();
     let cols = columns();
-    let mut one_row_header_y = None;
-    let mut two_row_header_y = None;
-    for (rows, slot) in [(1, &mut one_row_header_y), (2, &mut two_row_header_y)] {
-        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
-            Table::new(ui, ("single_row_test", rows), &cols).show(ui, rows, |_, _| {}, |_, mut row| {
-                for _column in &cols {
-                    row.col(|ui| { ui.label("x"); });
-                }
-            });
+    let mut header_y = None;
+    let out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
+        Table::new(ui, "single_row_test", &cols).show(ui, 1, |_, _| {}, |_, mut row| {
+            for _column in &cols {
+                row.col(|ui| { ui.label("x"); });
+            }
         });
-        for shape in &out.shapes {
-            if let egui::Shape::Text(text) = &shape.shape {
-                if text.galley.job.text == "Name" {
-                    *slot = Some(text.pos.y);
-                }
+    });
+    for shape in &out.shapes {
+        if let egui::Shape::Text(text) = &shape.shape {
+            if text.galley.job.text == "Name" {
+                header_y = Some(text.pos.y);
             }
         }
-        out.drop_without_applying_deltas();
     }
-    assert!(one_row_header_y.unwrap() + 10.0 < two_row_header_y.unwrap(), "{one_row_header_y:?} vs {two_row_header_y:?}");
+    out.drop_without_applying_deltas();
+    assert!(header_y.unwrap() < 12.0, "expected header directly at top without extra toolbar: {header_y:?}");
 }
 
 #[test]

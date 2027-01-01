@@ -209,11 +209,46 @@ fn apply_drag(state: &mut State, columns: &[Column], effective: &mut [f32], poin
     }
 }
 
+fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>) {
+    if let Some(index) = fit_column {
+        if icons::text_button(ui, Icon::FitContents, tr("Fit this column")).clicked() {
+            state.auto_size = Some(index);
+            ui.ctx().request_repaint();
+            ui.close();
+        }
+        ui.separator();
+    }
+    if icons::text_button(ui, Icon::FitWidth, tr("Fit width")).clicked() {
+        state.auto_size = None;
+        state.drag = None;
+        state.fit_all = Some(FitAll::Width);
+        ui.ctx().request_repaint();
+        ui.close();
+    }
+    if icons::text_button(ui, Icon::FitContents, tr("Fit contents")).clicked() {
+        state.auto_size = None;
+        state.drag = None;
+        state.fit_all = Some(FitAll::Contents);
+        ui.ctx().request_repaint();
+        ui.close();
+    }
+    if ui.checkbox(&mut state.wrap, tr("Wrap text")).changed() {
+        ui.ctx().request_repaint();
+        ui.close();
+    }
+    ui.add_enabled_ui(state.sort.is_some(), |ui| {
+        if icons::text_button(ui, Icon::ClearSort, tr("Reset sort")).clicked() {
+            state.sort = None;
+            ui.ctx().request_repaint();
+            ui.close();
+        }
+    });
+}
+
 pub struct Table<'a> {
     id: Id,
     columns: &'a [Column],
     state: State,
-    compact: bool,
     max_height: Option<f32>,
 }
 
@@ -229,13 +264,7 @@ impl<'a> Table<'a> {
             state.fit_all = None;
         }
         state.sort = state.sort.filter(|sort| columns.get(sort.column).is_some_and(|column| column.fixed.is_none()));
-        Self { id, columns, state, compact: false, max_height: None }
-    }
-
-    /// Hide the top icon strip (actions remain available from the column header context menu).
-    pub fn compact(mut self, compact: bool) -> Self {
-        self.compact = compact;
-        self
+        Self { id, columns, state, max_height: None }
     }
 
     /// Cap the vertical scroll area height for embedded tables.
@@ -308,34 +337,12 @@ impl<'a> Table<'a> {
         if self.columns.is_empty() {
             return;
         }
-        if !self.compact && row_count > 1 {
-            ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add_enabled_ui(self.state.sort.is_some(), |ui| {
-                    if icons::button(ui, Icon::ClearSort, tr("Reset sort")).clicked() {
-                        self.state.sort = None;
-                        ui.ctx().request_repaint();
-                    }
-                });
-                if icons::toggle_button(ui, Icon::WrapText, tr("Wrap text"), self.state.wrap).clicked() {
-                    self.state.wrap = !self.state.wrap;
-                    ui.ctx().request_repaint();
-                }
-                if icons::button(ui, Icon::FitContents, tr("Fit contents")).clicked() {
-                    self.state.auto_size = None;
-                    self.state.drag = None;
-                    self.state.fit_all = Some(FitAll::Contents);
-                    ui.ctx().request_repaint();
-                }
-                if icons::button(ui, Icon::FitWidth, tr("Fit width")).clicked() {
-                    self.state.auto_size = None;
-                    self.state.drag = None;
-                    self.state.fit_all = Some(FitAll::Width);
-                    ui.ctx().request_repaint();
-                }
-            });
-        }
         let height = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body));
         let viewport_width = ui.available_width();
+        let header_left = ui.cursor().left();
+        let header_top = ui.cursor().top();
+        let header_right = header_left + viewport_width;
+        let header_outer_h = height + ui.visuals().table.cell_margin.sum().y + ui.visuals().table.outer_stroke.width;
         let mut hscroll = egui::ScrollArea::horizontal().id_salt(self.id.with("horizontal")).auto_shrink([false, self.max_height.is_some()]);
         if let Some(max_h) = self.max_height {
             hscroll = hscroll.max_height(max_h);
@@ -397,36 +404,7 @@ impl<'a> Table<'a> {
                             }
                             response.clone().on_hover_text(tr("Click to sort. Double-click to fit contents."));
                         }
-                        response.context_menu(|ui| {
-                            if column.fixed.is_none() && ui.button(tr("Fit this column")).clicked() {
-                                self.state.auto_size = Some(index);
-                                ui.ctx().request_repaint();
-                                ui.close();
-                            }
-                            if ui.button(tr("Fit width")).clicked() {
-                                self.state.auto_size = None;
-                                self.state.drag = None;
-                                self.state.fit_all = Some(FitAll::Width);
-                                ui.ctx().request_repaint();
-                                ui.close();
-                            }
-                            if ui.button(tr("Fit contents")).clicked() {
-                                self.state.auto_size = None;
-                                self.state.drag = None;
-                                self.state.fit_all = Some(FitAll::Contents);
-                                ui.ctx().request_repaint();
-                                ui.close();
-                            }
-                            if ui.checkbox(&mut self.state.wrap, tr("Wrap text")).changed() {
-                                ui.ctx().request_repaint();
-                                ui.close();
-                            }
-                            if ui.add_enabled(self.state.sort.is_some(), egui::Button::new(tr("Reset sort"))).clicked() {
-                                self.state.sort = None;
-                                ui.ctx().request_repaint();
-                                ui.close();
-                            }
-                        });
+                        response.context_menu(|ui| show_menu(ui, &mut self.state, column.fixed.is_none().then_some(index)));
                     });
                     if column.fixed.is_none() && row.response().ctx.input(|input| {
                         input.pointer.button_double_clicked(egui::PointerButton::Primary) && input.pointer.interact_pos().is_some_and(|position| {
@@ -484,6 +462,17 @@ impl<'a> Table<'a> {
                 }
             }
         });
+        // Single theme-native menu button overlaid in the top-right corner of the table header
+        // (zero extra vertical space, stays pinned when horizontally scrolled).
+        let btn_size = ui.spacing().interact_size.y.min(header_outer_h);
+        let corner_rect = egui::Rect::from_min_size(
+            egui::pos2((header_right - btn_size).max(header_left), header_top + (header_outer_h - btn_size) * 0.5),
+            egui::vec2(btn_size, btn_size),
+        );
+        ui.painter().rect_filled(corner_rect, ui.visuals().widgets.inactive.corner_radius, ui.visuals().table.header_fill);
+        let mut corner_ui = ui.new_child(egui::UiBuilder::new().id_salt(self.id.with("corner_menu")).max_rect(corner_rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
+        let menu_button = icons::toggle_button(&mut corner_ui, Icon::Dots, tr("Table options"), self.state.wrap || self.state.sort.is_some());
+        egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None));
         ui.data_mut(|data| data.insert_persisted(self.id, self.state));
     }
 }

@@ -191,6 +191,7 @@ Successor {}	Halef {}
 Symbol variants	Sembol varyantları
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Yerleştirilmiş semboller olduğu gibi kalır; parçanın yeniden içe aktarılması varyantı geri getirmez
 Symbols in the part	Parçadaki semboller
+Table options	Tablo seçenekleri
 Take {} values from the technical data	Teknik verilerden {} değeri al
 Technical details	Teknik ayrıntılar
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D ön görünüm pano ön görünümünde ve montaj planı sayfalarında, 3D model ise 3D pano görünümünde kullanılır. Her ikisi de montaj verilerine (genişlik × yükseklik × derinlik) uydurulur.
