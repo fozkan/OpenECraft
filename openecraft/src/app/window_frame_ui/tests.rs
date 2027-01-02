@@ -184,8 +184,9 @@ fn title_bar_double_click_and_restore_button_exit_fullscreen() {
         input
     };
     let run_bar = |app: &mut App, input: egui::RawInput| {
-        let out = ctx.run_ui(input, |ui| app.bare_title_bar(ui));
-        out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default()
+        let mut out = ctx.run_ui(input, |ui| app.bare_title_bar(ui));
+        out.textures_delta.clear();
+        out.viewport_output.get(&egui::ViewportId::ROOT).map(|v| v.commands.clone()).unwrap_or_default()
     };
 
     // Initial layout frame in fullscreen (not maximized).
