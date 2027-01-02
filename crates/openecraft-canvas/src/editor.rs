@@ -3163,7 +3163,13 @@ impl Editor {
         // The arrow keys step by the increment (the grid size unless one is chosen).
         let g = self.coords.increment(self.grid);
         let sc = &self.shortcuts;
-        let (esc, enter, r, m, a, del, space, fit, all, arrows, shift_arrows, next, events) = ui.input(|i| {
+        let (esc, enter, r, m, a, del, space, fit, all, nudge, jump, next, events) = ui.input(|i| {
+            let step = |acts: [Action; 4]| {
+                [(acts[0], p(-g, 0.0)), (acts[1], p(g, 0.0)), (acts[2], p(0.0, -g)), (acts[3], p(0.0, g))]
+                    .into_iter()
+                    .filter(|(act, _)| sc.action_pressed(i, *act))
+                    .fold(p(0.0, 0.0), |acc, (_, d)| acc + d)
+            };
             (
                 i.key_pressed(Key::Escape),
                 sc.action_pressed(i, Action::FinishPolyline),
@@ -3174,18 +3180,8 @@ impl Editor {
                 sc.action_pressed(i, Action::WireCorner),
                 sc.cmd_pressed(i, Cmd::FitPage),
                 sc.cmd_pressed(i, Cmd::SelectAll),
-                [
-                    (sc.action_pressed(i, Action::NudgeLeft), p(-g, 0.0)),
-                    (sc.action_pressed(i, Action::NudgeRight), p(g, 0.0)),
-                    (sc.action_pressed(i, Action::NudgeUp), p(0.0, -g)),
-                    (sc.action_pressed(i, Action::NudgeDown), p(0.0, g)),
-                ],
-                [
-                    (sc.action_pressed(i, Action::JumpLeft), p(-g, 0.0)),
-                    (sc.action_pressed(i, Action::JumpRight), p(g, 0.0)),
-                    (sc.action_pressed(i, Action::JumpUp), p(0.0, -g)),
-                    (sc.action_pressed(i, Action::JumpDown), p(0.0, g)),
-                ],
+                step([Action::NudgeLeft, Action::NudgeRight, Action::NudgeUp, Action::NudgeDown]),
+                step([Action::JumpLeft, Action::JumpRight, Action::JumpUp, Action::JumpDown]),
                 sc.action_pressed(i, Action::NextRouting),
                 i.events.clone(),
             )
@@ -3264,12 +3260,8 @@ impl Editor {
             ops::delete(&mut prj.write().pages[page_i], &items);
             self.selection.clear();
         }
-        if !self.selection.is_empty() && arrows.iter().any(|(pressed, _)| *pressed) {
-            for (pressed, d) in arrows {
-                if pressed {
-                    routing::move_selection_keeping(prj.write(), page_i, &items, d, self.keep_connections);
-                }
-            }
+        if !self.selection.is_empty() && (nudge.x != 0.0 || nudge.y != 0.0) {
+            routing::move_selection_keeping(prj.write(), page_i, &items, nudge, self.keep_connections);
             openecraft_core::adoption::after_move(prj.write(), page_i, &items);
             // Like a drag: facing connection points of moved symbols are connected.
             let moved_symbols = prj.pages[page_i].symbols.iter().any(|s| self.selection.contains(&s.id))
@@ -3281,12 +3273,10 @@ impl Editor {
                 }
             }
         } else if self.selection.is_empty() && self.selected_view(prj, page_i).is_some() {
-            let group_step = arrows.iter().filter(|(pressed, _)| *pressed).fold(p(0.0, 0.0), |acc, (_, d)| acc + *d);
-            let single_step = shift_arrows.iter().filter(|(pressed, _)| *pressed).fold(p(0.0, 0.0), |acc, (_, d)| acc + *d);
-            if single_step.x != 0.0 || single_step.y != 0.0 {
-                self.nudge_selected_view(prj, page_i, single_step, true);
-            } else if group_step.x != 0.0 || group_step.y != 0.0 {
-                self.nudge_selected_view(prj, page_i, group_step, false);
+            if jump.x != 0.0 || jump.y != 0.0 {
+                self.nudge_selected_view(prj, page_i, jump, true);
+            } else if nudge.x != 0.0 || nudge.y != 0.0 {
+                self.nudge_selected_view(prj, page_i, nudge, false);
             }
         }
         for ev in events {
