@@ -348,6 +348,19 @@ fn erp_and_pdm_numbers_have_columns_only_when_a_part_has_one() {
 }
 
 #[test]
+fn the_class_has_columns_only_when_a_part_has_one() {
+    let plain = Part { number: "ACME.1".into(), ..Default::default() };
+    assert!(!to_csv(std::slice::from_ref(&plain)).contains("Class"), "a file without them is written as before");
+    let class = crate::classes::PartClass { system: "TEST-1.0".into(), code: "12-01".into(), name: "Blinkers; round".into() };
+    let classed = Part { number: "ACME.2".into(), class, ..Default::default() };
+    let back = from_csv(&to_csv(&[plain.clone(), classed.clone()])).unwrap();
+    assert!(back[0].class.is_empty());
+    assert_eq!(back[1].class, classed.class);
+    assert!(!serde_json::to_string(&plain).unwrap().contains("class"));
+    assert_eq!(serde_json::from_str::<Part>(&serde_json::to_string(&classed).unwrap()).unwrap(), classed);
+}
+
+#[test]
 fn the_symbols_of_the_functions_have_a_column_only_when_a_part_names_one() {
     let plain = Part { number: "ACME.1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2")], ..Default::default() };
     assert!(!to_csv(std::slice::from_ref(&plain)).contains("Function symbols"), "a file without them is written as before");

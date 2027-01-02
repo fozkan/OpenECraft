@@ -1,6 +1,8 @@
 //! Tests of `openecraft-design` that need the rest of core (the sample project, edits, the analysis).
 
+mod cable_voltage;
 mod cable_numbering;
+mod cable_ends;
 mod cable_selection;
 mod cablegen;
 mod climate;

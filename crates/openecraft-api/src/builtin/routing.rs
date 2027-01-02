@@ -9,17 +9,19 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::{Analysis, QueryDb};
-use openecraft_core::{cable_numbering, cable_selection, cablegen};
+use openecraft_core::{cable_ends, cable_numbering, cable_selection, cablegen};
+use openecraft_core::cable_selection::Lack;
+use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
 use openecraft_core::model::cable_selection::{CableChoice, CableSelection};
 use openecraft_core::core_rules;
 use openecraft_core::model::connection::ConnectionKey;
 use openecraft_core::model::line::{LineMedia, Shield, ShieldExtent};
 use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
 use openecraft_core::model::wiring_rules::{Shape, WiringRule};
-use openecraft_core::model::{Cable, Project};
-use openecraft_core::netlist::Netlist;
+use openecraft_core::model::{Cable, CableLengthUnit, ConnectionEnd, Project};
+use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::parts::Part;
-use openecraft_core::{shield_point, shield_symbol};
+use openecraft_core::{cable_voltage, shield_point, shield_symbol};
 use openecraft_core::routing3d::{self, Class, DoorCrossing, InstallationZone, Laying, PathKind, ReserveMode, Reservation, RouteRule, RouteStep, RoutingPath, RuleTarget, ShieldEnds, Take, ZoneKind};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -407,6 +409,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             CABLE_TYPE,
             CORES,
             CROSS_SECTION,
+            VOLTAGE,
             LENGTH,
             FIXED_LENGTH,
             DESCRIPTION,
@@ -417,7 +420,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "set_cable",
         help: tr_const!("Changes type, cores, cross-section, length, description or medium of a cable; wires keep their place when the cores are renamed"),
-        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, LENGTH, FIXED_LENGTH, DESCRIPTION, MEDIA, MANUAL_PART],
+        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, VOLTAGE, LENGTH, FIXED_LENGTH, DESCRIPTION, MEDIA, MANUAL_PART, EXCHANGE_ENDS],
         run: set_cable,
     },
     CtxSpec {
@@ -434,6 +437,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lists the cores of a cable with their ids, the connections they carry, spare marks and shields, and compares them with its part: in_part (null: the part states no cores) and missing, the cores of the part the cable does not have"),
         params: &[param("cable", Kind::Str, tr_const!("Cable tag"))],
         run: |c, a| list_cable_cores(c.project(), a),
+    },
+    CtxSpec {
+        name: "list_cable_voltages",
+        help: tr_const!("Compares the rated voltage of the cables with the voltages of the potentials they carry: status pass, fail or not_verified, with open_connections, those whose potential states no voltage, and carries_up_to_v, what may be between two phases"),
+        params: &[optional("cable", Kind::Str, tr_const!("Only this cable (tag)"))],
+        run: |c, a| list_cable_voltages(c.project(), a),
     },
     CtxSpec {
         name: "assign_core",
@@ -563,6 +572,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: generate_lines,
     },
     CtxSpec {
+        name: "cable_length_unit",
+        help: tr_const!("Shows the unit the lengths of cables are entered and reported in, or sets it. The lengths stay stored in metres, and the commands take and give metres"),
+        params: &[optional("unit", Kind::Str, tr_const!("m (metres) or ft (feet)"))],
+        run: cable_length_unit,
+    },
+    CtxSpec {
         name: "cable_selection",
         help: tr_const!("Shows the settings of the automatic cable selection and changes those given: the preselection list of cable parts and the cores to leave free"),
         params: &[
@@ -571,6 +586,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("spares_from", Kind::Int, tr_const!("Leave cores free only on cables with at least this many cores in use")),
         ],
         run: selection_settings,
+    },
+    CtxSpec {
+        name: "cable_end_rules",
+        help: tr_const!("Shows the rules that say which end of a cable is its source, and sets those given. The first rule that tells the ends apart decides; without one the source of the first connection of the cable is that of the cable"),
+        params: &[
+            optional("rules", Kind::List, tr_const!("The rules in their order: objects with by (terminal: the end at a terminal or plug; structure: the end whose structure identifiers come first; letters: the end whose device has one of the letters; tag: the end whose device tag comes first), letters (identifying letters separated by blanks) and end (source or target: what that end is)")),
+            optional("default", Kind::Bool, tr_const!("Takes the rules of a new project")),
+        ],
+        run: cable_end_rules,
     },
     CtxSpec {
         name: "select_cable_parts",
@@ -628,11 +652,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 ];
 
 const MANUAL_PART: Param = optional("manual_part", Kind::Bool, tr_const!("The part is chosen by hand only: the automatic selection leaves the cable alone"));
+const EXCHANGE_ENDS: Param = optional("exchange_ends", Kind::Bool, tr_const!("Source and target of the cable are the other way round than cable_end_rules says"));
 const GENERATED: Param = optional("cables", Kind::Str, tr_const!("Only these cables (tags, separated by blanks)"));
 const MEDIA: Param = optional("media", Kind::Str, tr_const!("What the line bundles: cable, conduit, pipe, hose or busbar; the cores of a pipe or hose line carry hoses"));
 const CABLE_TYPE: Param = optional("cable_type", Kind::Str, tr_const!("Cable type, e.g. H07RN-F"));
 const CORES: Param = optional("cores", Kind::Str, tr_const!("Core designations separated by blanks, e.g. BN BK GY GNYE, or the number of cores with their cross-section: 4x1.5, 4G1.5 (one of them the protective conductor GNYE), 2x2x0.5 (pairs)"));
 const CROSS_SECTION: Param = optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²"));
+const VOLTAGE: Param = optional("voltage", Kind::Str, tr_const!("Rated voltage of the cable where it is not that of its part, e.g. 300/500 V; empty: that of the part"));
 const LENGTH: Param = optional("length", Kind::Num, tr_const!("Length in m"));
 const FIXED_LENGTH: Param = optional("fixed_length", Kind::Bool, tr_const!("The length is known, e.g. of a ready-made cable: planning the routes does not write over it"));
 const DESCRIPTION: Param = optional("description", Kind::Str, tr_const!("Description"));
@@ -1863,18 +1889,32 @@ fn cable_part(prj: &mut Project, number: &str) -> Result<Part, String> {
 
 fn cable_json(prj: &Project, c: &Cable) -> Value {
     let wires = prj.pages.iter().flat_map(|page| &page.wires).filter(|w| w.cable == c.tag).count();
-    json!({ "cable": c.tag, "cable_type": c.cable_type, "cores": c.cores, "cross_section": c.cross_section, "length_m": c.length, "fixed_length": c.length_known(prj),
-            "part": c.part, "description": c.description, "media": c.media.key(), "wires": wires, "generated": c.generated, "manual_part": c.manual_part })
+    json!({ "cable": c.tag, "cable_type": c.cable_type, "cores": c.cores, "cross_section": c.cross_section, "rated_voltage": cable_voltage::rating(prj, c).0, "length_m": c.length, "fixed_length": c.length_known(prj),
+            "part": c.part, "description": c.description, "media": c.media.key(), "wires": wires, "generated": c.generated, "manual_part": c.manual_part, "exchange_ends": c.exchange_ends })
 }
 
 fn list_cables(prj: &Project, _a: &Args) -> Result<Value, String> {
-    Ok(prj.cables.iter().map(|c| cable_json(prj, c)).collect())
+    let conns = drawn(prj);
+    let mut of: std::collections::HashMap<&str, Vec<&Connection>> = Default::default();
+    for c in &conns {
+        of.entry(&c.cable).or_default().push(c);
+    }
+    Ok(prj.cables.iter().map(|c| {
+        let mut out = cable_json(prj, c);
+        let list = cable_ends::connections_of(prj, of.get(c.tag.as_str()).into_iter().flatten().copied(), &c.tag);
+        let [source, target] = cable_ends::devices(prj, &list);
+        (out["source"], out["target"]) = (json!(source), json!(target));
+        out
+    }).collect())
 }
 
 /// Takes the cable data of `a` into cable `index`; renamed cores keep their wires.
 fn edit_cable(prj: &mut Project, index: usize, a: &Args) -> Result<(), String> {
     if let Some(on) = a.value("manual_part").and_then(Value::as_bool) {
         prj.cables[index].manual_part = on;
+    }
+    if let Some(on) = a.value("exchange_ends").and_then(Value::as_bool) {
+        prj.cables[index].exchange_ends = on;
     }
     if let Some(on) = a.value("fixed_length").and_then(Value::as_bool) {
         let tag = prj.cables[index].tag.clone();
@@ -1895,6 +1935,15 @@ fn edit_cable(prj: &mut Project, index: usize, a: &Args) -> Result<(), String> {
     }
     if let Some(v) = a.str("cross_section") {
         c.cross_section = v.trim().into();
+    }
+    if let Some(v) = a.value("voltage").and_then(Value::as_str).map(str::trim) {
+        if v.is_empty() {
+            c.values.remove(cable_voltage::PROPERTY);
+        } else if openecraft_core::units::cable_rating(v).is_some() {
+            c.values.insert(cable_voltage::PROPERTY.into(), v.into());
+        } else {
+            return Err(tr_fmt!("Not a voltage in V: {}", v));
+        }
     }
     if let Some(v) = length {
         c.length = v;
@@ -2008,6 +2057,17 @@ fn list_cable_cores(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "cable": c.tag, "media": c.media.key(), "part": c.part, "cores": cores, "missing": against.map(|a| a.missing), "shields": shields, "lines": lines }))
 }
 
+fn list_cable_voltages(prj: &Project, a: &Args) -> Result<Value, String> {
+    if let Some(tag) = a.str("cable") {
+        cable_index(prj, tag)?;
+    }
+    let all = cable_voltage::cables(prj, &drawn(prj));
+    Ok(all.iter().filter(|c| a.str("cable").is_none_or(|t| t == c.tag)).map(|c| {
+        json!({ "cable": c.tag, "rated": c.text, "rated_v": c.rated, "of_part": c.of_part, "carries_v": c.carried.stated, "carries_up_to_v": c.carried.between,
+                "connections": c.carried.connections, "open_connections": c.carried.open, "status": c.status().key() })
+    }).collect())
+}
+
 fn assign_core(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let fluid = prj.cables[cable_index(prj, a.req("cable"))?].media.is_fluid();
@@ -2051,6 +2111,7 @@ fn reassign_cores(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     let why = |m| match m {
         core_rules::Misfit::Kind => "kind",
+        core_rules::Misfit::Pair => "pair",
         core_rules::Misfit::Color => "color",
         core_rules::Misfit::CrossSection => "cross_section",
         core_rules::Misfit::NoneFree => "none_free",
@@ -2243,7 +2304,15 @@ fn select_line(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         Some(numbers) => numbers.split_whitespace().map(|n| cable_part_named(prj, n).map(|p| CableChoice { part: p.number, ..Default::default() })).collect::<Result<_, _>>()?,
         None => set.list.clone(),
     };
-    let found = cable_selection::Choices::of(prj, &list).find(&need).ok_or_else(|| tr_fmt!("No cable part of the list has {} cores", need.used() + need.spares))?;
+    let choices = cable_selection::Choices::of(prj, &list);
+    let found = choices.find(&need).ok_or_else(|| {
+        let cores = need.used() + need.spares;
+        match choices.lack(&need) {
+            Lack::Cores => tr_fmt!("No cable part of the list has {} cores", cores),
+            Lack::CrossSection => tr_fmt!("No cable part of the list with {} cores has at least {} mm²", cores, need.cross_section.unwrap_or_default()),
+            Lack::Voltage => tr_fmt!("No cable part of the list with {} cores and enough cross-section is for {} V", cores, need.voltage.unwrap_or_default()),
+        }
+    })?;
     let out = choice_json(&tag, &need, Some(&found));
     if a.flag("dry_run") {
         return Ok(out);
@@ -2273,6 +2342,21 @@ fn generation(prj: &Project, conns: &[openecraft_core::netlist::Connection], a: 
         _ => return Err(tr("Give connections, pages or devices, not several of them").to_string()),
     };
     Ok(cablegen::Options { scope, per_function: a.flag("per_function"), draw: a.value("draw").and_then(Value::as_bool).unwrap_or(true) })
+}
+
+fn cable_length_unit(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let now = ctx.project().wire_settings.cable_length_unit;
+    let unit = match a.str("unit") {
+        Some(k) => CableLengthUnit::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown unit of cable lengths: {} (m or ft)", k)))?,
+        None => now,
+    };
+    if unit != now {
+        ctx.edit(|prj| {
+            prj.wire_settings.cable_length_unit = unit;
+            Ok(())
+        })?;
+    }
+    Ok(json!({ "unit": unit.key() }))
 }
 
 fn generate_lines(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -2355,6 +2439,39 @@ fn selection_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     ctx.edit(|prj| {
         prj.wire_settings.cables = set;
+        Ok(answer)
+    })
+}
+
+fn cable_end_rules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let now = &ctx.project().wire_settings.cable_ends;
+    let mut rules = if a.flag("default") { EndRules::standard() } else { now.clone() };
+    if let Some(list) = a.value("rules").and_then(Value::as_array) {
+        rules.0 = list.iter().map(|v| {
+            let text = |k: &str| v[k].as_str().unwrap_or_default().trim().to_string();
+            let unknown = |e: String| crate::coded(crate::ErrorKind::NotFound, e);
+            let by = EndBy::from_key(&text("by")).ok_or_else(|| unknown(tr_fmt!("Unknown rule for the ends of a cable: {}", text("by"))))?;
+            let end = ConnectionEnd::from_key(&text("end")).ok_or_else(|| unknown(tr_fmt!("Unknown end of a cable: {} (source or target)", text("end"))))?;
+            let letters = if by == EndBy::Letters { text("letters") } else { String::new() };
+            if by == EndBy::Letters && letters.is_empty() {
+                return Err(tr("A rule by letters needs letters").to_string());
+            }
+            Ok(EndRule { by, letters, end })
+        }).collect::<Result<_, String>>()?;
+    }
+    let list = rules.0.iter().map(|r| {
+        let mut out = json!({ "by": r.by.key(), "end": r.end.key() });
+        if r.by == EndBy::Letters {
+            out["letters"] = r.letters.as_str().into();
+        }
+        out
+    });
+    let answer = json!({ "rules": list.collect::<Vec<_>>() });
+    if rules == *now {
+        return Ok(answer);
+    }
+    ctx.edit(|prj| {
+        prj.wire_settings.cable_ends = rules;
         Ok(answer)
     })
 }

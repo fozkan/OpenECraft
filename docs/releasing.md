@@ -60,13 +60,13 @@ them. The release is drafted only when every job has passed.
 | --- | --- | --- |
 | `test` | | `cargo test` and `cargo clippy` on Windows, Linux and macOS (debug profile); for a release tag without the time limits of tests (`openecraft_base::timing`) |
 | `build-windows` | | the programs with a static C runtime (`installer/windows/build.ps1 -Programs`), artifact `programs-windows` |
-| `build-linux` | | the programs in Debian 12 (`installer/linux/build.sh programs`) and `THIRD-PARTY-LICENSES.html`, artifact `programs-linux` |
+| `build-linux` | | the programs in Debian 12 (`installer/linux/build.sh programs`) and `THIRD-PARTY-LICENSES.html`, for x86_64 (artifact `programs-linux`) and ARM64 (`programs-linux-aarch64`, on GitHub's ARM runner) |
 | `build-macos` | | the programs for Apple silicon and Intel (`installer/macos/build.sh programs`), artifact `programs-macos` |
 | `web` | | clippy for WebAssembly, the web editor (also with relative addresses for the website's image, artifact `website-editor`), the parts manager and the website |
 | `windows-installer` | `build-windows` | signs the programs, the setup, the portable ZIP and the MCP bundle of Windows |
 | `skill` | `build-linux` | the agent skill set: the demo and every example project as a project folder pass `skill/scripts/validate-examples.sh` |
-| `linux-packages` | `build-linux` | tar.gz, deb, rpm, AppImage and the MCP bundle of Linux, in Debian 12 |
-| `flatpak`, `snap` | `build-linux` | the Flatpak and the snap |
+| `linux-packages` | `build-linux` | tar.gz, deb, rpm, AppImage and the MCP bundle of Linux for x86_64 and ARM64, in Debian 12 |
+| `flatpak`, `snap` | `build-linux` | the Flatpak and the snap (x86_64) |
 | `macos-dmg` | `build-macos` | the universal apps, signed and notarized, the disk image and the MCP bundle of macOS |
 | `docker` | `build-linux`, `web` | the four images, checked, and pushed on master and for a release tag |
 
@@ -94,12 +94,13 @@ date), and the versions of the tools are pinned. Raise them together:
 | --- | --- |
 | `OpenECraft-<version>-setup.exe`, `OpenECraft-<version>-windows-x64-portable.zip` | `installer/windows/build.ps1` |
 | `openecraft_<version>_amd64.deb`, `openecraft-<version>-1.x86_64.rpm`, `OpenECraft-<version>-x86_64.AppImage` (and its `.zsync`), `OpenECraft-<version>-linux-x86_64.tar.gz` | `installer/linux/build.sh` |
+| `openecraft_<version>_arm64.deb`, `openecraft-<version>-1.aarch64.rpm`, `OpenECraft-<version>-aarch64.AppImage` (and its `.zsync`), `OpenECraft-<version>-linux-aarch64.tar.gz` | `installer/linux/build.sh` on ARM64 |
 | `OpenECraft-<version>-x86_64.flatpak`, `openecraft_<version>_amd64.snap` | `installer/linux/build.sh flatpak snap` |
 | `OpenECraft-<version>-macos.dmg` | `installer/macos/build.sh` |
 | `OpenECraft-<version>-web.zip`, `OpenECraft-Parts-Manager-<version>-web.zip` | `trunk build --release` |
-| `OpenECraft-MCP-<version>-windows-x86_64.mcpb`, `-linux-x86_64.mcpb`, `-macos-universal.mcpb`, `mcp-server.json` | `installer/mcp/build.py` ([MCP registry](#mcp-registry)) |
+| `OpenECraft-MCP-<version>-windows-x86_64.mcpb`, `-linux-x86_64.mcpb`, `-linux-aarch64.mcpb`, `-macos-universal.mcpb`, `mcp-server.json` | `installer/mcp/build.py` ([MCP registry](#mcp-registry)) |
 | `OpenECraft-KiCad-Symbols-<version>.zip`, `kicad-metadata.json` | `installer/kicad/build.py` ([KiCad packages](#kicad-packages)) |
-| `OpenECraft-<version>-macos-universal.dmg`, `OpenECraft-<version>-linux-x86_64.AppImage` (copies of the disk image and the AppImage, see below) | the workflow |
+| `OpenECraft-<version>-macos-universal.dmg`, `OpenECraft-<version>-linux-x86_64.AppImage`, `OpenECraft-<version>-linux-aarch64.AppImage` (copies of the disk image and the AppImages, see below) | the workflow |
 | `THIRD-PARTY-LICENSES.html`, `SHA256SUMS`, `SHA256SUMS.txt` (the same list: launchers of other projects ask for that name) | the workflow |
 | `ghcr.io/nilres/openecraft-parts-server:<version>`, `ghcr.io/nilres/openecraft-project-server:<version>`, `ghcr.io/nilres/openecraft-web:<version>`, `ghcr.io/nilres/openecraft-website:<version>` (also `<major>.<minor>` and `latest`) | `installer/docker/Dockerfile`, pushed by the job `docker` ([installation](installation.md)) |
 
@@ -107,14 +108,15 @@ The editor updates itself from the latest published release (no drafts, no
 pre-releases): it needs `SHA256SUMS` and the file names above, so keep them when
 changing the packages (`openecraft_client::update::Package`). AppImageUpdate and
 similar tools do the same with the update information in the AppImage
-(`gh-releases-zsync|<owner>|<repo>|latest|OpenECraft-*-x86_64.AppImage.zsync`, set by
-`build_appimage`), so the AppImage keeps its name pattern and its `.zsync` file.
+(`gh-releases-zsync|<owner>|<repo>|latest|OpenECraft-*-x86_64.AppImage.zsync`, with `aarch64` in
+the one for ARM64, set by `build_appimage`), so the AppImage keeps its name pattern and its `.zsync` file.
 
 [ArtCraft Launcher](https://github.com/storytold/craft-launcher) installs OpenECraft
 from the release too. It takes only files named `<name>-<version>-<os>-<arch>[-portable].<ext>`
 (`openecraft` in any case): the tar.gz already is, and the release has the portable ZIP
 of Windows (the programs in one folder, `openecraft.exe` at its top) and copies of the
-disk image (`-macos-universal.dmg`) and of the AppImage (`-linux-x86_64.AppImage`)
+disk image (`-macos-universal.dmg`) and of the AppImages (`-linux-x86_64.AppImage`,
+`-linux-aarch64.AppImage`)
 under such names. Keep both sets of names: the workflow stops when a file of either is
 missing, and the editor's updater takes its own by their exact names, never the copies
 (test `updates_take_their_files_beside_the_names_of_launchers`). An editor installed
@@ -138,7 +140,9 @@ code signed, the macOS one signed ad hoc), to try them before a release.
 `mcp-server.json` of the release is the entry of the
 [official MCP Registry](https://registry.modelcontextprotocol.io)
 (`installer/mcp/server.json` with the version and, per bundle, its address in the
-release and its SHA-256; description at most 100 characters). Publishing the release
+release and its SHA-256; description at most 100 characters). The ARM64 bundle of Linux
+is not in it, only a file of the release: an entry does not name the architecture of a
+bundle, so a client could take the wrong one of two for Linux. Publishing the release
 starts `.github/workflows/mcp-registry.yml`, which enters it as
 `io.github.nilres/openecraft` with `mcp-publisher`: the registry asks for the bundles,
 which a draft does not show, and takes the workflow's GitHub token as proof of the

@@ -65,8 +65,8 @@ pub struct Clip {
     pub conn_defs: Vec<ConnDef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cable_defs: Vec<CableDef>,
-    /// Layers of an inserted drawing: those the project lacks are added when it is placed.
-    #[serde(skip)]
+    /// Layers of its graphics: those the project lacks are added when it is placed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub layers: Vec<super::graphics::Layer>,
     #[serde(skip)]
     pub symbol_cache: crate::symlib::SymbolCache,
@@ -192,6 +192,14 @@ impl Clip {
         }
         bounds
     }
+
+    /// Takes the layers of `project` along that its texts and graphics are on.
+    pub fn include_layers(&mut self, project: &Project) {
+        let on = self.texts.iter().map(|t| &t.layer).chain(self.shapes.iter().map(|s| &s.layer)).chain(self.dimensions.iter().map(|d| &d.layer)).chain(self.images.iter().map(|i| &i.layer));
+        let used: BTreeSet<&String> = on.collect();
+        self.layers = project.layers.iter().filter(|l| used.contains(&l.name)).cloned().collect();
+    }
+
     /// Carry the definitions and catalog records used by these copied instances.
     pub fn include_project_data(&mut self, project: &Project) {
         crate::placements::detach_lone(&mut self.symbols.iter_mut().collect::<Vec<_>>(), project, crate::properties::row_texts);

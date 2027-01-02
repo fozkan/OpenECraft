@@ -976,15 +976,45 @@ fn inherited(around: &Look, a: &HashMap<String, String>, per_mm: f32) -> Look {
     look
 }
 
-/// Where a `<symbol>` or an inner `<svg>` of the size `w` × `h` draws its `viewBox`: in the middle, as large as it fits.
+/// A user unit of an SVG drawing without a scale of its own (1 px) in mm.
+const PX: f32 = 25.4 / 96.0;
+
+/// The size of a drawing in mm by the SVG specification, and the mm of its user unit along x and y.
+fn true_size(root: &HashMap<String, String>, view: &[f32]) -> ([f32; 2], [f32; 2]) {
+    // A share of the window it is shown in is no size.
+    let given = |k: &str| {
+        let v = root.get(k).filter(|v| !v.contains('%'))?;
+        let mm = match length_mm(v) {
+            Some((mm, true)) => mm,
+            _ => user_length(v, 1.0 / PX, EM, 0.0)? * PX,
+        };
+        Some(mm).filter(|mm| mm.is_finite() && *mm > 0.0)
+    };
+    let (w, h) = (given("width"), given("height"));
+    let &[_, _, vw, vh] = view else { return ([w.unwrap_or(0.0), h.unwrap_or(0.0)], [PX; 2]) };
+    if vw <= 0.0 || vh <= 0.0 {
+        return ([w.unwrap_or(0.0), h.unwrap_or(0.0)], [PX; 2]);
+    }
+    let (w, h) = match (w, h) {
+        (Some(w), Some(h)) => (w, h),
+        (Some(w), None) => (w, w * vh / vw),
+        (None, Some(h)) => (h * vw / vh, h),
+        (None, None) => (vw * PX, vh * PX),
+    };
+    let map = view_map(root, w, h);
+    ([w, h], [map[0], map[3]])
+}
+
+/// Where an `<svg>` or a `<symbol>` of the size `w` × `h` draws its `viewBox`: in the middle, as large as it fits.
 fn view_map(a: &HashMap<String, String>, w: f32, h: f32) -> Affine {
     let [vx, vy, vw, vh] = numbers::<f32>(a.get("viewBox").map(String::as_str).unwrap_or_default())[..] else { return [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] };
     if vw <= 0.0 || vh <= 0.0 {
         return [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
     }
     let (mut kx, mut ky) = (w / vw, h / vh);
-    if a.get("preserveAspectRatio").is_none_or(|v| !v.trim().starts_with("none")) {
-        kx = kx.min(ky);
+    let ratio = a.get("preserveAspectRatio").map_or("", |v| v.trim());
+    if !ratio.starts_with("none") {
+        kx = if ratio.ends_with("slice") { kx.max(ky) } else { kx.min(ky) };
         ky = kx;
     }
     [kx, 0.0, 0.0, ky, (w - vw * kx) / 2.0 - vx * kx, (h - vh * ky) / 2.0 - vy * ky]
@@ -1095,25 +1125,41 @@ pub struct Svg {
 /// curves and arcs become short lines. Lengths are millimetres by `width` / `height` and the `viewBox`,
 /// otherwise one user unit is one millimetre.
 pub fn read_svg(text: &str) -> Result<Svg, String> {
+    read(text, false)
+}
+
+/// [`read_svg`] in the true size of the drawing by the SVG specification: without a unit its lengths are pixels, 96 per inch.
+pub fn read_svg_true_size(text: &str) -> Result<Svg, String> {
+    read(text, true)
+}
+
+fn read(text: &str, true_sized: bool) -> Result<Svg, String> {
     let svg_start = text.find("<svg").ok_or("not an SVG file")?;
     let svg_end = tag_end(&text[svg_start..]).ok_or("broken <svg> element")? + svg_start;
     let root = attributes(&text[svg_start + 1..svg_end]);
     let view: Vec<f32> = root.get("viewBox").map(|v| numbers(v)).unwrap_or_default();
     let w = root.get("width").and_then(|v| length_mm(v));
     let h = root.get("height").and_then(|v| length_mm(v));
-    let (vx, vy, vw, vh) = if view.len() == 4 {
+    let (vx, vy, mut vw, mut vh) = if view.len() == 4 {
         (view[0], view[1], view[2], view[3])
     } else {
         (0.0, 0.0, w.map(|x| x.0).unwrap_or(0.0), h.map(|x| x.0).unwrap_or(0.0))
     };
     // Physical size if width/height carry units, else user units = mm
-    let (mw, mh) = match (w, h) {
+    let (mut mw, mut mh) = match (w, h) {
         (Some((w, true)), Some((h, true))) => (w, h),
         _ => (vw, vh),
     };
-    let (sx, sy) = if vw > 0.0 && vh > 0.0 { (mw / vw, mh / vh) } else { (1.0, 1.0) };
+    let (mut sx, mut sy) = if vw > 0.0 && vh > 0.0 { (mw / vw, mh / vh) } else { (1.0, 1.0) };
     // A drawing without a view box that has its size in millimetres is drawn in them.
-    let per_mm = if view.len() != 4 && w.is_some_and(|w| w.1) { 1.0 } else { 96.0 / 25.4 };
+    let mut per_mm = if view.len() != 4 && w.is_some_and(|w| w.1) { 1.0 } else { 96.0 / 25.4 };
+    if true_sized {
+        ([mw, mh], [sx, sy]) = true_size(&root, &view);
+        per_mm = 1.0 / PX;
+        if view.len() != 4 {
+            (vw, vh) = (mw / PX, mh / PX);
+        }
+    }
     let rules = style_rules(text);
     let mut ids: Option<HashMap<String, usize>> = None;
     /// What the groups around an element give it: the map to millimetres, the look ([`INHERITED`]) and the layer.

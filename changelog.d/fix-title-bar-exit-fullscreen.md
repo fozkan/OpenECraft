@@ -1,0 +1,1 @@
+- **Title bar in fullscreen**: Clicking the Restore down caption button or double-clicking the title bar now exits fullscreen (and un-maximizes if the window was also maximized), and the caption button shows the Restore down icon while fullscreen.

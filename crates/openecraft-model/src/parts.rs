@@ -47,6 +47,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.licence, &new.licence);
     text(&mut old.erp_number, &new.erp_number);
     text(&mut old.pdm_number, &new.pdm_number);
+    if !new.class.is_empty() {
+        old.class.clone_from(&new.class);
+    }
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -89,6 +92,18 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     old.eplan_choices = old.eplan_choices.over(&new.eplan_choices);
     old.drop_removed_eplan_variants();
+    true
+}
+
+/// Takes a part of a catalog read with an import scheme (roadmap F13.14) into the project's copy of it: every value
+/// the catalog has goes over the copy's ([`merge::merge`]), the product group only where the scheme gives the class
+/// one. Returns false if the project has no copy.
+pub fn refresh_from_catalog(prj: &mut Project, new: &Part, scheme: Option<&parts_import::PartsImportScheme>, tree: Option<&classes::ClassTree>) -> bool {
+    let Some(own) = part_to_edit(prj, &new.number) else { return false };
+    *own = merge::merge(own, new);
+    if !new.class.is_empty() {
+        parts_import::assign_class(own, new.class.clone(), tree, scheme);
+    }
     true
 }
 

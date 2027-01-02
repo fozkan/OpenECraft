@@ -147,6 +147,9 @@ pub struct PageTable {
     /// Total row below the last row (a cell per column); empty: none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub totals: Vec<String>,
+    /// What each row is when some are not rows of the report; empty: all are.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub marks: Vec<RowMark>,
     /// Every second row shaded.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shade_rows: bool,
@@ -187,6 +190,29 @@ impl PageTable {
     pub fn full_cell(&self, row: usize, column: usize) -> &str {
         self.full_rows.get(row).or_else(|| self.rows.get(row)).and_then(|r| r.get(column)).map_or("", String::as_str)
     }
+}
+
+/// What a row of a [`PageTable`] is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RowMark {
+    pub kind: RowKind,
+    /// The level of a heading and of the sums below its rows; the outermost has 0.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub level: u8,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RowKind {
+    /// The heading of the rows below it, its text in the first cell.
+    Heading,
+    /// Sums of rows above it.
+    Sum,
+    /// A row of the report; also a kind of a newer version.
+    #[default]
+    #[serde(other)]
+    Row,
 }
 
 /// One element of the terminal line-up drawing.

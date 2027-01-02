@@ -1,0 +1,1 @@
+- **Swap the sides of terminals:** *Swap sides* in the terminal strip window exchanges the external and internal side of the marked terminals, where so far only a whole strip could be turned. The terminal diagram, the terminal connection diagram and the order by external cables follow; the drawing stays as it is. On the command line and MCP: `swap_terminal_sides`.

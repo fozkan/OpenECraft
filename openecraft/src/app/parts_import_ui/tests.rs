@@ -60,7 +60,7 @@ fn the_dialog_opens_on_the_first_part_with_a_problem() {
 fn an_import_opens_its_dialog_with_the_facts_of_the_parts() {
     let (mut app, ctx) = app();
     let part = parts::Part { number: "TEST.IMPORT-1".into(), description: "Relay".into(), manufacturer: "TEST".into(), ..Default::default() };
-    app.add_parts(&ctx, Ok(vec![part]), false, source("parts.csv"));
+    app.add_parts(&ctx, Ok(vec![part]), false, source("parts.csv"), None);
     assert!(app.parts_db.iter().any(|p| p.number == "TEST.IMPORT-1"));
     let import = app.parts_import.as_ref().unwrap();
     let imported = import.report.outcome.as_ref().unwrap();
@@ -78,12 +78,12 @@ fn an_import_opens_its_dialog_with_the_facts_of_the_parts() {
 #[test]
 fn a_failed_import_opens_its_dialog_and_fills_in_the_bug_report() {
     let (mut app, ctx) = app();
-    app.add_parts(&ctx, Err("the file has no column with part numbers".into()), false, source("parts.csv"));
+    app.add_parts(&ctx, Err("the file has no column with part numbers".into()), false, source("parts.csv"), None);
     let report = app.parts_import.as_ref().unwrap().report.clone();
     assert_eq!(report.outcome, Err("the file has no column with part numbers".to_string()));
     assert_eq!(app.messages.last().unwrap().level, Level::Error);
     // A file without parts is a failure too.
-    app.add_parts(&ctx, Ok(Vec::new()), false, source("empty.csv"));
+    app.add_parts(&ctx, Ok(Vec::new()), false, source("empty.csv"), None);
     assert_eq!(app.parts_import.as_ref().unwrap().report.outcome, Err("the file contains no parts".to_string()));
 
     // Report a bug: the form is filled in and takes the details of the import along.

@@ -95,6 +95,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	副本所在的文件夹
 Folder with project files	包含项目文件的文件夹
 Folder with project files (instead of a database; default: the current folder)	包含项目文件的文件夹（代替数据库；默认：当前文件夹）
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	用于 BMEcat 目录：打开的项目的部件导入方案名称（默认：其供应商的方案）
 Further parameters of the export as name=value, separated by commas	导出的其他参数，格式为 name=value，以逗号分隔
 GSDML or ESI file	GSDML 或 ESI 文件
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	为每个具有宏且尚未在原理图中的已规划设备生成一个原理图页
@@ -120,6 +121,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	不导入：说明导入前需要了解的信息（例如有多少页的图超出绘图区域）以及导入器有哪些参数
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	从 CSV 或 Excel 导入预规划段和已规划设备（列 Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro）
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	将审阅者在项目 PDF 导出中添加的批注（注释、文本框、突出显示、形状、回复）导入审阅层；跳过之前已导入的批注
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	插入控制点，即插入宏时位于 x 和 y 的缩放后图纸上的点：x (mm)，从其左上角起（默认：该角）
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	插入宏库文件中的宏：作为宏边框插入到页上；如果包含整页，则作为其后的新页插入
 Inserts an edited subproject: its pages replace the pages taken out	插入已编辑的子项目：其页替换已移出的页
 Keep the file checked out after the check-in	签入后保持文件签出
@@ -146,8 +148,10 @@ Local file to put into the vault	要放入 Vault 的本地文件
 Local groups of the user, separated by commas	用户的本地组，以逗号分隔
 Macro library file (JSON, exported by the editor)	宏库文件（JSON，由编辑器导出）
 Macro library file (JSON; created if missing)	宏库文件（JSON；不存在时创建）
+Macro name (default: the file name without its extension)	宏名称（默认：不带扩展名的文件名）
 Macro {} holds a whole page	宏 {} 包含整页
 Macro {} holds items of a page	宏 {} 包含页上的元素
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	将 DXF 或 DWG 图纸作为宏或宏的变体保存到宏库文件：图形和文本位于图纸的图层上，块作为图形
 Manufacturer (wildcards); default * (everything)	制造商（可用通配符）；默认 *（全部）
 Manufacturer whose parts a manufacturer user maintains	制造商用户所维护部件的制造商
 Maximum number of hits (default 50)	最大命中数（默认 50）
@@ -254,6 +258,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	将项目作为模板保存到模板文件夹中，包括其参数、公式和页条件；与内置模板同名的用户模板将取代该内置模板
 Saves the project to its file or to a new path	将项目保存到其文件或新路径
 Scale drawings down that do not fit on the page (default: true)	缩小不适合页面的图纸（默认：true）
+Scale of the drawing (default 1: its own size)	图纸的比例（默认 1：原始大小）
 Search terms, e.g. company=ACME; customer~plant; conveyor	搜索条件，例如 company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	搜索 Vault 中的项（编号、标题、修订、生命周期状态、部件编号）
 Segment path (default: all segments)	规划段路径（默认：所有规划段）
@@ -269,6 +274,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	显示用户是否可以在部件服务器上自行注册（作为读者），并可选择开放或关闭注册（仅限管理员）
 Sign in in the web browser: {}	在网页浏览器中登录：{}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	在网页浏览器中登录 Cloudflare Access 后面的部件服务器（托管 OAuth），并为此计算机用户保存登录；OpenECraft、命令行和 MCP 会使用它
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	宏的来源，例如图纸编号（新宏的默认值：文件名）
 Start anew at rest before the steps	在步骤之前从初始状态重新开始
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	从项目模板（list_project_templates：内置模板，如“机器”或“电机启动器（直接启动）”，以及模板文件夹中的模板）或模板文件开始
 Start from an example project (names: list_examples)	从示例项目开始（名称：list_examples）

@@ -198,6 +198,41 @@ fn macros_are_saved_listed_inserted_and_deleted_in_a_library_file() {
     assert!(run(&mut s, "delete_macro", json!({ "macros": path, "name": "Feeder" })).is_err());
 }
 
+#[test]
+fn a_drawing_file_becomes_a_macro_that_is_inserted_with_its_layer() {
+    let dxf = "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n0\nLAYER\n2\nPLAN\n70\n0\n62\n1\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nPLAN\n10\n0\n20\n0\n11\n100\n21\n50\n0\nENDSEC\n0\nEOF\n";
+    let dir = temp_dir("drawing-macro");
+    let path = |name: &str| dir.join(name).to_str().unwrap().to_string();
+    std::fs::write(path("Pump.dxf"), dxf).unwrap();
+    std::fs::write(path("Pump.dwg"), openecraft_dwg::dwg::from_dxf(dxf).unwrap()).unwrap();
+    std::fs::write(path("broken.dxf"), "no drawing").unwrap();
+    let mut s = session();
+    let macros = path("macros.json");
+    let made = run(&mut s, "macro_from_drawing", json!({ "macros": macros, "path": path("Pump.dxf"), "version": "1.0", "handle_x": 10, "handle_y": 5 })).unwrap();
+    assert_eq!((&made["macro"], &made["kind"], &made["new_macro"]), (&json!("Pump"), &json!("window"), &json!(true)));
+    assert!(made["layers"].as_array().unwrap().contains(&json!("PLAN")), "{made}");
+    assert!((made["width"].as_f64().unwrap() - 100.0).abs() < 0.1 && (made["height"].as_f64().unwrap() - 50.0).abs() < 0.1, "{made}");
+    run(&mut s, "macro_from_drawing", json!({ "macros": macros, "path": path("Pump.dwg"), "name": "Pump", "variant": "B", "scale": 0.5 })).unwrap();
+    let before = std::fs::read_to_string(path("macros.json")).unwrap();
+    let lib = MacroLibrary::from_json(&before).unwrap();
+    let m = &lib.macros[0];
+    assert_eq!((m.data.version.as_str(), m.data.reference.as_str(), m.variant_names().len()), ("1.0", "Pump.dxf", 2));
+    assert_eq!((m.clip.anchor, m.variants[0].clip.anchor), (Some(openecraft_core::geom::p(10.0, 5.0)), Some(openecraft_core::geom::p(0.0, 0.0))));
+    for bad in [json!({ "path": path("broken.dxf") }), json!({ "path": path("none.dxf") }), json!({ "path": path("Pump.dxf"), "scale": 0 }), json!({ "path": path("Pump.dxf"), "handle_x": 1 })] {
+        let mut args = bad.clone();
+        args["macros"] = json!(macros);
+        assert!(run(&mut s, "macro_from_drawing", args).is_err(), "{bad}");
+    }
+    assert_eq!(std::fs::read_to_string(path("macros.json")).unwrap(), before, "a refused drawing leaves the library");
+
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let page = s.project().unwrap().pages[1].clone();
+    run(&mut s, "insert_library_macro", json!({ "macros": macros, "page": page.name, "name": "Pump", "x": 100, "y": 80 })).unwrap();
+    let prj = s.project().unwrap();
+    assert!(prj.layers.iter().any(|l| l.name == "PLAN"));
+    assert!(prj.pages[1].graphics().shapes().iter().any(|s| s.layer == "PLAN"));
+}
+
 /// `one_step` of the shared helpers for a step named after its tool.
 fn one_step(s: &mut Session, tool: &str, args: Value) -> Value {
     crate::testing::one_step(s, tool, args, tool)

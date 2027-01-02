@@ -47,6 +47,21 @@ pub fn frame_needed_by_driver(vendor: &str, renderer: &str, version: &str) -> bo
     major.is_some_and(|m| m <= 20)
 }
 
+/// Viewport commands for the title bar's maximize/restore button and double-click:
+/// exits fullscreen when fullscreen (and un-maximizes if also maximized), otherwise
+/// toggles maximized.
+pub fn maximize_or_restore(maximized: bool, fullscreen: bool) -> Vec<egui::ViewportCommand> {
+    if fullscreen {
+        let mut cmds = vec![egui::ViewportCommand::Fullscreen(false)];
+        if maximized {
+            cmds.push(egui::ViewportCommand::Maximized(false));
+        }
+        cmds
+    } else {
+        vec![egui::ViewportCommand::Maximized(!maximized)]
+    }
+}
+
 /// Vendor, graphics card and OpenGL version with the driver's version (as the driver
 /// names them), for bug reports: a window drawn in the wrong place depends on them.
 pub fn graphics_text(vendor: &str, renderer: &str, version: &str) -> String {

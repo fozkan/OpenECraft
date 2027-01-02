@@ -1,0 +1,1 @@
+- **Choosing cable parts:** a potential of `-48 V` counts with its size, so that no cable for a lower voltage is taken. A cable part only the parts library has can be picked for the list and comes into the project with it. `select_line` says when a part is too thin or for a lower voltage, and not only that it has too few cores.

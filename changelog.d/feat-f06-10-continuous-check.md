@@ -1,0 +1,2 @@
+- **Check of continuous connections:** the check `continuous_connections` reports pairs of `function.continuous_points` that let no conductor through: a connection point the splice lacks, one in two pairs, or a device that is no splice.
+- **Conductor that ends in a device it passes through:** the point of a current transformer or a splice at which no wire goes on is reported as an open connection point, by the check and in the properties of the symbol.

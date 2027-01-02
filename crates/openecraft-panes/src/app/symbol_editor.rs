@@ -184,11 +184,13 @@ pub struct DrawingAsk {
     /// Width and height at the scale 1, in mm.
     pub size: P,
     pub scale: f32,
+    /// A picture has no size of its own the scale could be to.
+    pub picture: bool,
 }
 
 impl DrawingAsk {
     pub fn new(name: &str, open: Option<String>, parts: openecraft_core::dxf_geometry::SymbolParts, command: &'static str) -> Self {
-        DrawingAsk { name: name.to_string(), open, size: parts.size(), parts: Box::new(parts), command, scale: 1.0 }
+        DrawingAsk { name: name.to_string(), open, size: parts.size(), parts: Box::new(parts), command, scale: 1.0, picture: false }
     }
 
     /// The parts at the scale chosen.
@@ -202,8 +204,7 @@ impl DrawingAsk {
 
     /// The scale, and the width and height it gives; each follows the others.
     pub fn size_rows(&mut self, ui: &mut egui::Ui) {
-        // A picture has no size of its own the scale could be to.
-        drawing_size_rows(ui, self.size, &mut self.scale, self.command == "import_dxf_symbol");
+        drawing_size_rows(ui, self.size, &mut self.scale, !self.picture);
     }
 }
 

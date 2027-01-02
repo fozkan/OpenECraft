@@ -382,7 +382,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("parts_*", PARTS_SERVER), ("vault_*", VAULT),
     ("list_examples", MACHINE), ("import_into", MACHINE), ("generate_pages", MACHINE), ("export_settings", MACHINE), ("import_settings", MACHINE),
     ("set_setting_level", MACHINE), ("import_plot_styles", MACHINE), ("export_check_scheme", MACHINE), ("import_check_scheme", MACHINE),
-    ("update_macro_boxes", MACHINE), ("save_macro", MACHINE), ("list_macros", MACHINE), ("set_macro_number", MACHINE), ("move_macro_tree_entry", MACHINE), ("delete_macro", MACHINE), ("insert_library_macro", MACHINE),
+    ("update_macro_boxes", MACHINE), ("save_macro", MACHINE), ("macro_from_drawing", MACHINE), ("list_macros", MACHINE), ("set_macro_number", MACHINE), ("move_macro_tree_entry", MACHINE), ("delete_macro", MACHINE), ("insert_library_macro", MACHINE),
     ("import_preplanning", MACHINE), ("import_monitored_parts", MACHINE), ("generate_preplanning_pages", MACHINE), ("fmt", MACHINE), ("check_files", MACHINE), ("merge_check", MACHINE), ("check_merged", MACHINE), ("git_status", MACHINE), ("file_schemas", MACHINE), ("skill", MACHINE), ("check_parts", MACHINE), ("show_file", MACHINE),
     ("find_device", MACHINE), ("integration_connectors", MACHINE), ("integration_export", MACHINE), ("integration_import", MACHINE),
     ("import_kicad", MACHINE), ("import_dictionary", MACHINE), ("index_projects", MACHINE), ("search_projects", MACHINE),

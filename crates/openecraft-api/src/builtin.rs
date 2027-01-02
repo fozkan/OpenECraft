@@ -18,6 +18,7 @@ pub mod collected_files;
 pub mod common;
 pub mod config;
 pub mod device_boxes;
+pub mod designation_schemes;
 pub mod devices;
 pub mod drawing;
 pub mod electrical;
@@ -59,6 +60,7 @@ pub mod terminals;
 pub mod views;
 pub mod working_sections;
 pub mod workflow_bundles;
+pub mod part_classes;
 pub mod wiring;
 mod lifecycle;
 pub mod preplanning;
@@ -111,7 +113,7 @@ const READ: &[&str] = &[
     "short_circuit", "load_calculation", "emc_check", "electrical_sizing", "verify_project", "harness_data", "harness_material", "harness_topology",
     "integration_status", "preplanning", "refinement_diff", "find", "wiring_list", "find_by_code", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
     "fitting_places", "similar_enclosures", "enclosure_weight", "make_macro", "define_macro", "set_macro_representation", "generate_macros", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes", "track_connection",
-    "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
+    "grid_operators", "grid_requirements", "export_grid_profiles", "export_designation_scheme", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
     "eval_format", "check_format", "query_property", "find_property_uses", "library_items", "resolve_library_item", "compare_projects", "revision_changes", "verify_incoming", "structure_notation",
     "open_templates", "unpaired_functions", "unused_cores", "compare_parts",
 ];
@@ -128,9 +130,9 @@ pub fn right(name: &str) -> Option<FunctionRight> {
     use FunctionRight::*;
     Some(match name {
         "generate_macros" | "copy_library_item" | "copy_symbol_to_project" | "delete_symbol_definition" | "rename_symbol_definition" | "retire_symbol_definition" | "define_script" | "delete_script" | "create_symbol_from_image" | "import_eplan_symbol_definitions" | "import_kicad_symbols" | "make_macro" | "define_macro" | "set_macro_representation" | "save_panel_macro" | "pin_library_item" | "remove_library_item" | "remove_unused_library_items" | "resolve_library_item" | "sync_library" | "save_property_scheme" | "edit_property_schemes" | "set_import_scheme" | "remove_import_scheme" | "set_export_profile" | "remove_export_profile" => EditLibrary,
-        "pin_library_revision" | "set_library_follow" | "set_library_master" | "copy_symbol_for_all" | "update_macro" | "update_panel_macro" | "rename_property_scheme" | "delete_property_scheme" | "save_page_template" | "copy_page_template" | "set_page_template_type" | "delete_page_template" | "set_revision_index_scheme" | "set_numbering_scheme" | "set_comparison_scheme" | "set_macro_update_scheme" | "set_workflow_bundle" | "set_member_numbering" => EditLibrary,
+        "pin_library_revision" | "set_library_follow" | "set_library_master" | "copy_symbol_for_all" | "update_macro" | "update_panel_macro" | "rename_property_scheme" | "delete_property_scheme" | "save_page_template" | "copy_page_template" | "set_page_template_type" | "delete_page_template" | "set_revision_index_scheme" | "set_numbering_scheme" | "set_comparison_scheme" | "set_macro_update_scheme" | "set_workflow_bundle" | "set_member_numbering" | "set_designation_scheme" | "import_designation_scheme" | "set_parts_import_scheme" => EditLibrary,
         "set_title_block" | "title_block_from_dxf" | "rename_title_block" | "delete_title_block" | "set_default_title_block" => EditLibrary,
-        "import_bill_quantities" | "number_bill_of_materials" | "set_bill_position" | "remove_bill_positions" | "select_part" | "set_part_mounting" | "set_part_macro" | "set_part_function" | "copy_part_symbols" | "use_part_symbols" | "set_part_variant_default" | "remove_part_variant" | "select_variants" | "set_part_data" | "paste_part_data" | "apply_cable_part" | "select_line" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "set_accessory_list" | "set_part_accessory" | "remove_part_accessory" | "replace_part" | "save_project_part" | "copy_project_part" | "delete_project_part" | "sync_project_parts" | "replace_device_part" | "remove_device_part" | "assign_part" | "define_plug" | "set_plug_contacts" => EditParts,
+        "import_bill_quantities" | "number_bill_of_materials" | "set_bill_position" | "remove_bill_positions" | "select_part" | "place_part_device" | "set_part_mounting" | "set_part_macro" | "set_part_function" | "copy_part_symbols" | "use_part_symbols" | "set_part_variant_default" | "remove_part_variant" | "select_variants" | "set_part_data" | "set_part_class" | "import_catalog_parts" | "paste_part_data" | "apply_cable_part" | "select_line" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "set_accessory_list" | "set_part_accessory" | "remove_part_accessory" | "replace_part" | "save_project_part" | "copy_project_part" | "delete_project_part" | "sync_project_parts" | "replace_device_part" | "remove_device_part" | "assign_part" | "define_plug" | "set_plug_contacts" => EditParts,
         "generate_meter_cabinet" | "generate_configuration" | "generate_lines" | "generate_from_specification" | "run_report_definition" | "continue_report_page" => Generate,
         "delete_generated_cables" | "keep_generated_cables" => Generate,
         "select_cable_parts" => EditParts,
@@ -140,7 +142,7 @@ pub fn right(name: &str) -> Option<FunctionRight> {
         "import_symbols" | "edit_builtin_symbol" | "import_forms" | "import_page_templates" | "import_plot_styles" | "import_check_scheme" | "import_eplan_symbols" | "import_property_library" | "title_block_from_file" | "add_title_block_image" => EditLibrary,
         "import_parts" | "import_photometry" => EditParts,
         "generate_pages" | "generate_preplanning_pages" | "generate_from_specification_file" => Generate,
-        "export_enclosure_configuration" | "export_grid_profiles" | "share_link" | "cnc_program" | "copper_bar_program" => Export,
+        "export_enclosure_configuration" | "export_grid_profiles" | "export_designation_scheme" | "share_link" | "cnc_program" | "copper_bar_program" => Export,
         "export_settings" | "export_check_scheme" | "export_symbol_file" | "export_property_library" | "export_structure_template" | "export_document" | "export_collected_file" | "title_block_to_file" | "output_reports" | "integration_export" => Export,
         "save_macro" | "generate_macro_files" | "copy_project" | "rescue_project" | "archive_project" | "extract_subproject" | "save_project_template" | "vault_upload" => Export,
         _ => return None,
@@ -336,7 +338,7 @@ pub const TYPED: &[&str] = &[
     // structure
     "define_structure", "remove_structure", "move_structure", "sort_structure", "tidy_structure", "set_structure_aspects", "structure_notation", "set_structure_notation", "set_page_tree", "set_work_area", "delete_work_area",
     // wiring
-    "renumber_wires", "next_wire_number", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
+    "renumber_wires", "next_wire_number", "carry_over_wire_number", "set_wire_numbering", "list_designation_schemes", "set_designation_scheme", "use_designation_scheme", "export_designation_scheme", "import_designation_scheme", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
     // drawing
     "add_break_point",
     "merge_symbol_definitions", "set_pin_connection_directions", "set_pin_designation_side", "import_ema", "set_symbol_junction_paths", "wire_settings",
@@ -368,16 +370,16 @@ pub const TYPED: &[&str] = &[
     "add_shaft", "set_shaft", "add_stair", "set_stair", "add_roof", "set_roof", "add_roof_window", "set_roof_window", "add_pv_array", "set_pv_array",
     "add_pv_string", "set_pv_string", "pv_strings", "add_site_link", "set_site_link", "set_plot", "set_reference_point", "add_earth_electrode",
     "set_earth_electrode", "set_lightning_protection", "add_air_rod", "set_air_rod",
-    "place_panel_device", "place_cabinet_device", "place_devices_in_row", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
+    "place_panel_device", "place_cabinet_device", "place_part_device", "place_devices_in_row", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
     "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_cutout", "place_mounting_plate", "add_mounting_plane", "set_mounting_plane", "remove_mounting_plane", "take_over_enclosure", "place_profile", "delete_panel_items", "rename_enclosure", "set_panel_item", "mount_panel_item", "add_constraint", "edit_constraint", "delete_constraint", "add_panel_dimension", "edit_panel_dimension", "delete_panel_dimension", "save_layout_view", "set_layout_view", "delete_layout_view", "set_layout_units", "arrange_panel_items",
     "copy_panel_items", "group_panel_items", "save_panel_macro", "update_panel_macro", "insert_panel_macro", "enclosure_weight",
     "get_panel_points", "list_enclosures", "list_compartments", "fitting_places", "list_panel_macros", "similar_enclosures", "list_mounting_planes", "list_mounting_points", "list_constraints", "list_panel_dimensions", "list_layout_views",
     "standard_cable",
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "edit_routing_path", "add_routing_reservation", "remove_routing_object",
-    "delete_generated_cables", "keep_generated_cables", "number_cables", "cable_selection", "select_cable_parts",
+    "delete_generated_cables", "keep_generated_cables", "number_cables", "cable_selection", "select_cable_parts", "cable_end_rules",
     "list_route_rules", "add_route_rule", "edit_route_rule", "move_route_rule", "remove_route_rule",
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
-    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "show_shield", "remove_shield", "set_shield_point", "set_core_values", "set_core_pairs", "unused_cores", "select_line", "generate_lines", "reassign_cores",
+    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "list_cable_voltages", "assign_core", "set_core_spare", "add_shield", "show_shield", "remove_shield", "set_shield_point", "set_core_values", "set_core_pairs", "unused_cores", "select_line", "generate_lines", "reassign_cores", "cable_length_unit",
     // process, rooms, harnesses, sheets, plc
     "get_plc_points", "get_plc_hardware", "get_drives", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
@@ -393,7 +395,7 @@ pub const TYPED: &[&str] = &[
     // regions
     "list_regions", "get_regions_at", "add_region", "update_region", "delete_region",
     // terminals
-    "list_strips", "list_member_numberings", "set_member_numbering", "add_strip", "add_spare_terminal", "get_strip", "set_terminal", "set_terminal_part", "set_jumper_kind", "jumpers_from_drawing", "set_strip", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "optimize_terminals", "set_main_terminals", "set_area_part", "list_area_parts", "set_terminals_open", "number_terminals", "renumber_strip", "renumber_jumpers",
+    "list_strips", "list_member_numberings", "set_member_numbering", "add_strip", "add_spare_terminal", "generate_terminals", "get_strip", "set_terminal", "set_terminal_part", "set_jumper_kind", "jumpers_from_drawing", "set_strip", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "optimize_terminals", "set_main_terminals", "set_area_part", "list_area_parts", "set_terminals_open", "swap_terminal_sides", "number_terminals", "renumber_strip", "renumber_jumpers",
     // config, device boxes, devices
     "list_macro_boxes", "get_configuration", "made_by", "show_component_tree", "list_device_boxes", "list_devices", "list_placements", "list_accessories", "list_unplaced", "list_unplaced_devices",
     "list_function_texts", "set_function_texts",
@@ -410,7 +412,7 @@ pub const TYPED: &[&str] = &[
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "generate_meter_cabinet",
     "add_installation_plan_pages", "place_circuit_device", "write_circuit_cables", "set_plan_symbol", "list_knx_devices", "number_knx_addresses",
     // management, manufacturing, pages, panel checks
-    "share_link", "list_subprojects", "list_model_options", "check_project_data", "compare_projects", "list_comparison_schemes", "set_comparison_scheme", "list_workflow_bundles", "set_workflow_bundle", "use_workflow_bundle", "revision_changes", "set_revision_marking", "edit_revision", "delete_revision", "revision_index", "set_revision_index_scheme", "checkpoint", "verify_incoming", "discard_subproject", "define_model_option", "remove_model_option", "assign_model_option", "unassign_model_option", "restore_lost_content", "set_model_option", "set_model_option_section",
+    "share_link", "list_subprojects", "list_model_options", "check_project_data", "compare_projects", "list_comparison_schemes", "set_comparison_scheme", "list_workflow_bundles", "set_workflow_bundle", "use_workflow_bundle", "list_parts_import_schemes", "set_parts_import_scheme", "import_catalog_parts", "list_part_classes", "set_part_class", "revision_changes", "set_revision_marking", "edit_revision", "delete_revision", "revision_index", "set_revision_index_scheme", "checkpoint", "verify_incoming", "discard_subproject", "define_model_option", "remove_model_option", "assign_model_option", "unassign_model_option", "restore_lost_content", "set_model_option", "set_model_option_section",
     "set_accept_properties_from_macros", "apply_model_options", "compress_project", "remove_resolved_state", "remove_unused_library_items", "list_referenced_files", "embed_referenced_files", "remove_collected_file", "set_cnc_machine", "import_cnc_machine", "machining_strategy", "nc_dxf_settings", "add_copper_bar", "remove_copper_bar", "copper_bar_rules",
     "import_enclosure_configuration", "configure_enclosure", "manufacturing_handoff", "wire_export_status", "mark_wires_exported", "forget_exported_wires", "production_feedback", "calibrate_machines", "set_page", "set_model_view", "set_model_dimension", "set_model_defaults",
     "cnc_machines", "machining_plan", "cnc_program", "copper_bars", "copper_bar_program", "export_enclosure_configuration", "production_status", "place_copper_bar",

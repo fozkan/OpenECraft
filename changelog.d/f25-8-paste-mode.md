@@ -1,0 +1,1 @@
+- **Tags when pasting:** *Device tags…* sets for the project whether pasted and copied devices get new tags, keep theirs or get tags to be numbered later. *Paste with new tags* always gives new ones.

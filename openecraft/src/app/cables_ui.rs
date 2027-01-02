@@ -4,10 +4,28 @@ use openecraft_core::model::*;
 use openecraft_core::wirenum;
 use egui::RichText;
 pub(crate) use openecraft_panes::app::cables_ui::*;
+use openecraft_panes::app::designation_schemes_ui::{filter_rows, groups_row, run_filter, schemes_row, Part, RowOut};
+use crate::dock::{Pane, ToolPane};
 
 impl App {
+    /// The schemes of the numbering of wires or devices above their settings.
+    pub(super) fn designation_schemes_row(&mut self, ui: &mut egui::Ui, part: Part) {
+        match schemes_row(ui, &self.session.prj, part, &mut self.numbering_ui.scheme) {
+            Some(RowOut::Run(name, args)) => {
+                let ctx = ui.ctx().clone();
+                self.named_step(&ctx, name, args);
+            }
+            Some(RowOut::Edit(name)) => {
+                self.schemes_ui.show(&self.session.prj, openecraft_core::model::designation_schemes::KIND, &name);
+                self.show_pane(Pane::Tool(ToolPane::Schemes));
+            }
+            None => {}
+        }
+    }
+
     pub(super) fn wire_numbering_body(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
+        self.designation_schemes_row(ui, Part::Wires);
         let (mut number, mut remove) = (false, false);
         let units = wirenum::units(&self.session.prj, &self.session.analysis.open);
         let nets: Vec<&openecraft_core::netlist::Net> = units.iter().map(|n| &**n).filter(|n| !n.wires.is_empty() && !n.pins.is_empty()).collect();
@@ -50,31 +68,19 @@ impl App {
                         ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.format, 220.0).hint_text(FORMAT_HINT).font(egui::TextStyle::Monospace));
                         ui.end_row();
                     }
-                    ui.label(tr("No numbers for"));
-                    ui.horizontal_wrapped(|ui| {
-                        for kind in openecraft_core::potentials::PotentialKind::ALL {
-                            let mut on = s.skip_kinds.contains(&kind);
-                            if ui.checkbox(&mut on, kind.title()).changed() {
-                                s.skip_kinds.retain(|k| *k != kind);
-                                if on {
-                                    s.skip_kinds.push(kind);
-                                }
-                            }
-                        }
-                    });
-                    ui.end_row();
+                    filter_rows(ui, &self.session.prj, &mut s.filter);
                 });
                 if s.scheme == NumberScheme::Format {
                     ui.label(RichText::new(tr("Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.")).weak());
                 }
+                groups_row(ui, &self.session.prj);
+                ui.checkbox(&mut s.hidden, tr("Do not show the numbers on the pages")).on_hover_text(tr("Labels placed on a wire still show them"));
                 ui.checkbox(&mut self.numbering_overwrite, tr("Include manually set numbers"));
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(match s.per {
-                        NumberPer::Connection => tr_fmt!("{} of {} connections numbered", numbered, total),
-                        NumberPer::Wire => tr_fmt!("{} of {} wires numbered", numbered, total),
-                    });
+                    ui.label(if s.per == NumberPer::Wire { tr_fmt!("{} of {} wires numbered", numbered, total) } else { tr_fmt!("{} of {} connections numbered", numbered, total) });
+                    run_filter(ui, &self.session.prj, &mut self.numbering_ui.run_filter);
                     number = ui.add_enabled(can_number, egui::Button::new(tr("Number wires"))).on_disabled_hover_text(tr("The plugin of wiring is switched off")).clicked();
                     remove = ui.button(tr("Remove numbers")).clicked();
                 });
@@ -84,12 +90,9 @@ impl App {
             self.notify(ctx, e);
         }
         if number {
-            match number_wires(&mut self.session, &self.plugins, self.numbering_overwrite) {
+            match number_wires(&mut self.session, &self.plugins, self.numbering_overwrite, &self.numbering_ui.run_filter) {
                 Ok(n) => {
-                    let text = match self.session.prj.wire_numbering.per {
-                        NumberPer::Connection => tr_fmt!("{} connections numbered", n),
-                        NumberPer::Wire => tr_fmt!("{} wires numbered", n),
-                    };
+                    let text = if self.session.prj.wire_numbering.per == NumberPer::Wire { tr_fmt!("{} wires numbered", n) } else { tr_fmt!("{} connections numbered", n) };
                     self.notify(ctx, text);
                 }
                 Err(e) => self.notify(ctx, e),

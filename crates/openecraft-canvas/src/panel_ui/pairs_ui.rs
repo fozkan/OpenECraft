@@ -190,6 +190,12 @@ impl MoveDrag {
         self.originals.iter().map(|o| o.0).chain(self.carried.iter().map(|c| c.0)).collect()
     }
 
+    /// Those items as they stand in `e`.
+    pub(super) fn items(&self, e: &Enclosure) -> Vec<PanelItem> {
+        let ids: BTreeSet<u64> = self.ids().into_iter().collect();
+        e.items.iter().filter(|i| ids.contains(&i.id)).cloned().collect()
+    }
+
     /// Puts the items `raw` mm from where they were taken, on the grid, or with the handle on
     /// the mounting point that catches it. The pair itself is made by [`Self::finish`].
     pub(super) fn place(&mut self, e: &mut Enclosure, parts: &[Part], raw: (f32, f32), scale: f32) {
@@ -399,7 +405,7 @@ impl PanelUi {
             None => snapped,
         };
         let options = self.options_here();
-        let changed = options.centred || options.offset != P::default() || (item.kind != ItemKind::Device && options.count > 1);
+        let changed = options.centred || options.offset != P::default() || !options.clearances.is_empty() || (item.kind != ItemKind::Device && options.count > 1);
         let options = changed.then(|| {
             // On the point that caught it, the options go on from there.
             let mut from = item.clone();
@@ -493,7 +499,7 @@ impl PanelUi {
     }
 
     /// Whether what is on a face is drawn where it is: not on an open door or a frame swung out.
-    fn in_place_3d(&self, e: &Enclosure, face: Face) -> bool {
+    pub(super) fn in_place_3d(&self, e: &Enclosure, face: Face) -> bool {
         match face {
             Face::Door => self.door_angle.abs() < 1e-3,
             f => self.frame_angle.abs() < 1e-3 || panel::plane_of(e, f).is_none_or(|pl| pl.kind != PlaneKind::SwingFrame),
@@ -517,6 +523,7 @@ impl PanelUi {
         // Items on another face than the one taken stay.
         let ids: BTreeSet<u64> = self.selection.iter().copied().filter(|id| e.item(*id).is_some_and(|i| i.face == item.face)).collect();
         let held = if self.selection.len() == 1 { self.held(e, &prj.parts, item.id) } else { None };
+        self.links.take();
         self.drag_3d = Some(Drag3d { drag: MoveDrag { before: manual::Before::of(prj, ei), ..MoveDrag::of_items(e, start, &with_rail_devices(e, ids), held) }, z });
     }
 
@@ -556,6 +563,9 @@ impl PanelUi {
         for item in d.drag.ids().into_iter().filter_map(|id| there.item(id)) {
             draw_ghost(painter, prj, ei, item, &seen.pose, seen.screen);
         }
+        if self.show_links {
+            self.draw_links_3d(painter, prj, an, ei, &there, &d.drag.items(&there), seen);
+        }
         let text = aim.zip(d.drag.held.as_ref().and_then(|(id, _)| there.item(*id))).and_then(|(aim, item)| {
             draw(painter, &aim, handle_at(item, &prj.parts, &aim.handle)?, &|q| seen.view(e, face, q).map(|s| s.0));
             Some(self.aim_text(ui.ctx(), e, face, &aim))
@@ -568,7 +578,7 @@ impl PanelUi {
     /// front view where the pointer is over that, else on the one it is over. The text for the
     /// status bar.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn place_in_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, painter: &egui::Painter, prj: &mut CopyOnWrite<'_>, ei: usize, seen: &Seen3d, clicked: bool) -> Option<String> {
+    pub(super) fn place_in_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, painter: &egui::Painter, prj: &mut CopyOnWrite<'_>, an: &Analysis, ei: usize, seen: &Seen3d, clicked: bool) -> Option<String> {
         let Tool::PlaceDevice(tag) = self.tool.clone() else { return None };
         let ptr = resp.hover_pos().or_else(|| resp.interact_pointer_pos())?;
         let e = &prj.layout.enclosures[ei];
@@ -590,6 +600,7 @@ impl PanelUi {
         for it in hung.items() {
             draw_ghost(painter, prj, ei, it, &seen.pose, seen.screen);
         }
+        self.draw_links_3d(painter, prj, an, ei, e, hung.items(), seen);
         draw(painter, &hung.aim, handle_at(&hung.item, &prj.parts, &hung.aim.handle)?, &|q| seen.view(e, face, q).map(|s| s.0));
         Some(format!("{tag} · {} · {}", e.face_title(face), self.aim_text(ui.ctx(), e, face, &hung.aim)))
     }

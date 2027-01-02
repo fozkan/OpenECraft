@@ -6,7 +6,7 @@ use crate::builtin::common::{cross_section, hex_color, line_layer_arg, wire_colo
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::model::Project;
+use openecraft_core::model::{CoreColors, Project};
 use openecraft_core::potentials::{normalize_color, ColorCode, ConnectionClass, PotentialDef, PotentialKind, Preset, rename_counters, MAX_FREQUENCY};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -79,7 +79,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "set_wire_colors",
         help: tr_const!("Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black"),
-        params: &[param("enabled", Kind::Bool, tr_const!("Draw wires in their colour"))],
+        params: &[
+            optional("enabled", Kind::Bool, tr_const!("Draw wires in their colour")),
+            optional("cores", Kind::Str, tr_const!("The colour the cores of cables are drawn in: cable (that of the core) or potential (as a wire of no cable). Reports keep the colour of the core")),
+        ],
         run: set_wire_colors,
     },
     CtxSpec {
@@ -204,6 +207,7 @@ fn list(prj: &Project) -> Result<Value, String> {
         "potentials": prj.potentials.iter().map(def_json).collect::<Vec<_>>(),
         "wire_defaults": { "color": prj.wire_defaults.color, "cross_section": prj.wire_defaults.cross_section, "wire_type": prj.wire_defaults.wire_type, "part": prj.wire_defaults.part, "through_potentials": prj.wire_defaults.through_potentials },
         "wire_colors": prj.wire_colors,
+        "core_colors": prj.wire_settings.core_colors.key(),
         "color_codes": prj.wire_defaults.colors.iter().map(code_json).collect::<Vec<_>>(),
     }))
 }
@@ -412,8 +416,20 @@ fn set_wire_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn set_wire_colors(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let cores = match a.str("cores") {
+        Some(k) => Some(CoreColors::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown colour of cable cores: {} (cable or potential)", k)))?),
+        None => None,
+    };
+    if a.value("enabled").is_none() && cores.is_none() {
+        return Err(tr_fmt!("Missing parameter: {}", "enabled"));
+    }
     ctx.edit(|prj| {
-        prj.wire_colors = a.flag("enabled");
+        if a.value("enabled").is_some() {
+            prj.wire_colors = a.flag("enabled");
+        }
+        if let Some(cores) = cores {
+            prj.wire_settings.core_colors = cores;
+        }
         list(prj)
     })
 }

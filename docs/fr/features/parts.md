@@ -588,6 +588,33 @@ Commandes : `list_monitored_parts`, `set_monitored_part`, `remove_monitored_part
   que ce qu'accepte le serveur d'articles (32 Mo, comme certaines macros 3D d'ABB)
   n'est pas enregistré et est nommé, l'article garde le modèle qui en a été lu.
 
+### Classes et schémas d'importation
+
+Un article a une **classe** d'un système de classification (code, nom et système ; *Général* dans l'éditeur d'articles, les propriétés
+`part.class` et `part.class_name`, colonnes CSV `Class system`, `Class` et `Class name`). Un catalogue BMEcat donne sa classe à chaque
+produit. Le programme n'apporte pas de classes, car les données de ces systèmes sont sous licence : la boîte de dialogue *Classe des
+articles* (*Choisir la classe…* dans l'éditeur d'articles et dans la boîte de dialogue *Import des articles*) montre l'arbre du
+dernier catalogue BMEcat qui avait un système de classification, ou celui d'un fichier que vous y ouvrez :
+
+- un catalogue BMEcat avec un système de classification,
+- une liste CSV avec un en-tête : les colonnes `code` et `name`, et `parent` (le code de la classe au-dessus) ou `level` (1 au sommet) ; `system` nomme le système.
+
+Un fichier avec plus de 200 000 classes ou 32 niveaux, avec un code en double ou une classe au-dessus d'elle-même est refusé. L'arbre
+reste jusqu'à la fermeture du programme ; l'article garde sa classe.
+
+Un **schéma d'importation d'articles** dit comment les catalogues d'un fournisseur sont lus. C'est un élément de bibliothèque du projet,
+modifié dans le volet *Schémas* sous *Schémas d'importation d'articles*, et il peut venir d'un standard :
+
+- *Fournisseurs* : un catalogue dont le fournisseur correspond à un des noms (`*` et `?`) prend le schéma de lui-même ; le suivant est donc lu comme le précédent. Un schéma sans fournisseurs vaut pour tous les autres catalogues.
+- *Système de classification* et *Classe* : le système dont la classe est prise, et la classe des produits qui n'en ont pas.
+- *Préfixe* et *Numéro d'article* : la première partie des références et leur modèle avec `{prefix}`, `{type}`, `{order}` et `{class}`.
+- *Caractéristiques d'un produit* : une caractéristique par son code ou sa description, la propriété où elle va (`part.width`, `part.voltage`) ou la ligne des caractéristiques techniques, et le texte avec `{value}`, `{unit}` et `{feature}`. Une valeur qui ne convient pas à la propriété va dans les caractéristiques techniques ; les caractéristiques sans ligne sont lues comme sans schéma.
+- *Groupes de produits des classes* : le groupe et le sous-groupe de produits d'une classe et des classes en dessous, utilisés aussi quand une classe est choisie dans la boîte de dialogue.
+
+Commandes : `list_parts_import_schemes`, `set_parts_import_scheme`, `import_catalog_parts` (avec `class`, `classes`, `parts` et
+`dry_run`), `list_part_classes`, `set_part_class` ; en ligne de commande `parts_import` avec `scheme`. Les catalogues dans des archives
+ZIP et ceux importés dans Parts Manager ou sur la page du serveur d'articles sont lus sans schéma.
+
 ### Placer un symbole EPLAN
 
 Ouvrez **Importer des articles** et sélectionnez l'EDZ ou le XML d'article du fabricant ; une boîte de dialogue annonce le résultat : pour chaque article, ce qu'il a reçu (modèles de fonction, points de connexion, plan de perçage, image, vue de face 2D, modèle 3D, les représentations de sa macro EPLAN) et ce qui n'a pas pu être lu (pour une connexion de la macro absente de ses symboles : l'appareil, les désignations, le symbole de bibliothèque et la raison), et **Afficher dans la gestion des articles** y ouvre l'article. Si l'import échoue, la boîte de dialogue en donne la raison ; **Signaler un bogue…** ouvre alors le rapport de bogue, rempli avec ce que l'import sait du fichier (aussi quand l'import a laissé quelque chose de côté). Sur le bureau, le XML d'article peut charger un EMA associé depuis le même répertoire. Sous **Centre d'insertion › Appareils**, cherchez l'article, sélectionnez-le, puis sélectionnez la variante avant de le placer. Chaque ligne a un aperçu et liste les propriétés ou les références de bibliothèque non résolues. Un EMA isolé peut aussi être ouvert avec **Importer une bibliothèque de symboles**. Les fenêtres à plusieurs appareils explicitement repérés peuvent être placées comme macros natives.

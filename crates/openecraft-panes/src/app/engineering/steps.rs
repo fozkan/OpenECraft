@@ -92,6 +92,8 @@ pub enum Step {
     MainTerminals { strip: String, on: bool },
     /// These terminals opened or closed.
     SetOpen { strip: String, ids: Vec<u64>, open: bool },
+    /// The external and internal side of these terminals swapped.
+    SwapSides { strip: String, ids: Vec<u64> },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
     Number { strip: String, args: Value },
     /// A numbering scheme saved or removed: the parameters of the command `set_member_numbering`.
@@ -127,7 +129,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "optimize_terminals", "set_main_terminals", "set_area_part", "set_terminals_open", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "optimize_terminals", "set_main_terminals", "set_area_part", "set_terminals_open", "swap_terminal_sides", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -373,6 +375,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::SetOpen { strip, ids, open } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_terminals_open", json!({ "strip": strip, "ids": ids, "open": open })).map(|_| None)
+        }
+        Step::SwapSides { strip, ids } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "swap_terminal_sides", json!({ "strip": strip, "ids": ids })).map(|_| None)
         }
         Step::Number { strip, args } => {
             terminals(plugins)?;

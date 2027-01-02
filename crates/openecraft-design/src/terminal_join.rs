@@ -38,7 +38,8 @@ fn set_blocks(prj: &mut Project, strip: &str, blocks: &[Vec<Terminal>], groups: 
     }
     let after = strips::terminals(prj, strip);
     let touched = |id: u64| blocks.iter().flatten().any(|b| b.id == id);
-    let twice = after.iter().find(|t| touched(t.id) && after.iter().any(|o| o.id != t.id && o.key == t.key)).map(|t| t.key.clone());
+    let all = strips::all_terminals(prj, strip);
+    let twice = after.iter().find(|t| touched(t.id) && all.iter().any(|o| o.id != t.id && o.key == t.key)).map(|t| t.key.clone());
     if let Some(key) = twice {
         for (page, sym, level, block) in old {
             let s = &mut prj.pages[page].symbols[sym];

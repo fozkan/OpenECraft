@@ -37,6 +37,12 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   agents. A distribution panel comes with its mounting rails (part data `Device rows`,
   else one per row of its `Module spaces`, `Row spacing` apart; any other panel with
   `Device rows: n`): devices are placed onto them and move with the panel.
+- **A device without a schematic:** a part dragged from the parts management onto a face of a
+  cabinet becomes a new device there, unless it is an accessory of the cabinet or of a device in
+  it. It has the function definition of the product group of its part (a frequency converter, a
+  circuit breaker with the poles of its part), the next free tag of its letters and the structure
+  of the devices in the cabinet, and it brings the accessories its part requires. A part whose
+  product group is no device, such as a marker, is not taken. Command: `place_part_device`.
 - A panel of the field grid is drawn as it is built: a frame of two side profiles,
   which carries the rails of a distribution panel, on brackets screwed onto the
   carriers of the cabinet behind it, and its plastic cover in front with a slot for each
@@ -77,9 +83,14 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   takes that of the free space, that of the whole face or mounting plate, or that of the nearest rail
   or duct that runs the same way: both ends of one beside it, the length of one in line with it.
   *Drilling pattern* (devices and accessories whose part has further ones) fits it with one of them,
-  in a row every device whose part has it. The options stay set until *Reset*. The
-  commands `place_cabinet_device`, `place_devices_in_row`, `place_accessory` and `place_profile` take
+  in a row every device whose part has it. *Clearances* (devices and accessories) gives it free space
+  on each side by hand. The options stay set until *Reset*. The
+  commands `place_cabinet_device`, `place_part_device`, `place_devices_in_row`, `place_accessory` and `place_profile` take
   the same options.
+- **Connection preview.** With Layout space › Show › *Connection preview* a device that is moved
+  or placed has thin lines to the devices in the enclosure it is connected with, so that it can go
+  near them. The front view shows those on the same face, the 3D view those on every face. A saved
+  view keeps the setting.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
   corners, edge middles and middle of its back, or the drill holes and handles of its part. `A` takes the next
@@ -342,6 +353,14 @@ mounted over a cutout, inside the clearance a device needs above and below from 
 data (`Clearance: 25 mm`); where a device has a 3D model, the **models** are checked for
 penetration, not just their boxes. Placed copper bars are checked against the items
 and each other as well, a joined end not against what it is joined to.
+
+The size of a device or accessory comes from its part and can be changed by hand in its
+properties; *Size of the part* takes that of the part again. *Clearances* there (above, below,
+left, right) go before those of the part, for the checks and for what is placed in a row or
+repeated: two of them are as far apart as the gap says, or as the larger one of their clearances
+where that is more. *Clearances of the part* takes them away. Command: `set_panel_item` with
+`part_size`, `clearance_above`, `clearance_below`, `clearance_left`, `clearance_right` and
+`part_clearances`.
 
 ## Enclosure door
 

@@ -1739,11 +1739,18 @@ fn device_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<(usize, &'a SymbolInst
 }
 
 /// The function definition that decides which properties an object shows and gives
-/// their defaults: the symbol's own, a device's main function's.
+/// their defaults: the symbol's own, a device's main function's, else that of a function of it on no page. A device
+/// without any, as one added in the panel layout, has the one of the product group of its part.
 pub fn function_def<'a>(prj: &'a Project, obj: &Object) -> Option<&'a FunctionDef> {
     match obj {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| functions::of_symbol(prj, s)),
-        Object::Device(tag) => device_symbols(prj, tag).first().and_then(|(_, s)| functions::of_symbol(prj, s)),
+        Object::Device(tag) => match device_symbols(prj, tag).first() {
+            Some((_, s)) => functions::of_symbol(prj, s),
+            None => match prj.unplaced_functions().find(|s| s.tag == *tag) {
+                Some(s) => functions::of_symbol(prj, s),
+                None => crate::parts::main_part(prj, None, tag).and_then(|n| crate::parts::find_part(prj, None, n)).and_then(|p| functions::of_part(&p)),
+            },
+        },
         _ => None,
     }
 }
@@ -2677,6 +2684,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.note" => p.note.clone(),
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
+        "part.class" => p.class.code.clone(),
+        "part.class_name" => p.class.name.clone(),
         "part.identifier" => p.identifier.clone(),
         "part.erp_number" => p.erp_number.clone(),
         "part.pdm_number" => p.pdm_number.clone(),

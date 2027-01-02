@@ -3,7 +3,7 @@
 
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::allocation::{DeviceTags, TagFormat};
+use openecraft_core::allocation::{DeviceTags, PasteTags, TagFormat};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::Project;
 use openecraft_core::numbering::{self, DeviceNumbering, PageNumbering, PlannedDevice};
@@ -38,6 +38,10 @@ pub struct NumberingUi {
     pub letters: String,
     /// The settings of new device tags as edited.
     pub tags: Option<TagsDraft>,
+    /// The name the settings of wires or devices are kept by as a scheme, as typed.
+    pub scheme: String,
+    /// The scheme whose filter limits the numbering of the wires; empty: all.
+    pub run_filter: String,
 }
 
 /// The settings of new device tags being edited: a format being typed may not be readable yet, so the draft is
@@ -226,6 +230,15 @@ pub fn device_plan(ui: &mut egui::Ui, plan: &DevicePlan, opts: &mut DeviceNumber
             });
         }
     });
+}
+
+/// The name of a choice for the tags of pasted devices.
+pub fn paste_tags_name(tags: PasteTags) -> &'static str {
+    match tags {
+        PasteTags::New => tr("New tags"),
+        PasteTags::Keep => tr("Keep the tags"),
+        PasteTags::Later => tr("Tags to be numbered later (-K1?)"),
+    }
 }
 
 /// Numbers the device tags as `opts` says by the command `renumber_devices` of the devices plugin, as one undo step

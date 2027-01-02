@@ -45,6 +45,7 @@ pub mod order;
 pub mod constraints;
 pub mod dimensions;
 pub mod pairs;
+pub mod partners;
 pub mod part_points;
 pub mod placing;
 pub mod poses;
@@ -70,7 +71,7 @@ pub use assembly::{assembly, mounted, Assembly, Piece};
 pub use clipboard::{copy_items, paste_items, PanelClip};
 pub use manufacturing::drilling_problems;
 pub use mounting::{can_mount, carry_mounts, mounted_items, mounting_height, remove_items, support};
-pub use checks::{box_gap, class_collisions, class_title, clearances, data_number, device_class, device_kinds, floor_height, heights, item_class, item_name, validate, CheckKind, ClassRule, Clearances, Finding, PanelRules, CLASSES};
+pub use checks::{box_gap, class_collisions, class_title, clearances, data_number, device_class, device_kinds, floor_height, heights, item_class, item_clearances, item_name, validate, CheckKind, ClassRule, Clearances, Finding, PanelRules, CLASSES};
 pub use drives::{drives, Drive, DriveKind, DRIVE, DRIVEN_BY};
 pub use fastening::{fastening_material, Fastening};
 pub use fill::{duct_capacity, duct_fill, duct_fill_of, duct_runs, DuctRuns, duct_inside, duct_lanes, duct_lanes_in_layers, duct_lanes_in_order, wire_area, DuctContent, DuctFill, DuctLoads, LANE_GAP, OVERFILL_COST};
@@ -91,7 +92,7 @@ pub use rooms::{
 pub use rooms::inner_footprint;
 pub use weight::{enclosure_weight, pieces, Weight};
 pub use system::{apply_system, body_follows, components, maker_model, outward, sync_part, system_of_part, unused_model_size, wall_box, Build, Component, Role, System, SYSTEMS};
-pub use crate::model::panel::{AirRod, Building, DoorHinge, DoorLeaf, Sheet, Electrode, ElectrodeKind, FloorPlan, Lightning, Material, RodBase, Enclosure, EnclosureKind, Face, GeoReference, InnerWall, ItemKind, ItemLabel, Layout, LayoutDimension, LayoutUnits, Level, LinkKind, Opening, PanelItem, PanelRotation, Plot, PvArray, PvDesign, PvMounting, PvString, Roof, RoofShape, RoofWindow, Shaft, SiteLink, Stair, StairKind, Swing, Turn};
+pub use crate::model::panel::{AirRod, Building, DoorHinge, DoorLeaf, Sheet, Electrode, ElectrodeKind, FloorPlan, Lightning, Material, RodBase, Enclosure, EnclosureKind, Face, GeoReference, InnerWall, ItemKind, ItemLabel, Layout, LayoutDimension, LayoutUnits, Level, LinkKind, Opening, OwnClearances, PanelItem, PanelRotation, Plot, PvArray, PvDesign, PvMounting, PvString, Roof, RoofShape, RoofWindow, Shaft, SiteLink, Stair, StairKind, Swing, Turn};
 
 /// Distance between enclosure wall and mounting plate edge.
 pub const PLATE_MARGIN: f32 = 25.0;
@@ -1287,11 +1288,12 @@ pub fn device_preview(prj: &Project, e: &Enclosure, tag: &str, at: P, face: Face
         from_part: false,
     });
     let rail_mount = part_by_number(prj, &size.part).map(|p| p.effective_rail_mount()).unwrap_or_default();
-    // Placed again it keeps the drilling pattern chosen for it.
+    // Placed again it keeps the drilling pattern chosen for it and the clearances given by hand.
     let was = prj.layout.find_device(tag).map(|(_, was)| was).filter(|was| !tag.is_empty() && was.part == size.part);
     let mut item = PanelItem {
         rail_mount,
         pattern: was.map(|was| was.pattern.clone()).unwrap_or_default(),
+        clearances: was.map(|was| was.clearances).unwrap_or_default(),
         kind: ItemKind::Device,
         tag: tag.into(),
         part: size.part,
@@ -1306,6 +1308,28 @@ pub fn device_preview(prj: &Project, e: &Enclosure, tag: &str, at: P, face: Face
     stand_on_floor(e, &mut item);
     snap_device(e, &mut item);
     item
+}
+
+/// The width, height and depth a device or accessory has from its part, as it is turned; `None` where the part has none.
+pub fn size_from_part(prj: &Project, it: &PanelItem) -> Option<[f32; 3]> {
+    if !matches!(it.kind, ItemKind::Device | ItemKind::Accessory) {
+        return None;
+    }
+    let whole = it.kind == ItemKind::Device && it.terminal.is_empty() && !it.single_part;
+    let device = whole.then(|| device_size(prj, &it.tag)).flatten().filter(|s| s.from_part && s.part == it.part).map(|s| [s.w, s.h, s.d]);
+    let [w, h, d] = device.or_else(|| part_by_number(prj, &it.part)?.size())?;
+    Some(if device_rotation(prj, it).is_quarter() { [h, w, d] } else { [w, h, d] })
+}
+
+/// Gives an item the size of its part again ([`size_from_part`]); one on a rail stays in the middle of it. False where the
+/// part has no size.
+pub fn take_part_size(prj: &Project, e: &Enclosure, it: &mut PanelItem) -> bool {
+    let Some(size) = size_from_part(prj, it) else { return false };
+    [it.w, it.h, it.d] = size;
+    if it.seated_on_rail {
+        snap_to_rail(e, it);
+    }
+    true
 }
 
 /// Technical value of a part as a number ("Outside: 25" → 25).

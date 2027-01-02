@@ -86,6 +86,8 @@ pub enum Section {
     ComparisonSchemes,
     WorkflowBundles,
     MemberNumberings,
+    DesignationSchemes,
+    PartsImportSchemes,
     CollectedFiles,
     Macros,
     MacroUpdateSchemes,
@@ -96,7 +98,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 28] = [
+    const ALL: [Section; 30] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -118,6 +120,8 @@ impl Section {
         Section::ComparisonSchemes,
         Section::WorkflowBundles,
         Section::MemberNumberings,
+        Section::DesignationSchemes,
+        Section::PartsImportSchemes,
         Section::CollectedFiles,
         Section::Macros,
         Section::MacroUpdateSchemes,
@@ -150,6 +154,8 @@ impl Section {
             Section::ComparisonSchemes => tr("Comparison schemes"),
             Section::WorkflowBundles => tr("Workflow bundles"),
             Section::MemberNumberings => tr("Numbering schemes of terminals and pins"),
+            Section::DesignationSchemes => tr("Numbering schemes of wires and devices"),
+            Section::PartsImportSchemes => tr("Import schemes of parts"),
             Section::CollectedFiles => tr("Collected files"),
             Section::Macros => tr("Macros"),
             Section::MacroUpdateSchemes => tr("Update schemes of macros"),
@@ -184,6 +190,8 @@ impl Section {
             Section::ComparisonSchemes => a.comparison_schemes == b.comparison_schemes,
             Section::WorkflowBundles => a.scheme_bundles == b.scheme_bundles,
             Section::MemberNumberings => a.member_numberings == b.member_numberings,
+            Section::DesignationSchemes => a.designation_schemes == b.designation_schemes,
+            Section::PartsImportSchemes => a.parts_import_schemes == b.parts_import_schemes,
             Section::CollectedFiles => a.collected_files == b.collected_files,
             Section::Macros => a.component_classes == b.component_classes,
             Section::MacroUpdateSchemes => a.macro_update_schemes == b.macro_update_schemes,
@@ -312,6 +320,8 @@ impl Section {
             Section::ComparisonSchemes => to.comparison_schemes = from.comparison_schemes.clone(),
             Section::WorkflowBundles => to.scheme_bundles = from.scheme_bundles.clone(),
             Section::MemberNumberings => to.member_numberings = from.member_numberings.clone(),
+            Section::DesignationSchemes => to.designation_schemes = from.designation_schemes.clone(),
+            Section::PartsImportSchemes => to.parts_import_schemes = from.parts_import_schemes.clone(),
             Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
             Section::Macros => to.component_classes = from.component_classes.clone(),
             Section::MacroUpdateSchemes => to.macro_update_schemes = from.macro_update_schemes.clone(),

@@ -474,7 +474,7 @@ pub fn check_rating(key: &str, value: &str) -> Result<(), String> {
     match key {
         _ if value.is_empty() => Ok(()),
         "part.current" if parse_current(value).is_none() => Err(tr_fmt!("Not a current in A: {}", value)),
-        "part.voltage" if !value.split('/').any(|piece| parse_voltage(piece.trim()).is_some()) => Err(tr_fmt!("Not a voltage in V: {}", value)),
+        "part.voltage" if !value.split('/').any(|piece| parse_voltage(piece.trim()).is_some()) && cable_rating(value).is_none() => Err(tr_fmt!("Not a voltage in V: {}", value)),
         _ => Ok(()),
     }
 }

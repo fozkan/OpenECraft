@@ -67,6 +67,31 @@ fn boxes_edited_on_the_page_are_saved_back() {
 }
 
 #[test]
+fn the_layers_of_a_macro_reach_another_project_and_stay_when_its_box_is_saved_back() {
+    use openecraft_core::graphics::Layer;
+    let (mut prj, _) = setup();
+    let pi = prj.pages.len() - 1;
+    prj.layers.extend([Layer::new("PLAN"), Layer::new("Unused")]);
+    prj.pages[pi].texts.push(openecraft_core::model::TextItem { id: 990_001, pos: p(40.0, 40.0), text: "Pump".into(), size: 3.0, layer: "PLAN".into(), ..Default::default() });
+    let mut lib = MacroLibrary::default();
+    lib.upsert(openecraft_core::macros::capture(&prj, pi, Some(&[990_001].into()), "Plan").unwrap());
+    // As the file of the library holds it.
+    let mut lib = MacroLibrary::from_json(&serde_json::to_string(&lib).unwrap()).unwrap();
+    let names = |lib: &MacroLibrary| lib.get("Plan").unwrap().clip.layers.iter().map(|l| l.name.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&lib), ["PLAN"], "only the layers used");
+    let (mut other, _) = setup();
+    let pi = other.pages.len() - 1;
+    let m = lib.get("Plan").unwrap().clone();
+    place(&mut other, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
+    assert_eq!(other.layers.iter().filter(|l| l.name == "PLAN").count(), 1);
+    let id = other.pages[pi].macro_boxes[0].id;
+    save_to_library(&mut other, pi, id, &mut lib).unwrap();
+    assert_eq!(names(&lib), ["PLAN"]);
+    // Without layers the file is as before.
+    assert!(!serde_json::to_string(&Clip::new()).unwrap().contains("layers"));
+}
+
+#[test]
 fn the_handle_of_a_macro_places_it_and_stays_when_its_box_is_updated_or_saved_back() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;

@@ -44,6 +44,8 @@ pub struct EngineeringUi {
     pub macro_checked: super::macro_class_ui::Checked,
     /// Macro waiting for its name (save dialog) and the variant to save it as.
     pub saving: Option<Macro>,
+    /// It was made of a drawing file: its handle is entered, not clicked.
+    pub saving_drawing: bool,
     /// Macro to insert once the question about its missing property definitions is answered.
     pub accepting: Option<(Macro, Vec<PropDef>)>,
     pub saving_variant: String,
@@ -60,6 +62,8 @@ pub struct EngineeringUi {
     pub drawn_kind: Option<JumperKind>,
     /// The tag typed for a new terminal strip (New terminal strip dialog).
     pub new_strip: Option<String>,
+    /// The Generate terminals dialog.
+    pub generate: Option<super::terminal_gen_ui::GenerateUi>,
     /// The Optimize terminals drawn in pieces dialog.
     pub optimize: Option<super::terminal_optimize_ui::OptimizeUi>,
     pub show_plc: bool,
@@ -290,7 +294,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     if ui.button(tr("Export macros (JSON)…")).clicked() {
                         out.action = Some(MacroAction::Export);
                     }
-                    if ui.button(tr("Import macros…")).clicked() {
+                    if ui.button(tr("Import macros…")).on_hover_text(tr("A DXF or DWG drawing becomes a macro")).clicked() {
                         out.action = Some(MacroAction::Import);
                     }
                 });
@@ -1004,7 +1008,7 @@ impl StripKept {
             data: text(kept(sections, |l| l.device(strip))),
             spares: text(kept(sections, |l| l.spares(prj, strip))),
             sort: text(kept(sections, |l| l.sorts_strip(prj, strip, &list))),
-            renumber: text(kept(sections, |l| l.renumbers(prj, &list))),
+            renumber: text(kept(sections, |l| l.renumbers(prj, strip))),
             list,
             moves,
         }
@@ -1108,6 +1112,9 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 ui.separator();
                 ui.label(tr("Spare terminals"));
                 ui.add_enabled(shut.spares.is_none(), egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false)).on_disabled_hover_text(why(&shut.spares));
+                if ui.add_enabled(can_add, egui::Button::new(tr("Generate terminals…"))).on_hover_text(tr("Terminals by a numbering pattern, to be placed later")).clicked() {
+                    st.generate = Some(super::terminal_gen_ui::GenerateUi::new(&strip));
+                }
                 ui.separator();
                 if ui.add_enabled(commands && shut.renumber.is_none(), egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(why(&shut.renumber)).clicked() {
                     out.steps.push(Step::Renumber(strip.clone()));
@@ -1163,6 +1170,10 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     let hint = tr("The sides of an open terminal are separate nets in the drawing and the lists; protection, cable sizing, loads and short circuit are calculated with it closed");
                     if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
                         out.steps.push(Step::SetOpen { strip: strip.clone(), ids: st.numbering.ids(), open });
+                    }
+                    let swap = ui.add_enabled(commands && kept_state.is_none(), egui::Button::new(tr("Swap sides")));
+                    if swap.on_hover_text(tr("Swaps the external and internal side of the marked terminals")).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
+                        out.steps.push(Step::SwapSides { strip: strip.clone(), ids: st.numbering.ids() });
                     }
                 }
                 ui.separator();
@@ -1358,7 +1369,13 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         let mut table = UiTable::new(ui, "strip_terminals", &cols);
         let levels: Vec<String> = rows.iter().map(|r| if r.terminal.is_some() { r.level.to_string() } else { String::new() }).collect();
         let jumpers: Vec<String> = rows.iter().map(|r| if r.terminal.is_some() { r.jumper.to_string() } else { String::new() }).collect();
-        let ext_texts: Vec<&str> = rows.iter().map(|r| if r.terminal.is_some() { r.external.as_str() } else { tr("spare") }).collect();
+        let external = |r: &strips::Row| match &r.terminal {
+            Some(t) if session.prj.pages[t.page].symbols[t.sym].sides_swapped => format!("{} {}", r.external, tr("(sides swapped)")).trim_start().to_string(),
+            Some(_) => r.external.clone(),
+            None => tr("spare").to_string(),
+        };
+        let external: Vec<String> = rows.iter().map(external).collect();
+        let ext_texts: Vec<&str> = external.iter().map(String::as_str).collect();
         let fn_texts: Vec<&str> = rows.iter().map(|r| r.function_text.as_str()).collect();
         let type_of = |t: &strips::Terminal| {
             let symbol = &session.prj.pages[t.page].symbols[t.sym];
@@ -1512,7 +1529,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     }
                 });
             });
-            row.col(|ui| cell_label(ui, &r.external));
+            row.col(|ui| cell_label(ui, ext_texts[i]));
             row.col(|ui| cell_label(ui, &r.internal));
             row.col(|ui| cell_label(ui, &r.potential));
             row.col(|ui| cell_label(ui, fn_texts[i]));

@@ -241,10 +241,12 @@ fn odd(v: &Value) -> bool {
 
 /// Optional numbers whose absence means "no limit": a check passes without them. No program writes `null` for "no limit",
 /// it leaves the field out; versions before wrote it for a number that is not finite.
-pub(super) const LIMITS: [&str; 15] = [
+pub(super) const LIMITS: [&str; 19] = [
     "voltage_drop", "disconnect_final", "disconnect_distribution", "min_cross_section_power", "min_cross_section_control", "load_reserve", "max_unbalance",
     "direct_metering_max", "main_breaker_default", "main_breaker_max", "rfz_height", "meter_wiring",
     "min_room", "min", "max",
+    // The clearances of an item given by hand.
+    "above", "below", "left", "right",
 ];
 
 pub(super) fn is_limit(path: &str) -> bool {

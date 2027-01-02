@@ -71,6 +71,7 @@ pub fn field_title(field: &str) -> &str {
         "top_group" => tr("Product top group"),
         "group" => tr("Product group"),
         "subgroup" => tr("Product subgroup"),
+        "class" => tr("Class"),
         "identifier" => tr("Identifier"),
         "drive_device_type" => tr("Device type of the drive"),
         "supplier" => tr("Supplier"),

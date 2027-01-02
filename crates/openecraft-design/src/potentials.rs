@@ -146,13 +146,14 @@ pub fn color_code_uses(prj: &Project, code: &str) -> usize {
     wires.chain(defs).filter(|c| !c.is_empty() && palette.knows(c) && !without.knows(c)).count()
 }
 
-/// Wire colour code per wire id, for drawing wires in their colour ([`net_values`]); of the page
-/// `page` only when given.
+/// Wire colour code per wire id, for drawing wires in their colour ([`net_values`], the cores of cables as
+/// [`WireSettings::core_colors`](crate::model::WireSettings::core_colors) says); of the page `page` only when given.
 pub fn wire_colors(prj: &Project, nl: &Netlist, open: &Netlist, page: Option<usize>) -> HashMap<u64, String> {
+    let cores = prj.wire_settings.core_colors;
     let mut passed = HashMap::new();
     let values: Vec<_> = match page {
-        Some(page) => open.runs_on(page).flat_map(|(net, runs)| values_on(prj, nl, open, (net, runs), page, &mut passed)).collect(),
-        None => open.nets.iter().filter(|n| !n.wires.is_empty()).flat_map(|net| net_values(prj, nl, net, &mut passed)).collect(),
+        Some(page) => open.runs_on(page).flat_map(|(net, runs)| values_on(prj, nl, open, (net, runs), page, cores, &mut passed)).collect(),
+        None => open.nets.iter().filter(|n| !n.wires.is_empty()).flat_map(|net| values_of(prj, nl, net, None, cores, &mut passed)).collect(),
     };
     values.into_iter().filter(|(_, p)| !p.color.is_empty()).map(|(id, p)| (id, p.color)).collect()
 }
@@ -195,22 +196,22 @@ pub fn wire_layers(prj: &Project, nl: &Netlist, open: &Netlist, page: usize) -> 
 /// what is set on another wire of its run ([`runs`]), else the class of one; the potential;
 /// the project default. `passed` keeps the passed potentials looked up.
 pub fn net_values(prj: &Project, nl: &Netlist, net: &Net, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
-    values_of(prj, nl, net, None, passed)
+    values_of(prj, nl, net, None, CoreColors::Cable, passed)
 }
 
 /// [`net_values`] of the wires on the page `page` only: a potential has wires on every page. While no wire of its
 /// pages (`runs`, [`Netlist::runs_on`]) sets a value, its colour comes from the potential and the project, and only the
 /// wires shown are read.
-fn values_on(prj: &Project, nl: &Netlist, open: &Netlist, (net, runs): (&Net, &[(usize, std::ops::Range<usize>)]), page: usize, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
+fn values_on(prj: &Project, nl: &Netlist, open: &Netlist, (net, runs): (&Net, &[(usize, std::ops::Range<usize>)]), page: usize, cores: CoreColors, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
     if runs.iter().any(|(page, _)| open.may_set_values(prj, *page)) {
-        return values_of(prj, nl, net, Some(page), passed);
+        return values_of(prj, nl, net, Some(page), cores, passed);
     }
     let shown: Vec<(usize, u64)> = runs.iter().filter(|(on, _)| *on == page).flat_map(|(_, at)| net.wires[at.clone()].iter().copied()).collect();
     let base = connection_props(prj, nl, net, &[], passed);
-    crate::wirenum::found(prj, &shown).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone()))).collect()
+    crate::wirenum::found(prj, &shown).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone(), cores))).collect()
 }
 
-fn values_of(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
+fn values_of(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, cores: CoreColors, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
     let all = crate::wirenum::wires_of(prj, net);
     let runs = all.iter().any(|w| sets_values(w)).then(|| runs(prj, net));
     let mut out = Vec::new();
@@ -218,7 +219,7 @@ fn values_of(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, passed
         let wires = if runs.is_some() { crate::wirenum::wires_of(prj, run) } else { all.clone() };
         let base = connection_props(prj, nl, run, &wires, passed);
         let shown: Option<HashSet<u64>> = page.map(|page| run.wires.iter().filter(|w| w.0 == page).map(|w| w.1).collect());
-        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone()))));
+        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone(), cores))));
     }
     out
 }
@@ -741,10 +742,14 @@ fn connection_props(prj: &Project, nl: &Netlist, net: &Net, wires: &[&Wire], pas
 /// Another wire takes what is set on it, else what is set on a wire of the run, else those
 /// of its own connection class, else those of the connection. A value set on the run comes
 /// before any class, as in [`connection_props`], so that the wire and its connection show
-/// the same.
-fn own_props(prj: &Project, w: &Wire, core: &str, mut props: WireProps) -> WireProps {
+/// the same. With [`CoreColors::Potential`] a core keeps the colour of the connection.
+fn own_props(prj: &Project, w: &Wire, core: &str, mut props: WireProps, cores: CoreColors) -> WireProps {
     if !w.cable.is_empty() {
+        let (color, color_source) = (props.color.clone(), props.color_source.clone());
         props = core_props(prj, &w.cable, core, Some(w), props);
+        if cores == CoreColors::Potential {
+            (props.color, props.color_source) = (color, color_source);
+        }
     } else {
         let mut class = WireProps::default();
         class_props(prj, w, &mut class);
@@ -887,7 +892,7 @@ const SAME: f32 = 1.0;
 
 /// What a potential is at against earth, as its definition tells it.
 #[derive(Clone, Copy, PartialEq)]
-enum Level {
+pub(crate) enum Level {
     /// PE, N and the minus of a direct voltage: a common net of them is no short circuit.
     Zero,
     /// A direct voltage called or given as minus some volts: `-15V` is a supply beside its 0V,
@@ -901,7 +906,7 @@ enum Level {
 
 /// The level of the potential `name`; none for a signal and a name without a definition or a
 /// kind of its own.
-fn level(prj: &Project, name: &str) -> Option<Level> {
+pub(crate) fn level(prj: &Project, name: &str) -> Option<Level> {
     let voltage = prj.potential(name).map_or("", |d| d.voltage.as_str());
     let volts = parse_voltage(voltage);
     let kind = net_kind(prj, name);

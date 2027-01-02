@@ -185,3 +185,38 @@ fn a_device_keeps_the_drilling_pattern_it_is_placed_with() {
     prj.devices.get_mut("-K1").unwrap().parts[0].number = "LAMP".into();
     assert_eq!(preview(&prj, 400.0).pattern, "");
 }
+
+#[test]
+fn clearances_given_by_hand_keep_repeated_items_apart_and_stay() {
+    let mut prj = project();
+    let clearances = OwnClearances { above: Some(25.0), ..Default::default() };
+    let opt = PlaceOptions { to: End::Bottom, count: 3, clearances, ..Default::default() };
+    assert_eq!(lamps(&prj, (100.0, 200.0), opt), [(100.0, 200.0), (100.0, 255.0), (100.0, 310.0)]);
+    // Beside each other they need nothing.
+    assert_eq!(lamps(&prj, (100.0, 200.0), PlaceOptions { to: End::Right, ..opt }), [(100.0, 200.0), (120.0, 200.0), (140.0, 200.0)]);
+    // A device placed again keeps them; the options change the sides they name.
+    let it = device(&prj, (400.0, 300.0), opt);
+    crate::part_macros::place_devices(&mut prj, 0, vec![it]);
+    let left = PlaceOptions { clearances: OwnClearances { left: Some(8.0), ..Default::default() }, ..Default::default() };
+    assert_eq!(device(&prj, (400.0, 400.0), left).clearances, OwnClearances { above: Some(25.0), left: Some(8.0), ..Default::default() });
+    prj.devices.get_mut("-K1").unwrap().parts[0].number = "LAMP".into();
+    assert!(device(&prj, (400.0, 400.0), PlaceOptions::default()).clearances.is_empty());
+}
+
+#[test]
+fn an_item_takes_the_size_of_its_part_again() {
+    use crate::panel::{take_part_size, PanelRotation};
+    let prj = project();
+    let e = &prj.layout.enclosures[0];
+    let mut it = device(&prj, (60.0, 80.0), PlaceOptions::default());
+    let as_placed = it.clone();
+    (it.w, it.h, it.d) = (55.0, 90.0, 70.0);
+    assert!(take_part_size(&prj, e, &mut it));
+    assert_eq!(it, as_placed, "in the middle of its rail again");
+    it.rotation = PanelRotation::from_degrees(90);
+    it.seated_on_rail = false;
+    assert!(take_part_size(&prj, e, &mut it));
+    assert_eq!((it.w, it.h, it.d), (80.0, 40.0, 60.0));
+    it.part = "NONE".into();
+    assert!(!take_part_size(&prj, e, &mut it));
+}

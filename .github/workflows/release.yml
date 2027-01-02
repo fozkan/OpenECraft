@@ -54,6 +54,9 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           mkdir release-files
+          # On its own: both Linux jobs have a THIRD-PARTY-LICENSES.html, the same list, and
+          # one cp refuses two files of a name.
+          cp artifacts/openecraft-linux-packages-aarch64/* release-files/
           cp artifacts/openecraft-windows-installer/* artifacts/openecraft-linux-packages/* \
             artifacts/openecraft-flatpak/* artifacts/openecraft-snap/* artifacts/openecraft-macos-dmg/* release-files/
           # The disk image and the AppImage once more under the names launchers of other
@@ -69,13 +72,17 @@ jobs:
           # The files the editor updates itself from (openecraft_client::update::Package)
           # and the ones ArtCraft Launcher installs.
           for file in setup.exe x86_64.AppImage x86_64.AppImage.zsync macos.dmg \
-            windows-x64-portable.zip linux-x86_64.AppImage linux-x86_64.tar.gz macos-universal.dmg; do
+            aarch64.AppImage aarch64.AppImage.zsync windows-x64-portable.zip macos-universal.dmg \
+            linux-x86_64.AppImage linux-x86_64.tar.gz linux-aarch64.AppImage linux-aarch64.tar.gz; do
             [ -f "release-files/OpenECraft-$version-$file" ] || { echo "::error::no OpenECraft-$version-$file"; exit 1; }
           done
           (cd artifacts/openecraft-web && zip -qr "$GITHUB_WORKSPACE/release-files/OpenECraft-$version-web.zip" .)
           (cd artifacts/openecraft-parts-manager-web && zip -qr "$GITHUB_WORKSPACE/release-files/OpenECraft-Parts-Manager-$version-web.zip" .)
           # The entry of the MCP Registry, published by mcp-registry.yml with the release.
-          python3 installer/mcp/build.py server-json release-files/*.mcpb --output release-files/mcp-server.json
+          # Without the ARM64 bundle of Linux: an entry does not name the architecture of a
+          # bundle, so a client could take the wrong one of two for Linux.
+          python3 installer/mcp/build.py server-json release-files/*-windows-x86_64.mcpb \
+            release-files/*-linux-x86_64.mcpb release-files/*-macos-universal.mcpb --output release-files/mcp-server.json
           # The symbol library as a package of KiCad's Plugin and Content Manager, from
           # the library the website build wrote, and its entry in KiCad's repository.
           python3 installer/kicad/build.py package --library artifacts/openecraft-website/symbols/kicad/OpenECraft.kicad_sym

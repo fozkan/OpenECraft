@@ -122,6 +122,10 @@ fn a_key_of_the_3d_view_is_free_on_the_page() {
     let mut s = Shortcuts::default();
     assert!(!s.uses_key(Key::Minus), "zooms out in the 3D view");
     assert!(s.uses_key(Key::Space), "the corner of a wire");
+    // D duplicates on the page and goes right in the 3D view.
+    let d = Shortcut::parse("D").unwrap();
+    let on_page: Vec<&str> = binding_ids().into_iter().filter(|id| s.keys(id).contains(&d) && scopes(id, &d).contains(&Scope::Page)).collect();
+    assert_eq!(on_page, ["duplicate"]);
     s.set("fit_page", vec![Shortcut::parse("5").unwrap()]);
     assert!(s.uses_key(Key::Num5) && !s.uses_key(Key::Num6));
 }

@@ -582,6 +582,33 @@ Comandos: `list_monitored_parts`, `set_monitored_part`, `remove_monitored_part`;
   más grande de lo que acepta el servidor de artículos (32 MB, como algunas macros 3D
   de ABB) no se guarda y se nombra, el artículo conserva el modelo leído de él.
 
+### Clases y esquemas de importación
+
+Un artículo tiene una **clase** de un sistema de clasificación (código, nombre y sistema; *General* en el editor de artículos, las
+propiedades `part.class` y `part.class_name`, columnas CSV `Class system`, `Class` y `Class name`). Un catálogo BMEcat da a cada
+producto su clase. El programa no trae clases, porque los datos de esos sistemas tienen licencia: el diálogo *Clase de los artículos*
+(*Elegir clase…* en el editor de artículos y en el diálogo *Importación de artículos*) muestra el árbol del último catálogo BMEcat que
+tenía un sistema de clasificación, o el de un archivo que abra allí:
+
+- un catálogo BMEcat con un sistema de clasificación,
+- una lista CSV con encabezado: las columnas `code` y `name`, y `parent` (el código de la clase superior) o `level` (1 arriba del todo); `system` nombra el sistema.
+
+Se rechaza un archivo con más de 200 000 clases o 32 niveles, con un código repetido o con una clase por encima de sí misma. El árbol
+se mantiene hasta que se cierra el programa; el artículo conserva su clase.
+
+Un **esquema de importación de artículos** dice cómo se leen los catálogos de un proveedor. Es un elemento de biblioteca del proyecto,
+se edita en el panel *Esquemas* en *Esquemas de importación de artículos* y puede venir de un estándar:
+
+- *Proveedores*: un catálogo cuyo proveedor coincide con uno de los nombres (`*` y `?`) toma el esquema por sí solo, así que el siguiente se lee como el anterior. Un esquema sin proveedores vale para todos los demás catálogos.
+- *Sistema de clasificación* y *Clase*: el sistema del que se toma la clase, y la clase de los productos que no tienen ninguna.
+- *Prefijo* y *Número de artículo*: la primera parte de los números de artículo y su patrón con `{prefix}`, `{type}`, `{order}` y `{class}`.
+- *Características de un producto*: una característica por su código o descripción, la propiedad a la que va (`part.width`, `part.voltage`) o la línea de los datos técnicos, y el texto con `{value}`, `{unit}` y `{feature}`. Un valor que no encaja en la propiedad va a los datos técnicos; las características sin fila se leen como sin esquema.
+- *Grupos de productos de las clases*: el grupo y el subgrupo de productos de una clase y de las que están debajo, también al elegir una clase en el diálogo.
+
+Comandos: `list_parts_import_schemes`, `set_parts_import_scheme`, `import_catalog_parts` (con `class`, `classes`, `parts` y
+`dry_run`), `list_part_classes`, `set_part_class`; en la línea de comandos `parts_import` con `scheme`. Los catálogos dentro de archivos
+ZIP y los importados en Parts Manager o en la página del servidor de artículos se leen sin esquema.
+
 ### Colocar un símbolo de EPLAN
 
 Abra **Importar artículos** y seleccione el EDZ o el XML de artículo del proveedor; un diálogo indica el resultado: para cada artículo, lo que ha recibido (plantillas de función, puntos de conexión, patrón de taladrado, imagen, vista frontal 2D, modelo 3D, las representaciones de su macro EPLAN) y lo que no se pudo leer (de una conexión de la macro que falta en sus símbolos: el dispositivo, las designaciones, el símbolo de biblioteca y el motivo), y **Mostrar en la gestión de artículos** abre el artículo allí. Si la importación falla, el diálogo indica el motivo; **Informar de un error…** abre entonces el informe de error, rellenado con lo que la importación sabe del archivo (también cuando la importación ha dejado algo fuera). En el escritorio, el XML de artículo puede cargar un EMA asociado del mismo directorio. En **Centro de inserción › Dispositivos**, busque el artículo, selecciónelo y después seleccione la variante antes de colocarlo. Cada fila tiene una vista previa y lista las propiedades o las referencias de biblioteca sin resolver. Un EMA suelto también se puede abrir con **Importar biblioteca de símbolos**. Las ventanas de varios dispositivos etiquetadas explícitamente se pueden colocar como macros nativas.

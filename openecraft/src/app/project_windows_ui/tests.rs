@@ -507,7 +507,7 @@ fn the_reconnect_offer_belongs_to_the_main_project() {
 /// The main project shared on a project server at `url`, held by the session `s1`.
 fn shared(app: &mut App, url: String) {
     use openecraft_core::collab::{Opened, Shared};
-    app.remote = crate::remote::Remote::default();
+    *app.remote = crate::remote::Remote::default();
     app.remote.url = url;
     app.remote.token = "synthetic-token".into();
     let opened = Opened { session: openecraft_core::collab::Session { user: "anna".into(), session: "s1".into() }, ..Default::default() };

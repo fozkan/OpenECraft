@@ -8,6 +8,7 @@ use super::pane_views::{self, PaneViews};
 use super::*;
 use openecraft_api::Plugins;
 use openecraft_core::conndef::Change;
+use openecraft_core::model::ConnDef;
 use openecraft_i18n::tr_const;
 use std::collections::BTreeSet;
 use openecraft_core::forms::{ReportRoot, ViewDef};
@@ -46,10 +47,13 @@ pub struct ConnectionsPane {
     /// The values as typed, with the connections and the analysis they were made for.
     typed: Option<(BTreeSet<u64>, u64, Typed)>,
     /// Their description, for the same.
-    described: Option<(BTreeSet<u64>, u64, Option<String>)>,
+    described: Option<(BTreeSet<u64>, u64, [Option<String>; 2])>,
     /// What the view was last asked for, also when it could not be had: the error holds until
     /// something changes.
     asked: Option<Stamp>,
+    /// The number changed last by hand here, old and new, and for which analysis how many connections still have the old one.
+    renamed: Option<(String, String)>,
+    still: Option<(u64, usize)>,
     kept: Option<Vec<Line>>,
     error: Option<String>,
 }
@@ -73,22 +77,24 @@ struct Typed {
     cross_section: String,
     class: String,
     description: String,
+    group: String,
 }
 
-/// The description the definition points of the connections chosen give (none: they differ).
-fn description_of(session: &Session, units: &[&WireUnit]) -> Option<String> {
-    let plans: std::collections::HashMap<u64, &String> = session.prj.pages.iter().flat_map(|p| &p.conn_defs).filter(|c| c.planned().is_some()).map(|c| (c.id, &c.description)).collect();
+/// The description and the grouping the definition points of the connections chosen give (none: they differ).
+fn said_of(session: &Session, units: &[&WireUnit]) -> [Option<String>; 2] {
+    let plans: std::collections::HashMap<u64, &ConnDef> = session.prj.pages.iter().flat_map(|p| &p.conn_defs).filter(|c| c.planned().is_some()).map(|c| (c.id, c)).collect();
     let index = openecraft_core::model::connection::Index::new(&session.prj, units.iter().filter(|u| u.plan == 0).flat_map(|u| &u.wires).map(|w| w.0).collect::<BTreeSet<_>>());
     let of = |u: &WireUnit| {
-        if let Some(said) = plans.get(&u.plan) {
-            return said.to_string();
+        if let Some(c) = plans.get(&u.plan) {
+            return [c.description.clone(), c.group.clone()];
         }
         let net = openecraft_core::netlist::Net { wires: u.wires.clone(), ..Default::default() };
         let points = openecraft_core::wirenum::points_in(&session.prj, &index, &net);
-        points.iter().map(|c| &c.description).find(|d| !d.is_empty()).cloned().unwrap_or_default()
+        let first = |f: fn(&ConnDef) -> &String| points.iter().map(|c| f(c)).find(|v| !v.is_empty()).cloned().unwrap_or_default();
+        [first(|c| &c.description), first(|c| &c.group)]
     };
-    let first = units.first().map(|u| of(u))?;
-    units.iter().all(|u| of(u) == first).then_some(first)
+    let all: Vec<[String; 2]> = units.iter().map(|u| of(u)).collect();
+    [0, 1].map(|i| all.first().map(|a| a[i].clone()).filter(|v| all.iter().all(|a| a[i] == *v)))
 }
 
 impl Typed {
@@ -116,6 +122,8 @@ pub struct ConnectionsOut {
     pub plan: Option<PlanStep>,
     /// New values for the connections of these wires.
     pub change: Option<(Vec<u64>, Change)>,
+    /// The connections that still have the first number take the second.
+    pub carry: Option<(String, String)>,
 }
 
 impl ConnectionsPane {
@@ -192,6 +200,7 @@ impl ConnectionsPane {
             });
         });
         self.values(ui, session, can_define, &mut out);
+        self.carry_over(ui, session, &mut out);
         let lines = self.kept.as_deref().unwrap_or(&[]);
         let mut clicked = None;
         let row_h = ui.spacing().interact_size.y.max(20.0);
@@ -248,6 +257,35 @@ impl ConnectionsPane {
         out
     }
 
+    /// After a number changed here: the offer to give it to the other connections that still have the old one.
+    fn carry_over(&mut self, ui: &mut egui::Ui, session: &Session, out: &mut ConnectionsOut) {
+        let Some((from, to)) = &self.renamed else { return };
+        // Not in the frame of the change: the project has it in the next one.
+        if out.change.is_some() {
+            return;
+        }
+        let n = self.still.filter(|s| s.0 == session.analysis.id).map_or_else(|| still_numbered(session, from, to), |s| s.1);
+        self.still = Some((session.analysis.id, n));
+        if n == 0 {
+            return;
+        }
+        let mut done = false;
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.label(super::counted(n, &tr_fmt!("1 other connection still has the wire number {}", from), tr_fmt!("{} other connections still have the wire number {}", n, from)));
+            ui.horizontal(|ui| {
+                if ui.button(tr_fmt!("Change to {}", to)).clicked() {
+                    out.carry = Some((from.clone(), to.clone()));
+                    done = true;
+                }
+                done |= ui.button(tr("Keep")).clicked();
+            });
+        });
+        ui.add_space(6.0);
+        if done {
+            self.renamed = None;
+        }
+    }
+
     /// A click on the connection of `wire`: it alone, with Ctrl added or taken away, with Shift
     /// all from the one clicked before.
     fn choose(&mut self, wire: u64, m: egui::Modifiers) {
@@ -277,8 +315,8 @@ impl ConnectionsPane {
         }
         let wires: Vec<u64> = units.iter().map(|u| u.id()).collect();
         let stamp: BTreeSet<u64> = wires.iter().copied().collect();
-        let described = self.described.take().filter(|d| d.0 == stamp && d.1 == session.analysis.id).map_or_else(|| description_of(session, &units), |d| d.2);
-        let was = Typed { description: described.clone().unwrap_or_default(), ..Typed::of(&units) };
+        let described = self.described.take().filter(|d| d.0 == stamp && d.1 == session.analysis.id).map_or_else(|| said_of(session, &units), |d| d.2);
+        let was = Typed { description: described[0].clone().unwrap_or_default(), group: described[1].clone().unwrap_or_default(), ..Typed::of(&units) };
         let mut typed = self.typed.take().filter(|t| t.0 == stamp && t.1 == session.analysis.id).map_or_else(|| was.clone(), |t| t.2);
         let mut change = Change::default();
         openecraft_ui::ui_kit::card(ui, |ui| {
@@ -304,7 +342,8 @@ impl ConnectionsPane {
                 let shown = class.clone();
                 super::potentials_ui::class_field(ui, &mut class, &session.prj.connection_classes);
                 change.class = (class != shown).then_some(class);
-                change.description = field(ui, tr("Description"), &mut typed.description, &was.description, if described.is_none() { tr("(several)") } else { "" });
+                change.description = field(ui, tr("Description"), &mut typed.description, &was.description, if described[0].is_none() { tr("(several)") } else { "" });
+                change.group = field(ui, tr("Grouping"), &mut typed.group, &was.group, if described[1].is_none() { tr("(several)") } else { "" });
             });
             if ui.add_enabled(can_define, egui::Button::new(tr("Place on a wire"))).on_hover_text(tr(PLACE_HINT)).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
                 out.place = Some(wires.clone());
@@ -314,10 +353,24 @@ impl ConnectionsPane {
         if change.is_empty() {
             self.typed = Some((stamp, session.analysis.id, typed));
         } else {
+            if let Some(number) = &change.number {
+                self.renamed = (!was.number.is_empty() && !number.is_empty()).then(|| (was.number.clone(), number.clone()));
+                self.still = None;
+            }
             out.change = Some((wires, change));
         }
         ui.add_space(6.0);
     }
+}
+
+/// How many connections would take `to` for `from`; none while no connection has `to` (the change was refused or undone).
+fn still_numbered(session: &Session, from: &str, to: &str) -> usize {
+    let (prj, an) = (&session.prj, &session.analysis);
+    let points = openecraft_core::conndef::Index::all(prj);
+    if !openecraft_core::wirenum::units(prj, &an.open).iter().any(|u| openecraft_core::wirenum::number_in(prj, &points, u) == to) {
+        return 0;
+    }
+    openecraft_core::wirenum::carried(prj, &an.open, &an.netlist, from, to, None).0.len()
 }
 
 #[cfg(test)]

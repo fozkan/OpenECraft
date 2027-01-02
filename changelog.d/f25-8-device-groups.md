@@ -1,0 +1,1 @@
+- **Groups of devices without automatic numbers:** *Device tags…* switches the numbering of placed and pasted devices off for general devices, fluid devices, device boxes, terminal strips, plugs or PLC cards.

@@ -3,6 +3,7 @@
 
 use super::*;
 use openecraft_core::panel::placement::End;
+use openecraft_core::panel::{Clearances, OwnClearances};
 use openecraft_core::panel::placing::{self, Length, PlaceOptions};
 use openecraft_core::panel::row::{row, Row};
 
@@ -94,6 +95,7 @@ impl PanelUi {
         let mut options = self.place_options;
         if self.view == View::Front && self.face == Face::Door && self.door_inside {
             options.offset.x = -options.offset.x;
+            std::mem::swap(&mut options.clearances.left, &mut options.clearances.right);
             options.to = match options.to {
                 End::Left => End::Right,
                 End::Right => End::Left,
@@ -147,13 +149,15 @@ impl PanelUi {
         let o = &self.place_options;
         let repeated = (several || lengths) && o.count > 1;
         let pattern = held.is_some() && self.place_pattern.as_ref().is_some_and(|name| !name.is_empty());
-        let set = o.offset != plain.offset || o.centred || pattern || repeated || (lengths && o.length != plain.length);
-        let button = ui.add(egui::Button::new(tr("Placement options")).selected(set)).on_hover_text(tr("Handle, offset, centring, repeating and length of what is placed. The preview shows what the click does."));
+        let clear = held.is_some() && !o.clearances.is_empty();
+        let set = o.offset != plain.offset || o.centred || pattern || clear || repeated || (lengths && o.length != plain.length);
+        let button = ui.add(egui::Button::new(tr("Placement options")).selected(set)).on_hover_text(tr("Handle, offset, clearances, centring, repeating and length of what is placed. The preview shows what the click does."));
         egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             egui::Grid::new("place_options").num_columns(2).show(ui, |ui| {
                 if let Some(item) = &held {
                     self.handle_row(ui, item, &prj.parts);
                     self.pattern_row(ui, prj, item);
+                    clearance_row(ui, panel::item_clearances(prj, item), &mut self.place_options.clearances);
                 }
                 ui.label(tr("Offset")).on_hover_text(tr("From the point clicked to where it goes, to the right and down"));
                 ui.horizontal(|ui| {
@@ -259,6 +263,25 @@ impl PanelUi {
         self.set_place_tool(left);
         self.selection = ids.into_iter().collect();
     }
+}
+
+/// The free space round an item in a table of two columns: `now` where none is given by hand.
+pub(super) fn clearance_row(ui: &mut egui::Ui, now: Clearances, own: &mut OwnClearances) {
+    ui.label(tr("Clearances")).on_hover_text(tr("Free space round the item, kept by the checks and by what is placed beside it: that of its part, or given by hand"));
+    ui.vertical(|ui| {
+        let sides = [(tr("Above"), now.top, &mut own.above), (tr("Below"), now.bottom, &mut own.below), (tr("Left"), now.left, &mut own.left), (tr("Right"), now.right, &mut own.right)];
+        for (title, now, side) in sides {
+            let mut v = side.unwrap_or(now);
+            let field = egui::DragValue::new(&mut v).speed(0.5).range(0.0..=10000.0).clamp_existing_to_range(false).prefix(format!("{title} ")).suffix(" mm");
+            if ui.add(field).changed() {
+                *side = Some(v);
+            }
+        }
+        if !own.is_empty() && ui.button(tr("Clearances of the part")).clicked() {
+            *own = OwnClearances::default();
+        }
+    });
+    ui.end_row();
 }
 
 #[cfg(test)]

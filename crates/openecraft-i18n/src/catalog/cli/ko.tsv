@@ -95,6 +95,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	사본이 저장될 폴더
 Folder with project files	프로젝트 파일이 있는 폴더
 Folder with project files (instead of a database; default: the current folder)	프로젝트 파일이 있는 폴더(데이터베이스 대신, 기본값: 현재 폴더)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	BMEcat 카탈로그의 경우: 열린 프로젝트의 부품 가져오기 스키마 이름 (기본값: 해당 공급업체의 스키마)
 Further parameters of the export as name=value, separated by commas	name=value 형식의 추가 내보내기 매개 변수(쉼표로 구분)
 GSDML or ESI file	GSDML 또는 ESI 파일
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지를 생성합니다
@@ -120,6 +121,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	아무것도 가져오지 않습니다: 가져오기 전에 알아야 할 내용(예: 페이지에 맞지 않는 시트 수)과 가져오기 도구의 매개 변수를 알려 줍니다
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	CSV 또는 Excel에서 사전 계획 세그먼트와 계획된 장치를 가져옵니다(열 Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	검토자가 프로젝트의 PDF 내보내기에 작성한 주석(메모, 텍스트 상자, 강조 표시, 도형, 회신)을 검토 레이어로 가져옵니다. 이전에 가져온 주석은 건너뜁니다
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	삽입 기준점(매크로를 삽입할 때 x와 y에 오는 배율 적용 도면의 점): 도면의 왼쪽 위 모서리에서 x(mm, 기본값: 그 모서리)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	매크로 라이브러리 파일의 매크로를 삽입합니다. 페이지에 매크로 박스로 삽입하거나, 페이지 전체를 포함하면 그 뒤의 새 페이지로 삽입합니다
 Inserts an edited subproject: its pages replace the pages taken out	편집된 하위 프로젝트를 삽입합니다. 해당 페이지가 반출된 페이지를 대체합니다
 Keep the file checked out after the check-in	체크 인 후에도 파일을 체크 아웃 상태로 유지
@@ -146,8 +148,10 @@ Local file to put into the vault	Vault에 넣을 로컬 파일
 Local groups of the user, separated by commas	사용자의 로컬 그룹(쉼표로 구분)
 Macro library file (JSON, exported by the editor)	매크로 라이브러리 파일(JSON, 편집기에서 내보냄)
 Macro library file (JSON; created if missing)	매크로 라이브러리 파일(JSON, 없으면 생성됨)
+Macro name (default: the file name without its extension)	매크로 이름(기본값: 확장자를 뺀 파일 이름)
 Macro {} holds a whole page	매크로 {}에는 페이지 전체가 있습니다
 Macro {} holds items of a page	매크로 {}에는 페이지의 항목이 있습니다
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	DXF 또는 DWG 도면을 매크로 라이브러리 파일의 매크로 또는 매크로의 변형으로 만듭니다: 그래픽과 텍스트는 도면의 레이어에, 블록은 그래픽으로
 Manufacturer (wildcards); default * (everything)	제조업체(와일드카드). 기본값 *(모두)
 Manufacturer whose parts a manufacturer user maintains	제조업체 사용자가 관리하는 부품의 제조업체
 Maximum number of hits (default 50)	최대 결과 수(기본값 50)
@@ -254,6 +258,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	프로젝트를 매개 변수, 수식 및 페이지 조건과 함께 템플릿 폴더에 템플릿으로 저장합니다. 기본 제공 템플릿과 이름이 같은 사용자 템플릿은 그 템플릿을 대신합니다
 Saves the project to its file or to a new path	프로젝트를 해당 파일 또는 새 경로에 저장합니다
 Scale drawings down that do not fit on the page (default: true)	페이지에 맞지 않는 도면 축소(기본값: true)
+Scale of the drawing (default 1: its own size)	도면의 배율(기본값 1: 원래 크기)
 Search terms, e.g. company=ACME; customer~plant; conveyor	검색어(예: company=ACME; customer~plant; conveyor)
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Vault의 항목(번호, 제목, 개정, 수명 주기 상태, 부품 번호)을 검색합니다
 Segment path (default: all segments)	세그먼트 경로(기본값: 모든 세그먼트)
@@ -269,6 +274,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	사용자가 부품 서버에 직접 가입할 수 있는지(읽기 사용자로) 표시하고 필요하면 가입을 열거나 닫습니다(관리자만)
 Sign in in the web browser: {}	웹 브라우저에서 로그인하세요: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	웹 브라우저에서 Cloudflare Access 뒤의 부품 서버에 로그인하고(관리형 OAuth) 이 컴퓨터 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	매크로 원본(예: 도면 번호, 새 매크로의 기본값: 파일 이름)
 Start anew at rest before the steps	단계 전에 초기 상태에서 새로 시작
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	프로젝트 템플릿(list_project_templates: 기계, 모터 기동기(직입 기동) 등 기본 제공 템플릿과 템플릿 폴더의 템플릿) 또는 템플릿 파일에서 시작
 Start from an example project (names: list_examples)	예제 프로젝트에서 시작 (이름: list_examples)

@@ -95,6 +95,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	コピーの保存先フォルダー
 Folder with project files	プロジェクトファイルのあるフォルダー
 Folder with project files (instead of a database; default: the current folder)	プロジェクトファイルのあるフォルダー (データベースの代わり、既定: 現在のフォルダー)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	BMEcat カタログの場合: 開いているプロジェクトの部品のインポートスキームの名前 (既定: 仕入先用のスキーム)
 Further parameters of the export as name=value, separated by commas	エクスポートの追加パラメーター (名前=値、カンマ区切り)
 GSDML or ESI file	GSDML または ESI ファイル
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	マクロを持ち、まだ回路図にない計画済みデバイスごとに回路図ページを生成します
@@ -120,6 +121,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	インポートは行いません: インポート前に知っておくべきこと (例: ページに収まらないシートの数) とインポーターのパラメーターを表示します
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	事前計画のセグメントと計画済みデバイスを CSV または Excel からインポートします (列 Segment、Tag、Kind、Description、Power (kW)、Voltage、Part、Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	レビュー担当者がプロジェクトの PDF エクスポートに付けたコメント (注釈、テキストボックス、ハイライト、図形、返信) をレビューレイヤーにインポートします。インポート済みのコメントはスキップされます
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	挿入ハンドル (マクロの挿入時に x と y に合わせる、縮尺後の図面上の点): 図面の左上の角からの x (mm、既定: その角)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	マクロライブラリファイルのマクロを挿入します。ページ上にマクロボックスとして、またはページ全体を含む場合はその後の新しいページとして挿入されます
 Inserts an edited subproject: its pages replace the pages taken out	編集済みのサブプロジェクトを挿入します。そのページで切り出されたページが置き換えられます
 Keep the file checked out after the check-in	チェックイン後もファイルをチェックアウトしたままにする
@@ -146,8 +148,10 @@ Local file to put into the vault	Vault に格納するローカルファイル
 Local groups of the user, separated by commas	ユーザーのローカルグループ (カンマ区切り)
 Macro library file (JSON, exported by the editor)	マクロライブラリファイル (JSON、エディターでエクスポート)
 Macro library file (JSON; created if missing)	マクロライブラリファイル (JSON、存在しない場合は作成)
+Macro name (default: the file name without its extension)	マクロ名 (既定: 拡張子なしのファイル名)
 Macro {} holds a whole page	マクロ {} はページ全体を含みます
 Macro {} holds items of a page	マクロ {} はページのアイテムを含みます
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	DXF または DWG 図面をマクロライブラリファイルのマクロまたはそのバリアントにします: 図形とテキストは図面のレイヤー上、ブロックは図形になります
 Manufacturer (wildcards); default * (everything)	メーカー (ワイルドカード可)。既定は * (すべて)
 Manufacturer whose parts a manufacturer user maintains	メーカーユーザーが部品を管理するメーカー
 Maximum number of hits (default 50)	最大ヒット数 (既定値 50)
@@ -254,6 +258,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	プロジェクトを、パラメーター、数式、ページ条件とともにテンプレートとしてテンプレートフォルダーに保存します。組み込みテンプレートと同じ名前のユーザーテンプレートはその代わりになります
 Saves the project to its file or to a new path	プロジェクトを既存のファイルまたは新しいパスに保存します
 Scale drawings down that do not fit on the page (default: true)	ページに収まらない図面を縮小する (既定: true)
+Scale of the drawing (default 1: its own size)	図面の縮尺 (既定 1: 元のサイズ)
 Search terms, e.g. company=ACME; customer~plant; conveyor	検索条件 (例: company=ACME; customer~plant; conveyor)
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Vault のアイテム (番号、タイトル、リビジョン、ライフサイクル状態、部品番号) を検索します
 Segment path (default: all segments)	セグメントパス (既定: すべてのセグメント)
@@ -269,6 +274,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	ユーザーが部品サーバーに自分で登録できるか (閲覧者として) を表示し、必要に応じて登録の受け付けを開始または停止します (管理者のみ)
 Sign in in the web browser: {}	Web ブラウザーでサインインしてください: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Web ブラウザーで Cloudflare Access の背後にある部品サーバーにサインインし (マネージド OAuth)、このコンピューターのユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	マクロのソース (例: 図面番号、新しいマクロの既定: ファイル名)
 Start anew at rest before the steps	ステップの前に初期状態から新たに開始する
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	プロジェクトテンプレート (list_project_templates: 「機械」や「モーター始動器 (直入れ始動)」などの組み込みのものと、テンプレートフォルダーのもの) またはテンプレートファイルから開始します
 Start from an example project (names: list_examples)	サンプルプロジェクトから開始（名前：list_examples）

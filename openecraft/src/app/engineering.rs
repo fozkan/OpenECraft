@@ -43,6 +43,19 @@ impl App {
         self.editor.macro_handle = None;
         self.eng.saving = Some(m);
         self.eng.saving_variant.clear();
+        self.eng.saving_drawing = false;
+    }
+
+    /// Opens the save dialog for the macro of a drawing file.
+    pub(super) fn save_drawing_macro(&mut self, m: Macro) {
+        // The click awaited for another macro would hide the dialog.
+        if self.editor.tool == Tool::MacroHandle {
+            self.editor.set_tool(Tool::Select);
+        }
+        self.editor.macro_handle = None;
+        self.eng.saving = Some(m);
+        self.eng.saving_variant.clear();
+        self.eng.saving_drawing = true;
     }
 
     /// Generates the macros of the macro project into the library (roadmap 4.3).
@@ -193,6 +206,15 @@ impl App {
                 if m.kind == MacroKind::Window {
                     ui.label(tr("Insertion handle"));
                     ui.horizontal(|ui| {
+                        // A drawing file is on no page to click into.
+                        if self.eng.saving_drawing {
+                            let at = m.clip.anchor.get_or_insert_default();
+                            for (axis, value) in [("x ", &mut at.x), ("y ", &mut at.y)] {
+                                ui.add(egui::DragValue::new(value).range(-1e6..=1e6).clamp_existing_to_range(false).speed(0.5).max_decimals(2).prefix(axis).suffix(" mm"))
+                                    .on_hover_text(tr("The point of the drawing the macro hangs on the cursor by when it is inserted, from its top left corner"));
+                            }
+                            return;
+                        }
                         match m.clip.anchor {
                             Some(at) => ui.label(tr_fmt!("x {} mm, y {} mm", format!("{:.2}", at.x), format!("{:.2}", at.y))),
                             None => ui.weak(tr("Top left corner")),
@@ -342,6 +364,29 @@ impl App {
                 self.eng.strip = out["strip"].as_str().unwrap_or_default().to_string();
                 self.show_pane(Pane::Tool(ToolPane::TerminalStrips));
             }
+        }
+    }
+
+    /// Generate terminals: the pattern with the designations it gives. It works on the project it was opened for, as
+    /// [`App::optimize_terminals_dialog`] does.
+    pub(super) fn generate_terminals_dialog(&mut self, ctx: &egui::Context) {
+        let Some(dialog) = self.eng.generate.take() else { return };
+        let project = dialog.project.unwrap_or(self.current);
+        if self.session_of(project).is_some() {
+            self.with_project(project, |app| app.generate_terminals_window(ctx, dialog));
+        }
+    }
+
+    fn generate_terminals_window(&mut self, ctx: &egui::Context, mut dialog: openecraft_panes::app::terminal_gen_ui::GenerateUi) {
+        let (window, esc) = self.dialogs.window(ctx, tr("Generate terminals"), "generate_terminals", None);
+        let (mut args, mut cancel) = (None, false);
+        window.resizable(false).show(ctx, |ui| {
+            args = dialog.ui(ui, &self.session.prj);
+            cancel = ui.button(tr("Cancel")).clicked();
+        });
+        let made = args.and_then(|args| self.named_step(ctx, "generate_terminals", args)).is_some();
+        if !(made || cancel || esc) {
+            self.eng.generate = Some(dialog);
         }
     }
 

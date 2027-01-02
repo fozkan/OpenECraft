@@ -679,6 +679,7 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
         }
     };
     m.clip.include_project_data(prj);
+    m.clip.include_layers(prj);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
     Ok(m)
@@ -697,7 +698,9 @@ pub fn capture_pages(prj: &Project, pages: &[usize], name: &str) -> Result<Macro
     let mut drawings: Vec<Clip> = pages.iter().map(|&i| {
         let page = &prj.pages[i];
         // Their tags stay complete, as the structure boxes come along.
-        Clip { symbols: page.symbols.clone(), ..from_page(page, name).clip }
+        let mut clip = Clip { symbols: page.symbols.clone(), ..from_page(page, name).clip };
+        clip.include_layers(prj);
+        clip
     }).collect();
     // The data of the items of all pages goes to the first one: a strip or a plug can have its terminals on several.
     let mut all = Clip {

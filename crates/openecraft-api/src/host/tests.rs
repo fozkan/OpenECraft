@@ -479,7 +479,7 @@ mod engine_path {
         let mut prj = demo_project();
         let mut h = History::new(&prj);
         let open = Netlist::build(&prj, false);
-        let unit = open.nets.iter().flat_map(|n| wirenum::units_of(&prj, n)).find(|u| u.wires.len() > 1 && !wirenum::number_of(&prj, u).is_empty()).unwrap().into_owned();
+        let unit = wirenum::units(&prj, &open).into_iter().find(|u| u.wires.len() > 1 && !wirenum::number_of(&prj, u).is_empty()).unwrap().into_owned();
         let number = wirenum::number_of(&prj, &unit);
         let points = |prj: &Project| conndef::definition_points_of(&conndef::Index::new(prj, 0..prj.pages.len()), &unit.wires).len();
         assert_eq!(points(&prj), 1);
@@ -541,7 +541,7 @@ mod engine_path {
         p.add(&ext, Origin::External("ext".into())).unwrap();
         let demo = demo_project();
         let open = Netlist::build(&demo, false);
-        let unit = open.nets.iter().flat_map(|n| wirenum::units_of(&demo, n)).find(|u| u.wires.len() > 1 && !wirenum::number_of(&demo, u).is_empty()).unwrap().into_owned();
+        let unit = wirenum::units(&demo, &open).into_iter().find(|u| u.wires.len() > 1 && !wirenum::number_of(&demo, u).is_empty()).unwrap().into_owned();
         let number = wirenum::number_of(&demo, &unit);
         let points = |prj: &Project| conndef::definition_points_of(&conndef::Index::new(prj, 0..prj.pages.len()), &unit.wires).len();
         let fixed = |prj: &Project| wirenum::fixed_in(prj, &conndef::Index::new(prj, 0..prj.pages.len()), &unit);

@@ -82,7 +82,7 @@ fn search_puts_title_matches_first() {
 
 #[test]
 fn commands_that_change_the_page_are_known() {
-    for c in [Cmd::Cut, Cmd::Paste, Cmd::Delete, Cmd::Rotate, Cmd::Mirror, Cmd::MoveBy, Cmd::MultipleCopy, Cmd::Align, Cmd::Distribute, Cmd::AutoConnectSelection, Cmd::JoinCollinear, Cmd::WireTool, Cmd::TextTool, Cmd::LineTool, Cmd::DimAligned, Cmd::ModelViewSection, Cmd::ModelViewExplode] {
+    for c in [Cmd::Cut, Cmd::Paste, Cmd::Delete, Cmd::Rotate, Cmd::Mirror, Cmd::MoveBy, Cmd::Duplicate, Cmd::MultipleCopy, Cmd::Align, Cmd::Distribute, Cmd::AutoConnectSelection, Cmd::JoinCollinear, Cmd::WireTool, Cmd::TextTool, Cmd::LineTool, Cmd::DimAligned, Cmd::ModelViewSection, Cmd::ModelViewExplode] {
         assert!(changes_page(c), "{c:?}");
     }
     // Looking, copying and the review tools stay on read only pages.

@@ -579,6 +579,33 @@ Befehle: `list_monitored_parts`, `set_monitored_part`, `remove_monitored_part`; 
   Artikelserver annimmt (32 MB, etwa manche 3D-Makros von ABB), wird nicht gespeichert
   und genannt, der Artikel behält das daraus gelesene Modell.
 
+### Klassen und Importschemata
+
+Ein Artikel hat eine **Klasse** eines Klassifikationssystems (Code, Name und System; *Allgemein* im Artikeleditor, die Eigenschaften
+`part.class` und `part.class_name`, CSV-Spalten `Class system`, `Class` und `Class name`). Ein BMEcat-Katalog gibt jedem Produkt seine
+Klasse. Das Programm bringt keine Klassen mit, da die Daten solcher Systeme lizenziert sind: Der Dialog *Klasse der Artikel* (*Klasse
+wählen…* im Artikeleditor und im Dialog *Artikelimport*) zeigt den Baum des letzten BMEcat-Katalogs mit einem
+Klassifikationssystem oder den einer Datei, die Sie dort öffnen:
+
+- ein BMEcat-Katalog mit einem Klassifikationssystem,
+- eine CSV-Liste mit Kopfzeile: die Spalten `code` und `name` und dazu `parent` (der Code der Klasse darüber) oder `level` (1 ganz oben); `system` nennt das System.
+
+Eine Datei mit mehr als 200.000 Klassen oder 32 Ebenen, mit einem doppelten Code oder mit einer Klasse über sich selbst wird abgelehnt.
+Der Baum bleibt, bis das Programm beendet wird; der Artikel behält seine Klasse.
+
+Ein **Importschema für Artikel** sagt, wie die Kataloge eines Lieferanten gelesen werden. Es ist ein Bibliothekselement des Projekts,
+wird im Bereich *Schemata* unter *Importschemata für Artikel* bearbeitet und kann aus einem Standard kommen:
+
+- *Lieferanten*: Ein Katalog, dessen Lieferant zu einem der Namen passt (`*` und `?`), nimmt das Schema von selbst, der nächste wird also wie der vorige gelesen. Ein Schema ohne Lieferanten gilt für alle anderen Kataloge.
+- *Klassifikationssystem* und *Klasse*: das System, aus dem die Klasse genommen wird, und die Klasse der Produkte ohne eine.
+- *Präfix* und *Artikelnummer*: der erste Teil der Artikelnummern und ihr Muster mit `{prefix}`, `{type}`, `{order}` und `{class}`.
+- *Merkmale eines Produkts*: ein Merkmal nach Code oder Beschreibung, die Eigenschaft, in die es geht (`part.width`, `part.voltage`), oder die Zeile der technischen Daten, und der Text mit `{value}`, `{unit}` und `{feature}`. Ein Wert, der nicht zur Eigenschaft passt, geht in die technischen Daten; Merkmale ohne Zeile werden wie ohne Schema gelesen.
+- *Produktgruppen der Klassen*: Produktgruppe und Produktuntergruppe einer Klasse und der Klassen darunter, auch beim Wählen einer Klasse im Dialog.
+
+Befehle: `list_parts_import_schemes`, `set_parts_import_scheme`, `import_catalog_parts` (mit `class`, `classes`, `parts` und
+`dry_run`), `list_part_classes`, `set_part_class`; auf der Befehlszeile `parts_import` mit `scheme`. Kataloge in ZIP-Archiven und
+solche, die im Parts Manager oder auf der Seite des Artikelservers importiert werden, werden ohne Schema gelesen.
+
 ### Ein EPLAN-Symbol platzieren
 
 **Artikel importieren** öffnen und die EDZ-Datei oder das Artikel-XML des Herstellers auswählen; ein Dialog meldet das Ergebnis: für jeden Artikel, was er bekommen hat (Funktionsvorlagen, Anschlusspunkte, Bohrbild, Bild, 2D-Frontansicht, 3D-Modell, die Darstellungen seines EPLAN-Makros) und was nicht gelesen werden konnte (bei einem Anschluss des Makros, der in seinen Symbolen fehlt: das Betriebsmittel, die Bezeichnungen, das Bibliothekssymbol und der Grund), und **In der Artikelverwaltung zeigen** öffnet den Artikel dort. Schlägt der Import fehl, nennt der Dialog den Grund; **Fehler melden…** öffnet dann den Fehlerbericht, ausgefüllt mit dem, was der Import über die Datei weiß (auch wenn der Import etwas ausgelassen hat). Auf dem Desktop kann das Artikel-XML ein begleitendes EMA aus demselben Verzeichnis laden. Unter **Einfügezentrum → Betriebsmittel** den Artikel suchen, auswählen und dann vor dem Platzieren die Variante wählen. Jede Zeile hat eine Vorschau und listet nicht aufgelöste Eigenschaften oder Bibliotheksverweise. Ein loses EMA lässt sich auch mit **Symbolbibliothek importieren** öffnen. Ausdrücklich gekennzeichnete Fenster mit mehreren Betriebsmitteln lassen sich als native Makros platzieren.

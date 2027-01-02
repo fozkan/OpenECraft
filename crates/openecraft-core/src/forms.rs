@@ -851,7 +851,7 @@ pub fn fill_row(text: &str, keys: &[String], headers: &[String], row: &[String])
             return out;
         };
         let name = after[1..end].trim();
-        let col = keys.iter().position(|k| k == name).or_else(|| headers.iter().position(|h| h == name));
+        let col = keys.iter().position(|k| k == name).or_else(|| headers.iter().position(|h| h == name)).or_else(|| keys.iter().position(|k| crate::table::other_unit(k).is_some_and(|o| header_matches(&Text::Borrowed(o), name))));
         match col {
             Some(i) => out.push_str(&row.get(i).map(|c| c.replace('{', "{{").replace('}', "}}")).unwrap_or_default()),
             None => out.push_str(&after[..=end]),
@@ -981,6 +981,7 @@ pub fn named_columns(form: &ReportForm) -> Vec<&str> {
     out.extend(form.sort.iter().map(|k| k.column.as_str()));
     out.extend(std::iter::once(form.group.as_str()).filter(|g| !g.is_empty()));
     out.extend(form.totals.iter().map(String::as_str));
+    out.extend(form.headings.iter().map(String::as_str));
     out.extend(form.widths.keys().map(String::as_str));
     out.extend(form.align.keys().map(String::as_str));
     out.extend(form.new_page.iter().map(String::as_str));

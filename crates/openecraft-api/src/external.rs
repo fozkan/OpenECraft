@@ -1086,7 +1086,7 @@ fn wire_numbers(prj: &Project) -> std::collections::HashMap<(u64, u64), (String,
     }
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let index = conndef::Index::new(prj, 0..prj.pages.len());
-    for unit in open.nets.iter().flat_map(|n| wirenum::units_of(prj, n)) {
+    for unit in wirenum::units(prj, &open) {
         let number = wirenum::number_in(prj, &index, &unit);
         if !number.is_empty() {
             let fixed = wirenum::fixed_in(prj, &index, &unit);

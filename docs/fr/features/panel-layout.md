@@ -42,6 +42,13 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   commande et les agents d'IA. Un champ de répartition apporte ses rails de montage, un
   par rangée (données d'article `Device rows`, sinon un par rangée de ses
   `Module spaces`, espacées de `Row spacing` ; tout autre champ avec `Device rows: n`) : les appareils y sont placés et suivent le champ.
+- **Un appareil sans schéma :** un article glissé de la gestion des articles sur une face d'une
+  armoire y devient un nouvel appareil, sauf s'il est un accessoire de l'armoire ou d'un appareil
+  qu'elle contient. Il a la définition de fonction du groupe de produits de son article (un
+  variateur de fréquence, un disjoncteur avec les pôles de son article), le prochain repère libre
+  de ses lettres et la structure des appareils de l'armoire, et il apporte les accessoires que son
+  article exige. Un article dont le groupe de produits n'est pas un appareil, comme une étiquette,
+  n'est pas accepté. Commande : `place_part_device`.
 - Un champ de la grille est dessiné tel qu'il est construit : un cadre de deux profilés
   latéraux, qui porte les rails d'un champ de distribution, sur des équerres vissées sur
   les supports de l'armoire derrière lui, et devant lui son capot plastique avec une
@@ -87,9 +94,14 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   celle de toute la face ou de la plaque de montage, ou celle du rail ou de la goulotte la plus proche
   de même direction : les deux extrémités de celui d'à côté, la longueur de celui en ligne. *Plan de
   perçage* (appareils et accessoires dont l'article en a d'autres) le monte avec l'un d'eux, dans une
-  rangée chaque appareil dont l'article l'a. Les options restent réglées jusqu'à *Réinitialiser*. Les
-  commandes `place_cabinet_device`, `place_devices_in_row`, `place_accessory` et `place_profile`
+  rangée chaque appareil dont l'article l'a. *Distances* (appareils et accessoires) lui donne à la main
+  un espace libre de chaque côté. Les options restent réglées jusqu'à *Réinitialiser*. Les
+  commandes `place_cabinet_device`, `place_part_device`, `place_devices_in_row`, `place_accessory` et `place_profile`
   prennent les mêmes options.
+- **Aperçu des liaisons.** Avec Espace de montage › Afficher › *Aperçu des liaisons*, un appareil
+  déplacé ou placé a de fines lignes vers les appareils de l'armoire auxquels il est relié, pour
+  qu'il puisse être mis près d'eux. La vue de face montre ceux de la même face, la vue 3D ceux de
+  toutes les faces. Une vue enregistrée garde le réglage.
 - **Point d'accroche et point de montage.** Un élément glissé seul ou placé est tenu par l'un
   de ses points, le *point d'accroche* (rouge) : les bords et le milieu du clip de rail d'un
   appareil, les coins, les milieux des bords et le milieu de son dos, ou les perçages et les points d'accroche de son
@@ -388,6 +400,14 @@ appareil a besoin au-dessus et au-dessous d'après ses données d'article
 on vérifie la pénétration, et pas seulement leurs boîtes englobantes. Les barres de
 cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, une
 extrémité raccordée pas par rapport à ce à quoi elle est raccordée.
+
+La taille d'un appareil ou d'un accessoire vient de son article et se modifie à la main dans ses
+propriétés ; *Taille de l'article* reprend celle de l'article. Les *Distances* qui s'y trouvent
+(au-dessus, au-dessous, à gauche, à droite) passent avant celles de l'article, pour les contrôles
+et pour ce qui est placé en rangée ou répété : deux d'entre eux sont écartés de l'écart donné, ou
+de la plus grande de leurs distances si elle est supérieure. *Distances de l'article* les retire.
+Commande : `set_panel_item` avec `part_size`, `clearance_above`, `clearance_below`,
+`clearance_left`, `clearance_right` et `part_clearances`.
 
 ## Porte de l'armoire
 

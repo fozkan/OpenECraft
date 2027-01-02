@@ -42,7 +42,9 @@ fn stocked() -> Project {
     prj.integration.import_schemes.push(crate::model::integration::ImportScheme { name: "Own import".into(), ..Default::default() });
     prj.integration.export_profiles.push(crate::model::integration::ExportProfile { name: "Own export".into(), ..Default::default() });
     prj.scripts.push(crate::model::scripts::Script { name: "own_script".into(), ..Default::default() });
+    prj.designation_schemes.push(crate::model::designation_schemes::DesignationScheme { name: "Own designation".into(), ..Default::default() });
     prj.member_numberings.push(crate::model::member_numbering::MemberNumbering { name: "Own numbering".into(), ..Default::default() });
+    prj.parts_import_schemes.push(crate::model::parts_import_scheme::PartsImportScheme { name: "Own parts import".into(), ..Default::default() });
     prj.comparison_schemes.push(crate::model::comparison::ComparisonScheme { name: "Own comparison".into(), ..Default::default() });
     prj.scheme_bundles.bundles.push(crate::model::workflow_bundle::WorkflowBundle { name: "Own bundle".into(), ..Default::default() });
     prj.macro_update_schemes.push(crate::model::macro_box::MacroUpdateScheme { name: "Drives".into(), ..Default::default() });

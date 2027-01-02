@@ -3,7 +3,7 @@
 //! `function.part_number`. The parts are those of the blocks on the rail: a terminal on an upper level has the part
 //! of the block it stands on. An area with a part ([`super::areas`]) comes before both: its terminals keep that part.
 
-use super::{base_of, own_part, terminal_blocks, terminals, uses, Element, ElementKind};
+use super::{all_terminals, base_of, own_part, symbol_of, symbol_of_mut, terminal_blocks, uses, Element, ElementKind};
 use crate::model::Project;
 use crate::parts::{self, PartRole, PartsDb};
 use openecraft_i18n::tr_fmt;
@@ -29,15 +29,15 @@ pub struct BlockPart {
 
 /// The blocks of `strip` in strip order, without the spare terminals: those take the part of the strip.
 pub fn blocks(prj: &Project, strip: &str) -> Vec<BlockPart> {
-    let list = terminals(prj, strip);
-    let own = |id: u64| list.iter().find(|t| t.id == id).is_some_and(|t| own_part(prj, &prj.pages[t.page].symbols[t.sym]).is_some());
+    let list = all_terminals(prj, strip);
+    let own = |id: u64| list.iter().find(|t| t.id == id).is_some_and(|t| own_part(prj, symbol_of(prj, t)).is_some());
     let (elements, ids) = terminal_blocks(prj, strip);
     elements.into_iter().zip(ids).map(|(e, id)| BlockPart { id, name: name(&e).to_string(), own: e.area.is_none() && own(id), area: e.area.is_some(), part: e.part }).collect()
 }
 
 /// The blocks the terminal symbols `ids` of `strip` (or further placements of them) stand on.
 pub fn blocks_of(prj: &Project, strip: &str, ids: &[u64]) -> Result<BTreeSet<u64>, String> {
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let block = |&id: &u64| {
         let function = prj.function_id(id)?;
         let i = list.iter().position(|t| t.id == function).ok_or_else(|| tr_fmt!("No terminal {} on strip {}", id, strip))?;
@@ -139,11 +139,11 @@ fn give_strip(prj: &mut Project, db: &PartsDb, strip: &str, number: &str, all: &
 
 /// Names `number` as the part of the terminals `ids`, or takes the part of their own off them.
 fn bind(prj: &mut Project, strip: &str, ids: &BTreeSet<u64>, number: Option<&str>) {
-    for t in terminals(prj, strip).into_iter().filter(|t| ids.contains(&t.id)) {
-        if prj.pages[t.page].symbols[t.sym].values.get(PART_NUMBER).map(|n| n.as_str()) == number {
+    for t in all_terminals(prj, strip).into_iter().filter(|t| ids.contains(&t.id)) {
+        if symbol_of(prj, &t).values.get(PART_NUMBER).map(|n| n.as_str()) == number {
             continue;
         }
-        let values = &mut prj.pages[t.page].symbols[t.sym].values;
+        let values = &mut symbol_of_mut(prj, &t).values;
         match number {
             Some(n) => _ = values.insert(PART_NUMBER.into(), n.into()),
             None => _ = values.remove(PART_NUMBER),

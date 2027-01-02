@@ -264,6 +264,48 @@ fn cable_reports_of_the_demo() {
     assert_eq!((cable[1].as_str(), cable[2].as_str(), cable[7].as_str()), ("15", "m", "-W1"));
 }
 
+/// F09.10: the lengths of cables in feet, in the reports of cables only; a definition copied from a shipped one keeps
+/// the metres its own header names.
+#[test]
+fn cable_reports_give_the_lengths_in_the_unit_of_the_project() {
+    let mut prj = demo_project();
+    let metres = crate::checked_analysis(&prj);
+    prj.wire_settings.cable_length_unit = CableLengthUnit::Foot;
+    let feet = crate::checked_analysis(&prj);
+    for (kind, header, want) in [
+        (ReportKind::CableOverview, "Length (ft)", "49.2"),
+        (ReportKind::CableConnections, "Length (ft)", "49.2"),
+        (ReportKind::CableSizing, "Length (ft)", "49.2"),
+    ] {
+        let t = feet.report(&prj, kind).unwrap();
+        let c = t.header_keys().iter().position(|h| *h == header).unwrap_or_else(|| panic!("{kind:?}"));
+        let of_w1 = row(&t, "-W1");
+        assert!(!of_w1.is_empty() && of_w1.iter().all(|r| r[c] == want), "{kind:?}: {of_w1:?}");
+        assert_eq!(t.column("Length (m)"), Some(c), "a form made with metres finds it");
+        assert_eq!(*t, table(&prj, &feet, kind), "{kind:?}: the same as its direct run");
+        let before = metres.report(&prj, kind).unwrap();
+        for (now, was) in t.rows.iter().zip(&before.rows) {
+            assert!(now.iter().zip(was).enumerate().all(|(i, (a, b))| i == c || a == b), "{kind:?}: only the length changes");
+        }
+    }
+    let own = crate::report_def::run(&prj, &feet, &crate::report_def::shipped(ReportKind::CableConnections)).unwrap();
+    assert_eq!((own.headers[2].as_ref(), own.rows.iter().find(|r| r[0] == "-W1").unwrap()[2].as_str()), ("Length (m)", "15"));
+    let bom = feet.report(&prj, ReportKind::BillOfMaterials).unwrap();
+    assert!(bom.rows.iter().any(|r| r[1] == "15" && r[2] == "m"), "the bill of materials keeps the unit of the part");
+}
+
+/// F09.10: what is typed in feet is shown as typed, and no length stays none.
+#[test]
+fn a_length_entered_in_feet_is_shown_as_it_was_typed() {
+    let ft = CableLengthUnit::Foot;
+    for typed in [0.5, 1.0, 41.0, 100.0, 328.1, 5000.0] {
+        assert_eq!(ft.from_metres(ft.to_metres(typed)), typed);
+        assert_eq!(ft.text(ft.to_metres(typed)), typed.to_string());
+    }
+    assert_eq!((ft.text(0.0), CableLengthUnit::Metre.text(0.0), ft.text(f32::NAN)), Default::default());
+    assert_eq!(CableLengthUnit::Metre.text(12.345), "12.345");
+}
+
 fn messages(prj: &Project) -> Vec<String> {
     crate::checked_analysis(prj).issues.into_iter().map(|i| i.message()).collect()
 }

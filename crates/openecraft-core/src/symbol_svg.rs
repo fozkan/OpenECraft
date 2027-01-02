@@ -12,7 +12,7 @@ use crate::symbols::{Anchor, Dash, LabelSide, Paint, PortKind, Prim};
 use crate::symlib::translate;
 use crate::text_height::{em, ARIAL_CAP};
 use openecraft_i18n::{tr, tr_fmt};
-use openecraft_parts::{read_svg, Prim2d, SvgElement, SvgShape, SVG_GRAPHIC, SVG_LAYER, SVG_PIN};
+use openecraft_parts::{read_svg, read_svg_true_size, Prim2d, SvgElement, SvgShape, SVG_GRAPHIC, SVG_LAYER, SVG_PIN};
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
@@ -503,7 +503,7 @@ pub fn is_svg(bytes: &[u8]) -> bool {
 }
 
 /// An SVG drawing as a symbol, in mm. One [`symbol_svg`] wrote gives the whole symbol in its coordinates, also when another
-/// program changed it; any other has the least corner of its graphics at the origin.
+/// program changed it; any other has its true size and the least corner of its graphics at the origin.
 pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
     let (mut parts, unmeasured) = measured_parts(text)?;
     if unmeasured > 0 && parts.prims.is_empty() && parts.pins.is_empty() && parts.settings.is_empty() {
@@ -521,7 +521,9 @@ pub(crate) fn measured_parts(text: &str) -> Result<(SymbolParts, usize), String>
     if text.len() > limit {
         return Err(tr_fmt!("The drawing has more than {} MB", limit >> 20));
     }
-    let svg = read_svg(text).map_err(|_| tr("The file is not an SVG drawing").to_string())?;
+    // A drawing of a symbol is in mm, also when another program took its size out.
+    let svg = if text.contains(SYMBOL) { read_svg(text) } else { read_svg_true_size(text) };
+    let svg = svg.map_err(|_| tr("The file is not an SVG drawing").to_string())?;
     if svg.elements.len() > MAX_OBJECTS {
         return Err(tr_fmt!("The drawing has more than {} objects", MAX_OBJECTS));
     }

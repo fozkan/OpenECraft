@@ -5,7 +5,9 @@ use super::{edit_copy, optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_core::config::{self};
 use openecraft_core::preplanning;
-use openecraft_core::macros::{self, MacroExt, MacroLibrary, FIRST_VARIANT};
+use openecraft_core::macros::{self, Macro, MacroExt, MacroLibrary, FIRST_VARIANT};
+use openecraft_core::model::Project;
+use openecraft_dxf::dxf_import::DrawingClip;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -94,6 +96,26 @@ pub static TOOLS: &[Tool] = &[
         ],
         needs_project: true,
         run: save_macro,
+    },
+    Tool {
+        name: "macro_from_drawing",
+        help: tr_const!("Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics"),
+        params: &[
+            param("macros", Kind::Str, tr_const!("Macro library file (JSON; created if missing)")),
+            param("path", Kind::Str, tr_const!("DXF or DWG file")),
+            optional("name", Kind::Str, tr_const!("Macro name (default: the file name without its extension)")).no_file(),
+            optional("variant", Kind::Str, tr_const!("Variant (default A): another variant of a macro of this name")),
+            optional("category", Kind::Str, tr_const!("Category; \" / \" separates its levels, e.g. Motors / Star-delta")),
+            optional("description", Kind::Str, tr_const!("Description of the macro")),
+            optional("version", Kind::Str, tr_const!("Version of the macro, e.g. 1.2")),
+            optional("source_project", Kind::Str, tr_const!("Project the macro was made in")),
+            optional("reference", Kind::Str, tr_const!("Source of the macro, e.g. a drawing number (default for a new macro: the file name)")).no_file(),
+            optional("scale", Kind::Num, tr_const!("Scale of the drawing (default 1: its own size)")),
+            optional("handle_x", Kind::Num, tr_const!("Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)")),
+            optional("handle_y", Kind::Num, openecraft_api::builtin::drawing::HANDLE_Y_HELP),
+        ],
+        needs_project: false,
+        run: macro_from_drawing,
     },
     Tool {
         name: "list_macros",
@@ -282,14 +304,39 @@ fn write_library(path: &str, lib: &MacroLibrary) -> Result<(), String> {
 }
 
 fn save_macro(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let m = openecraft_api::builtin::drawing::captured_macro(s.project()?, a, a.req("name").trim())?;
+    into_library(a, m)
+}
+
+/// `import_dxf` and `import_dwg` put a drawing on a page; this puts it into the library.
+fn macro_from_drawing(_: &mut Session, a: &Args) -> Result<Value, String> {
+    let path = a.req("path");
+    let scale = openecraft_api::builtin::common::num_in(a, "scale", 0.0001, 10_000.0)?.unwrap_or(1.0);
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let drawing = DrawingClip::read(&Project::default(), &openecraft_dwg::dwg::drawing_dxf(&bytes)?)?;
+    let (size, skipped) = (drawing.size * scale, drawing.skipped.clone());
+    let mut m = drawing.into_macro(scale, path.rsplit(['/', '\\']).next().unwrap_or(path))?;
+    if let Some(name) = a.str("name") {
+        m.name = name.trim().to_string();
+    }
+    let layers: Vec<String> = m.clip.layers.iter().map(|l| l.name.clone()).collect();
+    let mut saved = into_library(a, m)?;
+    saved["layers"] = json!(layers);
+    saved["width"] = json!(size.x);
+    saved["height"] = json!(size.y);
+    saved["not_imported"] = json!(skipped);
+    Ok(saved)
+}
+
+/// Saves `m` in the library file with the variant, the handle and the data the parameters give.
+fn into_library(a: &Args, mut m: Macro) -> Result<Value, String> {
     let path = a.req("macros");
     let mut lib = if std::path::Path::new(path).exists() { read_library(path)? } else { MacroLibrary::default() };
-    let name = a.req("name").trim();
+    let name = m.name.clone();
+    let name = name.as_str();
     if name.is_empty() {
         return Err(tr("The macro needs a name").into());
     }
-    let prj = s.project()?;
-    let mut m = openecraft_api::builtin::drawing::captured_macro(prj, a, name)?;
     m.category = a.str("category").unwrap_or_default().trim().to_string();
     if let Some(d) = a.str("description") {
         m.description = d.to_string();

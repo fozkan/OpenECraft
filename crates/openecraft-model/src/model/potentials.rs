@@ -271,9 +271,10 @@ impl Project {
         self.wire_defaults = WireDefaults { color, cross_section, ..std::mem::take(&mut self.wire_defaults) };
     }
 
-    /// A new, empty project with the default potential definitions.
+    /// A new, empty project with the default potential definitions and rules for the ends of cables.
     pub fn new_default() -> Project {
         let mut prj = Project::default();
+        prj.wire_settings.cable_ends = super::cable_ends::EndRules::standard();
         prj.apply_preset(Preset::Iec60204);
         prj
     }
@@ -289,7 +290,17 @@ impl Project {
     /// Gives the project a new ID: a project of its own, whose objects have other GUIDs in
     /// exchange files.
     pub fn renew_id(&mut self) {
-        self.info.id = crate::uuid::v7();
+        self.set_id(crate::uuid::v7());
+    }
+
+    /// Gives the project the ID `id`. Its devices keep theirs, so the groups of the wire numbering by one of them go along
+    /// ([`GroupDevice`](super::designation_schemes::GroupDevice)).
+    pub fn set_id(&mut self, id: String) {
+        let before = std::mem::replace(&mut self.info.id, id);
+        let of_schemes = self.designation_schemes.iter_mut().filter_map(|s| s.wires.as_mut()).flat_map(|w| &mut w.groups);
+        for device in self.wire_numbering.groups.iter_mut().chain(of_schemes).filter_map(|g| g.device.as_mut()).filter(|d| d.project == before) {
+            device.project.clone_from(&self.info.id);
+        }
     }
 
     /// The GUID of the object `id` in exchange files ([`crate::objectid::guid`]).

@@ -116,7 +116,8 @@ pages use: **Copy into project and edit all N placements** draws every one of th
 **Import… › Drawing or image (DXF, DWG, SVG, PNG, JPEG)…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
 asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
 the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its
-lines, shapes and texts; the top left corner is the insertion point, and the connection
+lines, shapes and texts in the size of the file (an SVG drawing by its `width`, `height` and `viewBox`, without a unit
+in pixels of 1/96 inch); the top left corner is the insertion point, and the connection
 points are then set on it. The command `create_symbol_from_image` does the same (not for DWG) with a
 size of its own and named connection points (`pins` as `VIN:0,8;GND:40,8`, in mm from
 the top left corner, y downwards, on the 4 mm grid, each with a name and a point of its

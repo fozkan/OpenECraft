@@ -736,6 +736,25 @@ fn a_drawing_is_placed_on_an_open_page_at_the_scale_chosen_with_its_layers() {
 }
 
 #[test]
+fn a_drawing_becomes_a_macro_with_its_layers_measured_from_its_top_left_corner() {
+    let text = dxf("9 $INSUNITS\n70 4", "", "0 LINE\n8 PLAN\n10 100\n20 100\n11 140\n21 120\n0 TEXT\n8 0\n10 100\n20 100\n40 3\n1 Pump");
+    let read = || DrawingClip::read(&Project::default(), &text).unwrap();
+    let m = read().into_macro(2.0, "Pump unit.v2.dwg").unwrap();
+    assert_eq!((m.name.as_str(), m.data.reference.as_str(), m.kind), ("Pump unit.v2", "Pump unit.v2.dwg", crate::model::macros::MacroKind::Window));
+    assert_eq!(m.clip.anchor, Some(p(0.0, 0.0)));
+    assert!(near(m.clip.shapes[0].a, p(0.0, 40.0)) && near(m.clip.shapes[0].b, p(80.0, 0.0)), "{:?}", m.clip.shapes[0]);
+    assert!((m.clip.texts[0].size - 6.0).abs() < 0.01);
+    assert!(m.clip.layers.iter().any(|l| l.name == "PLAN"));
+    // Numbers no file can hold are an error.
+    let mut huge = read();
+    huge.clip.shapes[0].a.x = f32::INFINITY;
+    assert!(huge.into_macro(1.0, "a.dxf").is_err());
+    let mut many = read();
+    many.clip.shapes = vec![many.clip.shapes[0].clone(); MAX_OBJECTS + 1];
+    assert!(many.into_macro(1.0, "a.dxf").unwrap_err().contains("50000"));
+}
+
+#[test]
 fn a_small_text_of_a_drawing_that_is_enlarged_keeps_its_height_to_the_rest() {
     let text = dxf("9 $INSUNITS\n70 4", "", "0 LINE\n8 0\n10 0\n20 0\n11 10\n21 5\n0 TEXT\n8 0\n10 0\n20 0\n40 0.2\n1 Pump");
     let clip = DrawingClip::read(&Project::default(), &text).unwrap().into_clip(20.0, ("", ""));

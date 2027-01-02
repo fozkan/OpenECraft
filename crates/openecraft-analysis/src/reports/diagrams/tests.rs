@@ -42,6 +42,32 @@ fn a_strip_can_have_its_external_side_below() {
     assert_eq!(wired, [wired_internal, wired_external], "the columns of the graphic");
 }
 
+/// Roadmap F08.3: a terminal with swapped sides has them the other way round than its strip in every report, the others not.
+#[test]
+fn a_terminal_can_have_its_sides_swapped() {
+    let mut prj = demo_project();
+    let list = openecraft_core::strips::terminals(&prj, "-X1");
+    let id = list.iter().find(|t| t.label == "1").unwrap().id;
+    let sides = |prj: &Project, label: &str| {
+        let an = crate::checked_analysis(prj);
+        let connections = an.report(prj, ReportKind::TerminalConnections).unwrap();
+        let by_side: Vec<String> = rows(&connections, "-X1").into_iter().filter(|r| r[1] == label).map(|r| format!("{} {}", r[2], r[3])).collect();
+        let diagram = an.report(prj, ReportKind::TerminalDiagram).unwrap();
+        let row = rows(&diagram, "-X1").into_iter().find(|r| r[1] == label).unwrap().clone();
+        (by_side, [row[4].clone(), row[5].clone()], [row[11].clone(), row[12].clone()])
+    };
+    let (before, other) = (sides(&prj, "1"), sides(&prj, "2"));
+    openecraft_core::strips::swap_sides(&mut prj, "-X1", &[id]).unwrap();
+    let swapped = sides(&prj, "1");
+    assert_ne!(swapped.0, before.0);
+    let turned = |[a, b]: [String; 2]| [b, a];
+    assert_eq!((swapped.1, swapped.2), (turned(before.1.clone()), turned(before.2.clone())));
+    assert_eq!(sides(&prj, "2"), other);
+    // In a strip with its external side below it is the upper one.
+    prj.strips.entry("-X1".into()).or_default().external_below = true;
+    assert_eq!(sides(&prj, "1"), before);
+}
+
 /// Roadmap F08.14: a terminal with four connection points has a row for each pair, with what is connected at each point.
 #[test]
 fn a_terminal_with_several_points_has_a_row_for_each_pair() {
@@ -72,6 +98,10 @@ fn a_terminal_with_several_points_has_a_row_for_each_pair() {
     // With the external side of the strip below the points change their columns.
     k.prj.strips.entry("-X1".into()).or_default().external_below = true;
     assert_eq!(points(&k.prj)[0], ["1", "-H1:X1", "c", "a", ""].map(String::from));
+    // Of a terminal with swapped sides they are as without, those of the others not.
+    openecraft_core::strips::swap_sides(&mut k.prj, "-X1", &[x]).unwrap();
+    assert_eq!(points(&k.prj), [found[0].clone(), found[1].clone(), ["2", "-H3:X1", "2", "1", ""].map(String::from)]);
+    openecraft_core::strips::swap_sides(&mut k.prj, "-X1", &[x]).unwrap();
     // The switch of the terminal diagram leaves the strip out here too.
     k.prj.strips.entry("-X1".into()).or_default().left_out.insert(StripReport::TerminalDiagram);
     assert!(points(&k.prj).is_empty());
@@ -130,6 +160,19 @@ fn cable_connections_show_every_core() {
     let cores: Vec<(&str, &str, &str)> = w1.iter().map(|r| (r[3].as_str(), r[4].as_str(), r[5].as_str())).collect();
     assert_eq!(cores, vec![("-X1:1", "BN", "-M1:U1"), ("-X1:2", "BK", "-M1:V1"), ("-X1:3", "GY", "-M1:W1"), ("-X1:PE", "GNYE", "-M1:PE")]);
     assert!(w1.iter().all(|r| r[2] == "15"), "cable length");
+}
+
+/// F09.6: a changed rule table turns the cables round in the reports after the next analysis.
+#[test]
+fn cable_reports_follow_the_rules_for_the_ends() {
+    use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
+    let mut prj = demo_project();
+    prj.wire_settings.cable_ends = EndRules(vec![EndRule::new(EndBy::Terminal, "", ConnectionEnd::Target)]);
+    let an = crate::checked_analysis(&prj);
+    let t = an.report(&prj, ReportKind::CableConnections).unwrap();
+    assert!(rows(&t, "-W1").iter().all(|r| r[3].starts_with("-M1:") && r[5].starts_with("-X1:")), "{:?}", rows(&t, "-W1"));
+    let t = an.report(&prj, ReportKind::CableOverview).unwrap();
+    assert_eq!(rows(&t, "-W1")[0][5..7], ["-M1", "-X1"]);
 }
 
 #[test]

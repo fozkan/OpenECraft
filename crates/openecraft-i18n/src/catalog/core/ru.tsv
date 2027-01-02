@@ -40,6 +40,7 @@ A device or a cable has a tag with a question mark, or a device has no tag: it w
 A device or accessory is screwed onto a sheet, but its part states no mounting holes, or a device sits in the door and its part states no cutout. The drilling pattern and the programs of the machines then assume two holes in opposite corners, or a cutout of its outline (Ø 22.5 mm for command and signal devices), which may not fit. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.	Устройство или принадлежность прикручены к листу, но в изделии не указаны крепежные отверстия, или устройство стоит в двери, а в изделии не указан вырез. Тогда схема сверления и программы станков предполагают два отверстия в противоположных углах или вырез по контуру (Ø 22.5 мм для устройств управления и сигнализации), что может не подойти. Исправление: введите крепежные отверстия или вырез изделия по чертежу производителя либо выключите для элемента параметр Обработка и сделайте их вручную.
 A device tag must not be empty	Обозначение устройства не может быть пустым
 A fabric lets 0 to 1 of the light through, and its openings are at most that	Ткань пропускает от 0 до 1 света, а её отверстия составляют не больше этой доли
+A feature cannot go to the property {}	Признак нельзя записать в свойство {}
 A function takes its tag from its neighbour in the search direction, but none lies there, or the neighbour has another tag now. The function keeps the tag it had. Fix: move it beside its device, use Adopt tag in its properties, or type its tag so that it is its own.	Функция перенимает обозначение у соседа в направлении поиска, но там никого нет, или у соседа теперь другое обозначение. Функция сохраняет прежнее обозначение. Решение: переместите её к её устройству, переймите обозначение в её свойствах или введите обозначение, чтобы оно стало собственным.
 A harness goes with the source harness, an enclosure with the source panel	Жгут указывается с источником harness, корпус с источником panel
 A harness or a cable accessory shows a tag other than the name of its device	Жгут или принадлежность кабеля показывает обозначение, отличное от имени своего устройства
@@ -211,6 +212,7 @@ Beacon, rotating	Проблесковый маячок
 Bedroom	Спальня
 Belongs to	Относится к
 Bends	Изгибы
+Between 1 and {} terminals can be generated at once	За один раз можно создать от 1 до {} клемм
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Между разделом и номером листа: ничего или один символ, не являющийся буквой, цифрой, пробелом или /
 Bimetal switch NC	Биметаллический выключатель, размыкающий контакт
 Bimetal switch NO	Биметаллический выключатель, замыкающий контакт
@@ -244,6 +246,7 @@ Bridge rectifier block	Мостовой выпрямитель (блок)
 Bridge rectifier, form B	Мостовой выпрямитель, форма B
 Bridge rectifier, form C	Мостовой выпрямитель, форма C
 Bridge rectifier, form D	Мостовой выпрямитель, форма D
+Brought forward	Перенос
 Build the floor plans of the sheets as a building with levels and rooms in the layout, with their doors and devices; such a sheet becomes the installation plan page of its level	Построить планы помещений с листов как здание с уровнями и помещениями в монтажном пространстве, с их дверями и устройствами; такой лист становится страницей плана инсталляции своего уровня
 Building (levels and rooms as locations)	Здание (этажи и помещения как места установки)
 Building 1	Здание 1
@@ -323,6 +326,7 @@ Capacitive sensor, 2-wire	Ёмкостный датчик, 2-проводный
 Capacitive sensor, 3-wire	Ёмкостный датчик, 3-проводный
 Capacitor	Конденсатор
 Capacitor, polarized	Конденсатор, полярный
+Carried forward	К переносу
 Category tree of the part browser	Дерево категорий обозревателя изделий
 Ceiling	Потолок
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Температуры элементов: {} °C (U макс.), {} °C (U средн.), {} °C (U мин.)
@@ -526,8 +530,6 @@ Cutout legend	Экспликация вырезов
 Cylinder	Цилиндр
 Cylinder, double-acting	Цилиндр двустороннего действия
 Cylinder, single-acting	Цилиндр одностороннего действия
-DC +	DC +
-DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Цепи управления постоянного тока должны быть синими (IEC 60204-1, 13.2.4)
 DC/DC converter	Преобразователь DC/DC
 DGP {}	DGP {}
@@ -839,7 +841,6 @@ Fork terminal	Вилочный наконечник
 Form of the report {}: nothing fills in the placeholder {}	Форма отчёта {}: заполнитель {} ничем не заполняется
 Form of the report {}: the report has no column {}	Форма отчёта {}: в отчёте нет столбца {}
 Form {}	Форма {}
-Format (placeholders)	Формат (заполнители)
 Forms documentation	Документация форм
 Foundation earth electrode	Фундаментный заземлитель
 Frame size	Типоразмер
@@ -922,6 +923,8 @@ Generic digital module 8 inputs / 8 outputs	Типовой дискретный 
 Generic digital output module 16 channels	Типовой модуль дискретных выходов, 16 каналов
 Generic digital output module 8 channels	Типовой модуль дискретных выходов, 8 каналов
 Generic function	Общая функция
+Give at least one designation, e.g. 1 or 1, 1a, 1b, 1PE	Укажите хотя бы одно обозначение, например 1 или 1, 1a, 1b, 1PE
+Give either a range or the number of terminals	Укажите либо диапазон, либо количество клемм
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Блескость не оценивается: светящаяся площадь светильника больше 1.5 m², больше, чем рассчитана оценка
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Блескость не оценивается: светящаяся площадь светильника меньше 0.005 m², меньше, чем рассчитана оценка
 Glare is not rated: a luminaire lights the room by way of the ceiling	Блескость не оценивается: светильник освещает помещение через потолок
@@ -935,6 +938,7 @@ Greenline	Зелёная правка
 Grid and system protection relay (voltage and frequency)	Реле защиты сети и установки (напряжение и частота)
 Ground floor	Первый этаж
 Grounded conductors must be white or grey (NFPA 79, 13.2.3)	Заземлённые проводники должны быть белыми или серыми (NFPA 79, 13.2.3)
+Group {}	Группа {}
 HMI	HMI
 HTML document for printing	Документ HTML для печати
 Half landing (two flights)	С промежуточной площадкой (два марша)
@@ -1426,7 +1430,6 @@ Nesting level	Уровень вложенности
 Net {}	Цепь {}
 Nets	Цепи
 Network (m)	Сеть (м)
-Neutral (N)	Нейтральный проводник (N)
 Neutral and protective conductors identified	Нулевые и защитные проводники обозначены
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Нейтральные проводники должны быть голубыми (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Новый собственный пункт осмотра
@@ -1554,9 +1557,7 @@ Ohmmeter	Омметр
 Oil resistant	Маслостойкий
 On another computer, not looked at	На другом компьютере, не проверялся
 One number per block	Один номер на блок
-One number per connection (shared by its wires)	Один номер на соединение (общий для его проводов)
 One number per designation	Один номер на обозначение
-One number per wire (between two connection points)	Один номер на провод (между двумя точками подключения)
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	Одна страница схемы с потенциалами +24V / 0V, кнопками, переключателем, лампами и предохранителем; изделия и спецификация.
 One schematic page, the potentials of IEC 60204-1	Один лист схемы, потенциалы по IEC 60204-1
 One-way flow control valve	Дроссель с обратным клапаном
@@ -1678,7 +1679,6 @@ Pack downwards	Сдвинуть вниз
 Pack to the left	Сдвинуть влево
 Pack to the right	Сдвинуть вправо
 Pack upwards	Сдвинуть вверх
-Page / column (3.4.1)	Лист / столбец (3.4.1)
 Page by page	Лист за листом
 Page designation	Обозначение листа
 Page designation (=A1+CAB1&EFS)	Обозначение листа (=A1+CAB1&EFS)
@@ -1746,7 +1746,6 @@ Per manufacturer	По производителям
 Per product group	По группам продуктов
 Performance level (PL)	Уровень эффективности защиты (PL)
 Permitted (s)	Допустимо (s)
-Phase (L)	Фазный проводник (L)
 Phase meter	Фазометр
 Phase unbalance {} % above {} %	Несимметрия фаз {} % выше {} %
 Phase {}	Фаза {}
@@ -1826,7 +1825,6 @@ Potential L3	Потенциал L3
 Potential N	Потенциал N
 Potential PE	Потенциал PE
 Potential definitions	Определения потенциалов
-Potential name (L1, +24V, otherwise counted)	Имя потенциала (L1, +24V, иначе по счёту)
 Potential {} defined {} times	Потенциал {} определён {} раз
 Potentials / Connectors	Потенциалы / разъёмы
 Potentials, interruption points	Потенциалы, точки разрыва
@@ -1902,7 +1900,6 @@ Protective conductor {} with wire colour {} (must be GNYE)	Защитный пр
 Protective conductors must be green-yellow (IEC 60204-1, 13.2.2)	Защитные проводники должны быть зелёно-жёлтыми (IEC 60204-1, 13.2.2)
 Protective devices	Защитные устройства
 Protective earth	Защитное заземление
-Protective earth (PE)	Защитный проводник (PE)
 Protective earth terminal	Клемма защитного проводника
 Protective hose	Защитный рукав
 Protective, earthing and bonding conductors present and adequate	Защитные, заземляющие и уравнивающие проводники имеются и достаточны
@@ -2096,6 +2093,8 @@ Rule check {}	Проверка правила {}
 Rule checks	Проверки правил
 Rule set verification	Проверка по наборам правил
 Rule sets	Наборы правил
+Rule {} of the features needs a feature and a property	Правилу {} признаков нужны признак и свойство
+Rule {} of the product groups needs a class and a product group	Правилу {} групп продуктов нужны класс и группа продуктов
 Rule {}: no macro {}	Правило {}: нет макроса {}
 Rule {}: the macro {} does not hold a whole page	Правило {}: макрос {} не содержит весь лист
 Rule {}: {}	Правило {}: {}
@@ -2181,7 +2180,6 @@ Sensor and measurement	Датчики и измерения
 Sensor, measuring transducer	Датчик, измерительный преобразователь
 Sensors	Датчики
 Separator of the fields: semicolon (default), comma or tab	Разделитель полей: semicolon (точка с запятой, по умолчанию), comma (запятая) или tab (табуляция)
-Sequential (1, 2, 3 …)	Последовательно (1, 2, 3 …)
 Serial number	Серийный номер
 Service unit	Блок подготовки воздуха
 Service unit (filter, regulator, lubricator)	Блок подготовки воздуха (фильтр, регулятор, маслораспылитель)
@@ -2214,7 +2212,6 @@ Shut-off valve	Запорный клапан
 Side of the connection point designations	Сторона обозначений точек подключения
 Side panel	Боковая стенка
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
-Signal	Сигнал
 Signal and operating devices	Сигнальные устройства и органы управления
 Signal devices	Сигнальные устройства
 Signal name	Имя сигнала
@@ -2356,7 +2353,6 @@ Supplementary field of the page's document kind (structure management)	Допо�
 Supplementary field of the page's function (structure management)	Дополнительное поле функционального назначения листа (управление структурой)
 Supplementary field of the page's location (structure management)	Дополнительное поле места установки листа (управление структурой)
 Supplementary fields	Дополнительные поля
-Suppliers	Поставщики
 Supply and metering	Электроснабжение и учёт
 Supply network	Тип сети
 Supply voltage	Напряжение питания
@@ -2487,10 +2483,12 @@ The conditions of the options {} and {} both hold, but only one option of the gr
 The configuration is not a JSON object	Конфигурация не является объектом JSON
 The connection point at {} has no name.	У точки подключения в {} нет имени.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвейер после первого выпуска: выпущенная и заблокированная ревизия, отмеченные с тех пор изменения, комментарии проверки с красными пометками, запрос на изменение, ревизия B в процессе согласования и базовая версия для сравнения.
+The coordinates of the drawing are too large for a macro	Координаты чертежа слишком велики для макроса
 The coordinates of the reference point must be numbers	Координаты опорной точки должны быть числами
 The coordinates of the reference point {} are not valid	Координаты опорной точки {} недействительны
 The corner radius is at most half the short side: {} mm	Радиус угла не больше половины короткой стороны: {} мм
 The corners of the plot boundary must be numbers	Углы границы участка должны быть числами
+The counter has at most 9 digits	Счётчик имеет не более 9 цифр
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Дневной свет участка задан на момент времени, а у его опорной точки нет широты и долготы: солнце нельзя разместить
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Демонстрационный проект: входы и выходы ПЛК, компоновка шкафа с рейками, кабель-каналами и устройствами на двери, жгут двери и кабель двигателя.
 The device pages have the property {} twice	Страницы устройств содержат свойство {} дважды
@@ -2576,9 +2574,11 @@ The node {} does not lie between two segments	Узел {} не лежит меж
 The node {} has connectors: its segments end there	У узла {} есть соединители: его сегменты там заканчиваются
 The number of devices must be between 1 and {}	Число устройств должно быть от 1 до {}
 The number of the simulation step is too large: {}	Слишком большое число в шаге симуляции: {}
+The number of {} is too large to count up	Номер в {} слишком велик для увеличения
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схемы нумерации, выбранной для индекса ревизии, больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации вида {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
+The numbering scheme of wires and devices {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации проводов и устройств {} взята из стандарта {}: чтобы изменить собственную схему проекта, удалите её из стандарта или уберите стандарт из списка
 The numbering scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации {} взята из стандарта {}: чтобы изменить собственную схему проекта, удалите её из стандарта или уберите стандарт из списка
 The operation journal cannot be written ({}): {}	Не удаётся записать журнал операций ({}): {}
 The operation journal stopped: its lines are not written	Журнал операций остановлен: его строки не записываются
@@ -2601,7 +2601,9 @@ The part is {} terminals, the area has {}	Число клемм в издели�
 The part numbers {} differ only in case	Номера изделий {} различаются только регистром
 The part {} belongs in {}	Изделие {} должно быть в {}
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	Изделия дают обозначение {} более одного раза, или его уже имеет клемма, которая не нумеруется; отметьте строки, которые нужно нумеровать
+The parts import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема импорта изделий {} взята из стандарта {}: чтобы изменить собственную схему проекта, удалите её из стандарта или уберите стандарт из списка
 The password of a PDF takes up to 127 letters, digits and signs of the English keyboard	Пароль PDF содержит до 127 букв, цифр и знаков английской клавиатуры
+The pattern has an unknown placeholder {}	В шаблоне неизвестный заполнитель {}
 The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	На схеме экран показан на других концах, чем указано для кабеля; список соединений следует схеме. Решение: разместите символ экрана кабеля на каждом конце, где экран подключён, или измените концы экрана кабеля.
 The plot boundary crosses itself	Граница участка пересекает сама себя
 The plot boundary encloses no area	Граница участка не охватывает площади
@@ -2625,6 +2627,7 @@ The project has no copper bars	В проекте нет медных шин
 The project has no device of this tag	В проекте нет устройства с этим обозначением
 The project has no linked files collected in it	В проекте нет собранных связанных файлов
 The project has no panel layout	В проекте нет компоновки шкафа
+The project has no project ID yet, which a group by device needs: save it as a new project first	У проекта ещё нет идентификатора, который нужен группе по устройству: сначала сохраните его как новый проект
 The project has no report blocks	В проекте нет блоков отчётов
 The project has several copper bars: name one	В проекте несколько медных шин: укажите одну
 The project has several enclosures: name one	В проекте несколько корпусов: укажите один
@@ -2662,6 +2665,8 @@ The row has no quantity	В строке нет количества
 The row is for the part {}, the project has {} there	Строка относится к изделию {}, а в проекте там {}
 The rows of the part have different position numbers: {}	В строках изделия указаны разные номера позиций: {}
 The scale must be greater than 0	Масштаб должен быть больше 0
+The scheme has too many rules or a text that is too long	В схеме слишком много правил или слишком длинный текст
+The scheme {} holds no settings of wires or devices, only a filter	Схема {} не содержит настроек проводов или устройств, только фильтр
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	Раздел [mill_lift] должен поднять инструмент в строке перед {x} и {y} и опустить его в строке после них
 The section [{}] needs the placeholders {}	Разделу [{}] нужны подстановки {}
 The section needs a name	Разделу нужно имя
@@ -2766,6 +2771,7 @@ Tool {} has no usable size	У инструмента {} нет пригодно�
 Total length (m)	Общая длина (м)
 Total length (mm)	Общая длина (мм)
 Total price	Общая стоимость
+Total {}	Итого {}
 Touch sensor, 2-wire	Датчик касания, 2-проводный
 Touch sensor, 3-wire	Датчик касания, 3-проводный
 Trade	Раздел
@@ -3125,6 +3131,7 @@ yellow	жёлтый
 {} % on half of the working plane	{} % на половине рабочей плоскости
 {} % on half of the working plane: {} lx at {} lx outside	{} % на половине рабочей плоскости: {} lx при {} lx снаружи
 {} (multi-line)	{} (многолинейная)
+{} (not placed)	{} (не размещена)
 {} (rear)	{} (сзади)
 {} (routed)	{} (проложено)
 {} (set on another wire of this connection)	{} (задано на другом проводе этого соединения)
@@ -3176,6 +3183,7 @@ yellow	жёлтый
 {} has no input or output {}	У {} нет входа или выхода {}
 {} has no input {}	У {} нет входа {}
 {} has no number at its end to count on	{} не имеет в конце номера для продолжения счёта
+{} has no number to count up	В {} нет номера для увеличения
 {} has no part {}	У {} нет изделия {}
 {} has no symbol for a function text	У {} нет символа для текста функции
 {} has nothing to manufacture	{}: нечего изготавливать
@@ -3251,6 +3259,7 @@ yellow	жёлтый
 {} lx, at most {} : 1	{} lx, не более {} : 1
 {} lx, uniformity {}, UGR at most {}	{} lx, равномерность {}, UGR не более {}
 {} lx, uniformity {}, UGR {}	{} lx, равномерность {}, UGR {}
+{} makes no device: it is an accessory, or its product group says nothing about its function	{} не образует устройство: это принадлежность, или группа изделий ничего не говорит о его функции
 {} min {} s	{} min {} s
 {} mm above the floor	{} mm над полом
 {} mounting marks belong to items that no longer exist	Отметок монтажа, относящихся к элементам, которых больше нет: {}
@@ -3320,6 +3329,8 @@ yellow	жёлтый
 {}: \"{}\" is not one of {}	{}: «{}» не входит в {}
 {}: a TT system needs a residual current device	{}: для системы TT требуется устройство защитного отключения
 {}: a cable has 1 to {} cores	{}: в кабеле от 1 до {} жил
+{}: a group by device needs a device	{}: группе по устройству нужно устройство
+{}: a group by grouping needs its value	{}: группе по группировке нужно её значение
 {}: a layer name has at most {} characters	{}: имя слоя содержит не более {} знаков
 {}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: имя слоя содержит только буквы от A до Z, цифры и знаки _ - $ .
 {}: a new row cannot make a page of the type {}	{}: новая строка не может создать страницу типа {}
@@ -3458,6 +3469,7 @@ yellow	жёлтый
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: клемма {} стоит на блоке клеммы, которой нет на колодке
 {}: terminal {} stands on the block of terminal {}, but in another area	{}: клемма {} стоит на блоке клеммы {}, но в другой области
 {}: terminal {} uses {} levels, its part {} has {}	{}: клемма {} занимает ярусов: {}, а у её изделия {}: {}
+{}: terminal {} would be there twice	{}: клемма {} была бы там дважды
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: клеммы {} находятся на высоте {} мм над полом, требуется не менее {} мм
 {}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: 3D-модель {} имеет размер {} мм, корпус {} мм: она не используется, 3D-вид показывает простые стенки
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: система сборных шин с {} шинами соединяет {} проводника ({}): короткое замыкание
@@ -3487,6 +3499,7 @@ yellow	жёлтый
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: историю проекта нельзя прочитать полностью, и проект мог удалить этот элемент. Он берётся, только если вы его выберете
 {}: the labels of the two symbols differ	{}: метки двух символов различаются
 {}: the layer has no name	{}: у слоя нет имени
+{}: the level comes from the place in the pattern, not from the designation	{}: уровень определяется местом в шаблоне, а не обозначением
 {}: the lightning protection has no earth electrode	{}: у молниезащиты нет заземлителя
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: у молниезащиты нет стен, вдоль которых она проходит: у здания нет помещений и крыш
 {}: the module {} of PV array {} has no electrical data	{}: у модуля {} фотоэлектрического поля {} нет электрических данных

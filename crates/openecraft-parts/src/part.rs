@@ -490,6 +490,9 @@ pub struct Part {
     pub top_group: TopGroup,
     pub group: String,
     pub subgroup: String,
+    /// The class of the part in a classification system (roadmap F13.14).
+    #[serde(skip_serializing_if = "crate::classes::PartClass::is_empty")]
+    pub class: crate::classes::PartClass,
     /// Identifying letter of devices using this part (device selection).
     pub identifier: String,
     /// The number of the part in the ERP system (roadmap F13.9); one number belongs to one part.
@@ -767,6 +770,7 @@ impl Default for Part {
             portal_id: String::new(),
             licence: String::new(),
             drive_device_type: String::new(),
+            class: crate::classes::PartClass::default(),
         }
     }
 }

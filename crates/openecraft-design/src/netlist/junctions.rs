@@ -677,5 +677,20 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
     v
 }
 
+/// Check of the continuous connections of splices (`function.continuous_points`): pairs that let no conductor through.
+pub fn idle_passages(prj: &Project) -> Vec<Issue> {
+    let mut v = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for s in pg.symbols.iter().filter(|s| s.may_let_through()) {
+            let Some(def) = prj.symbol(&s.sym) else { continue };
+            let idle = s.idle_passages(&def);
+            if !idle.is_empty() {
+                v.push(crate::issue!(Severity::Warning, Some((pi, s.id)), "{}: no conductor runs through at the continuous connections {}, their wires end at the device", s.tag, idle.join(" ")).discriminated(""));
+            }
+        }
+    }
+    v
+}
+
 #[cfg(test)]
 mod tests;

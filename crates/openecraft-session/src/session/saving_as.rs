@@ -275,7 +275,7 @@ impl Session {
         place.step = self.history.log().entries().last().map_or(0, |e| e.seq);
         place.state = self.history.state();
         let mut prj = self.history.committed().clone();
-        prj.info.id.clone_from(&place.id);
+        prj.set_id(place.id.clone());
         let committed = Arc::new(prj);
         let runner = self.runner.clone().unwrap_or_else(Runner::inline);
         if let Some(drawings) = &self.drawings {

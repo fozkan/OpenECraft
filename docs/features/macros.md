@@ -32,7 +32,7 @@ tags and placeholder values.
 **Filter…** finds macros by name; the tree groups them by their category, a folder per
 level (`Motors / Star-delta`), macros without one under **(no category)**. **Save
 selection as macro…** and **Save page as macro…** save from the open page, **Library**
-exports the library as JSON and imports macros, and **Macro boxes (n)** lists the macro
+exports the library as JSON and imports macros, also DXF and DWG drawings, and **Macro boxes (n)** lists the macro
 boxes of the project with their state (current, changed in the library, not in the
 library) and buttons to show, update, save back or remove one. The card of the selected
 macro edits its **Category**, description and, for a page macro, **Page description**;
@@ -84,6 +84,14 @@ whether it is an overview page; a device, cable, terminal strip or plug drawn on
 project has its tag already. Such a macro is for drawing pages, has no parameters or components and leaves no macro box, so an update
 does not reach its pages. Configurations, pre-planning and representation types take macros of one page and say so. A version of
 OpenECraft that does not know these macros refuses a library file with one. Commands: `pages` of `make_macro` and `save_macro`.
+
+**Macro from a drawing**: *Import macros…* also takes a DXF or DWG file. A dialog shows the size of the drawing and takes the scale, the
+width or the height (1:1 unless changed); *Next* opens the dialog *Save as macro* with the file name as name and as source, where the
+insertion handle is entered in mm from the top left corner of the drawing. The macro holds the graphics and texts that *Import DXF / DWG as
+page…* reads, on the layers of the drawing, blocks as graphics; inserting it adds the layers the project lacks. One file is one macro,
+not one per layout, and a drawing with more than 50,000 objects is refused. On the command line and by MCP:
+`macro_from_drawing --macros macros.json --path pump.dwg --name Pump --handle_x 10 --handle_y 5` (also `variant`, `category`,
+`description`, `version`, `source_project`, `reference` and `scale`).
 
 **3D macros** of the panel layout: an assembly inserted from a 3D macro remembers it.
 Saving a 3D macro again under its name (*Save as 3D macro…*)

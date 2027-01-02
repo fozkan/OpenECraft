@@ -44,6 +44,20 @@ fn wire_colors_are_switched_on_and_off() {
     assert!(!s.project().unwrap().wire_colors);
 }
 
+/// F09.1: the colour of the cores alone leaves the switch as it is; an unknown one and a call without either change nothing.
+#[test]
+fn the_colour_of_cable_cores_is_set_beside_the_switch() {
+    let mut s = new_session();
+    assert_eq!(run(&mut s, "list_potentials", json!({})).unwrap()["core_colors"], "cable");
+    run(&mut s, "set_wire_colors", json!({ "enabled": true })).unwrap();
+    let v = run(&mut s, "set_wire_colors", json!({ "cores": "potential" })).unwrap();
+    assert_eq!((&v["wire_colors"], &v["core_colors"]), (&json!(true), &json!("potential")));
+    assert!(run(&mut s, "set_wire_colors", json!({ "cores": "rainbow" })).unwrap_err().contains("rainbow"));
+    assert!(run(&mut s, "set_wire_colors", json!({})).unwrap_err().contains("enabled"));
+    let v = run(&mut s, "set_wire_colors", json!({ "enabled": false })).unwrap();
+    assert_eq!((&v["wire_colors"], &v["core_colors"]), (&json!(false), &json!("potential")));
+}
+
 #[test]
 fn pages_show_the_resulting_wire_properties() {
     let mut s = new_session();
@@ -123,6 +137,7 @@ fn the_potential_commands_make_typed_steps_that_undo() {
     let prj = step(&p, &prj, "set_wire_defaults", json!({ "color": "RD" }), true, &[]);
     let colors = !prj.wire_colors;
     let prj = step(&p, &prj, "set_wire_colors", json!({ "enabled": colors }), true, &[]);
+    let prj = step(&p, &prj, "set_wire_colors", json!({ "cores": "potential" }), true, &[]);
     let prj = step(&p, &prj, "load_potential_preset", json!({ "preset": "iec60445" }), true, &[]);
     let prj = step(&p, &prj, "set_wire_color_code", json!({ "code": "LBU", "color": "#78BEF0" }), true, &[]);
     let prj = step(&p, &prj, "delete_wire_color_code", json!({ "code": "LBU" }), true, &[]);

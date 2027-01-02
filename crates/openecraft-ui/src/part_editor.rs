@@ -165,6 +165,10 @@ pub struct EditorState {
     pub function_symbols: Vec<FunctionSymbol>,
     /// The key of the symbol to open in the symbol editor, taken by the application.
     pub edit_symbol: Option<String>,
+    /// The application has a dialog that chooses the class of a part.
+    pub class_dialog: bool,
+    /// The class of the part is to be chosen in that dialog, taken by the application.
+    pub choose_class: bool,
     /// The part is one of the open project: copies of its symbols can be made and used.
     pub project_part: bool,
     /// What to do with the copies of symbols in the part, taken by the application.
@@ -195,7 +199,7 @@ impl EditorState {
 
 impl Default for EditorState {
     fn default() -> Self {
-        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, read_only: false, variant_view: None, symbols: None, function_symbols: Vec::new(), edit_symbol: None, project_part: false, symbol_copies: None, views: None, no_front: None }
+        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, read_only: false, variant_view: None, symbols: None, function_symbols: Vec::new(), edit_symbol: None, class_dialog: false, choose_class: false, project_part: false, symbol_copies: None, views: None, no_front: None }
     }
 }
 
@@ -423,6 +427,20 @@ pub fn part_tree_checked(
 fn text_row(ui: &mut egui::Ui, label: &str, value: &mut String) {
     ui.label(label);
     ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY));
+    ui.end_row();
+}
+
+/// The class of the part: its code, its name and the classification system.
+fn class_row(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState) {
+    ui.label(tr("Class"));
+    ui.horizontal(|ui| {
+        for (value, width, help) in [(&mut part.class.code, 90.0, tr("Code of the class")), (&mut part.class.name, 190.0, tr("Class name")), (&mut part.class.system, 90.0, tr("Classification system"))] {
+            ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(help)).on_hover_text(help);
+        }
+        if state.class_dialog && ui.button(tr("Choose class…")).clicked() {
+            state.choose_class = true;
+        }
+    });
     ui.end_row();
 }
 
@@ -992,6 +1010,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                     group_choice(ui, "sub", &mut part.subgroup, own, productgroups::SUBGROUPS);
                 });
                 ui.end_row();
+                class_row(ui, part, state);
                 ui.label(tr("Identifier"));
                 ui.add(egui::TextEdit::singleline(&mut part.identifier).desired_width(50.0))
                     .on_hover_text(tr("Identifying letter of devices using this part (K, Q, S …)"));

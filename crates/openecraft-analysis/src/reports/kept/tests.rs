@@ -190,6 +190,7 @@ fn random_tags_give_the_tables_in_full() {
                 1 => prj.devices.entry(own).or_default().description = format!("Device {step}"),
                 2 => prj.strips.entry(own).or_default().external_below ^= true,
                 3 => prj.pages[page].symbols[sym].pos.y += 2.0,
+                4 => prj.pages[page].symbols[sym].sides_swapped ^= true,
                 _ => prj.pages[page].symbols[sym].set_tag(tag),
             }
             // Now and then no table is asked for after an edit.

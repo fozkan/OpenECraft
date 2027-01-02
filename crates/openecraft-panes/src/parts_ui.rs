@@ -48,6 +48,8 @@ pub enum PartsAction {
     Message(String),
     /// Open the symbol (key) of the project in the symbol editor.
     EditSymbol(String),
+    /// Choose the class of the part `number` of the project or the database.
+    ChooseClass { number: String, in_project: bool },
     /// Reset the parts database: a new empty parts folder, or the example catalog where no
     /// parts folder keeps it.
     ResetDatabase,
@@ -297,7 +299,7 @@ impl Default for PartsUi {
             bulk: Default::default(),
             compare: None,
             project: 0,
-            editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), ..Default::default() },
+            editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), class_dialog: true, ..Default::default() },
             function_symbols: None,
             select: None,
             sel_filter: PartFilter::default(),
@@ -735,6 +737,9 @@ impl PartsUi {
                                 actions.push(PartsAction::ImportModel(kind));
                             }
                             actions.extend(self.editor.edit_symbol.take().map(PartsAction::EditSymbol));
+                            if std::mem::take(&mut self.editor.choose_class) {
+                                actions.push(PartsAction::ChooseClass { number: part.number.clone(), in_project: source == Source::Project });
+                            }
                             if part.number != selected {
                                 self.selected = Some(part.number.clone());
                                 renamed = (source == Source::Project).then(|| part.number.clone());

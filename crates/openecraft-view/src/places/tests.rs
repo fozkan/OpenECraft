@@ -239,3 +239,17 @@ fn a_channel_shows_the_symbolic_address_determined() {
     openecraft_core::settings::set(&mut prj, openecraft_core::settings::PLC_SYMBOLIC_AUTOMATIC, "true").unwrap();
     assert!(symbolic(&prj).ends_with("-B1"));
 }
+
+/// The terminals of a block that are on no page yet are listed one by one, each to place as itself.
+#[test]
+fn unplaced_terminals_of_a_block_are_listed_by_themselves() {
+    let mut prj = openecraft_core::sample::demo_project();
+    openecraft_core::terminal_gen::generate(&mut prj, "-X90", &openecraft_core::terminal_gen::Pattern::read("1, 1PE", 1, false).unwrap()).unwrap();
+    let ids: Vec<u64> = strips::unplaced_terminals(&prj, "-X90").iter().map(|t| t.id).collect();
+    let rows = |prj: &Project| strip_terminals(prj).into_iter().filter(|t| t.strip == "-X90").map(|t| (t.levels, t.stored, t.place)).collect::<Vec<_>>();
+    assert_eq!(rows(&prj), [("1".to_string(), Some((ids[0], "term")), None), ("1PE".to_string(), Some((ids[1], "term_pe")), None)]);
+    let placed = prj.take_unplaced(ids[1]).unwrap();
+    let page = prj.pages.iter().position(|p| prj.analysed(p)).unwrap();
+    prj.pages[page].symbols.push(placed);
+    assert_eq!(rows(&prj), [("1PE".to_string(), None, Some((page, ids[1]))), ("1".to_string(), Some((ids[0], "term")), None)]);
+}

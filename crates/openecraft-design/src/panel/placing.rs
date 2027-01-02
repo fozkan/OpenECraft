@@ -2,7 +2,7 @@
 //! a rail or duct takes over.
 
 use super::placement::{carriers, fitted, free_space, meets, overlap, room, span, supports, End, Supports};
-use super::{busbar_of, pairs, part_by_number, snap_to_rail, support, Enclosure, ItemKind, PanelItem};
+use super::{busbar_of, item_clearances, pairs, part_by_number, snap_to_rail, support, Enclosure, ItemKind, OwnClearances, PanelItem};
 use crate::geom::{p, P};
 use crate::model::Project;
 use crate::parts::Part;
@@ -56,7 +56,7 @@ impl Length {
 pub struct PlaceOptions {
     /// The side of the item before it each further one goes to.
     pub to: End,
-    /// Free space between two items, mm.
+    /// Free space between two items, mm; more where one of them needs more ([`distance`]).
     pub gap: f32,
     /// From the point clicked to where the item goes, mm.
     pub offset: P,
@@ -66,11 +66,13 @@ pub struct PlaceOptions {
     /// How many of the item are placed; a device is placed once.
     pub count: usize,
     pub length: Length,
+    /// The clearances a device or accessory gets by hand.
+    pub clearances: OwnClearances,
 }
 
 impl Default for PlaceOptions {
     fn default() -> Self {
-        PlaceOptions { to: End::Right, gap: 0.0, offset: P::default(), centred: false, count: 1, length: Length::Drawn }
+        PlaceOptions { to: End::Right, gap: 0.0, offset: P::default(), centred: false, count: 1, length: Length::Drawn, clearances: OwnClearances::default() }
     }
 }
 
@@ -78,6 +80,7 @@ impl Default for PlaceOptions {
 /// only as many as there is room for come, past what stands in the way.
 pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions) -> Vec<PanelItem> {
     it.id = 0;
+    clear(&mut it, opt);
     move_by(e, &prj.parts, &mut it, opt.offset);
     let mut on = supports(e);
     carried(e, &mut on, &it);
@@ -108,7 +111,8 @@ pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions
             (false, false) => End::Bottom,
         };
         let (a, b) = span(&it, horizontal);
-        let length = if in_row { (b - a + opt.gap) * count as f32 - opt.gap } else { b - a };
+        let gap = distance(prj, opt.to, &it, &it, opt.gap);
+        let length = if in_row { (b - a + gap) * count as f32 - gap } else { b - a };
         if let Some(start) = centred(e, &on, &it, &others, to, length) {
             to.begin(&mut it, start);
             settle(e, &prj.parts, &mut it);
@@ -117,9 +121,12 @@ pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions
     }
     let mut out = vec![it.clone()];
     while out.len() < count {
-        opt.to.begin(&mut it, opt.to.past(&out[out.len() - 1], opt.gap));
+        let last = &out[out.len() - 1];
+        let start = opt.to.past(last, distance(prj, opt.to, last, &it, opt.gap));
+        opt.to.begin(&mut it, start);
         while let Some(o) = others.iter().find(|o| meets(&on, &it, o)) {
-            opt.to.begin(&mut it, opt.to.past(o, opt.gap));
+            let start = opt.to.past(o, distance(prj, opt.to, o, &it, opt.gap));
+            opt.to.begin(&mut it, start);
         }
         settle(e, &prj.parts, &mut it);
         carried(e, &mut on, &it);
@@ -129,6 +136,35 @@ pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions
         out.push(it.clone());
     }
     out
+}
+
+/// Gives a device or accessory the clearances of the options; on the other sides it keeps its own.
+pub(super) fn clear(it: &mut PanelItem, opt: PlaceOptions) {
+    if matches!(it.kind, ItemKind::Device | ItemKind::Accessory) {
+        it.clearances = opt.clearances.or(it.clearances);
+    }
+}
+
+/// The free space between `before` and `it`, the next one on the way `to` a side: the `gap`, or the clearance one of them
+/// needs there where that is more. As in the checks a rail or cutout is in nobody's way, and beside them devices and
+/// accessories keep clear only of each other.
+pub(super) fn distance(prj: &Project, to: End, before: &PanelItem, it: &PanelItem, gap: f32) -> f32 {
+    let counts = match before.kind {
+        ItemKind::Device | ItemKind::Accessory => true,
+        ItemKind::Rail | ItemKind::Cutout => false,
+        _ => !to.horizontal(),
+    };
+    if !counts {
+        return gap;
+    }
+    let (b, i) = (item_clearances(prj, before), item_clearances(prj, it));
+    let (behind, ahead) = match to {
+        End::Left => (b.left, i.right),
+        End::Right => (b.right, i.left),
+        End::Top => (b.top, i.bottom),
+        End::Bottom => (b.bottom, i.top),
+    };
+    gap.max(behind).max(ahead)
 }
 
 /// Where the top left corner of an item goes that is held at `q` by its `handle` ([`pairs::handles`]); `None` where it has

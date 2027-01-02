@@ -613,7 +613,7 @@ fn shortcut_list(editor: &Editor, ui: &mut egui::Ui) -> bool {
         .map(|(k, v)| (k.to_string(), v))
         .collect();
     let rows: Vec<(String, &str)> = configured.into_iter().chain(mouse).chain(mods).chain(fixed).collect();
-    let cols = [Column::new("key", tr("Key")), Column::new("command", tr("Command"))];
+    let cols = [Column::new("key", tr("Key or gesture")), Column::new("command", tr("Command"))];
     let mut table = Table::new(ui, "help_keys", &cols).max_height(360.0).scrolled();
     if table.fit_all_requested() {
         table.fit_all_content(ui, |col| -> Vec<&str> {

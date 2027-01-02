@@ -101,6 +101,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Dosarul în care ajung copiile
 Folder with project files	Folder cu fișiere de proiect
 Folder with project files (instead of a database; default: the current folder)	Folder cu fișiere de proiect (în locul unei baze de date; implicit: folderul curent)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	Pentru un catalog BMEcat: numele schemei de import a articolelor din proiectul deschis (implicit: cea pentru furnizorul său)
 Further parameters of the export as name=value, separated by commas	Alți parametri ai exportului ca nume=valoare, separați prin virgule
 GSDML or ESI file	Fișier GSDML sau ESI
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Generează o pagină de schemă pentru fiecare dispozitiv planificat care are un macro și nu este încă în schemă
@@ -127,6 +128,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Nu importă nimic: spune ce trebuie știut înainte de import (de ex. câte foi nu încap pe pagina lor) și ce parametri are importatorul
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importă segmente de preplanificare și dispozitive planificate din CSV sau Excel (coloanele Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importă comentariile făcute de un examinator într-un export PDF al proiectului (note, casete de text, evidențieri, forme, răspunsuri) în stratul de examinare; comentariile importate anterior sunt omise
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Punct de prindere, punctul desenului la scară care ajunge la x și y la inserarea macro-ului: x în mm de la colțul său din stânga sus (implicit: acel colț)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Inserează un macro dintr-un fișier de bibliotecă de macro-uri: pe o pagină ca casetă macro sau ca pagină nouă după aceasta, dacă conține o pagină întreagă
 Inserts an edited subproject: its pages replace the pages taken out	Inserează un subproiect editat: paginile sale înlocuiesc paginile extrase
 Keep the file checked out after the check-in	Păstrarea fișierului în check-out după check-in
@@ -153,8 +155,10 @@ Local file to put into the vault	Fișierul local de plasat în vault
 Local groups of the user, separated by commas	Grupurile locale ale utilizatorului, separate prin virgule
 Macro library file (JSON, exported by the editor)	Fișier de bibliotecă de macro-uri (JSON, exportat de editor)
 Macro library file (JSON; created if missing)	Fișier de bibliotecă de macro-uri (JSON; creat dacă lipsește)
+Macro name (default: the file name without its extension)	Numele macro-ului (implicit: numele fișierului fără extensie)
 Macro {} holds a whole page	Macro-ul {} conține o pagină întreagă
 Macro {} holds items of a page	Macro-ul {} conține elemente ale unei pagini
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Face dintr-un desen DXF sau DWG un macro, sau o variantă a unuia, într-un fișier de bibliotecă de macro-uri: grafica și textele pe straturile desenului, blocurile ca grafică
 Manufacturer (wildcards); default * (everything)	Producător (metacaractere); implicit * (tot)
 Manufacturer whose parts a manufacturer user maintains	Producătorul ale cărui articole sunt întreținute de un utilizator producător
 Maximum number of hits (default 50)	Număr maxim de rezultate (implicit 50)
@@ -265,6 +269,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salvează proiectul ca șablon în folderul de șabloane, cu parametrii, formulele și condițiile sale de pagină; un șablon al utilizatorului cu numele unuia integrat îi ia locul
 Saves the project to its file or to a new path	Salvează proiectul în fișierul său sau într-o cale nouă
 Scale drawings down that do not fit on the page (default: true)	Micșorează desenele care nu încap pe pagină (implicit: true)
+Scale of the drawing (default 1: its own size)	Scara desenului (implicit 1: dimensiunea sa proprie)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Termeni de căutare, de ex. company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Caută elementele din vault (număr, titlu, revizie, stare ciclu de viață, număr de articol)
 Segment path (default: all segments)	Calea segmentului (implicit: toate segmentele)
@@ -280,6 +285,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Arată dacă utilizatorii se pot înregistra singuri pe serverul de articole (ca cititori) și, opțional, deschide sau închide înregistrarea (doar administratori)
 Sign in in the web browser: {}	Autentificați-vă în browserul web: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Se autentifică la serverul de piese din spatele Cloudflare Access în browserul web (OAuth gestionat) și salvează autentificarea pentru acest utilizator al computerului; OpenECraft, linia de comandă și MCP o folosesc
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Sursa macro-ului, de ex. un număr de desen (implicit pentru un macro nou: numele fișierului)
 Start anew at rest before the steps	Pornește din nou din repaus înaintea pașilor
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Pornire de la un șablon de proiect (list_project_templates: cele integrate, precum Mașină sau Demaror de motor cu pornire directă, și cele din folderul de șabloane) sau de la un fișier de șablon
 Start from an example project (names: list_examples)	Pornește de la un proiect exemplu (nume: list_examples)

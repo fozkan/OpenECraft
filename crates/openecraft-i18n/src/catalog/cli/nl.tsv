@@ -101,6 +101,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Map waarin de kopieën komen
 Folder with project files	Map met projectbestanden
 Folder with project files (instead of a database; default: the current folder)	Map met projectbestanden (in plaats van een database; standaard: de huidige map)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	Voor een BMEcat-catalogus: naam van het importschema voor artikelen van het geopende project (standaard: dat voor de leverancier)
 Further parameters of the export as name=value, separated by commas	Verdere parameters van de export als naam=waarde, gescheiden door komma's
 GSDML or ESI file	GSDML- of ESI-bestand
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Genereert een schemapagina per gepland apparaat dat een macro heeft en nog niet in het schema staat
@@ -127,6 +128,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Importeert niets: zegt wat u vóór het importeren moet weten (bijv. hoeveel bladen niet op hun pagina passen) en welke parameters de importeerder heeft
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importeert segmenten en geplande apparaten van de voorplanning uit CSV of Excel (kolommen Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importeert de opmerkingen die een reviewer in een PDF-export van het project heeft gemaakt (notities, tekstvakken, markeringen, vormen, antwoorden) in de reviewlaag; eerder geïmporteerde opmerkingen worden overgeslagen
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Invoeggreep, het punt van de geschaalde tekening dat bij het invoegen van de macro op x en y komt: x in mm vanaf de hoek linksboven (standaard: die hoek)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Voegt een macro uit een macrobibliotheekbestand in: op een pagina als macrokader, of als nieuwe pagina erna als hij een hele pagina bevat
 Inserts an edited subproject: its pages replace the pages taken out	Voegt een bewerkt deelproject in: de pagina's ervan vervangen de afgesplitste pagina's
 Keep the file checked out after the check-in	Het bestand na het inchecken uitgecheckt laten
@@ -153,8 +155,10 @@ Local file to put into the vault	Lokaal bestand dat in de vault wordt geplaatst
 Local groups of the user, separated by commas	Lokale groepen van de gebruiker, gescheiden door komma's
 Macro library file (JSON, exported by the editor)	Macrobibliotheekbestand (JSON, geëxporteerd door de editor)
 Macro library file (JSON; created if missing)	Macrobibliotheekbestand (JSON; wordt aangemaakt als het ontbreekt)
+Macro name (default: the file name without its extension)	Macronaam (standaard: de bestandsnaam zonder extensie)
 Macro {} holds a whole page	Macro {} bevat een hele pagina
 Macro {} holds items of a page	Macro {} bevat elementen van een pagina
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Maakt van een DXF- of DWG-tekening een macro, of een variant ervan, in een macrobibliotheekbestand: de grafiek en teksten op de lagen van de tekening, blokken als grafiek
 Manufacturer (wildcards); default * (everything)	Fabrikant (jokertekens); standaard * (alles)
 Manufacturer whose parts a manufacturer user maintains	Fabrikant waarvan een fabrikantgebruiker de artikelen onderhoudt
 Maximum number of hits (default 50)	Maximaal aantal resultaten (standaard 50)
@@ -265,6 +269,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Slaat het project op als sjabloon in de sjablonenmap, met de parameters, formules en paginavoorwaarden; een sjabloon van de gebruiker met de naam van een meegeleverde neemt de plaats daarvan in
 Saves the project to its file or to a new path	Slaat het project op in zijn bestand of op een nieuw pad
 Scale drawings down that do not fit on the page (default: true)	Tekeningen die niet op de pagina passen verkleinen (standaard: true)
+Scale of the drawing (default 1: its own size)	Schaal van de tekening (standaard 1: de eigen grootte)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Zoektermen, bijv. company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Doorzoekt de items van de vault (nummer, titel, revisie, levenscyclusstatus, artikelnummer)
 Segment path (default: all segments)	Segmentpad (standaard: alle segmenten)
@@ -280,6 +285,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Toont of gebruikers zich zelf op de artikelserver mogen registreren (als lezer) en opent of sluit desgewenst de registratie (alleen beheerders)
 Sign in in the web browser: {}	Meld u aan in de webbrowser: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Meldt aan bij de artikelserver achter Cloudflare Access in de webbrowser (managed OAuth) en slaat de aanmelding op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Bron van de macro, bijv. een tekeningnummer (standaard bij een nieuwe macro: de bestandsnaam)
 Start anew at rest before the steps	Vóór de stappen opnieuw in rust starten
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Beginnen met een projectsjabloon (list_project_templates: de meegeleverde zoals Machine of Motor starter direct on line, en die van de sjablonenmap) of een sjabloonbestand
 Start from an example project (names: list_examples)	Beginnen met een voorbeeldproject (namen: list_examples)

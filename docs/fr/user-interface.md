@@ -100,6 +100,7 @@ messages de la session.
 | Pages | `Page Up` / `Page Down`, navigateur *Pages* (son menu contextuel ajoute aussi une page de schéma après la page, renumérote et supprime des pages), changement de page de la barre d'accès rapide |
 | Annuler / rétablir | `Ctrl+Z` / `Ctrl+Y` ; la liste d'annulation de la barre d'accès rapide annule plusieurs étapes ; si un autre utilisateur a modifié depuis une partie de la dernière étape, l'annulation est refusée avec la raison, et *Accueil › Édition › Annuler le reste* annule ce que personne d'autre n'a modifié |
 | Copier / coller | `Ctrl+C` / `Ctrl+X` / `Ctrl+V`, *Accueil › Couper* / *Copier* / *Coller* |
+| Dupliquer | `D` (*Accueil › Dupliquer*, ou clic droit sur la sélection) : une copie est accrochée au curseur et chaque clic en place une avec de nouveaux repères d'appareil, aussi souvent que nécessaire ; `Échap` ou un clic droit termine, le presse-papiers reste tel quel |
 
 ## Conducteurs courbes sur la feuille
 

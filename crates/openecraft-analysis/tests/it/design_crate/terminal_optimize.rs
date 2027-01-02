@@ -392,3 +392,18 @@ fn a_copied_pe_terminal_takes_the_part_for_pe() {
     let own = ids.map(|id| prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().values.get("function.part_number").cloned());
     assert_eq!(own, [Some("ACME.GREY".into()), None]);
 }
+
+/// A level generated on the block of the terminal that is on no page yet makes it a multi-level terminal too.
+#[test]
+fn a_terminal_with_a_level_not_placed_yet_is_left_alone() {
+    use openecraft_core::terminal_gen::{generate, Pattern};
+    let (mut prj, x1, _) = drawn(3);
+    generate(&mut prj, "-X1", &Pattern::read("1a", 1, true).unwrap()).unwrap();
+    let above = prj.unplaced_functions().next().unwrap().id;
+    let s = prj.unplaced_function_mut(above).unwrap();
+    (s.level, s.block) = (Some(2), x1);
+    part(&mut prj, "ACME.PAIR", "1 2");
+    let done = run(&mut prj, &[], &Options { parts: [(Class::Normal, "ACME.PAIR".to_string())].into(), ..Options::default() }).unwrap();
+    assert!(done.made.is_empty());
+    assert!(done.left.iter().any(|l| l.why.contains("multi-level")));
+}

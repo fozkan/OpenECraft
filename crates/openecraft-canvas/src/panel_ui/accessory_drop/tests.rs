@@ -41,6 +41,15 @@ fn a_variant_dragged_over_the_cabinet_fits_like_its_base_and_brings_it() {
 
 /// Drags part `number` of `db` over the middle field of the cabinet and drops it there.
 fn drag_into_cabinet(db: &PartsDb, number: &str) -> (Project, PanelUi) {
+    let (prj, ui) = drag_over_cabinet(db, number);
+    let panel = prj.layout.enclosures[0].items.iter().find(|i| i.part == number).expect("dropped into the cabinet");
+    assert_eq!((panel.kind, panel.face, panel.x, panel.y, panel.w, panel.h), (ItemKind::MountingPlate, Face::Plate, 250.0, 0.0, 250.0, 1050.0));
+    assert_eq!(ui.selection.iter().copied().collect::<Vec<_>>(), [panel.id]);
+    (prj, ui)
+}
+
+/// Drags part `number` of `db` over the cabinet and drops it at (400, 500) of its plate.
+fn drag_over_cabinet(db: &PartsDb, number: &str) -> (Project, PanelUi) {
     let mut prj = Project::default();
     let mut ui = PanelUi::default();
     let db = db.clone();
@@ -67,11 +76,26 @@ fn drag_into_cabinet(db: &PartsDb, number: &str) -> (Project, PanelUi) {
     assert!(ui.status.contains(number), "{}", ui.status);
     let release = egui::Event::PointerButton { pos: screen, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() };
     frame(&mut ui, &mut prj, 0.2, vec![release], Some(at));
-    let e = &prj.layout.enclosures[0];
-    let panel = e.items.iter().find(|i| i.part == number).expect("dropped into the cabinet");
-    assert_eq!((panel.kind, panel.face, panel.x, panel.y, panel.w, panel.h), (ItemKind::MountingPlate, Face::Plate, 250.0, 0.0, 250.0, 1050.0));
-    assert_eq!(ui.selection.iter().copied().collect::<Vec<_>>(), [panel.id]);
     (prj, ui)
+}
+
+#[test]
+fn a_part_that_is_a_device_becomes_one_where_it_is_dropped() {
+    let drive = Part { number: "X.VFD".into(), group: "Drives".into(), width: 90.0, height: 180.0, depth: 120.0, required_accessories: vec!["X.FILTER".into()], ..Default::default() };
+    let filter = Part { number: "X.FILTER".into(), accessory: true, ..Default::default() };
+    let plate = Part { number: "X.PLATE".into(), group: "Marking".into(), width: 90.0, height: 20.0, ..Default::default() };
+    let db = PartsDb::new(vec![drive, filter, plate]);
+    let (prj, ui) = drag_over_cabinet(&db, "X.VFD");
+    let it = prj.layout.enclosures[0].items.iter().find(|i| i.part == "X.VFD").expect("placed");
+    assert_eq!((it.kind, it.face, it.center(), ui.selection.contains(&it.id)), (ItemKind::Device, Face::Plate, p(400.0, 500.0), true));
+    let device = openecraft_core::properties::Object::Device(it.tag.clone());
+    assert_eq!(openecraft_core::properties::function_def(&prj, &device).map(|d| d.key.as_str()), Some("fn.vfd"));
+    let parts: Vec<&str> = prj.devices[it.tag.as_str()].parts.iter().map(|r| r.number.as_str()).collect();
+    assert_eq!(parts, ["X.VFD", "X.FILTER"]);
+    assert!(prj.parts.iter().any(|p| p.number == "X.FILTER"), "with what it requires");
+    // What is no device stays out.
+    let (prj, _) = drag_over_cabinet(&db, "X.PLATE");
+    assert!(prj.devices.is_empty() && !prj.layout.enclosures[0].items.iter().any(|i| i.part == "X.PLATE"));
 }
 
 #[test]

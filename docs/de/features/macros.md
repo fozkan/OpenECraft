@@ -41,7 +41,7 @@ Makrobibliothek. **Filter …** findet Makros nach Namen; der Baum gruppiert sie
 Kategorie, ein Ordner je Ebene (`Motors / Star-delta`), Makros ohne Kategorie unter
 **(keine Kategorie)**. **Auswahl als Makro speichern…** und **Seite als Makro
 speichern…** speichern aus der offenen Seite, **Bibliothek** exportiert die Bibliothek
-als JSON und importiert Makros, und **Makrokästen (n)** listet die Makrokästen des
+als JSON und importiert Makros, auch DXF- und DWG-Zeichnungen, und **Makrokästen (n)** listet die Makrokästen des
 Projekts mit ihrem Zustand (aktuell, in der Bibliothek geändert, nicht in der
 Bibliothek) und Schaltflächen, um einen zu zeigen, zu aktualisieren, zurückzuspeichern
 oder zu entfernen. Die Karte des gewählten Makros bearbeitet seine **Kategorie**,
@@ -97,6 +97,16 @@ bleibt eines und erhält ein neues Kennzeichen, wo das Projekt seines schon hat.
 Parameter oder Komponenten und hinterlässt keinen Makrokasten, eine Aktualisierung erreicht seine Seiten also nicht. Konfigurationen,
 Vorplanung und Darstellungsarten nehmen Makros mit einer Seite und melden das. Eine Version von OpenECraft, die diese Makros nicht kennt,
 lehnt eine Bibliotheksdatei mit einem solchen ab. Befehle: `pages` von `make_macro` und `save_macro`.
+
+**Makro aus einer Zeichnung**: *Makros importieren…* nimmt auch eine DXF- oder DWG-Datei. Ein Dialog zeigt die Größe der Zeichnung und
+nimmt den Maßstab, die Breite oder die Höhe (1:1, solange nichts geändert wird); *Weiter* öffnet den Dialog *Als Makro speichern* mit dem
+Dateinamen als Name und als Quelle, wo der Einfügegriff in mm ab der linken oberen Ecke der Zeichnung eingegeben wird. Das Makro enthält
+die Grafiken und Texte, die *DXF / DWG als Seite importieren…* liest, auf den Ebenen der Zeichnung, Blöcke als Grafiken; beim Einfügen
+kommen die Ebenen hinzu, die dem Projekt fehlen. Eine Datei wird ein Makro, nicht eines je Layout, und eine Zeichnung mit mehr als
+50.000 Objekten wird abgelehnt. Auf der Kommandozeile
+und über MCP:
+`macro_from_drawing --macros macros.json --path pump.dwg --name Pump --handle_x 10 --handle_y 5` (auch `variant`, `category`,
+`description`, `version`, `source_project`, `reference` und `scale`).
 
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro

@@ -3,7 +3,7 @@
 use super::kept::{Changed, State};
 use super::{connection_cells, connection_target, pin_place, Table};
 use openecraft_core::frame;
-use openecraft_core::model::{NumberPer, Project};
+use openecraft_core::model::Project;
 use openecraft_core::netlist::{as_drawn, connections_as_drawn, opened_terminals, supply_connections, Connection, Netlist, PinRef};
 use openecraft_core::report_queries::Reader;
 use openecraft_i18n::tr_const;
@@ -124,11 +124,12 @@ impl List {
 /// connection points the one nearer its source gives it, and the tags of the two can say which one that is
 /// ([`openecraft_core::netlist::source_of`]).
 fn numbers_may_change(prj: &Project, open: &Netlist, changed: &Changed, supplies: &[Connection]) -> bool {
-    if changed.sources {
+    // Which connections a group by wire takes can change with anything in the project.
+    let parts = prj.wire_numbering.by_wire();
+    if changed.sources || parts && prj.wire_numbering.per != openecraft_core::model::NumberPer::Wire {
         return true;
     }
     let to: HashSet<PinRef> = supplies.iter().map(|c| c.b).collect();
     // A number of its own for each wire: a part of any net can lie between two points.
-    let parts = prj.wire_numbering.per == NumberPer::Wire;
     changed.nets(open).into_iter().map(|n| &open.nets[n].pins).any(|pins| (parts || pins.iter().collect::<HashSet<_>>().len() == 2) && pins.iter().any(|p| to.contains(p)))
 }

@@ -203,7 +203,9 @@ impl<'a> Circuits<'a> {
 /// Why terminal `t` with the drawings `drawings` cannot take part.
 fn refusal(prj: &Project, strip: &str, list: &[Terminal], t: &Terminal, drawings: &[Drawing]) -> Option<String> {
     let s = &prj.pages[t.page].symbols[t.sym];
-    if t.level > 1 || list.iter().any(|o| o.id != t.id && prj.pages[o.page].symbols[o.sym].block == t.id) {
+    // The levels above it can be on no page yet.
+    let above = |s: &SymbolInst| s.id != t.id && s.block == t.id;
+    if t.level > 1 || list.iter().any(|o| above(&prj.pages[o.page].symbols[o.sym])) || prj.unplaced_functions().any(above) {
         return Some(tr("it is a level of a multi-level terminal").into());
     }
     if s.opened {

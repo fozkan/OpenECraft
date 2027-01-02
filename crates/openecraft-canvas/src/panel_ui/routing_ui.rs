@@ -1919,7 +1919,7 @@ fn routes_table(ui: &mut egui::Ui, items: &[routing3d::RoutedItem], here: &[usiz
         })
         .collect();
     let cols = [
-        Column::new("route", tr("Route")),
+        Column::new("route", tr("Name")),
         Column::new("class", tr("Class")),
         Column::new("length", tr("Length")),
         Column::new("status", tr("Status")),

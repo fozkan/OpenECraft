@@ -172,7 +172,7 @@ pub(super) fn terminal_extras(prj: &Project, conns: &Wired, strip: &str, r: &ope
     };
     let named = conductor(prj, sym, &r.potential);
     let conductor = if named.is_empty() { phase.unwrap_or("").to_string() } else { named.to_string() };
-    let below = prj.strips.get(strip).is_some_and(|d| d.external_below);
+    let below = openecraft_core::strips::external_below(prj, &prj.pages[term.page].symbols[term.sym]);
     [kind, conductor, side(below), side(!below)]
 }
 

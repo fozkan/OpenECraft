@@ -1,0 +1,1 @@
+- **Twisted pairs of the standard cable:** a cable definition line drawn by hand takes the pairs of the standard cable along with its cores. A core whose pair got no other connection is in none.

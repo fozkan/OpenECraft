@@ -380,6 +380,8 @@ pub fn check(def: &ViewDef) -> Result<(), String> {
     let fits = |by: &LevelKey| match def.root {
         ReportRoot::Page => !of_devices(by),
         ReportRoot::Device => !of_pages(by),
+        // A cable stands in the structure of its tag; its type is a format.
+        ReportRoot::Cable => !of_pages(by) && *by != LevelKey::Type,
         _ => !of_devices(by) && !of_pages(by),
     };
     if !def.levels.iter().all(|l| fits(&l.by)) {
@@ -557,7 +559,10 @@ fn row(prj: &Project, def: &ViewDef, object: Object, item: Option<Box<Item>>, er
         .levels
         .iter()
         .map(|l| match &l.by {
-            LevelKey::Structure => structures_of(prj, tag),
+            LevelKey::Structure => match &object {
+                Object::Cable(tag) => vec![Dt::parse(tag).structure()],
+                _ => structures_of(prj, tag),
+            },
             LevelKey::Type => vec![structure::type_designation(prj, tag).unwrap_or_default()],
             LevelKey::Format(f) => vec![shown(read(&object, f))],
             // Grouped from the project by the tree: the pages carry no key.

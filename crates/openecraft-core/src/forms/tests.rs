@@ -164,6 +164,11 @@ fn row_placeholders_take_the_cells_by_key_or_title() {
     assert_eq!(fill_row("{Tag}: {Artikel}", &keys, &headers, &row), "-K1: {{odd}}");
     assert_eq!(fill_row("{project} {Missing} {{x}}", &keys, &headers, &row), "{project} {Missing} {{x}}");
     assert_eq!(fill_row("open {", &keys, &headers, &row), "open {");
+    // A form made with lengths in metres, in a project that shows feet.
+    let (keys, headers) = (vec!["Length (ft)".to_string()], vec!["Länge (ft)".to_string()]);
+    for name in ["Length (m)", "Länge (m)", "Length (ft)", "Länge (ft)"] {
+        assert_eq!(fill_row(&format!("{{{name}}}"), &keys, &headers, &["49.2".to_string()]), "49.2", "{name}");
+    }
 }
 
 #[test]

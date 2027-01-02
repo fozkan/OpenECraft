@@ -93,6 +93,8 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-parts/src/front_view.rs` | The 2D front view of a part drawn from its 3D model: visible edges, outlines and colour borders joined to lines |
 | `crates/openecraft-parts/src/ifc.rs` | IFC import of part models (small STEP physical file reader) |
 | `crates/openecraft-parts/src/bmecat.rs` | BMEcat catalog import with ETIM / eCl@ss features (small XML reader in `xml.rs`) |
+| `crates/openecraft-parts/src/classes.rs`, `crates/openecraft-parts/src/parts_import.rs` | The class of a part, the tree of a classification system read from a catalog or a CSV list, and the schemes BMEcat catalogs are imported with |
+| `openecraft/src/app/part_classes_ui.rs`, `crates/openecraft-panes/src/app/part_classes_ui.rs` | The dialog that chooses the class of parts from the tree |
 | `crates/openecraft-parts/src/bundled.rs` | Manufacturer catalogs shipped with OpenECraft (parts folders `catalogs/<id>/`, their files included by `build.rs`): installed by the parts server, used by the example projects |
 | `openecraft/src/app/engineering.rs`, `crates/openecraft-panes/src/app/engineering.rs` | Dialogs for macros and the marking window; panes of the macros, the terminal strips and the PLC overview |
 | `openecraft/src/app/revisions_ui.rs` | Revisions window with the approval workflow |

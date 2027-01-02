@@ -2,6 +2,7 @@
 //! ducts and mounting rails (and, if the panel rules say so, the busbar systems) per
 //! part.
 
+use super::in_unit;
 use openecraft_core::model::{natural_cmp, Project};
 use openecraft_core::panel::{self, ItemKind};
 use openecraft_core::table::Table;
@@ -61,14 +62,15 @@ impl Group {
 /// The cables summed per part, those without a part per type, cores and cross-section, with the
 /// drums to order for a part sold in a fixed length; a total row below.
 pub(super) fn cable_totals(prj: &Project) -> Table {
+    let unit = prj.wire_settings.cable_length_unit;
     let mut t = Table::with_widths(&[
         (tr_const!("Part number"), 1.4),
         (tr_const!("Type"), 1.8),
         (tr_const!("Cores × cross-section"), 1.2),
         (tr_const!("Cables"), 0.6),
-        (tr_const!("Total length (m)"), 0.9),
-        (tr_const!("Longest cable (m)"), 0.9),
-        (tr_const!("Drum length (m)"), 0.8),
+        (in_unit(unit, "Total length (m)"), 0.9),
+        (in_unit(unit, "Longest cable (m)"), 0.9),
+        (in_unit(unit, "Drum length (m)"), 0.8),
         (tr_const!("Drums needed"), 0.8),
     ]);
     let mut groups: Vec<Group> = Vec::new();
@@ -109,16 +111,16 @@ pub(super) fn cable_totals(prj: &Project) -> Table {
             g.cable_type.clone(),
             g.size.clone(),
             g.cables.to_string(),
-            uncertain(g.lengths.iter().sum(), g.unknown),
-            if longest > 0.0 { format!("{longest:.1}") } else { "?".into() },
-            drum.map_or("–".into(), |d| format!("{d:.1}")),
+            uncertain(unit.from_metres(g.lengths.iter().sum()), g.unknown),
+            if longest > 0.0 { format!("{:.1}", unit.from_metres(longest)) } else { "?".into() },
+            drum.map_or("–".into(), |d| format!("{:.1}", unit.from_metres(d))),
             drum.map_or("–".into(), |d| g.drums(d)),
         ], None);
     }
     if !groups.is_empty() {
         let n: usize = groups.iter().map(|g| g.cables).sum();
         let length: f32 = groups.iter().flat_map(|g| &g.lengths).sum();
-        let mut row = vec![String::new(), String::new(), tr("Total").into(), n.to_string(), uncertain(length, groups.iter().any(|g| g.unknown))];
+        let mut row = vec![String::new(), String::new(), tr("Total").into(), n.to_string(), uncertain(unit.from_metres(length), groups.iter().any(|g| g.unknown))];
         row.resize(8, String::new());
         t.push(row, None);
     }

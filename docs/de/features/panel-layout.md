@@ -41,6 +41,14 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   `Module spaces`, `Row spacing` voneinander entfernt; jedes andere Feld mit
   `Device rows: n`):
   Betriebsmittel werden darauf platziert und wandern mit dem Feld mit.
+- **Ein Betriebsmittel ohne Schaltplan:** Ein Artikel, der aus der Artikelverwaltung auf eine
+  Seite eines Schaltschranks gezogen wird, wird dort zu einem neuen Betriebsmittel, außer er ist
+  Zubehör des Schranks oder eines Betriebsmittels darin. Es hat die Funktionsdefinition der
+  Produktgruppe seines Artikels (ein Frequenzumrichter, ein Leitungsschutzschalter mit den Polen
+  seines Artikels), das nächste freie Kennzeichen seiner Buchstaben und die Struktur der
+  Betriebsmittel im Schrank, und es bringt das Zubehör mit, das sein Artikel verlangt. Ein
+  Artikel, dessen Produktgruppe kein Betriebsmittel ist, etwa ein Bezeichnungsschild, wird nicht
+  angenommen. Befehl: `place_part_device`.
 - Ein Feld des Feldrasters wird gezeichnet, wie es gebaut ist: ein Rahmen aus zwei
   Seitenprofilen, der die Tragschienen eines Verteilerfelds trägt, auf Haltewinkeln, die
   auf die Träger des Schranks dahinter geschraubt sind, und davor seine
@@ -87,9 +95,15 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   (Schienen, Kanäle, Sammelschienen) übernimmt die des freien Raums, die der ganzen Fläche oder
   Montageplatte oder die der nächsten Schiene oder des nächsten Kanals gleicher Richtung: daneben mit
   beiden Enden, in einer Linie mit der Länge. *Bohrbild* (Geräte und Zubehör, deren Artikel weitere
-  hat) montiert es mit einem davon, in einer Reihe jedes Gerät, dessen Artikel es hat. Die
-  Optionen bleiben bis *Zurücksetzen* eingestellt. Die Befehle `place_cabinet_device`,
+  hat) montiert es mit einem davon, in einer Reihe jedes Gerät, dessen Artikel es hat. *Abstände*
+  (Geräte und Zubehör) gibt ihm von Hand Freiraum auf jeder Seite. Die
+  Optionen bleiben bis *Zurücksetzen* eingestellt. Die Befehle `place_cabinet_device`, `place_part_device`,
   `place_devices_in_row`, `place_accessory` und `place_profile` nehmen dieselben Optionen.
+- **Verbindungsvorschau.** Mit Layoutbereich › Anzeigen › *Verbindungsvorschau* hat ein
+  Betriebsmittel, das verschoben oder platziert wird, dünne Linien zu den Betriebsmitteln im
+  Gehäuse, mit denen es verbunden ist, damit es in ihre Nähe gesetzt werden kann. Die Frontansicht
+  zeigt die auf derselben Seite, die 3D-Ansicht die auf allen Seiten. Eine gespeicherte Ansicht
+  behält die Einstellung.
 - **Anfasspunkt und Montagepunkt.** Ein einzeln gezogenes oder platziertes Element wird an
   einem seiner Punkte gehalten, dem *Anfasspunkt* (rot): den Kanten und der Mitte der
   Schienenrastung eines Betriebsmittels, den Ecken, Kantenmitten und der Mitte seiner
@@ -394,6 +408,14 @@ wo ein Betriebsmittel ein 3D-Modell hat, werden die **Modelle** auf Durchdringun
 geprüft, nicht nur ihre Hüllquader. Platzierte Kupferschienen werden ebenfalls gegen
 die Elemente und gegeneinander geprüft, ein verbundenes Ende nicht gegen das, womit es
 verbunden ist.
+
+Die Größe eines Geräts oder Zubehörs kommt aus seinem Artikel und lässt sich in seinen
+Eigenschaften von Hand ändern; *Größe des Artikels* übernimmt wieder die des Artikels. *Abstände*
+dort (oben, unten, links, rechts) gehen denen des Artikels vor, für die Prüfungen und für das, was
+in einer Reihe oder wiederholt platziert wird: Zwei sind so weit voneinander entfernt, wie der
+Abstand der Reihe sagt, oder so weit wie der größere ihrer Abstände, wo der mehr ist. *Abstände
+des Artikels* entfernt sie. Befehl: `set_panel_item` mit `part_size`, `clearance_above`,
+`clearance_below`, `clearance_left`, `clearance_right` und `part_clearances`.
 
 ## Gehäusetür
 

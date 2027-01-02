@@ -101,6 +101,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Папка, до якої потрапляють копії
 Folder with project files	Папка з файлами проєктів
 Folder with project files (instead of a database; default: the current folder)	Папка з файлами проєктів (замість бази даних; типово: поточна папка)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	Для каталогу BMEcat: назва схеми імпорту виробів відкритого проєкту (за замовчуванням: схема для його постачальника)
 Further parameters of the export as name=value, separated by commas	Додаткові параметри експорту у вигляді назва=значення через кому
 GSDML or ESI file	Файл GSDML або ESI
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Генерує сторінку схеми для кожного запланованого пристрою, що має макрос і ще не є на схемі
@@ -127,6 +128,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Нічого не імпортує: повідомляє, що треба знати перед імпортом (наприклад, скільки аркушів не вміщується на свою сторінку) і які параметри має імпортер
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Імпортує сегменти попереднього планування та заплановані пристрої з CSV або Excel (стовпці Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Імпортує коментарі, які рецензент зробив в експорті проєкту у PDF (нотатки, текстові поля, виділення, фігури, відповіді), у шар рецензування; раніше імпортовані коментарі пропускаються
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Точка захоплення – точка масштабованого креслення, що потрапляє в x і y під час вставлення макросу: x у мм від його лівого верхнього кута (за замовчуванням: цей кут)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Вставляє макрос із файлу бібліотеки макросів: на сторінку як рамку макросу або, якщо він містить усю сторінку, як нову сторінку після неї
 Inserts an edited subproject: its pages replace the pages taken out	Вставляє відредагований підпроєкт: його сторінки замінюють винесені сторінки
 Keep the file checked out after the check-in	Залишити файл отриманим для редагування після повернення
@@ -153,8 +155,10 @@ Local file to put into the vault	Локальний файл для поміще
 Local groups of the user, separated by commas	Локальні групи користувача через кому
 Macro library file (JSON, exported by the editor)	Файл бібліотеки макросів (JSON, експортований редактором)
 Macro library file (JSON; created if missing)	Файл бібліотеки макросів (JSON; створюється, якщо відсутній)
+Macro name (default: the file name without its extension)	Назва макросу (за замовчуванням: ім'я файлу без розширення)
 Macro {} holds a whole page	Макрос {} містить усю сторінку
 Macro {} holds items of a page	Макрос {} містить елементи сторінки
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Робить із креслення DXF або DWG макрос чи варіант макросу у файлі бібліотеки макросів: графіка й тексти на шарах креслення, блоки як графіка
 Manufacturer (wildcards); default * (everything)	Виробник (символи узагальнення); за замовчуванням * (усе)
 Manufacturer whose parts a manufacturer user maintains	Виробник, вироби якого веде користувач-виробник
 Maximum number of hits (default 50)	Максимальна кількість результатів (за замовчуванням 50)
@@ -265,6 +269,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Зберігає проєкт як шаблон у папці шаблонів разом з його параметрами, формулами та умовами сторінок; шаблон користувача з назвою вбудованого займає його місце
 Saves the project to its file or to a new path	Зберігає проєкт у його файл або за новим шляхом
 Scale drawings down that do not fit on the page (default: true)	Зменшувати креслення, які не вміщуються на сторінці (за замовчуванням: true)
+Scale of the drawing (default 1: its own size)	Масштаб креслення (за замовчуванням 1: власний розмір)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Умови пошуку, напр. company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Шукає елементи сховища (номер, назва, ревізія, стан життєвого циклу, номер виробу)
 Segment path (default: all segments)	Шлях сегмента (за замовчуванням: усі сегменти)
@@ -280,6 +285,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показує, чи можуть користувачі самі реєструватися на сервері виробів (як читачі), і за потреби відкриває або закриває реєстрацію (лише адміністратори)
 Sign in in the web browser: {}	Увійдіть у веббраузері: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Виконує вхід на сервер деталей за Cloudflare Access у веббраузері (керований OAuth) і зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Джерело макросу, напр. номер креслення (за замовчуванням для нового макросу: ім'я файлу)
 Start anew at rest before the steps	Перед кроками почати заново зі стану спокою
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Почати із шаблону проєкту (list_project_templates: вбудовані, як-от Machine або Motor starter direct on line, і шаблони з папки шаблонів) або файлу шаблону
 Start from an example project (names: list_examples)	Почати з прикладу проєкту (імена: list_examples)

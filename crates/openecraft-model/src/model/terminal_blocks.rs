@@ -22,12 +22,13 @@ fn unblocked(s: &SymbolInst) -> bool {
 }
 
 /// The terminal whose block terminal `s` stands on: a symbol of the same strip with the ID
-/// of its [`SymbolInst::block`].
+/// of its [`SymbolInst::block`], also one that is on no page yet.
 pub fn base<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a SymbolInst> {
     if s.block == 0 || s.block == s.id {
         return None;
     }
-    crate::properties::find_symbol(prj, s.block).map(|(_, b)| b).filter(|b| b.tag == s.tag)
+    let unplaced = || prj.unplaced_functions().find(|b| b.id == s.block);
+    crate::properties::find_symbol(prj, s.block).map(|(_, b)| b).or_else(unplaced).filter(|b| b.tag == s.tag)
 }
 
 /// The key of terminal `s` ([`Project::terminal_key`]) when the terminal its block names has
@@ -43,7 +44,7 @@ pub fn key(s: &SymbolInst, base: Option<&str>) -> String {
 /// for the first terminal on the block of another, not for each.
 pub struct Keys<'a> {
     prj: &'a Project,
-    /// The first symbol with each ID, as [`crate::properties::find_symbol`] finds it.
+    /// The first symbol with each ID, as [`base`] finds it.
     by_id: OnceCell<HashMap<u64, &'a SymbolInst>>,
 }
 
@@ -66,7 +67,7 @@ impl<'a> Keys<'a> {
         self.by_id.get_or_init(|| {
             crate::properties::walked();
             let mut by_id = HashMap::new();
-            for s in self.prj.pages.iter().flat_map(|pg| pg.symbols.iter()) {
+            for s in self.prj.pages.iter().flat_map(|pg| pg.symbols.iter()).chain(self.prj.unplaced_functions()) {
                 by_id.entry(s.id).or_insert(s);
             }
             by_id

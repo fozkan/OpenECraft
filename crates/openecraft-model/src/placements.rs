@@ -81,18 +81,30 @@ impl SymbolInst {
         if self.conductor_passes() && def.pins.len() > 1 {
             return vec![(0, 1)];
         }
-        let named = self.values.continuous_points();
-        if named.is_empty() || self.func(def) != Func::Splice {
-            return Vec::new();
+        self.continuous_pairs(def).0
+    }
+
+    /// The pairs of `function.continuous_points` no conductor runs through (see [`SymbolInst::passages`]), as they are
+    /// written: all of them where the symbol is no splice.
+    pub fn idle_passages(&self, def: &SymbolDef) -> Vec<&str> {
+        if self.is_placement() { Vec::new() } else { self.continuous_pairs(def).1 }
+    }
+
+    /// The pairs of `function.continuous_points` that hold, and the others as they are written.
+    fn continuous_pairs(&self, def: &SymbolDef) -> (Vec<(usize, usize)>, Vec<&str>) {
+        let named = self.values.continuous_points().split_whitespace();
+        if self.func(def) != Func::Splice {
+            return (Vec::new(), named.collect());
         }
         let at = |name: &str| self.pins.iter().take(def.pins.len()).position(|p| p == name);
-        let mut out: Vec<(usize, usize)> = Vec::new();
-        for (a, b) in named.split_whitespace().filter_map(|pair| pair.split_once(':')).filter_map(|(a, b)| Some((at(a)?, at(b)?))) {
-            if a != b && !out.iter().any(|(x, y)| [*x, *y].iter().any(|p| [a, b].contains(p))) {
-                out.push((a, b));
+        let (mut pairs, mut idle): (Vec<(usize, usize)>, Vec<&str>) = (Vec::new(), Vec::new());
+        for text in named {
+            match text.split_once(':').and_then(|(a, b)| Some((at(a)?, at(b)?))) {
+                Some((a, b)) if a != b && !pairs.iter().any(|(x, y)| [*x, *y].iter().any(|p| [a, b].contains(p))) => pairs.push((a, b)),
+                _ => idle.push(text),
             }
         }
-        out
+        (pairs, idle)
     }
 }
 
@@ -287,6 +299,7 @@ fn take_strip_place(to: &mut SymbolInst, from: &SymbolInst) {
     to.sort_key = from.sort_key.clone();
     to.block = from.block;
     to.opened = from.opened;
+    to.sides_swapped = from.sides_swapped;
     to.area_start = from.area_start;
     to.area_part = from.area_part.clone();
 }
@@ -432,7 +445,7 @@ pub fn into_piece(prj: &mut Project, id: u64, function: u64) {
     if let Some(s) = symbol_mut(prj, id) {
         take_data(s, &SymbolInst::default());
         (s.function, s.piece) = (function, true);
-        (s.block, s.opened, s.area_start) = (0, false, false);
+        (s.block, s.opened, s.sides_swapped, s.area_start) = (0, false, false, false);
         s.area_part.clear();
         s.sort_key.clear();
     }

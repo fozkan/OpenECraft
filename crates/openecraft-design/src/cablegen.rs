@@ -220,8 +220,8 @@ pub fn generate(prj: &mut Project, conns: &[Connection], o: &Options) -> Outcome
         out.removed.push(tag);
     }
     let wires = Wires::of(conns);
-    for ((group, list), old) in groups.iter().zip(old) {
-        out.cables.push(make(prj, group, list, old, &kinds, &wires, o.draw));
+    for ((_, list), old) in groups.iter().zip(old) {
+        out.cables.push(make(prj, list, old, &kinds, &wires, o.draw));
     }
     out
 }
@@ -236,7 +236,7 @@ fn reused(groups: &[(Group, Vec<&Connection>)], earlier: &HashSet<String>, prj: 
     }).collect()
 }
 
-fn make(prj: &mut Project, group: &Group, list: &[&Connection], old: Option<String>, kinds: &HashMap<ConnectionKey, Kind>, wires: &Wires, draw: bool) -> Made {
+fn make(prj: &mut Project, list: &[&Connection], old: Option<String>, kinds: &HashMap<ConnectionKey, Kind>, wires: &Wires, draw: bool) -> Made {
     let new = old.is_none();
     let tag = old.unwrap_or_else(|| {
         let at = list[0].wires.first().map_or(list[0].a.page, |w| w.0);
@@ -271,9 +271,10 @@ fn make(prj: &mut Project, group: &Group, list: &[&Connection], old: Option<Stri
     }
     let after = lines_of(prj, &tag);
     let cable = &prj.cables[index];
+    let [from, to] = crate::cable_ends::of_connection(prj, Some(cable), list[0]).map(|at| symbol(prj, at).tag.clone());
     Made {
-        from: group.0.clone(),
-        to: group.1.clone(),
+        from,
+        to,
         cores: list.iter().filter_map(|c| cable.core_of(c.key).map(|r| (r.name.clone(), c.key))).collect(),
         cross_section: cable.cross_section.clone(),
         new,

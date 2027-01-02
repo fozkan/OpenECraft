@@ -160,3 +160,48 @@ fn the_fills_of_a_logo_are_read_as_they_are_drawn() {
     let prims = parts(r#"<path d="M0 0L30 0L30 30L0 30M10 10L10 20L20 20L20 10"/>"#);
     assert!(matches!(&prims[..], [Prim::Poly { pts, .. }] if pts.len() > 8), "{prims:?}");
 }
+
+#[test]
+fn a_drawing_of_another_program_keeps_its_size() {
+    // A box of 32 x 12 units on a grid of 4.
+    let size = |root: &str| {
+        let svg = format!("<svg {root}><g transform=\"translate(4 0)\"><rect y=\"4\" width=\"32\" height=\"12\" fill=\"none\" stroke=\"black\"/></g></svg>");
+        symbol_parts(&svg).unwrap().size()
+    };
+    // As Inkscape writes a document in mm.
+    assert_eq!(size(r#"width="40mm" height="20mm" viewBox="0 0 40 20""#), p(32.0, 12.0));
+    let px = 25.4 / 96.0;
+    for (root, x, y) in [
+        // A view box in other units than the size.
+        (r#"width="40mm" height="20mm" viewBox="0 0 400 200""#, 0.1, 0.1),
+        (r#"width="4cm" height="2cm" viewBox="10 10 20 10""#, 2.0, 2.0),
+        (r#"width="1in" height="0.5in" viewBox="0 0 40 20""#, 0.635, 0.635),
+        // 40 px in every unit, and a drawing without a size.
+        (r#"width="40" height="20" viewBox="0 0 40 20""#, px, px),
+        (r#"width="40px" height="20px""#, px, px),
+        (r#"width="30pt" height="15pt" viewBox="0 0 40 20""#, px, px),
+        (r#"width="2.5pc" height="1.25pc" viewBox="0 0 40 20""#, px, px),
+        (r#"width="100%" height="100%" viewBox="0 0 40 20""#, px, px),
+        (r#"viewBox="0 0 40 20""#, px, px),
+        ("", px, px),
+        // A size in px that is not the view box.
+        (r#"width="80" height="40" viewBox="0 0 40 20""#, 2.0 * px, 2.0 * px),
+        // Without a view box a unit is a pixel, whatever the size.
+        (r#"width="40mm" height="20mm""#, px, px),
+        // One side gives the other.
+        (r#"width="80mm" viewBox="0 0 40 20""#, 2.0, 2.0),
+        (r#"height="40mm" viewBox="0 0 40 20""#, 2.0, 2.0),
+        // A page of another shape than the view box.
+        (r#"width="40mm" height="40mm" viewBox="0 0 40 20""#, 1.0, 1.0),
+        (r#"width="40mm" height="40mm" viewBox="0 0 40 20" preserveAspectRatio="xMidYMid slice""#, 2.0, 2.0),
+        (r#"width="40mm" height="40mm" viewBox="0 0 40 20" preserveAspectRatio="none""#, 1.0, 2.0),
+    ] {
+        assert!(size(root).dist(p(32.0 * x, 12.0 * y)) < 1e-3, "{root}: {:?}", size(root));
+    }
+    // The symbol OpenECraft wrote stays in mm without a size.
+    let u = UserSymbol { prims: vec![line(None, 0.0, Dash::Solid)], ..Default::default() };
+    let text = symbol_svg(&u, false);
+    let start = text.find(" width=").unwrap();
+    let end = text.find(" viewBox=").unwrap();
+    assert_eq!(back(&format!("{}{}", &text[..start], &text[end..])).prims, u.prims);
+}

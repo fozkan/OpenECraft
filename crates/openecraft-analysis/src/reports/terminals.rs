@@ -206,7 +206,6 @@ pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns
         at.entry(c.b).or_default().push((c.a, c));
     }
     for strip in &tags {
-        let below = prj.strips.get(strip).is_some_and(|d| d.external_below);
         for r in strips::rows_of(strip, nl, &mut targets) {
             let number = |n: u32, from: u32| if n > from { n.to_string() } else { String::new() };
             let mut row = vec![String::new(); t.headers.len()];
@@ -218,6 +217,7 @@ pub(super) fn terminal_points(prj: &Project, nl: &Netlist, open: &Netlist, conns
                 continue;
             };
             let s = &prj.pages[term.page].symbols[term.sym];
+            let below = strips::external_below(prj, s);
             row[1].clone_from(&term.key);
             row[11] = address_at(&addresses, nl, term.id);
             row[12] = marked_text(&row[12], s.opened);

@@ -74,7 +74,7 @@ impl CableNumbering {
                     ui.label(tr("All cables are numbered already."));
                 }
                 if !plan.renamed.is_empty() {
-                    let cols = [Column::new("current", tr("Current")), Column::new("new", tr("New"))];
+                    let cols = [Column::new("current", tr("Before")), Column::new("new", tr("After"))];
                     let mut table = Table::new(ui, "cable_numbering_plan", &cols).max_height(260.0).scrolled();
                     if table.fit_all_requested() {
                         table.fit_all_content(ui, |col| -> Vec<&str> {

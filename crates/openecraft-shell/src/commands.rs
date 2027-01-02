@@ -55,8 +55,10 @@ pub enum Cmd {
     CutSection,
     Copy,
     Paste,
+    PasteNewTags,
     PasteKeepTags,
     PasteNumberLater,
+    Duplicate,
     MultipleCopy,
     CopyToProject,
     NewSchematicPage,
@@ -413,6 +415,7 @@ pub enum Cmd {
     LayoutWires,
     LayoutDuctFill,
     LayoutNetwork,
+    LayoutConnections,
     LayoutHeat,
     LayoutLineup,
     LayoutDoorOpen,
@@ -575,6 +578,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
         Cmd::Cut
             | Cmd::CutSection
             | Cmd::Paste
+            | Cmd::PasteNewTags
             | Cmd::PasteKeepTags
             | Cmd::PasteNumberLater
             | Cmd::ReplaceSymbol
@@ -587,6 +591,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::SendBackward
             | Cmd::SendToBack
             | Cmd::MoveBy
+            | Cmd::Duplicate
             | Cmd::MultipleCopy
             | Cmd::Align
             | Cmd::Distribute
@@ -654,6 +659,7 @@ pub fn draws(cmd: Cmd) -> bool {
             | Cmd::SendBackward
             | Cmd::SendToBack
             | Cmd::MoveBy
+            | Cmd::Duplicate
             | Cmd::MultipleCopy
             | Cmd::Align
             | Cmd::Distribute
@@ -831,12 +837,17 @@ pub static ALL: &[Def] = &[
     d(C::CutSection, "cut_section", tr_const!("Cut section"), I::Interruption)
         .tip(tr_const!("Cuts the selection out with its connections kept: each wire cut gets an interruption point of the same new number here and in the section, ready to paste on another page")),
     d(C::Copy, "copy", tr_const!("Copy"), I::Copy),
-    d(C::Paste, "paste", tr_const!("Paste"), I::Paste).tip(tr_const!("Copy / cut / paste (devices get new tags)")),
+    d(C::Paste, "paste", tr_const!("Paste"), I::Paste).tip(tr_const!("Pasted devices the project has already get new tags, or what Device tags… sets for pasting")),
+    d(C::PasteNewTags, "paste_new_tags", tr_const!("Paste with new tags"), I::Paste)
+        .tip(tr_const!("The pasted devices are new ones with the next free tags, whatever the project sets for pasting")),
     d(C::PasteKeepTags, "paste_keep_tags", tr_const!("Paste and keep tags"), I::Paste)
         .keys("Shift+V")
         .tip(tr_const!("The pasted functions keep their device tags: they join the device of the same tag instead of becoming a new one")),
     d(C::PasteNumberLater, "paste_number_later", tr_const!("Paste to number later"), I::Paste)
         .tip(tr_const!("The pasted devices get tags with a question mark (-K1?); the device numbering gives them their numbers")),
+    d(C::Duplicate, "duplicate", tr_const!("Duplicate"), I::MultiCopy)
+        .keys("D")
+        .tip(tr_const!("Hangs a copy of the selection on the cursor: each click places one with new device tags, until Esc or a right click; the clipboard stays as it is")),
     d(C::MultipleCopy, "multiple_copy", tr_const!("Multiple copy…"), I::MultiCopy),
     d(C::CopyToProject, "copy_to_project", tr_const!("Copy to project"), I::Copy).menu()
         .tip(tr_const!("Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)")),
@@ -1473,6 +1484,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutWires, "layout_wires", tr_const!("Wires"), I::Wire).toggle(),
     d(C::LayoutDuctFill, "layout_duct_fill", tr_const!("Duct fill"), I::Duct).toggle().tip(tr_const!("Colour the cable ducts by their fill level")),
     d(C::LayoutNetwork, "layout_network", tr_const!("Routing network"), I::RoutingPath).toggle().tip(tr_const!("Show the cable ducts and routing paths as a network: junctions, load and closed paths")),
+    d(C::LayoutConnections, "layout_connection_preview", tr_const!("Connection preview"), I::DeviceConnection)
+        .toggle()
+        .tip(tr_const!("While a device is moved or placed, thin lines to the devices in the enclosure it is connected with")),
     d(C::LayoutHeat, "layout_heat_map", tr_const!("Heat map"), I::Heat)
         .toggle()
         .tip(tr_const!("Estimated air temperature in front of the mounting plate (power loss of the devices, climate)")),
@@ -1690,6 +1704,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::LayoutWires
             | C::LayoutDuctFill
             | C::LayoutNetwork
+            | C::LayoutConnections
             | C::LayoutHeat
             | C::LayoutLineup
             | C::LayoutDoorOpen

@@ -73,7 +73,7 @@ a busbar or on the mounting rail are connected already, so a line drawn between 
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
 `list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_terminal_part`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
-`move_terminal`, `set_terminals_open`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `optimize_terminals`, `set_main_terminals`, `set_area_part`, `list_area_parts`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
+`move_terminal`, `set_terminals_open`, `swap_terminal_sides`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `optimize_terminals`, `set_main_terminals`, `set_area_part`, `list_area_parts`, `number_terminals`, `list_member_numberings`, `set_member_numbering`, `renumber_strip`, `renumber_jumpers`.
 
 **Jumpers from the drawing** (strip window, *Lines drawn between terminals*): a line drawn between two terminals of one strip that stand side by side on one level and have the same part becomes a saddle jumper, a plug-in jumper or a busbar with *Make jumpers of the lines* (`jumpers_from_drawing`). The window names every line that stays a wire and why: other terminals or an end plate between the two, different levels, different parts, or a terminal that does not take this kind of jumper. The lines stay in the drawing and are then listed as that jumper.
 
@@ -157,6 +157,12 @@ e.g. after the option was switched on and before the connections are numbered ag
 **External side at the bottom** (strip window, `set_strip external_side=bottom`): the upper side
 of a terminal is its external one in the terminal diagram and the terminal connections. For a
 strip drawn between the devices of the cabinet above and the field below it is the lower one.
+
+**Swapping the sides of terminals** (strip window, *Swap sides* for the marked rows;
+`swap_terminal_sides`): the external and the internal side of these terminals are the other way
+round than their strip says, e.g. for a terminal whose field cable arrives from the other side.
+The terminal diagram, the terminal connection diagram and the order by external cables follow, and
+the window marks such a terminal. A second time takes it back; the drawing stays as it is.
 
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
@@ -263,6 +269,8 @@ menu of a strip adds one at its end, ready to be dragged into the page.
 *Show as list* beside *Plugs* lists the sides of the pins of all plugs instead of the tree: the box above it filters
 them, a click on a header sorts, *Columns* chooses the columns, and *Choose view* takes another view of the root
 `plug_side`, with a filter, sorting and groups of its own. The list and the plug window show the same columns.
+
+**Terminals by a pattern** (**Generate terminals…** in the menu of a strip in the navigator and in the terminal strip window; `generate_terminals`): the designations of the first terminal, separated by commas and with the bottom level first, and how many terminals. The first number of every designation counts up: 1, 1a, 1b, 1PE for four terminals gives 16 designations on four terminals with four levels. A range at the end says the same in one line (`1,1a,1b,1PE,2-4PE`, or `1-6` for six terminals). With *Every designation is a terminal of its own* they stand side by side. A designation with PE is a protective earth terminal. The dialog lists what is made, and a designation the strip already has is refused. The terminals are on their strip at once, on the rail, in the bill of materials and as spare ones in the terminal diagram, but on no page yet. The navigator lists each as *not placed*: dragged into a page or placed with `place_unplaced_function` it stays the same terminal on its block, and **Delete terminal** in its menu removes it. Jumpers and levels are set once a terminal is placed.
 
 ## PLC navigator
 

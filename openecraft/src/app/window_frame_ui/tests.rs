@@ -157,3 +157,59 @@ fn the_setting_stored_for_the_3d_view_governs_the_pages_of_every_editor() {
     assert!(drawn(r#"{"gpu_3d":true}"#, Some(&gl)));
     assert!(!drawn("{}", None), "no OpenGL");
 }
+
+#[test]
+fn maximize_or_restore_covers_normal_maximized_and_fullscreen() {
+    assert_eq!(maximize_or_restore(false, false), vec![egui::ViewportCommand::Maximized(true)]);
+    assert_eq!(maximize_or_restore(true, false), vec![egui::ViewportCommand::Maximized(false)]);
+    assert_eq!(maximize_or_restore(false, true), vec![egui::ViewportCommand::Fullscreen(false)]);
+    assert_eq!(maximize_or_restore(true, true), vec![egui::ViewportCommand::Fullscreen(false), egui::ViewportCommand::Maximized(false)]);
+}
+
+#[test]
+fn title_bar_double_click_and_restore_button_exit_fullscreen() {
+    if !openecraft_ui::io::OWN_TITLE_BAR {
+        return;
+    }
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.own_windows = true;
+    app.shell.system_title_bar = false;
+
+    let make_input = |time: f64, maximized: bool, fullscreen: bool, events: Vec<egui::Event>| {
+        let mut input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0))), time: Some(time), events, ..Default::default() };
+        let root = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+        root.maximized = Some(maximized);
+        root.fullscreen = Some(fullscreen);
+        input
+    };
+    let run_bar = |app: &mut App, input: egui::RawInput| {
+        let mut out = ctx.run_ui(input, |ui| app.bare_title_bar(ui));
+        out.textures_delta.clear();
+        out.viewport_output.get(&egui::ViewportId::ROOT).map(|v| v.commands.clone()).unwrap_or_default()
+    };
+
+    // Initial layout frame in fullscreen (not maximized).
+    run_bar(&mut app, make_input(0.0, false, true, vec![]));
+
+    // Double-clicking the title bar while fullscreen must exit fullscreen.
+    let bar_pt = egui::pos2(300.0, 10.0);
+    let click = |p: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    run_bar(&mut app, make_input(0.05, false, true, vec![egui::Event::PointerMoved(bar_pt), click(bar_pt, true)]));
+    run_bar(&mut app, make_input(0.08, false, true, vec![click(bar_pt, false)]));
+    run_bar(&mut app, make_input(0.12, false, true, vec![click(bar_pt, true)]));
+    let cmds = run_bar(&mut app, make_input(0.15, false, true, vec![click(bar_pt, false)]));
+    assert!(cmds.contains(&egui::ViewportCommand::Fullscreen(false)), "title bar double-click in fullscreen should exit fullscreen, got {cmds:?}");
+
+    // Clicking the Restore down caption button in fullscreen must show the restore icon and exit fullscreen.
+    let restore = ctx.read_response(egui::Id::unique(("caption_button", Icon::WindowRestore))).expect("fullscreen should show WindowRestore caption button");
+    let btn_pt = restore.interact_rect.center();
+    run_bar(&mut app, make_input(0.50, false, true, vec![egui::Event::PointerMoved(btn_pt), click(btn_pt, true)]));
+    let cmds = run_bar(&mut app, make_input(0.55, false, true, vec![click(btn_pt, false)]));
+    assert_eq!(cmds, vec![egui::ViewportCommand::Fullscreen(false)], "restore button in fullscreen should exit fullscreen");
+
+    // In fullscreen while also maximized, clicking Restore down exits fullscreen and un-maximizes.
+    run_bar(&mut app, make_input(1.00, true, true, vec![egui::Event::PointerMoved(btn_pt), click(btn_pt, true)]));
+    let cmds = run_bar(&mut app, make_input(1.05, true, true, vec![click(btn_pt, false)]));
+    assert_eq!(cmds, vec![egui::ViewportCommand::Fullscreen(false), egui::ViewportCommand::Maximized(false)], "restore button in maximized fullscreen should exit fullscreen and un-maximize");
+}

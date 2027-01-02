@@ -6,7 +6,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::model::*;
-use crate::parts::FnKind;
+use crate::parts::{FnKind, Part};
 use crate::properties::Group;
 use crate::symbols::{self, Func};
 use std::sync::OnceLock;
@@ -703,6 +703,105 @@ pub fn usage(prj: &Project) -> std::collections::BTreeMap<String, usize> {
         }
     }
     out
+}
+
+/// The definition of the devices of a product subgroup or, where that says nothing, a product group
+/// ([`crate::parts::PRODUCT_GROUPS`], and groups of EPLAN that are named otherwise). Empty: its parts are
+/// no devices of their own.
+const PART_GROUPS: &[(&str, &str)] = &[
+    ("Power contactor", "fn.coil"),
+    ("Relay", "fn.coil"),
+    ("Timer relay", "fn.timer_on"),
+    ("Safety relay", "fn.safety_relay"),
+    ("Auxiliary contact block", ""),
+    ("Motor protection switch", "fn.motor_protection"),
+    ("Circuit breaker", "fn.cb1"),
+    ("Residual current device", "fn.rcd"),
+    ("Fuse", "fn.fuse"),
+    ("Overload relay", "fn.overload"),
+    ("Auxiliary switch", ""),
+    ("Main switch", "fn.main_switch"),
+    ("Surge protection", "fn.spd"),
+    ("Pushbutton", "fn.pb_no"),
+    ("Emergency stop", "fn.estop"),
+    ("Selector switch", "fn.selector"),
+    ("Key switch", "fn.key_switch"),
+    ("Proximity sensor", "fn.proximity"),
+    ("Position switch", "fn.position"),
+    ("Pressure switch", "fn.pressure_switch"),
+    ("Temperature switch", "fn.temperature_switch"),
+    ("Level switch", "fn.level_switch"),
+    ("Transmitter", "fn.transmitter"),
+    ("Contact block", ""),
+    ("Indicator lamp", "fn.lamp"),
+    ("Horn", "fn.horn"),
+    ("Current transformer", "fn.ct"),
+    ("Three-phase motor", "fn.motor3"),
+    ("Single-phase motor", "fn.motor1"),
+    ("DC motor", "fn.motor_dc"),
+    ("Frequency converter", "fn.vfd"),
+    ("Soft starter", "fn.soft_starter"),
+    ("Control transformer", "fn.transformer"),
+    ("Battery", "fn.battery"),
+    ("Inverter / charger", "fn.inverter"),
+    ("Solar charge controller", "fn.solar_charger"),
+    ("PV module", "fn.pv_generator"),
+    ("Socket outlet", "fn.socket"),
+    ("Enclosure heater", "fn.heater"),
+    ("PE terminal", "fn.terminal_pe"),
+    ("N terminal", "fn.terminal_n"),
+    ("Disconnect terminal", "fn.terminal_disconnect"),
+    ("Fuse terminal", "fn.terminal_fuse"),
+    ("End bracket", ""),
+    ("Jumper", ""),
+    ("Accessories", ""),
+    ("Solenoid valve", "fn.valve_coil"),
+    ("Directional valve", "fn.directional_valve"),
+    ("Cylinder", "fn.cylinder"),
+    ("Pump", "fn.pump"),
+    ("Resistor", "fn.resistor"),
+    ("Capacitor", "fn.capacitor"),
+    ("Varistor", "fn.varistor"),
+    ("Diode", "fn.diode"),
+    // Groups.
+    ("Relays, contactors", "fn.coil"),
+    ("Signal devices", "fn.lamp"),
+    ("Measuring instruments", "fn.meter"),
+    ("Motors", "fn.motor3"),
+    ("Drives", "fn.vfd"),
+    ("Power supplies, transformers", "fn.psu"),
+    ("Installation devices", "fn.installation_device"),
+    ("Terminals", "fn.terminal"),
+    ("Connectors", "fn.plug_pair"),
+    ("Plugs", "fn.plug_pair"),
+    ("PLC", "fn.plc_card"),
+    ("Valves", "fn.valve_coil"),
+    ("Fluid power components", "fn.fluid_component"),
+    ("Semiconductors", "fn.diode"),
+    ("Cables", ""),
+    ("Wiring material", ""),
+    ("Marking", ""),
+];
+
+/// The groups whose devices differ in their poles or contacts: the function templates of the part say which
+/// definition of the same category it is.
+const BY_TEMPLATE: [&str; 6] = ["fn.cb1", "fn.fuse", "fn.main_switch", "fn.pb_no", "fn.selector", "fn.position"];
+
+/// The function definition of a device that has this part and no symbol yet: the one of the part's product
+/// group, in a group without one that of its function templates. `None` for a part that is no device.
+pub fn of_part(part: &Part) -> Option<&'static FunctionDef> {
+    let chosen = part.functions.iter().filter(|f| f.default);
+    let kinds: Vec<FnKind> = chosen.chain(&part.functions).map(|f| f.kind).filter(|k| *k != FnKind::Generic).collect();
+    let row = |name: &str| PART_GROUPS.iter().find(|g| g.0.eq_ignore_ascii_case(name.trim()));
+    let Some((_, key)) = row(&part.subgroup).or_else(|| row(&part.group)) else {
+        return kinds.iter().find_map(|k| builtin().iter().find(|d| d.kind == *k));
+    };
+    let of_group = builtin_def(key)?;
+    if !BY_TEMPLATE.contains(key) || kinds.contains(&of_group.kind) {
+        return Some(of_group);
+    }
+    let same = |k: &FnKind| builtin().iter().find(|d| d.category == of_group.category && d.kind == *k);
+    Some(kinds.iter().find_map(same).unwrap_or(of_group))
 }
 
 #[cfg(test)]

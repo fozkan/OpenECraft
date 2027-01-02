@@ -158,7 +158,7 @@ fn segment_wires_table(ui: &mut egui::Ui, segment_wires: &[usize], wires: &[Harn
         .collect();
     let cols = [
         Column::new("wire", tr("Wire")),
-        Column::new("route", tr("Route")),
+        Column::new("route", tr("Connection")),
         Column::new("color", tr("Colour")),
         Column::new("length", tr("Length")),
     ];

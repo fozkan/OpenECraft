@@ -72,40 +72,47 @@ pub fn pages(merged: &Project, ours: &Project, theirs: &Project) -> Vec<Clash> {
 type Connections = BTreeMap<usize, ([bool; 2], Vec<usize>)>;
 
 /// The numbers that the two sides give to different connections of `merged`. The sides of a feed-through terminal that
-/// passes its number on are one connection, and a number the settings give several connections on purpose is no clash.
+/// passes its number on, and what a group of the numbering gives one number, are one connection, and a number the settings
+/// give several connections on purpose is no clash.
 pub fn wires(merged: &Project, ours: &Project, theirs: &Project) -> Vec<WireClash> {
     let (open, bridged) = (Netlist::build(merged, false), Netlist::build(merged, true));
     let units = wirenum::units(merged, &open);
     let points = Index::all(merged);
     let sides = [ours, theirs].map(|side| wirenum::wire_numbers(side, &Netlist::build(side, false), None));
-    let joined: HashMap<usize, usize> = wirenum::through(merged, &units).iter().flat_map(|t| t.units.iter().map(|u| (*u, t.units[0]))).collect();
+    let plan = wirenum::Plan::new(merged, &open, &bridged, &units);
     // A format without a counter gives all connections with the same text one number: the numbers it gives here.
-    let settings = &merged.wire_numbering;
-    let by_format = (settings.scheme == NumberScheme::Format && !settings.format.trim().is_empty() && !settings.format.contains("{n}")).then(|| {
+    let by_format = (0..units.len()).any(|u| plan.group(u).same_text()).then(|| {
         let mut prj = merged.clone();
         wirenum::renumber(&mut prj, &open, &bridged, true);
         wirenum::wire_numbers(&prj, &open, None)
     });
     // Whether the settings give several connections the number on purpose; one typed by hand only when it is the same.
-    let shared = |unit: &Net, number: &String| match &by_format {
+    let shared = |u: usize, unit: &Net, number: &String| match (&by_format, plan.group(u)) {
         _ if unit.fluid => false,
-        Some(given) => !wirenum::fixed_in(merged, &points, unit) || unit.wires.iter().any(|w| given.get(&w.1) == Some(number)),
-        None => settings.scheme == NumberScheme::Potential && !unit.pins.is_empty() && wirenum::potential_of(merged, unit, &bridged).is_some_and(|p| p.named && p.name == *number),
+        // A subcounter tells them apart.
+        (_, group) if group.sub.is_some() => false,
+        (Some(given), group) if group.same_text() => !wirenum::fixed_in(merged, &points, unit) || unit.wires.iter().any(|w| given.get(&w.1) == Some(number)),
+        (_, group) => group.scheme == NumberScheme::Potential && !unit.pins.is_empty() && wirenum::potential_of(merged, unit, &bridged).is_some_and(|p| p.named && p.name == *number),
+    };
+    // Connections with the same text or potential get the same numbers with a subcounter where it counts again.
+    let scope = |u: usize, unit: &Net| {
+        let group = plan.group(u);
+        if unit.fluid || !group.same_text() && group.scheme != NumberScheme::Potential { 0 } else { plan.scope(u, unit) }
     };
     // The connections by number: the units of each with the sides that have the number on it.
-    let mut by_number: BTreeMap<String, Connections> = BTreeMap::new();
+    let mut by_number: BTreeMap<(String, usize), Connections> = BTreeMap::new();
     for (i, unit) in units.iter().enumerate() {
         let number = wirenum::number_in(merged, &points, unit);
-        if number.is_empty() || shared(unit, &number) {
+        if number.is_empty() || shared(i, unit, &number) {
             continue;
         }
         let on = sides.each_ref().map(|side| unit.wires.iter().any(|w| side.get(&w.1) == Some(&number)));
-        let (sides, of) = by_number.entry(number).or_default().entry(*joined.get(&i).unwrap_or(&i)).or_default();
+        let (sides, of) = by_number.entry((number, scope(i, unit))).or_default().entry(plan.number(i)).or_default();
         *sides = [sides[0] || on[0], sides[1] || on[1]];
         of.push(i);
     }
     let first = |unit: usize| units[unit].wires.iter().map(|w| w.1).min().unwrap_or_default();
-    let clash = |(number, connections): (String, Connections)| {
+    let clash = |((number, _), connections): ((String, usize), Connections)| {
         let [ours, theirs] = apart(connections.values().map(|(on, of)| (first(of[0]), *on)))?;
         let automatic = [0, 1].map(|side| connections.values().filter(|(on, _)| on[side]).flat_map(|(_, of)| of).all(|&i| !wirenum::fixed_in(merged, &points, &units[i])));
         Some(WireClash { clash: Clash { number, ours, theirs }, automatic })

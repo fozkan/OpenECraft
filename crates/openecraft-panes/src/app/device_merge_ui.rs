@@ -97,10 +97,10 @@ impl MergeConflicts {
                 ui.label(title);
             });
             row.col(|ui| {
-                ui.radio_value(&mut taken, false, kept);
+                ui.radio_value(&mut taken, false, kept).on_hover_text(kept);
             });
             row.col(|ui| {
-                ui.radio_value(&mut taken, true, dropped);
+                ui.radio_value(&mut taken, true, dropped).on_hover_text(dropped);
             });
             if taken {
                 self.take.insert(key.to_string());

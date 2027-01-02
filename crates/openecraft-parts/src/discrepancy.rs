@@ -91,6 +91,7 @@ pub fn part_json_keys() -> &'static BTreeSet<String> {
             variant: "1".into(),
             variant_rule: "r".into(),
             drive_device_type: "d".into(),
+            class: crate::classes::PartClass { code: "c".into(), ..Default::default() },
             attachments: vec![crate::portal::Attachment::default()],
             revision: 1,
             modified: 1,

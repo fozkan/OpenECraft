@@ -140,7 +140,7 @@ fn removing_and_numbering_the_wires_are_one_step_each() {
     s.prefix = "N".into();
     open_numbering(&mut session, s).unwrap();
     let rev = session.history.rev;
-    let numbered = number_wires(&mut session, &plugins, false).unwrap();
+    let numbered = number_wires(&mut session, &plugins, false, "").unwrap();
     assert_eq!(session.history.rev, rev + 2);
     assert!(numbered > 0);
     let numbers = |s: &Session| openecraft_core::wirenum::wire_numbers(&s.prj, &openecraft_core::netlist::Netlist::build(&s.prj, false), None);
@@ -158,7 +158,7 @@ fn number_wires_with_the_wiring_plugin_switched_off_is_refused_and_changes_nothi
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     remove_numbers(&mut session, false).unwrap();
     let (before, rev) = (project(&session), session.history.rev);
-    assert!(number_wires(&mut session, &plugins, false).is_err());
+    assert!(number_wires(&mut session, &plugins, false, "").is_err());
     assert_eq!(project(&session), before);
     assert_eq!(session.history.rev, rev);
 }

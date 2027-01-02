@@ -101,6 +101,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Pasta para onde vão as cópias
 Folder with project files	Pasta com arquivos de projeto
 Folder with project files (instead of a database; default: the current folder)	Pasta com arquivos de projeto (em vez de um banco de dados; padrão: a pasta atual)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	Para um catálogo BMEcat: nome do esquema de importação de peças do projeto aberto (padrão: o do seu fornecedor)
 Further parameters of the export as name=value, separated by commas	Outros parâmetros da exportação como nome=valor, separados por vírgulas
 GSDML or ESI file	Arquivo GSDML ou ESI
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Gera uma página de esquema elétrico por dispositivo planejado que tem uma macro e ainda não está no esquema elétrico
@@ -127,6 +128,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Não importa nada: diz o que é preciso saber antes da importação (p. ex., quantas folhas não cabem na sua página) e quais parâmetros o importador tem
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importa segmentos de pré-planejamento e dispositivos planejados de CSV ou Excel (colunas Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importa os comentários que um revisor fez em uma exportação PDF do projeto (notas, caixas de texto, realces, formas, respostas) para a camada de análise; comentários importados antes são ignorados
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Ponto de encaixe, o ponto do desenho em escala que vai para x e y quando a macro é inserida: x em mm a partir do seu canto superior esquerdo (padrão: esse canto)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Insere uma macro de um arquivo de biblioteca de macros: em uma página como caixa de macro, ou como nova página após ela se contiver uma página inteira
 Inserts an edited subproject: its pages replace the pages taken out	Insere um subprojeto editado: suas páginas substituem as páginas retiradas
 Keep the file checked out after the check-in	Manter o arquivo com check-out após o check-in
@@ -153,8 +155,10 @@ Local file to put into the vault	Arquivo local a colocar no vault
 Local groups of the user, separated by commas	Grupos locais do usuário, separados por vírgulas
 Macro library file (JSON, exported by the editor)	Arquivo de biblioteca de macros (JSON, exportado pelo editor)
 Macro library file (JSON; created if missing)	Arquivo de biblioteca de macros (JSON; criado se não existir)
+Macro name (default: the file name without its extension)	Nome da macro (padrão: o nome do arquivo sem a extensão)
 Macro {} holds a whole page	A macro {} contém uma página inteira
 Macro {} holds items of a page	A macro {} contém itens de uma página
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Transforma um desenho DXF ou DWG em uma macro, ou em uma variante de macro, em um arquivo de biblioteca de macros: seus gráficos e textos nas camadas do desenho, blocos como gráficos
 Manufacturer (wildcards); default * (everything)	Fabricante (curingas); padrão * (tudo)
 Manufacturer whose parts a manufacturer user maintains	Fabricante cujas peças um usuário fabricante mantém
 Maximum number of hits (default 50)	Número máximo de resultados (padrão 50)
@@ -265,6 +269,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salva o projeto como modelo na pasta de modelos, com seus parâmetros, fórmulas e condições de página; um modelo do usuário com o nome de um incluído toma o lugar dele
 Saves the project to its file or to a new path	Salva o projeto em seu arquivo ou em um novo caminho
 Scale drawings down that do not fit on the page (default: true)	Reduzir os desenhos que não cabem na página (padrão: true)
+Scale of the drawing (default 1: its own size)	Escala do desenho (padrão 1: seu próprio tamanho)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Termos de pesquisa, por exemplo, company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Pesquisa os itens do vault (número, título, revisão, estado do ciclo de vida, número de peça)
 Segment path (default: all segments)	Caminho do segmento (padrão: todos os segmentos)
@@ -280,6 +285,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Mostra se os usuários podem se cadastrar sozinhos no servidor de peças (como leitores), abrindo ou fechando opcionalmente o cadastro (somente administradores)
 Sign in in the web browser: {}	Faça login no navegador: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Faz login no servidor de peças por trás do Cloudflare Access no navegador (OAuth gerenciado) e salva o login para este usuário do computador; o OpenECraft, a linha de comando e o MCP o usam
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Origem da macro, p. ex. um número de desenho (padrão para uma macro nova: o nome do arquivo)
 Start anew at rest before the steps	Reiniciar em repouso antes dos passos
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Começar a partir de um modelo de projeto (list_project_templates: os incluídos, como Machine ou Motor starter direct on line, e os da pasta de modelos) ou um arquivo de modelo
 Start from an example project (names: list_examples)	Começar a partir de um projeto de exemplo (nomes: list_examples)

@@ -1,6 +1,6 @@
 use openecraft_i18n::tr;
 use super::App;
-use openecraft_core::model::{JumpStyle, JumpWire, SourceBy, TeeStyle};
+use openecraft_core::model::{CableLengthUnit, CoreColors, JumpStyle, JumpWire, SourceBy, TeeStyle};
 pub(crate) use openecraft_panes::app::wires_ui::*;
 
 impl App {
@@ -45,8 +45,28 @@ impl App {
             ui.add_enabled_ui(can, |ui| standard_cable(ui, &self.session.prj, &self.parts_db)).inner
         });
         openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("Unit of cable lengths"));
+            ui.horizontal_wrapped(|ui| {
+                for v in CableLengthUnit::ALL {
+                    ui.radio_value(&mut s.cable_length_unit, *v, cable_length_unit_title(*v));
+                }
+            });
+            ui.weak(tr("In the window Cables and in the reports of cables. The bill of materials keeps the unit of its parts."));
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("Colour of the cores of cables"));
+            for v in CoreColors::ALL {
+                ui.radio_value(&mut s.core_colors, *v, core_colors_title(*v));
+            }
+            ui.weak(tr("Only how the lines are drawn while View › Wire colours is on. A colour set on the wire itself wins, and reports keep the colour of the core."));
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
             openecraft_ui::ui_kit::card_header(ui, tr("Wiring order of nets"));
             wiring_rules(ui, &mut s.wiring_rules);
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("Source and target of cables"));
+            cable_end_rules(ui, &mut s.cable_ends);
         });
         openecraft_ui::ui_kit::card(ui, |ui| {
             openecraft_ui::ui_kit::card_header(ui, tr("Moving"));

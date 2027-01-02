@@ -100,6 +100,7 @@ comprobación y los mensajes de la sesión.
 | Páginas | `Page Up` / `Page Down`, navegador *Páginas* (su menú contextual también añade una página de esquema después de la página, renumera y elimina páginas), cambio de página de la barra de acceso rápido |
 | Deshacer / rehacer | `Ctrl+Z` / `Ctrl+Y`; la lista de deshacer de la barra de acceso rápido deshace varios pasos; si otro usuario ha cambiado desde entonces una parte del último paso, deshacer se rechaza con el motivo, e *Inicio › Edición › Deshacer el resto* deshace lo que nadie más ha cambiado |
 | Copiar / pegar | `Ctrl+C` / `Ctrl+X` / `Ctrl+V`, *Inicio › Cortar* / *Copiar* / *Pegar* |
+| Duplicar | `D` (*Inicio › Duplicar*, o clic derecho sobre la selección): una copia cuelga del cursor y cada clic coloca una con identificadores de dispositivo nuevos, tantas veces como haga falta; `Esc` o un clic derecho termina, el portapapeles queda como está |
 
 ## Conductores curvos en la hoja
 

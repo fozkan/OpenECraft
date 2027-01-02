@@ -101,6 +101,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Mappe, som kopierne lægges i
 Folder with project files	Mappe med projektfiler
 Folder with project files (instead of a database; default: the current folder)	Mappe med projektfiler (i stedet for en database; standard: den aktuelle mappe)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	For et BMEcat-katalog: navnet på importskemaet for artikler i det åbne projekt (standard: det for leverandøren)
 Further parameters of the export as name=value, separated by commas	Yderligere parametre for eksporten som navn=værdi, adskilt af kommaer
 GSDML or ESI file	GSDML- eller ESI-fil
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Genererer en diagramside pr. planlagt enhed, der har en makro og endnu ikke er i diagrammet
@@ -127,6 +128,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Importerer intet: fortæller, hvad man bør vide før importen (f.eks. hvor mange ark der ikke passer på deres side), og hvilke parametre importøren har
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importerer forprojekteringssegmenter og planlagte enheder fra CSV eller Excel (kolonnerne Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importerer de kommentarer, som en korrekturlæser har lavet i en PDF-eksport af projektet (noter, tekstfelter, fremhævninger, figurer, svar), i gennemsynslaget; tidligere importerede kommentarer springes over
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Indsættelsesgreb, det punkt på den skalerede tegning, der kommer til x og y, når makroen indsættes: x i mm fra dens øverste venstre hjørne (standard: det hjørne)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Indsætter en makro fra en makrobiblioteksfil: på en side som makroboks eller som en ny side efter den, hvis den indeholder en hel side
 Inserts an edited subproject: its pages replace the pages taken out	Indsætter et redigeret delprojekt: dets sider erstatter de udtagne sider
 Keep the file checked out after the check-in	Behold filen tjekket ud efter indtjekningen
@@ -153,8 +155,10 @@ Local file to put into the vault	Lokal fil, der skal lægges i vaulten
 Local groups of the user, separated by commas	Brugerens lokale grupper, adskilt af kommaer
 Macro library file (JSON, exported by the editor)	Makrobiblioteksfil (JSON, eksporteret af editoren)
 Macro library file (JSON; created if missing)	Makrobiblioteksfil (JSON; oprettes, hvis den mangler)
+Macro name (default: the file name without its extension)	Makronavn (standard: filnavnet uden filtypenavn)
 Macro {} holds a whole page	Makroen {} indeholder en hel side
 Macro {} holds items of a page	Makroen {} indeholder elementer på en side
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Gør en DXF- eller DWG-tegning til en makro, eller en variant af en, i en makrobiblioteksfil: grafik og tekster på tegningens lag, blokke som grafik
 Manufacturer (wildcards); default * (everything)	Producent (jokertegn); standard * (alt)
 Manufacturer whose parts a manufacturer user maintains	Producent, hvis artikler en producentbruger vedligeholder
 Maximum number of hits (default 50)	Maksimalt antal resultater (standard 50)
@@ -265,6 +269,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Gemmer projektet som en skabelon i skabelonmappen med dets parametre, formler og sidebetingelser; en af brugerens skabeloner med navnet på en medfølgende skabelon træder i dens sted
 Saves the project to its file or to a new path	Gemmer projektet i dets fil eller under en ny sti
 Scale drawings down that do not fit on the page (default: true)	Formindsk tegninger, der ikke passer på siden (standard: true)
+Scale of the drawing (default 1: its own size)	Tegningens skala (standard 1: dens egen størrelse)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Søgetermer, f.eks. company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Søger i vaultens elementer (nummer, titel, revision, livscyklusstatus, artikelnummer)
 Segment path (default: all segments)	Segmentsti (standard: alle segmenter)
@@ -280,6 +285,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Viser, om brugere selv må registrere sig på artikelserveren (som læsere), og åbner eller lukker eventuelt registreringen (kun administratorer)
 Sign in in the web browser: {}	Log ind i webbrowseren: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Logger ind på artikelserveren bag Cloudflare Access i webbrowseren (administreret OAuth) og gemmer login for denne bruger af computeren; OpenECraft, kommandolinjen og MCP bruger det
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Makroens kilde, f.eks. et tegningsnummer (standard for en ny makro: filnavnet)
 Start anew at rest before the steps	Start forfra i hvile før trinnene
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Start fra en projektskabelon (list_project_templates: de medfølgende som Maskine eller Motorstarter direkte start og dem i skabelonmappen) eller en skabelonfil
 Start from an example project (names: list_examples)	Start fra et eksempelprojekt (navne: list_examples)

@@ -6,7 +6,7 @@ use openecraft_core::symbols::{self, PictureSource, Prim};
 use openecraft_core::symlib::{self, UserPin, UserSymbol};
 use egui::vec2;
 
-const BOARD: &str = r#"<svg viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10" fill="none" stroke="black"/></svg>"#;
+const BOARD: &str = r#"<svg width="40mm" height="20mm" viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10" fill="none" stroke="black"/></svg>"#;
 
 /// Draws the pane as the dock does.
 fn pane(app: &mut App, ui: &mut egui::Ui) {
@@ -575,10 +575,16 @@ fn a_plain_drawing_is_imported_at_the_scale_chosen_from_dxf_dwg_and_svg() {
     let before = app.session.prj.symbols[0].prims.len();
     app.symed.show_symbol(Some(key));
     app.symbol_image_loaded(&ctx, "board.svg", BOARD.as_bytes());
-    app.symed.drawing_ask.as_mut().unwrap().scale = 0.5;
+    let ask = app.symed.drawing_ask.as_mut().unwrap();
+    assert!(ask.size.dist(p(40.0, 20.0)) < 1e-3 && !ask.picture, "its own size, with a scale: {:?}", ask.size);
+    ask.scale = 0.5;
     one_step(&mut app, "import_dxf_symbol_append", |app| answer(app, &ctx, false));
     let added = openecraft_core::dxf_geometry::SymbolParts::of(app.session.prj.symbols[0].prims[before..].to_vec());
     assert!(added.size().dist(p(20.0, 10.0)) < 0.01, "{:?}", added.size());
+    // Another size is not made 40 mm wide.
+    app.symbol_image_loaded(&ctx, "small.svg", BOARD.replace("40mm", "12mm").replace("20mm", "6mm").as_bytes());
+    let size = app.symed.drawing_ask.as_ref().unwrap().size;
+    assert!(size.dist(p(12.0, 6.0)) < 1e-3, "{size:?}");
 }
 
 #[test]

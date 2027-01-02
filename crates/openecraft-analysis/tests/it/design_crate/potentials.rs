@@ -264,6 +264,35 @@ fn wire_colors_cover_every_wire_with_a_colour() {
     assert!(!colors.contains_key(&w3));
 }
 
+/// F09.1: the cores of cables are drawn in their own colour or in that of their potential; a colour set on the wire wins,
+/// and what the wire is made with stays that of the core.
+#[test]
+fn cores_are_drawn_in_the_colour_of_their_cable_or_potential() {
+    let mut prj = Project::new_default();
+    let (w1, w2) = feed(&mut prj, "pot_n", "N");
+    prj.cables.push(Cable { id: 900, tag: "-W1".into(), cores: "BN BK".into(), cross_section: "4 mm²".into(), ..Default::default() });
+    for (w, core) in [(w1, "BN"), (w2, "BK")] {
+        let w = wire_mut(&mut prj, w);
+        (w.cable, w.core) = ("-W1".into(), core.into());
+    }
+    let drawn = |prj: &Project, page| {
+        let colors = wire_colors(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), page);
+        [w1, w2].map(|w| colors.get(&w).cloned().unwrap_or_default())
+    };
+    assert_eq!(drawn(&prj, None), ["BN", "BK"]);
+    prj.wire_settings.core_colors = CoreColors::Potential;
+    assert_eq!((drawn(&prj, None), drawn(&prj, Some(0))), (["BU", "BU"].map(String::from), ["BU", "BU"].map(String::from)));
+    let p = props(&prj, w1);
+    assert_eq!((p.color.as_str(), p.color_source, p.cross_section.as_str()), ("BN", Source::Cable("-W1".into()), "4 mm²"));
+    wire_mut(&mut prj, w2).color = "RD".into();
+    assert_eq!((drawn(&prj, None), drawn(&prj, Some(0))), (["BU", "RD"].map(String::from), ["BU", "RD"].map(String::from)));
+    // A potential without a colour gives none: the core is drawn as any wire without one.
+    wire_mut(&mut prj, w2).color.clear();
+    prj.potentials.iter_mut().for_each(|d| d.color.clear());
+    prj.wire_defaults = WireDefaults::default();
+    assert_eq!(drawn(&prj, None), ["", ""]);
+}
+
 #[test]
 fn wires_are_exported_in_their_colour_when_enabled() {
     let mut prj = Project::new_default();
