@@ -300,7 +300,16 @@ pub fn drag(ui: &mut egui::Ui, v: &mut f32, dv: impl FnOnce(egui::DragValue<'_>)
 
 /// Title of a column stored in a form (its key, or the name of an older file).
 pub fn title_of<'a>(column: &'a str, headers: &[&str], titles: &[&'a str]) -> &'a str {
-    headers.iter().position(|h| *h == column).map(|i| titles[i]).unwrap_or(column)
+    headers.iter().position(|h| *h == column || openecraft_core::table::other_unit(h) == Some(column)).map(|i| titles[i]).unwrap_or(column)
+}
+
+/// The name the form keeps something of the column `header` under, as `kept` tells: its own, or that of the column in the
+/// other unit of cable lengths.
+fn stored_as<'a>(header: &'a str, kept: impl Fn(&str) -> bool) -> &'a str {
+    match openecraft_core::table::other_unit(header) {
+        Some(other) if !kept(header) && kept(other) => other,
+        _ => header,
+    }
 }
 
 /// Shown columns in their order, then the hidden ones; with their widths. `headers`
@@ -326,7 +335,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
             if ui.add_enabled_ui(pos + 1 < n, |ui| icons::button(ui, Icon::Download, tr("Move down"))).inner.clicked() {
                 step = Some((pos, false));
             }
-            let h = headers[*c];
+            let h = stored_as(headers[*c], |n| form.widths.contains_key(n));
             let mut w = form.widths.get(h).copied().unwrap_or(widths[*c]);
             if drag(ui, &mut w, |d| d.speed(0.05).range(0.1..=10.0).clamp_existing_to_range(false)).on_hover_text(tr("Relative column width")).changed() {
                 edit.changed(true);
@@ -341,6 +350,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                 Anchor::Center => tr("Centre"),
                 Anchor::Right => tr("Right"),
             };
+            let h = stored_as(headers[*c], |n| form.align.contains_key(n));
             let mut align = form.align.get(h).copied().unwrap_or(Anchor::Left);
             let mut aligned = false;
             egui::ComboBox::from_id_salt(("rfalign", *c)).selected_text(title(align)).width(72.0).show_ui(ui, |ui| {
@@ -356,6 +366,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                     form.align.insert(h.to_string(), align);
                 }
             }
+            let h = stored_as(headers[*c], |n| form.totals.iter().any(|t| t == n));
             let mut total = form.totals.iter().any(|t| t == h);
             if ui.checkbox(&mut total, tr("Total")).on_hover_text(tr("Sums the column in a row below the last row of the report")).changed() {
                 edit.changed(true);
@@ -1674,3 +1685,6 @@ pub fn column_move(kind: ReportId, scheme: &str, form: &mut ReportForm, table: &
     let _ = forms::move_report_column(form, table, &column, before.as_deref());
     None
 }
+
+#[cfg(test)]
+mod tests;

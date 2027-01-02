@@ -1919,6 +1919,7 @@ Fault	Fehler	Défaut	Defecto
 Favorite	Favorit	Favori	Favorito
 Favorites (JSON)	Favoriten (JSON)	Favoris (JSON)	Favoritos (JSON)
 Feeds and times	Vorschübe und Zeiten	Avances et temps	Avances y tiempos
+Feet (ft)	Fuß (ft)	Pieds (ft)	Pies (ft)
 Ferrule colour code	Farbcode der Aderendhülsen	Code couleur des embouts	Código de colores de las punteras
 Ferrule in full length	Aderendhülse in voller Länge	Embout en pleine longueur	Puntera en toda su longitud
 Ferrule length	Länge der Aderendhülse	Longueur de l'embout	Longitud de la puntera
@@ -2432,6 +2433,7 @@ In the project	Im Projekt	Dans le projet	En el proyecto
 In the replacement $1 is the first group of the match	In der Ersetzung ist $1 die erste Gruppe des Treffers	Dans le remplacement, $1 est le premier groupe du résultat	En el reemplazo, $1 es el primer grupo de la coincidencia
 In the structure	In der Struktur	Dans la structure	En la estructura
 In the structure of the current page	In der Struktur der aktuellen Seite	Dans la structure de la page actuelle	En la estructura de la página actual
+In the window Cables and in the reports of cables. The bill of materials keeps the unit of its parts.	Im Fenster Kabel und in den Kabelauswertungen. Die Stückliste behält die Einheit ihrer Artikel.	Dans la fenêtre Câbles et dans les rapports de câbles. La nomenclature garde l'unité de ses articles.	En la ventana Cables y en los informes de cables. La lista de materiales mantiene la unidad de sus artículos.
 Include manually set numbers	Manuell gesetzte Nummern einbeziehen	Inclure les numéros définis manuellement	Incluir los números definidos manualmente
 Increment	Schrittweite	Incrément	Incremento
 Independent	Eigenständig	Indépendante	Independiente
@@ -2896,6 +2898,7 @@ Meter cabinet wizard	Zählerschrank-Assistent	Assistant d'armoire de comptage	As
 Meter cabinet wizard…	Zählerschrank-Assistent…	Assistant d'armoire de comptage…	Asistente de armario de contadores…
 Meter mounting	Zählerbefestigung	Fixation du compteur	Fijación del contador
 Meter mounting: {}	Zählerbefestigung: {}	Fixation du compteur : {}	Fijación del contador: {}
+Metres (m)	Meter (m)	Mètres (m)	Metros (m)
 Metric and AWG wires get the smallest ferrule that takes them	Metrische und AWG-Leitungen erhalten die kleinste Aderendhülse, die sie aufnimmt	Les fils métriques et AWG reçoivent le plus petit embout qui les accepte	Los cables métricos y AWG reciben la puntera más pequeña que los admite
 Middle	Mitte	Milieu	Centro
 Middle band	Mittelstreifen	Bande centrale	Banda central
@@ -6051,6 +6054,7 @@ Unexpected answer of the service: {}	Unerwartete Antwort des Dienstes: {}	Répon
 Ungroup	Gruppierung aufheben	Dissocier	Desagrupar
 Uninstall	Deinstallieren	Désinstaller	Desinstalar
 Uninstall {} and delete its folder?	{} deinstallieren und den Ordner löschen?	Désinstaller {} et supprimer son dossier ?	¿Desinstalar {} y eliminar su carpeta?
+Unit of cable lengths	Einheit der Kabellängen	Unité des longueurs de câbles	Unidad de las longitudes de cables
 Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Einheiten der Bemaßungen und der angezeigten Größen in den 2D-Ansichten und auf Aufbauplanseiten, für alle Gehäuse; Größen werden in mm eingegeben	Unités des cotations et des tailles affichées dans les vues 2D et sur les pages d'implantation, pour toutes les armoires ; les tailles se saisissent en mm	Unidades de las cotas y de los tamaños mostrados en las vistas 2D y en las páginas de montaje, para todos los armarios; los tamaños se introducen en mm
 Units of the layout	Einheiten des Aufbaus	Unités de l'implantation	Unidades del montaje
 Unknown connection	Unbekannte Verbindung	Liaison inconnue	Conexión desconocida

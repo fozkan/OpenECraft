@@ -38,7 +38,8 @@ pub use openecraft_core::table::Table;
 
 /// The table of a built-in report: that of its definition ([`crate::report_def::shipped`]).
 pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
-    crate::report_def::run_with(prj, an, &crate::report_def::shipped(kind), steps()).unwrap_or_else(crate::report_def::error_table)
+    let table = crate::report_def::run_with(prj, an, &crate::report_def::shipped(kind), steps()).unwrap_or_else(crate::report_def::error_table);
+    cable_lengths(prj, kind, table)
 }
 
 /// The code steps of the built-in reports by the names of the reports: the functions of those whose
@@ -187,7 +188,11 @@ pub fn builtin() -> Vec<Report> {
                 title: Text::Borrowed(k.title_key()),
                 keywords: keywords(k).iter().map(|w| (*w).to_string()).collect(),
                 run: Arc::new(move |prj, an| Ok(name_closed_terminals(prj, k, table(prj, an, k)))),
-                reads: Some(if calculates(k) { Arc::new(move |rd: &Reader| Ok(name_closed_terminals(&rd.view(&[Area::Pages, Area::Rest]), k, reads(rd)?))) } else { reads }),
+                reads: Some(match k {
+                    ReportKind::CableConnections => Arc::new(move |rd: &Reader| Ok(cable_lengths(rd.project(&[Area::Rest]), k, reads(rd)?))),
+                    _ if calculates(k) => Arc::new(move |rd: &Reader| Ok(name_closed_terminals(&rd.view(&[Area::Pages, Area::Rest]), k, reads(rd)?))),
+                    _ => reads,
+                }),
                 // A property a report shows with the project information can show a setting through its format.
                 stamp: areas.contains(&Area::Info).then(|| Arc::new(openecraft_core::settings::stamp) as Arc<StampFn>),
                 areas,
@@ -1317,13 +1322,40 @@ pub(crate) fn sorted_cables(prj: &Project) -> Vec<&Cable> {
     v
 }
 
+/// The header `metres` of a column of cable lengths in the unit of the project.
+fn in_unit(unit: CableLengthUnit, metres: &'static str) -> &'static str {
+    match unit {
+        CableLengthUnit::Metre => metres,
+        CableLengthUnit::Foot => openecraft_core::table::other_unit(metres).unwrap_or(metres),
+    }
+}
+
+/// `t` of the cable connections with the lengths in the unit of the project: its definition gives metres, as do the
+/// definitions copied from it.
+fn cable_lengths(prj: &Project, k: ReportKind, mut t: Table) -> Table {
+    let unit = prj.wire_settings.cable_length_unit;
+    if k != ReportKind::CableConnections || unit == CableLengthUnit::Metre || t.failed {
+        return t;
+    }
+    if let Some(c) = t.headers.iter().position(|h| *h == "Length (m)") {
+        t.headers[c] = Text::Borrowed(in_unit(unit, "Length (m)"));
+        for cell in t.rows.iter_mut().filter_map(|r| r.get_mut(c)) {
+            if let Ok(metres) = cell.parse() {
+                *cell = unit.text(metres);
+            }
+        }
+    }
+    t
+}
+
 fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
+    let unit = prj.wire_settings.cable_length_unit;
     let mut t = Table::with_widths(&[
         (tr_const!("Cable"), 1.0),
         (tr_const!("Type"), 1.6),
         (tr_const!("Cores used"), 0.8),
         ("Cross-section", 0.9),
-        (tr_const!("Length (m)"), 0.8),
+        (in_unit(unit, "Length (m)"), 0.8),
         (tr_const!("From"), 1.6),
         (tr_const!("To"), 1.6),
         (tr_const!("Part number"), 1.4),
@@ -1356,7 +1388,7 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
                 cable.cable_type.clone(),
                 format!("{}/{}", cores_used, cable.core_list().len()),
                 cable.cross_section.clone(),
-                if cable.length > 0.0 { format!("{}", cable.length) } else { String::new() },
+                unit.text(cable.length),
                 from,
                 to,
                 cable.part.clone(),
@@ -1542,9 +1574,10 @@ pub(crate) fn potential_cells(prj: &Project, net: &Net) -> (String, String) {
 }
 
 fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {
+    let unit = prj.wire_settings.cable_length_unit;
     let mut t = Table::with_widths(&[
         (tr_const!("Cable"), 0.9),
-        (tr_const!("Length (m)"), 0.7),
+        (in_unit(unit, "Length (m)"), 0.7),
         (tr_const!("Cross-section"), 0.9),
         (tr_const!("Load"), 0.8),
         (tr_const!("Current (A)"), 0.7),
@@ -1568,7 +1601,7 @@ fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {
         t.push(
             vec![
                 d.cable,
-                format!("{:.1}", d.length),
+                format!("{:.1}", unit.from_metres(d.length)),
                 d.cross_section,
                 d.idle.map_or(d.load, |i| i.title().to_string()),
                 num(d.current, 1),

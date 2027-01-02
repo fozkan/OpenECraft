@@ -1106,6 +1106,7 @@ der erzeugten Kabel (`cables`, `manual`: auch von Hand angelegte, `dry_run`) und
 fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`) bleibt unberührt.
 `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
+`cable_length_unit` (`unit`: `m` oder `ft`) zeigt und setzt die Einheit, in der das Fenster *Kabel* und die Kabelauswertungen Längen zeigen; die Befehle nehmen und liefern Meter.
 `voltage` von `add_cable` und `set_cable` ist die Bemessungsspannung eines Kabels; `list_cable_voltages` vergleicht sie mit den Potenzialen seiner Verbindungen (`status`: `pass`, `fail`, `not_verified`), ebenso die Prüfung `cable_voltage`.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,

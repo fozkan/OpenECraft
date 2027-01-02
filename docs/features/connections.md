@@ -137,6 +137,11 @@ places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
 
+*Unit of cable lengths* in *Connections › Wire crossings…* (`cable_length_unit --unit ft`) gives the lengths in the
+window *Cables*, the cable overview, the cable connection diagram, the cable totals and the cable sizing in feet
+instead of metres. The cables keep their lengths, stored in metres; a report form finds the length column in either
+unit. The bill of materials, the tables, a report definition of your own and the commands stay in metres.
+
 The *Rated voltage* of a cable is that of its part, or the one entered in the window *Cables* (`set_cable --voltage "300/500 V"`);
 of two values the one between the conductors counts. Choosing another part that states a voltage clears the entry. The check
 *Rated voltage of cables* and the cable navigator compare it with the voltages of the potentials the cable carries: one

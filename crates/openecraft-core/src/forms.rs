@@ -851,7 +851,7 @@ pub fn fill_row(text: &str, keys: &[String], headers: &[String], row: &[String])
             return out;
         };
         let name = after[1..end].trim();
-        let col = keys.iter().position(|k| k == name).or_else(|| headers.iter().position(|h| h == name));
+        let col = keys.iter().position(|k| k == name).or_else(|| headers.iter().position(|h| h == name)).or_else(|| keys.iter().position(|k| crate::table::other_unit(k).is_some_and(|o| header_matches(&Text::Borrowed(o), name))));
         match col {
             Some(i) => out.push_str(&row.get(i).map(|c| c.replace('{', "{{").replace('}', "}}")).unwrap_or_default()),
             None => out.push_str(&after[..=end]),

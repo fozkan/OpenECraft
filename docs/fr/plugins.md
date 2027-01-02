@@ -1109,6 +1109,7 @@ des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry
 pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
+`cable_length_unit` (`unit` : `m` ou `ft`) affiche et définit l'unité des longueurs dans la fenêtre *Câbles* et les rapports de câbles ; les commandes prennent et donnent des mètres.
 `voltage` de `add_cable` et `set_cable` est la tension assignée d'un câble ; `list_cable_voltages` la compare aux potentiels de ses liaisons (`status` : `pass`, `fail`, `not_verified`), comme la vérification `cable_voltage`.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
 `busbar`). Les conducteurs d'une tuyauterie ou d'une ligne de flexibles portent des flexibles, par la `key` de

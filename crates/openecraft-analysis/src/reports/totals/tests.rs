@@ -1,5 +1,5 @@
 use super::*;
-use openecraft_core::model::Cable;
+use openecraft_core::model::{Cable, CableLengthUnit};
 use openecraft_core::panel::{Enclosure, PanelItem};
 use openecraft_core::parts::Part;
 
@@ -33,6 +33,20 @@ fn cable_lengths_are_summed_per_part_and_type() {
     prj.cables[3].length = 1.0;
     assert_eq!(cable_totals(&prj).rows.last().unwrap()[4], "27.5");
     assert!(cable_totals(&Project::default()).rows.is_empty());
+}
+
+/// F09.10: the totals in feet; what has no length stays open.
+#[test]
+fn the_totals_are_given_in_the_unit_of_the_project() {
+    let mut prj = Project::default();
+    prj.wire_settings.cable_length_unit = CableLengthUnit::Foot;
+    prj.cables = [30.48, 60.96, 0.0].iter().enumerate().map(|(i, l)| cable(i as u64 + 1, "CAB", "", "1 2", "1.5", *l)).collect();
+    let t = cable_totals(&prj);
+    assert_eq!(t.header_texts()[4..], ["Total length (ft)", "Longest cable (ft)", "Drum length (ft)", "Drums needed"]);
+    assert_eq!((t.rows[0][4].as_str(), t.rows[1][4].as_str()), ("300.0 + ?", "300.0 + ?"));
+    // The drums are counted the same way, whatever unit they are shown in.
+    prj.parts.push(Part { number: "CAB".into(), quantity_unit: "m".into(), tech_data: "Stock length: 91.44 m".into(), ..Default::default() });
+    assert_eq!(cable_totals(&prj).rows[0][5..], ["200.0", "300.0", "1 + ?"]);
 }
 
 /// F09.11: 120 m of a part sold on drums of 100 m are two drums, and three cables of 40 m on drums of 70 m

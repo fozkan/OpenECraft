@@ -1028,6 +1028,7 @@ Drive type	Antriebsart	Type d'entraînement	Tipo de transmisión
 Driven by	Angetrieben von	Entraîné par	Accionado por
 Driven machine	Angetriebene Maschine	Machine entraînée	Máquina accionada
 Drop-out time	Abfallzeit	Temps de retombée	Tiempo de desconexión
+Drum length (ft)	Trommellänge (ft)	Longueur du touret (ft)	Longitud de la bobina (ft)
 Drum length (m)	Trommellänge (m)	Longueur du touret (m)	Longitud de la bobina (m)
 Drums needed	Benötigte Trommeln	Tourets nécessaires	Bobinas necesarias
 Duct and rail totals (stock bars)	Summen Kabelkanäle und Tragschienen (Stangen)	Totaux des goulottes et rails (barres)	Totales de canaletas y carriles (barras)
@@ -1711,6 +1712,7 @@ Left door leaf (front view)	Linker Türflügel (Frontansicht)	Vantail gauche de 
 Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Weggelassen, da es Verknüpfungen zu einem Ordner, ins Leere oder zu einer Datei sind, die nicht zum Projekt gehört: {}	Laissés de côté, car ce sont des liens vers un dossier, vers rien ou vers un fichier qui n'appartient pas au projet : {}	Omitidos por ser enlaces a una carpeta, a nada o a un archivo que no es del proyecto: {}
 Left side panel	Linke Seitenwand	Paroi latérale gauche	Panel lateral izquierdo
 Legend plate text	Schildtext	Texte de l'étiquette	Texto de la placa
+Length (ft)	Länge (ft)	Longueur (ft)	Longitud (ft)
 Length (m)	Länge (m)	Longueur (m)	Longitud (m)
 Length (mm)	Länge (mm)	Longueur (mm)	Longitud (mm)
 Length known (not calculated)	Länge bekannt (nicht berechnet)	Longueur connue (non calculée)	Longitud conocida (no calculada)
@@ -1765,6 +1767,7 @@ Location designation	Ortskennzeichen	Désignation de localisation	Designación d
 Location of the page	Ort der Seite	Emplacement de la page	Ubicación de la página
 Longest RCD trip time at 5 × IΔn (ms)	Längste RCD-Auslösezeit bei 5 × IΔn (ms)	Temps de déclenchement DDR maximal à 5 × IΔn (ms)	Tiempo máximo de disparo del diferencial a 5 × IΔn (ms)
 Longest RCD trip time at IΔn (ms)	Längste RCD-Auslösezeit bei IΔn (ms)	Temps de déclenchement DDR maximal à IΔn (ms)	Tiempo máximo de disparo del diferencial a IΔn (ms)
+Longest cable (ft)	Längstes Kabel (ft)	Câble le plus long (ft)	Cable más largo (ft)
 Longest cable (m)	Längstes Kabel (m)	Câble le plus long (m)	Cable más largo (m)
 Longest trip time of selective RCDs at 5 × IΔn (ms)	Längste Auslösezeit selektiver RCDs bei 5 × IΔn (ms)	Temps de déclenchement maximal des DDR sélectifs à 5 × IΔn (ms)	Tiempo máximo de disparo de diferenciales selectivos a 5 × IΔn (ms)
 Longest trip time of selective RCDs at IΔn (ms)	Längste Auslösezeit selektiver RCDs bei IΔn (ms)	Temps de déclenchement maximal des DDR sélectifs à IΔn (ms)	Tiempo máximo de disparo de diferenciales selectivos a IΔn (ms)
@@ -4253,6 +4256,7 @@ Tonne	Tonne	Tonne	Tonelada
 Too warm: {}	Zu warm: {}	Trop chaud : {}	Demasiado caliente: {}
 Tool number {} is used twice	Werkzeugnummer {} ist doppelt vergeben	Le numéro d'outil {} est utilisé deux fois	El número de herramienta {} se usa dos veces
 Tool {} has no usable size	Werkzeug {} hat keine brauchbare Größe	L'outil {} n'a pas de dimension utilisable	La herramienta {} no tiene un tamaño utilizable
+Total length (ft)	Gesamtlänge (ft)	Longueur totale (ft)	Longitud total (ft)
 Total length (m)	Gesamtlänge (m)	Longueur totale (m)	Longitud total (m)
 Total length (mm)	Gesamtlänge (mm)	Longueur totale (mm)	Longitud total (mm)
 Total of {} devices	Summe von {} Geräten	Total de {} appareils	Total de {} dispositivos
