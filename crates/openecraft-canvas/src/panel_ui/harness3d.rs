@@ -142,7 +142,7 @@ impl PanelUi {
     }
 }
 
-fn segment_wires_table(ui: &mut egui::Ui, segment_wires: &[usize], wires: &[HarnessWire], an: &Analysis) -> Option<String> {
+fn segment_wires_table(ui: &mut egui::Ui, segment_wires: &[usize], wires: &[HarnessWire], an: &Analysis) -> Option<(String, String)> {
     let wired: HashMap<(&str, &str), _> = an.wiring.iter().map(|r| ((r.from.as_str(), r.to.as_str()), r)).collect();
     let rows: Vec<_> = segment_wires
         .iter()
