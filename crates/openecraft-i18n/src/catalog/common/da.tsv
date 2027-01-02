@@ -137,7 +137,6 @@ Commercial data	Kommercielle data
 Compacting the database…	Komprimerer databasen…
 Company	Firma
 Comparison schemes	Sammenligningsskemaer
-Component	Enkeltdel
 Components (assembly)	Komponenter (samling)
 Condition	Betingelse
 Conductor	Leder
@@ -435,6 +434,7 @@ Lifecycle	Livscyklus
 Light	Lys
 Light distribution	Lysfordeling
 Lighting	Belysning
+Limit	Grænse
 Limit (%)	Grænse (%)
 Limit of the glare rating	Grænse for blændingsvurderingen
 Limits	Grænser
@@ -982,6 +982,7 @@ Tag	Betegnelse
 Target	Mål
 Task area	Synsopgaveområde
 Technical data	Tekniske data
+Temperature	Temperatur
 Temperature-rise verification (IEC 61439-1)	Eftervisning af temperaturstigning (IEC 61439-1)
 Terminal	Klemme
 Terminal diagram	Klemdiagram

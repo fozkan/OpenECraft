@@ -693,6 +693,7 @@ Comparison scheme {}	Схема сравнения {}
 Compartments: {}	Отсеки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Полное обозначение: {}\nНедостающие аспекты берутся из листа (=функц. назначение +место установки) или из рамки структуры, в которой лежит символ.
 Completed planning data ({})	Завершённые данные планирования ({})
+Component	Деталь
 Concrete base	Бетонное основание
 Condition (OPTION=value & …)	Условие (OPTION=значение & …)
 Conductive frame	Проводящая конструкция

@@ -695,6 +695,7 @@ Comparison scheme {}	Schema di confronto {}
 Compartments: {}	Scomparti: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Sigla completa: {}\nGli aspetti mancanti qui vengono presi dalla pagina (=funzione +luogo) o dal riquadro di struttura in cui si trova il simbolo.
 Completed planning data ({})	Dati di pianificazione completati ({})
+Component	Componente
 Concrete base	Base in calcestruzzo
 Condition (OPTION=value & …)	Condizione (OPTION=valore & …)
 Conductive frame	Telaio conduttivo

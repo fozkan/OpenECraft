@@ -695,6 +695,7 @@ Comparison scheme {}	Jämförelseschema {}
 Compartments: {}	Fack: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fullständig beteckning: {}\nAspekter som saknas här hämtas från sidan (=funktion +placering) eller från strukturrutan som symbolen ligger i.
 Completed planning data ({})	Avslutade planeringsdata ({})
+Component	Enskild del
 Concrete base	Betongfot
 Condition (OPTION=value & …)	Villkor (OPTION=värde & …)
 Conductive frame	Ledande stativ

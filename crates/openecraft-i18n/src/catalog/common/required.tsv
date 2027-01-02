@@ -171,7 +171,6 @@ Compacting the database…	Datenbank wird komprimiert…	Compactage de la base d
 Company	Firma	Société	Empresa
 Compare parts	Artikel vergleichen	Comparer les articles	Comparar artículos
 Comparison schemes	Vergleichsschemata	Schémas de comparaison	Esquemas de comparación
-Component	Einzelteil	Pièce détachée	Componente
 Components (assembly)	Komponenten (Baugruppe)	Composants (ensemble)	Componentes (conjunto)
 Condition	Bedingung	Condition	Condición
 Conductor	Leitung	Conducteur	Conductor
@@ -522,6 +521,7 @@ Lifecycle	Lebenszyklus	Cycle de vie	Ciclo de vida
 Light	Hell	Clair	Claro
 Light distribution	Lichtverteilung	Distribution lumineuse	Distribución luminosa
 Lighting	Beleuchtung	Éclairage	Iluminación
+Limit	Grenzwert	Limite	Límite
 Limit (%)	Grenzwert (%)	Limite (%)	Límite (%)
 Limit of the glare rating	Grenzwert der Blendungsbewertung	Limite de l'indice d'éblouissement	Límite del índice de deslumbramiento
 Limits	Grenzwerte	Limites	Límites
@@ -1159,6 +1159,7 @@ Tangent	Tangente	Tangente	Tangente
 Target	Ziel	Cible	Destino
 Task area	Sehaufgabe	Zone de travail	Área de tarea
 Technical data	Technische Daten	Caractéristiques techniques	Datos técnicos
+Temperature	Temperatur	Température	Temperatura
 Temperature-rise verification (IEC 61439-1)	Erwärmungsnachweis (IEC 61439-1)	Vérification de l'échauffement (IEC 61439-1)	Verificación del calentamiento (IEC 61439-1)
 Terminal	Klemme	Borne	Borne
 Terminal diagram	Klemmenplan	Plan de bornes	Diagrama de bornes

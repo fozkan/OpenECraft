@@ -132,7 +132,6 @@ Commercial data	商务数据
 Compacting the database…	正在压缩数据库…
 Company	公司
 Comparison schemes	比较方案
-Component	单个零件
 Components (assembly)	构件（组件）
 Condition	条件
 Conductor	导体
@@ -428,6 +427,7 @@ Lifecycle	生命周期
 Light	浅色
 Light distribution	配光
 Lighting	照明
+Limit	限值
 Limit (%)	限值 (%)
 Limit of the glare rating	眩光评级限值
 Limits	限值
@@ -971,6 +971,7 @@ Tag	标识符
 Target	目标
 Task area	任务区
 Technical data	技术数据
+Temperature	温度
 Temperature-rise verification (IEC 61439-1)	温升验证 (IEC 61439-1)
 Terminal	端子
 Terminal diagram	端子图

@@ -694,6 +694,7 @@ Comparison scheme {}	Schema de comparare {}
 Compartments: {}	Compartimente: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificator complet: {}\nAspectele care lipsesc aici se preiau de la pagină (=funcție +loc de montare) sau de la caseta de structură în care se află simbolul.
 Completed planning data ({})	Date de planificare finalizate ({})
+Component	Componentă individuală
 Concrete base	Bază din beton
 Condition (OPTION=value & …)	Condiție (OPTION=valoare & …)
 Conductive frame	Cadru conductor

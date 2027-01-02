@@ -235,7 +235,6 @@ Length, one way (m)	Hossz, egy irányban (m)
 Lengths along the installation zones after DIN 18015-3 and the voltage drop from the supply are worked out, checked against the rule sets and written into the cable list.	Az OpenECraft kiszámítja a DIN 18015-3 szerinti szerelési zónák menti hosszakat és a betáplálástól számított feszültségesést, ellenőrzi őket a szabálykészletek alapján, és beírja a kábellistába.
 License	Licenc
 Licenses	Licencek
-Limit	Határérték
 Lines, polylines, circles, arcs, ellipses, splines, texts and blocks of DXF and DWG drawings.	DXF- és DWG-rajzok vonalai, vonalláncai, körei, ívei, ellipszisei, spline-jai, szövegei és blokkjai.
 Link copied	Hivatkozás másolva
 Live demo	Élő bemutató

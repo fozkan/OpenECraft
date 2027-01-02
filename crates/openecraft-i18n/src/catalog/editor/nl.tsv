@@ -695,6 +695,7 @@ Comparison scheme {}	Vergelijkingsschema {}
 Compartments: {}	Compartimenten: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Volledige aanduiding: {}\nAspecten die hier ontbreken, worden overgenomen van de pagina (=functie +locatie) of van het structuurkader waarin het symbool ligt.
 Completed planning data ({})	Voltooide planningsgegevens ({})
+Component	Onderdeel
 Concrete base	Betonvoet
 Condition (OPTION=value & …)	Voorwaarde (OPTION=waarde & …)
 Conductive frame	Geleidend frame

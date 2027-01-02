@@ -133,7 +133,6 @@ Commercial data	商用データ
 Compacting the database…	データベースを圧縮しています…
 Company	会社
 Comparison schemes	比較スキーム
-Component	単品部品
 Components (assembly)	構成部品 (アセンブリ)
 Condition	条件
 Conductor	導体
@@ -429,6 +428,7 @@ Lifecycle	ライフサイクル
 Light	ライト
 Light distribution	配光
 Lighting	照明
+Limit	上限
 Limit (%)	上限 (%)
 Limit of the glare rating	グレア評価の上限
 Limits	制限値
@@ -972,6 +972,7 @@ Tag	タグ
 Target	接続先
 Task area	作業領域
 Technical data	技術データ
+Temperature	温度
 Temperature-rise verification (IEC 61439-1)	温度上昇の検証 (IEC 61439-1)
 Terminal	端子
 Terminal diagram	端子図

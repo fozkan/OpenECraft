@@ -138,7 +138,6 @@ Commercial data	Kereskedelmi adatok
 Compacting the database…	Az adatbázis tömörítése…
 Company	Cég
 Comparison schemes	Összehasonlítási sémák
-Component	Alkotóelem
 Components (assembly)	Alkotóelemek (szerelvény)
 Condition	Feltétel
 Conductor	Vezető
@@ -438,6 +437,7 @@ Lifecycle	Életciklus
 Light	Világos
 Light distribution	Fényeloszlás
 Lighting	Világítás
+Limit	Határérték
 Limit (%)	Határérték (%)
 Limit of the glare rating	A káprázási érték határa
 Limits	Határértékek
@@ -986,6 +986,7 @@ Tag	Azonosító
 Target	Cél
 Task area	Látási feladat területe
 Technical data	Műszaki adatok
+Temperature	Hőmérséklet
 Temperature-rise verification (IEC 61439-1)	Melegedés igazolása (IEC 61439-1)
 Terminal	Sorkapocs
 Terminal diagram	Sorkapocsterv

@@ -678,6 +678,7 @@ Compares the size of the cabinets and the number, size, place and parts of their
 Comparison scheme {}	比較スキーム {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完全なタグ: {}\nここで不足しているアスペクトは、ページ (=機能 +取付場所) またはシンボルがある構造ボックスから取得されます。
 Completed planning data ({})	完了した計画データ ({})
+Component	単品部品
 Concrete base	コンクリート台座
 Condition (OPTION=value & …)	条件 (OPTION=値 & …)
 Conductive frame	導電性フレーム

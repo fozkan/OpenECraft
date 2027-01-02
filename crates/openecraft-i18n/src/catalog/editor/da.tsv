@@ -695,6 +695,7 @@ Comparison scheme {}	Sammenligningsskema {}
 Compartments: {}	Rum: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fuldstændig mærkning: {}\nAspekter, der mangler her, overtages fra siden (=funktion +placering) eller fra den strukturboks, symbolet ligger i.
 Completed planning data ({})	Afsluttede planlægningsdata ({})
+Component	Enkeltdel
 Concrete base	Betonfod
 Condition (OPTION=value & …)	Betingelse (OPTION=værdi & …)
 Conductive frame	Ledende ramme

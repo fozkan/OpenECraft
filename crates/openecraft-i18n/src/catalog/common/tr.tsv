@@ -137,7 +137,6 @@ Commercial data	Ticari veriler
 Compacting the database…	Veritabanı sıkıştırılıyor…
 Company	Şirket
 Comparison schemes	Karşılaştırma şemaları
-Component	Tekil parça
 Components (assembly)	Bileşenler (montaj grubu)
 Condition	Koşul
 Conductor	İletken
@@ -436,6 +435,7 @@ Lifecycle	Yaşam döngüsü
 Light	Açık
 Light distribution	Işık dağılımı
 Lighting	Aydınlatma
+Limit	Sınır
 Limit (%)	Sınır (%)
 Limit of the glare rating	Kamaşma değerlendirmesinin sınırı
 Limits	Sınırlar
@@ -984,6 +984,7 @@ Tag	Etiket
 Target	Hedef
 Task area	Görev alanı
 Technical data	Teknik veriler
+Temperature	Sıcaklık
 Temperature-rise verification (IEC 61439-1)	Sıcaklık artışı doğrulaması (IEC 61439-1)
 Terminal	Klemens
 Terminal diagram	Klemens şeması

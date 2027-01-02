@@ -137,7 +137,6 @@ Commercial data	Commerciële gegevens
 Compacting the database…	Database wordt gecomprimeerd…
 Company	Bedrijf
 Comparison schemes	Vergelijkingsschema's
-Component	Onderdeel
 Components (assembly)	Componenten (samenstel)
 Condition	Voorwaarde
 Conductor	Geleider
@@ -435,6 +434,7 @@ Lifecycle	Levenscyclus
 Light	Licht
 Light distribution	Lichtverdeling
 Lighting	Verlichting
+Limit	Grenswaarde
 Limit (%)	Grenswaarde (%)
 Limit of the glare rating	Limiet van de verblindingswaarde
 Limits	Grenswaarden
@@ -982,6 +982,7 @@ Tag	Aanduiding
 Target	Doel
 Task area	Taakgebied
 Technical data	Technische gegevens
+Temperature	Temperatuur
 Temperature-rise verification (IEC 61439-1)	Verificatie van de temperatuurstijging (IEC 61439-1)
 Terminal	Klem
 Terminal diagram	Klemmenplan

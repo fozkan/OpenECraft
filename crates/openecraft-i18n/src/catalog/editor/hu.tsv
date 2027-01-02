@@ -695,6 +695,7 @@ Comparison scheme {}	Összehasonlítási séma: {}
 Compartments: {}	Rekeszek: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Teljes azonosító: {}\nAz itt hiányzó aspektusok az oldalról (=funkció +szerelési hely) vagy abból a struktúrakeretből származnak, amelyben a szimbólum van.
 Completed planning data ({})	Befejezett tervezési adatok ({})
+Component	Alkotóelem
 Concrete base	Betontalp
 Condition (OPTION=value & …)	Feltétel (OPTION=érték & …)
 Conductive frame	Vezetőképes váz

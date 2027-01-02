@@ -675,6 +675,7 @@ Compares the size of the cabinets and the number, size, place and parts of their
 Comparison scheme {}	比较方案 {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完整标识符：{}\n此处缺少的结构部分取自页 (=功能 +位置) 或符号所在的结构框。
 Completed planning data ({})	已完成的规划数据 ({})
+Component	单个零件
 Concrete base	混凝土底座
 Condition (OPTION=value & …)	条件（OPTION=值 & …）
 Conductive frame	导电框架

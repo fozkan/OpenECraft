@@ -137,7 +137,6 @@ Commercial data	Kommersiella data
 Compacting the database…	Komprimerar databasen…
 Company	Företag
 Comparison schemes	Jämförelsescheman
-Component	Enskild del
 Components (assembly)	Komponenter (byggrupp)
 Condition	Villkor
 Conductor	Ledare
@@ -435,6 +434,7 @@ Lifecycle	Livscykel
 Light	Ljust
 Light distribution	Ljusfördelning
 Lighting	Belysning
+Limit	Gräns
 Limit (%)	Gräns (%)
 Limit of the glare rating	Gränsvärde för bländningsvärderingen
 Limits	Gränsvärden
@@ -982,6 +982,7 @@ Tag	Beteckning
 Target	Mål
 Task area	Synuppgiftsområde
 Technical data	Tekniska data
+Temperature	Temperatur
 Temperature-rise verification (IEC 61439-1)	Verifiering av temperaturstegring (IEC 61439-1)
 Terminal	Plint
 Terminal diagram	Plintschema

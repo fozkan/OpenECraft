@@ -137,7 +137,6 @@ Commercial data	Dati commerciali
 Compacting the database…	Compattazione del database…
 Company	Azienda
 Comparison schemes	Schemi di confronto
-Component	Componente
 Components (assembly)	Componenti (assieme)
 Condition	Condizione
 Conductor	Conduttore
@@ -435,6 +434,7 @@ Lifecycle	Ciclo di vita
 Light	Chiaro
 Light distribution	Distribuzione luminosa
 Lighting	Illuminazione
+Limit	Limite
 Limit (%)	Limite (%)
 Limit of the glare rating	Limite dell'indice di abbagliamento
 Limits	Limiti
@@ -982,6 +982,7 @@ Tag	Sigla
 Target	Destinazione
 Task area	Area del compito visivo
 Technical data	Dati tecnici
+Temperature	Temperatura
 Temperature-rise verification (IEC 61439-1)	Verifica della sovratemperatura (IEC 61439-1)
 Terminal	Morsetto
 Terminal diagram	Schema morsetti

@@ -137,7 +137,6 @@ Commercial data	Obchodní údaje
 Compacting the database…	Komprimace databáze…
 Company	Firma
 Comparison schemes	Schémata porovnání
-Component	Jednotlivý díl
 Components (assembly)	Komponenty (sestava)
 Condition	Podmínka
 Conductor	Vodič
@@ -435,6 +434,7 @@ Lifecycle	Životní cyklus
 Light	Světlý
 Light distribution	Rozložení svítivosti
 Lighting	Osvětlení
+Limit	Mezní hodnota
 Limit (%)	Mezní hodnota (%)
 Limit of the glare rating	Mezní hodnota hodnocení oslnění
 Limits	Mezní hodnoty
@@ -982,6 +982,7 @@ Tag	Označení
 Target	Cíl
 Task area	Oblast zrakového úkolu
 Technical data	Technické údaje
+Temperature	Teplota
 Temperature-rise verification (IEC 61439-1)	Ověření oteplení (IEC 61439-1)
 Terminal	Svorka
 Terminal diagram	Schéma svorkovnice

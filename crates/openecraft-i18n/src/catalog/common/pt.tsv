@@ -137,7 +137,6 @@ Commercial data	Dados comerciais
 Compacting the database…	Compactando o banco de dados…
 Company	Empresa
 Comparison schemes	Esquemas de comparação
-Component	Componente
 Components (assembly)	Componentes (conjunto)
 Condition	Condição
 Conductor	Condutor
@@ -435,6 +434,7 @@ Lifecycle	Ciclo de vida
 Light	Claro
 Light distribution	Distribuição luminosa
 Lighting	Iluminação
+Limit	Limite
 Limit (%)	Limite (%)
 Limit of the glare rating	Limite do índice de ofuscamento
 Limits	Limites
@@ -982,6 +982,7 @@ Tag	Identificador
 Target	Destino
 Task area	Área de tarefa
 Technical data	Dados técnicos
+Temperature	Temperatura
 Temperature-rise verification (IEC 61439-1)	Verificação da elevação de temperatura (IEC 61439-1)
 Terminal	Borne
 Terminal diagram	Diagrama de bornes

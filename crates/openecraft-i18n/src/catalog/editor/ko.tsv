@@ -676,6 +676,7 @@ Compares the size of the cabinets and the number, size, place and parts of their
 Comparison scheme {}	비교 스키마 {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	전체 태그: {}\n여기에 없는 측면은 페이지(=기능 +위치) 또는 기호가 있는 구조 박스에서 가져옵니다.
 Completed planning data ({})	완료된 계획 데이터({})
+Component	구성품
 Concrete base	콘크리트 받침
 Condition (OPTION=value & …)	조건(OPTION=값 & …)
 Conductive frame	도전성 프레임

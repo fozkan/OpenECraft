@@ -1037,6 +1037,7 @@ Compartments: {}	Osastot: {}
 Complete harness data for machines and tools	Täydelliset johtosarjatiedot koneille ja työkaluille
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Täydellinen tunnus: {}\nTästä puuttuvat aspektit otetaan sivulta (=toiminto +sijainti) tai rakennelaatikosta, jossa symboli on.
 Completed planning data ({})	Valmiit suunnittelutiedot ({})
+Component	Yksittäisosa
 Compress project	Pakkaa projekti
 Computer, as it says:	Tietokone, oman ilmoituksensa mukaan:
 Concrete base	Betonijalka

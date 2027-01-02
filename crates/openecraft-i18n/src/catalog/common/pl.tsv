@@ -137,7 +137,6 @@ Commercial data	Dane handlowe
 Compacting the database…	Kompaktowanie bazy danych…
 Company	Firma
 Comparison schemes	Schematy porównania
-Component	Element pojedynczy
 Components (assembly)	Komponenty (zespół)
 Condition	Warunek
 Conductor	Przewód
@@ -439,6 +438,7 @@ Lifecycle	Cykl życia
 Light	Jasny
 Light distribution	Rozsył światła
 Lighting	Oświetlenie
+Limit	Limit
 Limit (%)	Wartość graniczna (%)
 Limit of the glare rating	Wartość graniczna wskaźnika olśnienia
 Limits	Wartości graniczne
@@ -986,6 +986,7 @@ Tag	Oznaczenie
 Target	Cel
 Task area	Obszar zadania wzrokowego
 Technical data	Dane techniczne
+Temperature	Temperatura
 Temperature-rise verification (IEC 61439-1)	Weryfikacja przyrostu temperatury (IEC 61439-1)
 Terminal	Zacisk
 Terminal diagram	Schemat zacisków
