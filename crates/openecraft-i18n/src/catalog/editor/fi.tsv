@@ -2194,6 +2194,7 @@ Identifiers in use that are not defined are reported by the check.	Tarkistus ilm
 Identifiers of the structure management	Rakennetunnusten hallinnan tunnukset
 Identifying letter: {}	Tunnuskirjain: {}
 Identifying letters	Tunnuskirjaimet
+Identifying letters separated by blanks, e.g. X M	Tunnuskirjaimet välilyönnein erotettuina, esim. X M
 Illuminance outside	Ulkoinen valaistusvoimakkuus
 Image drawn when the part has no picture	Kuva, joka piirretään, kun osalla ei ole kuvaa
 Image…	Kuva…
@@ -4682,6 +4683,7 @@ Sorts the identifiers of each level once; afterwards they can be moved by hand a
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Lajittelee sivut osioidensa sisällä tunnuksensa mukaan: sivupuun tasot ja dokumenttilajien järjestys (rakennetunnusten hallinta)
 Source (newer)	Lähde (uudempi)
 Source and target	Lähde ja kohde
+Source and target of cables	Kaapelien lähde ja kohde
 Source and target of connections	Liitäntöjen lähde ja kohde
 Source language	Lähdekieli
 Source or target	Lähde tai kohde
@@ -5086,6 +5088,10 @@ The element is there while this holds for the inputs of the symbol, e.g. usb or 
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Näytetty kotelo tai tila (sen nimi) ja näkymä: sivu, pohjapiirros tai 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Kotelon vasen puoli on valitun kotelon oikeaa puolta vasten; johdot kulkevat niiden välillä kaapelin läpivientiaukkojen kautta
 The enclosures bayed with this one beside it, as they stand in the line-up	Tähän koteloon liitetyt kotelot sen vieressä, kuten ne seisovat rivissä
+The end at a terminal or plug	Riviliittimessä tai pistokkeessa oleva pää
+The end whose device has these letters	Pää, jonka laitteella on nämä kirjaimet
+The end whose device tag comes first	Pää, jonka laitetunnus on ensimmäinen
+The end whose structure identifiers come first	Pää, jonka rakennetunnukset ovat ensimmäiset
 The endpoint cannot start: {}	Päätepiste ei voi käynnistyä: {}
 The export profile {} belongs to another export: choose another name	Vientiprofiili {} kuuluu toiseen vientiin: valitse toinen nimi
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Kaapin pinta, jonka kanssa levy on yhdensuuntainen: sen paikka ja etäisyys mitataan sillä pinnalla ja siitä
@@ -5101,6 +5107,7 @@ The files' values were kept	Tiedostojen arvot säilytettiin
 The finding is not among the messages shown: check the project again	Havainto ei ole näytettyjen viestien joukossa: tarkista projekti uudelleen
 The first hour	Ensimmäinen tunti
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Ensimmäinen päätoiminto ja laitelaatikko, ei luetteloa kaikista; päätoiminnon apukoskettimet luetellaan aina
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Ensimmäinen sääntö, joka erottaa päät toisistaan, ratkaisee; ilman sitä kaapelin lähde on sen ensimmäisen yhteyden lähde. Kaapeliraportit luettelevat lähteen ensin.
 The folder and its files stay where they are	Kansio ja sen tiedostot jäävät paikoilleen
 The folder holds no project folder (.oecproj file).	Kansiossa ei ole projektikansiota (.oecproj-tiedostoa).
 The folder holds several project folders: choose the folder of one of them.	Kansiossa on useita projektikansioita: valitse niistä yhden kansio.
@@ -5240,6 +5247,7 @@ The other branch: {}	Toinen haara: {}
 The other computer shows the same code. Comparing it is optional.	Toinen tietokone näyttää saman koodin. Sen vertaaminen on valinnaista.
 The other parts and the accessories are listed for the whole strip.	Muut osat ja lisävarusteet on lueteltu koko riviliitinriman yhteydessä.
 The other paste commands go before this setting.	Muut liittämiskomennot ohittavat tämän asetuksen.
+The other way round than the rules for cables say; the reports of the cable follow	Päinvastoin kuin kaapelien säännöt sanovat; kaapelin raportit seuraavat
 The page belongs to a switched-off option – read only	Sivu kuuluu pois kytkettyyn vaihtoehtoon – vain luku
 The page has changed	Sivu on muuttunut
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Sivu keskitetään valittuihin tiloihin; reunan yli jäävä osa rajautuu pois. Ei valintoja: koko kerros.

@@ -8,7 +8,8 @@ use openecraft_core::geom::{p, P};
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::potentials::PotentialKind;
 use openecraft_core::model::wiring_rules::{Shape, WiringRule, WiringRules};
-use openecraft_core::model::{CableLengthUnit, CoreColors, JumpStyle, JumpWire, Project, SourceBy, TeeStyle, Wire, WireSettings};
+use openecraft_core::model::{CableLengthUnit, ConnectionEnd, CoreColors, JumpStyle, JumpWire, Project, SourceBy, TeeStyle, Wire, WireSettings};
+use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
 use openecraft_core::render::jumps;
 use openecraft_ui::icons::{self, Icon};
 
@@ -107,6 +108,66 @@ pub fn tee_title(s: TeeStyle) -> &'static str {
         TeeStyle::LargeDot => tr("Large dot"),
         TeeStyle::None => tr("No dot: plain T"),
     }
+}
+
+fn end_by_title(by: EndBy) -> &'static str {
+    match by {
+        EndBy::Terminal => tr("The end at a terminal or plug"),
+        EndBy::Structure => tr("The end whose structure identifiers come first"),
+        EndBy::Letters => tr("The end whose device has these letters"),
+        EndBy::Tag => tr("The end whose device tag comes first"),
+    }
+}
+
+/// The rules that say which end of a cable is its source.
+pub fn cable_end_rules(ui: &mut egui::Ui, rules: &mut EndRules) {
+    let mut step: Option<(usize, isize)> = None;
+    openecraft_ui::ui_kit::table("cable_end_rules").num_columns(4).show(ui, |ui| {
+        let last = rules.0.len().saturating_sub(1);
+        for (i, r) in rules.0.iter_mut().enumerate() {
+            ui.label(end_by_title(r.by));
+            if r.by == EndBy::Letters {
+                ui.add(egui::TextEdit::singleline(&mut r.letters).id_salt(("cable_end_letters", i)).desired_width(50.0)).on_hover_text(tr("Identifying letters separated by blanks, e.g. X M"));
+            } else {
+                ui.label("");
+            }
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut r.end, ConnectionEnd::Source, tr("Source"));
+                ui.radio_value(&mut r.end, ConnectionEnd::Target, tr("Target"));
+            });
+            ui.horizontal(|ui| {
+                if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
+                    step = Some((i, -1));
+                }
+                if ui.add_enabled_ui(i < last, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
+                    step = Some((i, 1));
+                }
+                if icons::button(ui, Icon::Delete, tr("Remove from the list")).clicked() {
+                    step = Some((i, 0));
+                }
+            });
+            ui.end_row();
+        }
+    });
+    match step {
+        Some((i, 0)) => drop(rules.0.remove(i)),
+        Some((i, by)) => rules.0.swap(i, i.saturating_add_signed(by)),
+        None => {}
+    }
+    ui.horizontal(|ui| {
+        ui.menu_button(tr("Add a rule…"), |ui| {
+            for by in EndBy::ALL {
+                if ui.button(end_by_title(by)).clicked() {
+                    rules.0.push(EndRule::new(by, "", ConnectionEnd::Source));
+                    ui.close();
+                }
+            }
+        });
+        if ui.add_enabled(*rules != EndRules::standard(), egui::Button::new(tr("Default rules"))).clicked() {
+            *rules = EndRules::standard();
+        }
+    });
+    ui.weak(tr("The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first."));
 }
 
 fn shape_title(shape: Shape) -> &'static str {

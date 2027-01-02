@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Există deja o definiție de raport numită {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	Un decupaj rotund, un hexagon și un octogon au o singură dimensiune: indicați un diametru
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	O regulă de pozare are nevoie de un canal de cablu, o cale de pozare sau o trecere a ușii de parcurs sau de evitat
+A rule by letters needs letters	O regulă după litere are nevoie de litere
 A segment cannot be moved below itself	Un segment nu poate fi mutat sub el însuși
 A segment needs two different nodes	Un segment necesită două noduri diferite
 A standard cannot hold {} yet: only {}	Un standard nu poate conține încă {}: doar {}
@@ -1975,6 +1976,7 @@ Unknown door hinge: {}	Parte necunoscută a balamalelor: {}
 Unknown door leaves: {}	Canaturi de ușă necunoscute: {}
 Unknown earth electrode: {}	Priză de pământ necunoscută: {}
 Unknown earthing system: {}	Sistem de legare la pământ necunoscut: {}
+Unknown end of a cable: {} (source or target)	Capăt de cablu necunoscut: {} (source sau target)
 Unknown extent {}: net, signal or potential	Întindere necunoscută {}: net, signal sau potential
 Unknown fastening: {}	Fixare necunoscută: {}
 Unknown field object: {}	Obiect de câmp necunoscut: {}
@@ -2009,6 +2011,7 @@ Unknown preset: {}	Presetare necunoscută: {}
 Unknown program format {}	Format de program necunoscut {}
 Unknown prompt: {}	Prompt necunoscut: {}
 Unknown report scheme: {}	Schemă de raport necunoscută: {}
+Unknown rule for the ends of a cable: {}	Regulă necunoscută pentru capetele unui cablu: {}
 Unknown rule {}: none, smaller or bigger	Regulă necunoscută {}: none, smaller sau bigger
 Unknown segment kind: {}	Tip de segment necunoscut: {}
 Unknown separator: {}	Separator necunoscut: {}

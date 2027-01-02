@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Már létezik {} nevű kimutatásdefiníció
 A round cutout, a hexagon and an octagon have one size: give a diameter	A kerek kivágásnak, a hatszögnek és a nyolcszögnek egy mérete van: adjon meg átmérőt
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	A nyomvonalvezetési szabályhoz kell egy kábelcsatorna, fektetési út vagy ajtóátvezetés, amelyen áthalad vagy amelyet elkerül
+A rule by letters needs letters	A betűk szerinti szabályhoz betűk kellenek
 A segment cannot be moved below itself	Egy szegmens nem helyezhető át önmaga alá
 A segment needs two different nodes	A szakaszhoz két különböző csomópont szükséges
 A standard cannot hold {} yet: only {}	Egy szabvány még nem tartalmazhat {} elemet: csak {}
@@ -1975,6 +1976,7 @@ Unknown door hinge: {}	Ismeretlen zsanéroldal: {}
 Unknown door leaves: {}	Ismeretlen ajtószárnyak: {}
 Unknown earth electrode: {}	Ismeretlen földelő: {}
 Unknown earthing system: {}	Ismeretlen földelési rendszer: {}
+Unknown end of a cable: {} (source or target)	Ismeretlen kábelvég: {} (source vagy target)
 Unknown extent {}: net, signal or potential	Ismeretlen kiterjedés: {}: net, signal vagy potential
 Unknown fastening: {}	Ismeretlen rögzítés: {}
 Unknown field object: {}	Ismeretlen terepi objektum: {}
@@ -2009,6 +2011,7 @@ Unknown preset: {}	Ismeretlen előbeállítás: {}
 Unknown program format {}	Ismeretlen programformátum: {}
 Unknown prompt: {}	Ismeretlen prompt: {}
 Unknown report scheme: {}	Ismeretlen kimutatásséma: {}
+Unknown rule for the ends of a cable: {}	Ismeretlen szabály a kábel végeire: {}
 Unknown rule {}: none, smaller or bigger	Ismeretlen szabály: {}; none, smaller vagy bigger
 Unknown segment kind: {}	Ismeretlen szakasztípus: {}
 Unknown separator: {}	Ismeretlen elválasztó: {}

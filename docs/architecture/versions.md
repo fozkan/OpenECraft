@@ -205,6 +205,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - Which cable definition lines it made (`CableDef::generated`, F09.7).
 - The preselection list of cable parts with its spare cores (`WireSettings::cables`, F09.9).
 - The cables whose part is chosen by hand only (`Cable::manual_part`, F09.9).
+- The rules for the source and target of cables (`WireSettings::cable_ends`, F09.6).
+- The cables with their ends exchanged (`Cable::exchange_ends`, F09.6).
 - The extra length a device gives the field cables that end at it (built-in property 565, `device.field_cable_extra_length`, F09.13).
 
 **PLC**

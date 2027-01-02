@@ -1106,7 +1106,10 @@ d'elles sont seulement comptées (`connections_on_released_pages`).
 `manual_first`, `by_ends`, `cables`, `dry_run`) ; les câbles des pages libérées gardent le leur (`released`). `cable_selection` montre et règle la liste de présélection du projet (`list` d'objets avec `part`
 et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `select_cable_parts` y choisit les articles
 des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
-pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `generate_lines` numérote et
+pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `cable_end_rules` montre et définit les règles qui disent quelle
+extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
+`end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`.
+`generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 `cable_length_unit` (`unit` : `m` ou `ft`) affiche et définit l'unité des longueurs dans la fenêtre *Câbles* et les rapports de câbles ; les commandes prennent et donnent des mètres.

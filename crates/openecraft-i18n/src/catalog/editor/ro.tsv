@@ -1537,6 +1537,7 @@ Identifiers	Identificatori
 Identifiers in use that are not defined are reported by the check.	Identificatorii utilizați care nu sunt definiți sunt raportați de verificare.
 Identifiers of the structure management	Identificatori ai gestionării structurii
 Identifying letters	Litere de identificare
+Identifying letters separated by blanks, e.g. X M	Litere de identificare separate prin spații, de ex. X M
 Illuminance outside	Iluminare exterioară
 Image drawn when the part has no picture	Imagine desenată când articolul nu are imagine
 Image…	Imagine…
@@ -3363,6 +3364,7 @@ Sort pages by designation	Sortează paginile după denumire
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Sortează o dată identificatorii fiecărui nivel; apoi pot fi mutați din nou manual
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortează paginile în cadrul secțiunilor lor după denumire: nivelurile arborelui paginilor și ordinea tipurilor de document (gestionarea structurii)
 Source and target	Sursă și destinație
+Source and target of cables	Sursa și destinația cablurilor
 Source and target of connections	Sursa și destinația conexiunilor
 Source language	Limbă sursă
 Source or target	Sursă sau destinație
@@ -3624,6 +3626,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Dulapul sau camera afișate (numele) și vederea: o față, planul sau 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Carcasa stă cu partea stângă lipită de partea dreaptă a celei alese; conductoarele trec între ele prin treceri de cabluri
 The enclosures bayed with this one beside it, as they stand in the line-up	Carcasele alăturate acesteia lângă ea, așa cum stau în rând
+The end at a terminal or plug	Capătul de la o bornă sau un conector
+The end whose device has these letters	Capătul al cărui aparat are aceste litere
+The end whose device tag comes first	Capătul al cărui identificator de aparat este primul
+The end whose structure identifiers come first	Capătul ai cărui identificatori de structură sunt primii
 The endpoint cannot start: {}	Punctul final nu poate porni: {}
 The export profile {} belongs to another export: choose another name	Profilul de export {} aparține altui export: alegeți alt nume
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Fața dulapului cu care tabla este paralelă: poziția și distanța ei se măsoară pe această față și de la ea
@@ -3631,6 +3637,7 @@ The file could not be imported as parts.	Fișierul nu a putut fi importat ca art
 The file has settings this version does not know, they are left out: {}	Fișierul are setări pe care această versiune nu le cunoaște; sunt omise: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Fișierul nu are niciunul dintre formatele din care se citesc articole: CSV, JSON, BMEcat, EPLAN XML, EDZ sau pachetul ZIP al unui configurator de carcase.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Prima funcție principală și casetă de dispozitiv, nu o listă a tuturor; contactele auxiliare ale unei funcții principale sunt listate mereu
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Decide prima regulă care deosebește cele două capete; fără ea, sursa primei conexiuni a cablului este cea a cablului. Rapoartele de cabluri listează întâi sursa.
 The folder holds no project folder (.oecproj file).	Dosarul nu conține niciun dosar de proiect (fișier .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Dosarul conține mai multe dosare de proiect: alegeți dosarul unuia dintre ele.
 The form comes from the standard {}: make a new scheme of it to change it	Formularul provine din standardul {}: creați din el o schemă nouă pentru a-l modifica
@@ -3716,6 +3723,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Ordinea bornelor pe șir se schimbă
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Standardele ordonate în care sunt căutate elementele de bibliotecă ale proiectului, listele tipurilor individuale și fiecare element cu standardul și fixarea lui
 The other paste commands go before this setting.	Celelalte comenzi de lipire au prioritate față de această setare.
+The other way round than the rules for cables say; the reports of the cable follow	Invers față de ce spun regulile pentru cabluri; rapoartele cablului urmează
 The page belongs to a switched-off option – read only	Pagina aparține unei opțiuni dezactivate – doar citire
 The page has changed	Pagina s-a schimbat
 The page keeps this grid size; the other pages use yours	Pagina păstrează această dimensiune a grilei; celelalte pagini o folosesc pe a dumneavoastră

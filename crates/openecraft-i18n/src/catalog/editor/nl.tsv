@@ -1538,6 +1538,7 @@ Identifiers	Aanduidingen
 Identifiers in use that are not defined are reported by the check.	Gebruikte aanduidingen die niet zijn gedefinieerd, worden door de controle gemeld.
 Identifiers of the structure management	Aanduidingen van het structuurbeheer
 Identifying letters	Kenletters
+Identifying letters separated by blanks, e.g. X M	Kenletters gescheiden door spaties, bijv. X M
 Illuminance outside	Verlichtingssterkte buiten
 Image drawn when the part has no picture	Afbeelding die getekend wordt als het artikel geen afbeelding heeft
 Image…	Afbeelding…
@@ -3364,6 +3365,7 @@ Sort pages by designation	Pagina's sorteren op aanduiding
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Sorteert de aanduidingen van elk niveau één keer; daarna kunnen ze weer met de hand worden verplaatst
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sorteert de pagina's binnen hun secties op hun aanduiding: de niveaus van de paginaboom en de volgorde van de documentsoorten (structuurbeheer)
 Source and target	Bron en doel
+Source and target of cables	Bron en doel van kabels
 Source and target of connections	Bron en doel van verbindingen
 Source language	Brontaal
 Source or target	Bron of doel
@@ -3628,6 +3630,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	De getoonde kast of ruimte (de naam) en de weergave ervan: een zijde, de plattegrond of 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	De behuizing staat met haar linkerzijde tegen de rechterzijde van de gekozen behuizing; draden lopen ertussen door kabeldoorvoeren
 The enclosures bayed with this one beside it, as they stand in the line-up	De kasten die naast deze zijn aangebouwd, zoals ze in de rij staan
+The end at a terminal or plug	Het uiteinde aan een klem of stekker
+The end whose device has these letters	Het uiteinde waarvan het apparaat deze letters heeft
+The end whose device tag comes first	Het uiteinde waarvan de apparaataanduiding eerst komt
+The end whose structure identifiers come first	Het uiteinde waarvan de structuuraanduidingen eerst komen
 The endpoint cannot start: {}	Het eindpunt kan niet starten: {}
 The export profile {} belongs to another export: choose another name	Het exportprofiel {} hoort bij een andere export: kies een andere naam
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Het vlak van de kast waaraan de plaat evenwijdig is: plaats en afstand worden op en vanaf dat vlak gemeten
@@ -3635,6 +3641,7 @@ The file could not be imported as parts.	Het bestand kon niet als artikelen word
 The file has settings this version does not know, they are left out: {}	Het bestand heeft instellingen die deze versie niet kent; ze worden weggelaten: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Het bestand heeft geen van de formaten waaruit artikelen worden gelezen: CSV, JSON, BMEcat, EPLAN-XML, EDZ of het ZIP-pakket van een behuizingsconfigurator.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	De eerste hoofdfunctie en apparaatbox, geen lijst van alle; de hulpcontacten van een hoofdfunctie worden altijd vermeld
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	De eerste regel die de twee uiteinden onderscheidt beslist; zonder zo'n regel is de bron van de eerste verbinding die van de kabel. Kabelrapporten noemen de bron eerst.
 The folder holds no project folder (.oecproj file).	De map bevat geen projectmap (.oecproj-bestand).
 The folder holds several project folders: choose the folder of one of them.	De map bevat meerdere projectmappen: kies de map van een ervan.
 The form comes from the standard {}: make a new scheme of it to change it	Het formulier komt uit norm {}: maak er een nieuw schema van om het te wijzigen
@@ -3720,6 +3727,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	De volgorde van de klemmen op de strook verandert
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De geordende normen waarin de bibliotheekitems van het project worden gezocht, de lijsten van afzonderlijke soorten en elk item met zijn norm en vastzetting
 The other paste commands go before this setting.	De andere plakopdrachten gaan voor deze instelling.
+The other way round than the rules for cables say; the reports of the cable follow	Andersom dan de regels voor kabels zeggen; de rapporten van de kabel volgen
 The page belongs to a switched-off option – read only	De pagina hoort bij een uitgeschakelde optie – alleen-lezen
 The page has changed	De pagina is gewijzigd
 The page keeps this grid size; the other pages use yours	De pagina bewaart deze rastergrootte; de andere pagina's gebruiken die van jou

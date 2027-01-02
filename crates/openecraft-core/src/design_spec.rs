@@ -179,6 +179,7 @@ pub fn build(spec: &DesignSpec) -> Result<Project, String> {
         return Err(problems.join("\n"));
     }
     let mut prj = Project { pages: Default::default(), ..Default::default() };
+    prj.wire_settings.cable_ends = crate::model::cable_ends::EndRules::standard();
     prj.info = ProjectInfo {
         name: spec.name.clone(),
         description: spec.description.clone(),

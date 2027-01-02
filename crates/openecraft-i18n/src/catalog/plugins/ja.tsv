@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	{} という名前のレポート定義は既に存在します
 A round cutout, a hexagon and an octagon have one size: give a diameter	円形の切り欠き、6角形、8角形の寸法は1つです: 直径を指定してください
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	配線ルールには、通過または回避する配線ダクト、配線経路または扉の渡り部が必要です
+A rule by letters needs letters	文字による規則には文字が必要です
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
@@ -1950,6 +1951,7 @@ Unknown door hinge: {}	不明なヒンジ側: {}
 Unknown door leaves: {}	不明な扉板: {}
 Unknown earth electrode: {}	不明な接地極: {}
 Unknown earthing system: {}	不明な系統接地方式: {}
+Unknown end of a cable: {} (source or target)	不明なケーブル端: {} (source または target)
 Unknown extent {}: net, signal or potential	不明な範囲 {}: net、signal または potential
 Unknown fastening: {}	不明な固定方法: {}
 Unknown field object: {}	不明なフィールドオブジェクト: {}
@@ -1984,6 +1986,7 @@ Unknown preset: {}	不明なプリセット: {}
 Unknown program format {}	不明なプログラム形式 {}
 Unknown prompt: {}	不明なプロンプト: {}
 Unknown report scheme: {}	不明なレポートスキーム: {}
+Unknown rule for the ends of a cable: {}	ケーブルの端に関する不明な規則: {}
 Unknown rule {}: none, smaller or bigger	不明な規則 {}: none、smaller または bigger
 Unknown segment kind: {}	不明な区間の種類: {}
 Unknown separator: {}	不明な区切り文字: {}

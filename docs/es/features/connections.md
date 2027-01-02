@@ -558,6 +558,22 @@ conexiones, la lista de hilos de fabricación con las terminaciones de ambos ext
    dondequiera y cuandoquiera que se dibujen). Los extremos sin identificación conservan la
    colocación.
 
+Un cable tiene su propio origen y su propio destino, que el resumen de cables, el diagrama de cables
+y las conexiones de cable muestran en primer y segundo lugar. *Origen y destino de los cables* en
+*Conexiones › Cruces de cables…* (`cable_end_rules`) contiene las reglas en su orden; decide la primera
+que distingue los dos extremos, según la primera conexión del cable. Un proyecto nuevo tiene estas:
+
+1. el extremo en un borne o un conector es el origen, cuando el otro no está en ninguno;
+2. el extremo cuyos identificadores de estructura van primero en la gestión de identificadores de estructura es el origen;
+3. un extremo con la letra X es el destino de uno con otras letras;
+4. el extremo cuya identificación va primero es el origen, los números por su valor (`-K8` antes que `-K12`).
+
+Las reglas se pueden mover, invertir, añadir y quitar; si ninguna decide, cuenta el origen de la primera
+conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus informes quedan como estaban;
+*Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
+*Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
+(`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
+
 ## Números de hilo
 
 Un número por conexión (todos sus segmentos de hilo; los dos lados de un

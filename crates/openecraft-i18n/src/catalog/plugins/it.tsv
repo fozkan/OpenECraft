@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Esiste già una definizione di report chiamata {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	Un'apertura rotonda, un esagono e un ottagono hanno una sola misura: indicare un diametro
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Una regola di instradamento richiede una canalina, un percorso di instradamento o un passaggio porta da attraversare o da evitare
+A rule by letters needs letters	Una regola per lettere richiede delle lettere
 A segment cannot be moved below itself	Un segmento non può essere spostato sotto se stesso
 A segment needs two different nodes	Un tratto richiede due nodi diversi
 A standard cannot hold {} yet: only {}	Una norma non può ancora contenere {}: solo {}
@@ -1976,6 +1977,7 @@ Unknown door hinge: {}	Lato cerniere sconosciuto: {}
 Unknown door leaves: {}	Ante della porta sconosciute: {}
 Unknown earth electrode: {}	Dispersore sconosciuto: {}
 Unknown earthing system: {}	Sistema di distribuzione sconosciuto: {}
+Unknown end of a cable: {} (source or target)	Estremità di cavo sconosciuta: {} (source o target)
 Unknown extent {}: net, signal or potential	Estensione sconosciuta {}: net, signal o potential
 Unknown fastening: {}	Fissaggio sconosciuto: {}
 Unknown field object: {}	Oggetto di campo sconosciuto: {}
@@ -2010,6 +2012,7 @@ Unknown preset: {}	Preimpostazione sconosciuta: {}
 Unknown program format {}	Formato di programma sconosciuto {}
 Unknown prompt: {}	Prompt sconosciuto: {}
 Unknown report scheme: {}	Schema di report sconosciuto: {}
+Unknown rule for the ends of a cable: {}	Regola sconosciuta per le estremità di un cavo: {}
 Unknown rule {}: none, smaller or bigger	Regola sconosciuta {}: none, smaller o bigger
 Unknown segment kind: {}	Tipo di tratto sconosciuto: {}
 Unknown separator: {}	Separatore sconosciuto: {}

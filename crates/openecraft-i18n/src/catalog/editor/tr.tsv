@@ -1600,6 +1600,7 @@ Identifiers	Tanımlayıcılar
 Identifiers in use that are not defined are reported by the check.	Kullanılan ancak tanımlanmamış tanımlayıcılar kontrol tarafından bildirilir.
 Identifiers of the structure management	Yapı yönetiminin tanımlayıcıları
 Identifying letters	Tanıtıcı harfler
+Identifying letters separated by blanks, e.g. X M	Boşluklarla ayrılmış tanım harfleri, örn. X M
 Illuminance outside	Dış aydınlık şiddeti
 Image drawn when the part has no picture	Parçanın resmi yoksa çizilen görüntü
 Image…	Görüntü…
@@ -3470,6 +3471,7 @@ Sort pages by designation	Sayfaları tanıma göre sırala
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Her seviyenin tanımlayıcılarını bir kez sıralar; ardından yine elle taşınabilirler
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sayfaları bölümleri içinde tanımlarına göre sıralar: sayfa ağacının seviyeleri ve belge türlerinin sırası (yapı yönetimi)
 Source and target	Kaynak ve hedef
+Source and target of cables	Kabloların kaynağı ve hedefi
 Source and target of connections	Bağlantıların kaynağı ve hedefi
 Source language	Kaynak dil
 Source or target	Kaynak veya hedef
@@ -3746,6 +3748,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Gösterilen pano veya oda (adı) ve görünümü: bir yüz, kat planı veya 3B
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Pano sol tarafıyla seçilen panonun sağ tarafına dayanır; teller aralarında kablo geçişlerinden geçer
 The enclosures bayed with this one beside it, as they stand in the line-up	Bu kabine yan yana eklenmiş kabinler, sırada durdukları gibi
+The end at a terminal or plug	Klemens veya fişteki uç
+The end whose device has these letters	Cihazı bu harflere sahip olan uç
+The end whose device tag comes first	Cihaz etiketi önce gelen uç
+The end whose structure identifiers come first	Yapı tanımlayıcıları önce gelen uç
 The endpoint cannot start: {}	Uç nokta başlatılamıyor: {}
 The export profile {} belongs to another export: choose another name	{} dışa aktarma profili başka bir dışa aktarmaya ait: başka bir ad seçin
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Sacın paralel olduğu pano yüzeyi: yeri ve uzaklığı bu yüzey üzerinde ve bu yüzeyden ölçülür
@@ -3754,6 +3760,7 @@ The file could not be imported as parts.	Dosya parça olarak içe aktarılamadı
 The file has settings this version does not know, they are left out: {}	Dosyada bu sürümün bilmediği ayarlar var, bunlar atlanıyor: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Dosya, parçaların okunduğu biçimlerden hiçbiri değil: CSV, JSON, BMEcat, EPLAN XML, EDZ veya bir pano yapılandırıcısının ZIP paketi.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Tümünün listesi değil, ilk ana fonksiyon ve cihaz kutusu; bir ana fonksiyonun yardımcı kontakları her zaman listelenir
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	İki ucu birbirinden ayıran ilk kural belirler; yoksa kablonun ilk bağlantısının kaynağı kablonun kaynağıdır. Kablo raporları önce kaynağı listeler.
 The folder holds no project folder (.oecproj file).	Klasörde proje klasörü (.oecproj dosyası) yok.
 The folder holds several project folders: choose the folder of one of them.	Klasörde birden çok proje klasörü var: birinin klasörünü seçin.
 The form comes from the standard {}: make a new scheme of it to change it	Form {} standardından geliyor: değiştirmek için ondan yeni bir düzen oluşturun
@@ -3845,6 +3852,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Şeritteki klemenslerin sırası değişiyor
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Projenin kütüphane öğelerinin arandığı sıralı standartlar, tek tek türlerin listeleri ve standardı ile sabitlemesiyle her öğe
 The other paste commands go before this setting.	Diğer yapıştırma komutları bu ayardan önceliklidir.
+The other way round than the rules for cables say; the reports of the cable follow	Kablo kurallarının söylediğinin tersi; kablonun raporları da buna uyar
 The page belongs to a switched-off option – read only	Sayfa kapalı bir seçeneğe ait – salt okunur
 The page has changed	Sayfa değişti
 The page has the defaults of the program again	Sayfa yeniden program varsayılanlarını alır

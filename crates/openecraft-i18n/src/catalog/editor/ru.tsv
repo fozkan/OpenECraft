@@ -1536,6 +1536,7 @@ Identifiers	Идентификаторы
 Identifiers in use that are not defined are reported by the check.	Используемые идентификаторы без определения выявляются проверкой.
 Identifiers of the structure management	Идентификаторы управления структурой
 Identifying letters	Буквенные коды
+Identifying letters separated by blanks, e.g. X M	Буквенные коды через пробел, напр. X M
 Illuminance outside	Освещённость снаружи
 Image drawn when the part has no picture	Изображение, рисуемое, если у изделия нет изображения
 Image…	Изображение…
@@ -3362,6 +3363,7 @@ Sort pages by designation	Сортировать листы по обознач�
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Один раз сортирует идентификаторы каждого уровня; затем их снова можно перемещать вручную
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Сортирует листы внутри их разделов по обозначению: уровни дерева листов и порядок видов документов (управление структурой)
 Source and target	Источник и цель
+Source and target of cables	Источник и цель кабелей
 Source and target of connections	Источник и цель соединений
 Source language	Исходный язык
 Source or target	Источник или цель
@@ -3623,6 +3625,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Показанный шкаф или помещение (его имя) и его вид: сторона, план или 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Шкаф стоит левой стороной к правой стороне выбранного; провода проходят между ними через кабельные проходы
 The enclosures bayed with this one beside it, as they stand in the line-up	Шкафы, пристыкованные к этому, рядом с ним, как они стоят в ряду
+The end at a terminal or plug	Конец у клеммы или разъёма
+The end whose device has these letters	Конец, устройство которого имеет эти буквы
+The end whose device tag comes first	Конец, обозначение устройства которого идёт первым
+The end whose structure identifiers come first	Конец, структурные обозначения которого идут первыми
 The endpoint cannot start: {}	Конечная точка не может запуститься: {}
 The export profile {} belongs to another export: choose another name	Профиль экспорта {} относится к другому экспорту: выберите другое имя
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Поверхность шкафа, которой параллелен лист: его положение и расстояние измеряются на этой поверхности и от неё
@@ -3630,6 +3636,7 @@ The file could not be imported as parts.	Не удалось импортиро�
 The file has settings this version does not know, they are left out: {}	В файле есть настройки, неизвестные этой версии, они пропущены: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не относится ни к одному из форматов, из которых читаются изделия: CSV, JSON, BMEcat, EPLAN XML, EDZ или ZIP-пакет конфигуратора корпусов.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Первая главная функция и блок устройства, а не список всех; вспомогательные контакты главной функции перечисляются всегда
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Решает первое правило, различающее два конца; без него источником кабеля считается источник его первого соединения. В отчётах по кабелям источник указывается первым.
 The folder holds no project folder (.oecproj file).	В папке нет папки проекта (файла .oecproj).
 The folder holds several project folders: choose the folder of one of them.	В папке несколько папок проектов: выберите папку одного из них.
 The form comes from the standard {}: make a new scheme of it to change it	Форма взята из стандарта {}: чтобы изменить её, создайте из неё новую схему
@@ -3715,6 +3722,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Порядок клемм на колодке меняется
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядоченные стандарты, в которых ищутся элементы библиотеки проекта, списки отдельных видов и каждый элемент с его стандартом и закреплением
 The other paste commands go before this setting.	Остальные команды вставки имеют приоритет над этой настройкой.
+The other way round than the rules for cables say; the reports of the cable follow	Наоборот по сравнению с правилами для кабелей; отчёты по кабелю следуют этому
 The page belongs to a switched-off option – read only	Лист относится к отключённой опции – только чтение
 The page has changed	Страница изменилась
 The page keeps this grid size; the other pages use yours	Лист сохраняет этот шаг сетки; остальные листы используют ваш

@@ -23,6 +23,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	{} adlı bir rapor tanımı zaten var
 A round cutout, a hexagon and an octagon have one size: give a diameter	Yuvarlak kesimin, altıgenin ve sekizgenin tek ölçüsü vardır: bir çap verin
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Bir yönlendirme kuralı, içinden geçilecek veya kaçınılacak bir kablo kanalı, yönlendirme yolu veya kapı geçişi gerektirir
+A rule by letters needs letters	Harfe göre bir kural için harf gerekir
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
@@ -2071,6 +2072,7 @@ Unknown door hinge: {}	Bilinmeyen menteşe tarafı: {}
 Unknown door leaves: {}	Bilinmeyen kapı kanatları: {}
 Unknown earth electrode: {}	Bilinmeyen topraklama elektrodu: {}
 Unknown earthing system: {}	Bilinmeyen topraklama sistemi: {}
+Unknown end of a cable: {} (source or target)	Bilinmeyen kablo ucu: {} (source veya target)
 Unknown extent {}: net, signal or potential	Bilinmeyen kapsam {}: net, signal veya potential
 Unknown fastening: {}	Bilinmeyen sabitleme: {}
 Unknown field object: {}	Bilinmeyen saha nesnesi: {}
@@ -2105,6 +2107,7 @@ Unknown preset: {}	Bilinmeyen ön ayar: {}
 Unknown program format {}	Bilinmeyen program formatı {}
 Unknown prompt: {}	Bilinmeyen istem: {}
 Unknown report scheme: {}	Bilinmeyen rapor düzeni: {}
+Unknown rule for the ends of a cable: {}	Kablo uçları için bilinmeyen kural: {}
 Unknown rule {}: none, smaller or bigger	Bilinmeyen kural {}: none, smaller veya bigger
 Unknown segment kind: {}	Bilinmeyen segment türü: {}
 Unknown separator: {}	Bilinmeyen ayırıcı: {}

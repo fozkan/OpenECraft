@@ -376,7 +376,7 @@ pub const TYPED: &[&str] = &[
     "get_panel_points", "list_enclosures", "list_compartments", "fitting_places", "list_panel_macros", "similar_enclosures", "list_mounting_planes", "list_mounting_points", "list_constraints", "list_panel_dimensions", "list_layout_views",
     "standard_cable",
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "edit_routing_path", "add_routing_reservation", "remove_routing_object",
-    "delete_generated_cables", "keep_generated_cables", "number_cables", "cable_selection", "select_cable_parts",
+    "delete_generated_cables", "keep_generated_cables", "number_cables", "cable_selection", "select_cable_parts", "cable_end_rules",
     "list_route_rules", "add_route_rule", "edit_route_rule", "move_route_rule", "remove_route_rule",
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
     "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "list_cable_voltages", "assign_core", "set_core_spare", "add_shield", "show_shield", "remove_shield", "set_shield_point", "set_core_values", "set_core_pairs", "unused_cores", "select_line", "generate_lines", "reassign_cores", "cable_length_unit",

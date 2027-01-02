@@ -167,6 +167,7 @@ pub fn builtin(name: &str) -> Option<Project> {
         4 => prj = starters::star_delta(true),
         _ => prj = starters::reversing(true),
     }
+    prj.wire_settings.cable_ends = crate::model::cable_ends::EndRules::standard();
     prj.template.name = BUILTIN[i].0.into();
     prj.template.description = BUILTIN[i].1.into();
     Some(prj)

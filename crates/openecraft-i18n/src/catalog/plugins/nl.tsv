@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Er bestaat al een rapportdefinitie met de naam {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	Een ronde uitsparing, een zeshoek en een achthoek hebben één maat: geef een diameter op
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Een routeringsregel heeft een kabelgoot, routeringspad of deurovergang nodig om doorheen te lopen of te vermijden
+A rule by letters needs letters	Een regel op letters heeft letters nodig
 A segment cannot be moved below itself	Een segment kan niet onder zichzelf worden verplaatst
 A segment needs two different nodes	Een segment heeft twee verschillende knooppunten nodig
 A standard cannot hold {} yet: only {}	Een norm kan {} nog niet bevatten: alleen {}
@@ -1976,6 +1977,7 @@ Unknown door hinge: {}	Onbekende scharnierzijde: {}
 Unknown door leaves: {}	Onbekende deurvleugels: {}
 Unknown earth electrode: {}	Onbekende aardelektrode: {}
 Unknown earthing system: {}	Onbekend aardingsstelsel: {}
+Unknown end of a cable: {} (source or target)	Onbekend kabeluiteinde: {} (source of target)
 Unknown extent {}: net, signal or potential	Onbekend bereik {}: net, signal of potential
 Unknown fastening: {}	Onbekende bevestiging: {}
 Unknown field object: {}	Onbekend veldobject: {}
@@ -2010,6 +2012,7 @@ Unknown preset: {}	Onbekende voorinstelling: {}
 Unknown program format {}	Onbekende programma-indeling {}
 Unknown prompt: {}	Onbekende prompt: {}
 Unknown report scheme: {}	Onbekend rapportschema: {}
+Unknown rule for the ends of a cable: {}	Onbekende regel voor de uiteinden van een kabel: {}
 Unknown rule {}: none, smaller or bigger	Onbekende regel {}: none, smaller of bigger
 Unknown segment kind: {}	Onbekende segmentsoort: {}
 Unknown separator: {}	Onbekend scheidingsteken: {}

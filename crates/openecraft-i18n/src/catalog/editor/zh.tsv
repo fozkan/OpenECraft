@@ -1501,6 +1501,7 @@ Identifiers	标识符
 Identifiers in use that are not defined are reported by the check.	检查会报告已使用但未定义的标识符。
 Identifiers of the structure management	结构标识符管理的标识符
 Identifying letters	标识字母
+Identifying letters separated by blanks, e.g. X M	以空格分隔的标识字母，例如 X M
 Illuminance outside	室外照度
 Image drawn when the part has no picture	部件没有图片时绘制的图像
 Image…	图像…
@@ -3266,6 +3267,7 @@ Sort pages by designation	按标识对页排序
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	对每个层级的标识符排序一次；之后仍可手动移动
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	在各分节内按标识对页排序：页树的层级和文档类型的顺序（结构标识符管理）
 Source and target	来源和目标
+Source and target of cables	电缆的来源和目标
 Source and target of connections	连接的来源和目标
 Source language	源语言
 Source or target	来源或目标
@@ -3519,6 +3521,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	所显示的机柜或房间（其名称）及其视图：某个面、平面图或 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	该机柜的左侧紧靠所选机柜的右侧；导线通过电缆过孔在它们之间穿过
 The enclosures bayed with this one beside it, as they stand in the line-up	与此机柜并柜的机柜在其旁边，按并柜排列
+The end at a terminal or plug	位于端子或插头的一端
+The end whose device has these letters	设备带有这些字母的一端
+The end whose device tag comes first	设备标识符排在前面的一端
+The end whose structure identifiers come first	结构标识符排在前面的一端
 The endpoint cannot start: {}	端点无法启动：{}
 The export profile {} belongs to another export: choose another name	导出配置 {} 属于另一种导出：请选择其他名称
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	板所平行的机柜面：其位置和距离在该面上并从该面量起
@@ -3526,6 +3532,7 @@ The file could not be imported as parts.	无法将该文件作为部件导入。
 The file has settings this version does not know, they are left out: {}	文件中有此版本不认识的设置，将被略去：{}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	该文件不属于读取部件所支持的任何格式：CSV、JSON、BMEcat、EPLAN XML、EDZ 或机柜配置器的 ZIP 包。
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	第一个主功能和设备框，而不是全部列表；主功能的辅助触点总是列出
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	由第一条能区分两端的规则决定；若没有，则以电缆第一个连接的来源为电缆的来源。电缆报表先列出来源。
 The form comes from the standard {}: make a new scheme of it to change it	表单来自标准 {}：要更改它，请用它新建方案
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
@@ -3608,6 +3615,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	端子排上端子的顺序会改变
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	查找项目库项的有序标准、各类型的列表，以及每个项及其标准和固定
 The other paste commands go before this setting.	其他粘贴命令优先于此设置。
+The other way round than the rules for cables say; the reports of the cable follow	与电缆规则所定的方向相反；电缆的报表随之改变
 The page belongs to a switched-off option – read only	该页属于未激活的选项 – 只读
 The page has changed	页面已更改
 The page keeps this grid size; the other pages use yours	此页保留该栅格大小；其他页使用您的栅格大小

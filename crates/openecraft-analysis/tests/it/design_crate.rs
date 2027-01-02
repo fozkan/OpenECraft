@@ -2,6 +2,7 @@
 
 mod cable_voltage;
 mod cable_numbering;
+mod cable_ends;
 mod cable_selection;
 mod cablegen;
 mod climate;

@@ -2,7 +2,8 @@
 //! terminal, plug pin and device connection point, and at the ends of each core.
 
 use super::{measured, text_value, DerivedRows, Target};
-use crate::reports::{cable_connections, pin_place, sorted_cables};
+use crate::reports::{pin_place, sorted_cables};
+use openecraft_core::cable_ends::connections_of;
 use openecraft_core::format_lang::Value;
 use openecraft_core::model::{natural_cmp, Project, StripReport};
 use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
@@ -170,7 +171,7 @@ pub(super) fn cores(prj: &Project, conns: &[Connection]) -> DerivedRows {
     }
     let mut rows = Vec::new();
     for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, of_cable.get(cable.tag.as_str()).into_iter().flatten().copied(), &cable.tag);
+        let used = connections_of(prj, of_cable.get(cable.tag.as_str()).into_iter().flatten().copied(), &cable.tag);
         let length = measured(cable.length, UnitGroup::Length, "m");
         let length_text = if cable.length > 0.0 { cable.length.to_string() } else { String::new() };
         let mut cores = cable.core_list();

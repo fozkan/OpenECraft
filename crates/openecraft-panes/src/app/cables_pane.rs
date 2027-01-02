@@ -254,11 +254,7 @@ impl CablesPane {
                                 out.rename = Some(c.id);
                                 ui.close();
                             }
-                            let mut by_hand = c.manual_part;
-                            if ui.add_enabled(cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).on_disabled_hover_text(row.unwrap_or_default()).clicked() {
-                                out.command = Some(("set_cable", json!({ "cable": c.tag, "manual_part": by_hand })));
-                                ui.close();
-                            }
+                            ui.add_enabled_ui(cores, |ui| choice_boxes(ui, c, row, &mut out.command));
                             if c.generated && ui.add_enabled(cores, egui::Button::new(tr("Keep as manual cable"))).on_hover_text(tr("Later runs of Generate cables leave it alone")).on_disabled_hover_text(row.unwrap_or_default()).clicked() {
                                 out.command = Some(("keep_generated_cables", json!({ "cables": c.tag })));
                                 ui.close();
@@ -339,6 +335,20 @@ fn core_row(
             }
         }
     });
+}
+
+/// What is chosen by hand for `c`, for its context menu; `why` says why it is locked.
+fn choice_boxes(ui: &mut egui::Ui, c: &Cable, why: Option<&str>, command: &mut Option<(&'static str, Value)>) {
+    for (on, key, text, hint) in [
+        (c.manual_part, "manual_part", tr("Choose the part by hand only"), tr("Select cable parts leaves this cable alone")),
+        (c.exchange_ends, "exchange_ends", tr("Exchange source and target"), tr("The other way round than the rules for cables say; the reports of the cable follow")),
+    ] {
+        let mut set = on;
+        if ui.checkbox(&mut set, text).on_hover_text(hint).on_disabled_hover_text(why.unwrap_or_default()).clicked() {
+            *command = Some(("set_cable", json!({ "cable": c.tag, key: set })));
+            ui.close();
+        }
+    }
 }
 
 /// What the pane says about the rated voltage of a cable; nothing of a cable without a connection.

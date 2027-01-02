@@ -1538,6 +1538,7 @@ Identifiers	Betegnelser
 Identifiers in use that are not defined are reported by the check.	Betegnelser i brug, der ikke er defineret, rapporteres af kontrollen.
 Identifiers of the structure management	Betegnelser i strukturstyringen
 Identifying letters	Kendebogstaver
+Identifying letters separated by blanks, e.g. X M	Identifikationsbogstaver adskilt af mellemrum, f.eks. X M
 Illuminance outside	Belysningsstyrke udenfor
 Image drawn when the part has no picture	Billede, der tegnes, når artiklen ikke har et billede
 Image…	Billede…
@@ -3364,6 +3365,7 @@ Sort pages by designation	Sortér sider efter betegnelse
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Sorterer betegnelserne på hvert niveau én gang; derefter kan de igen flyttes i hånden
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sorterer siderne inden for deres afsnit efter betegnelse: sidetræets niveauer og dokumenttypernes rækkefølge (strukturstyring)
 Source and target	Kilde og mål
+Source and target of cables	Kilde og mål for kabler
 Source and target of connections	Kilde og mål for forbindelser
 Source language	Kildesprog
 Source or target	Kilde eller mål
@@ -3628,6 +3630,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Det viste skab eller rum (dets navn) og visningen: en side, plantegningen eller 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Kapslingen står med sin venstre side mod den valgtes højre side; ledninger føres mellem dem gennem kabelgennemføringer
 The enclosures bayed with this one beside it, as they stand in the line-up	Skabene, der er sammenbygget med dette, ved siden af det, som de står i rækken
+The end at a terminal or plug	Enden ved en klemme eller et stik
+The end whose device has these letters	Enden, hvis enhed har disse bogstaver
+The end whose device tag comes first	Enden, hvis enhedsmærkning kommer først
+The end whose structure identifiers come first	Enden, hvis strukturbetegnelser kommer først
 The endpoint cannot start: {}	Slutpunktet kan ikke starte: {}
 The export profile {} belongs to another export: choose another name	Eksportprofilen {} hører til en anden eksport: vælg et andet navn
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Den flade på skabet, som pladen er parallel med: dens plads og afstand måles på og fra den flade
@@ -3635,6 +3641,7 @@ The file could not be imported as parts.	Filen kunne ikke importeres som artikle
 The file has settings this version does not know, they are left out: {}	Filen har indstillinger, som denne version ikke kender; de udelades: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Filen har ingen af de formater, som artikler læses fra: CSV, JSON, BMEcat, EPLAN XML, EDZ eller ZIP-pakken fra en kapslingskonfigurator.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Den første hovedfunktion og enhedsboks, ikke en liste over alle; en hovedfunktions hjælpekontakter vises altid
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Den første regel, der skelner de to ender, afgør det; uden en sådan er kilden for kablets første forbindelse kablets kilde. Kabelrapporter angiver kilden først.
 The folder holds no project folder (.oecproj file).	Mappen indeholder ingen projektmappe (.oecproj-fil).
 The folder holds several project folders: choose the folder of one of them.	Mappen indeholder flere projektmapper: vælg mappen til en af dem.
 The form comes from the standard {}: make a new scheme of it to change it	Formularen kommer fra standarden {}: lav et nyt skema ud fra den for at ændre den
@@ -3720,6 +3727,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Rækkefølgen af klemmerne på klemrækken ændres
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De ordnede standarder, som projektets bibliotekselementer søges i, listerne for enkelte typer og hvert element med sin standard og fastgørelse
 The other paste commands go before this setting.	De andre kommandoer til indsættelse går forud for denne indstilling.
+The other way round than the rules for cables say; the reports of the cable follow	Omvendt af, hvad reglerne for kabler siger; kablets rapporter følger med
 The page belongs to a switched-off option – read only	Siden hører til en slukket option – skrivebeskyttet
 The page has changed	Siden er ændret
 The page keeps this grid size; the other pages use yours	Siden beholder denne gitterstørrelse; de andre sider bruger din

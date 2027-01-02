@@ -1104,6 +1104,9 @@ Kabel auf freigegebenen Seiten bleiben (`released`), und Verbindungen, die auf e
 `max_voltage`, `spares`, `spares_from`), die auch `select_line` nimmt; `select_cable_parts` wählt daraus die Artikel
 der erzeugten Kabel (`cables`, `manual`: auch von Hand angelegte, `dry_run`) und nennt in `not_verified`, was wegen
 fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`) bleibt unberührt.
+`cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
+Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
+`set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 `cable_length_unit` (`unit`: `m` oder `ft`) zeigt und setzt die Einheit, in der das Fenster *Kabel* und die Kabelauswertungen Längen zeigen; die Befehle nehmen und liefern Meter.

@@ -1536,6 +1536,7 @@ Identifiers	Позначення
 Identifiers in use that are not defined are reported by the check.	Про використані, але не визначені позначення повідомляє перевірка.
 Identifiers of the structure management	Позначення керування структурою
 Identifying letters	Літерні коди
+Identifying letters separated by blanks, e.g. X M	Літерні коди через пробіл, напр. X M
 Illuminance outside	Зовнішня освітленість
 Image drawn when the part has no picture	Зображення, що малюється, якщо виріб не має зображення
 Image…	Зображення…
@@ -3362,6 +3363,7 @@ Sort pages by designation	Сортувати сторінки за познач�
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Один раз сортує позначення кожного рівня; потім їх знову можна переміщувати вручну
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Сортує сторінки в межах їхніх розділів за позначенням: рівні дерева сторінок і порядок видів документів (керування структурою)
 Source and target	Джерело і ціль
+Source and target of cables	Джерело і ціль кабелів
 Source and target of connections	Джерело і ціль з'єднань
 Source language	Мова оригіналу
 Source or target	Джерело або ціль
@@ -3623,6 +3625,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Показана шафа чи приміщення (назва) та вигляд: сторона, план або 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Корпус стоїть лівою стороною впритул до правої сторони вибраного; проводи проходять між ними через кабельні проходи
 The enclosures bayed with this one beside it, as they stand in the line-up	Шафи, приєднані до цієї, поруч із нею, як вони стоять у ряду
+The end at a terminal or plug	Кінець біля клеми або роз’єму
+The end whose device has these letters	Кінець, пристрій якого має ці літери
+The end whose device tag comes first	Кінець, позначення пристрою якого йде першим
+The end whose structure identifiers come first	Кінець, структурні позначення якого йдуть першими
 The endpoint cannot start: {}	Кінцева точка не може запуститися: {}
 The export profile {} belongs to another export: choose another name	Профіль експорту {} належить до іншого експорту: виберіть іншу назву
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Поверхня шафи, до якої паралельний лист: його положення та відстань вимірюються на цій поверхні й від неї
@@ -3630,6 +3636,7 @@ The file could not be imported as parts.	Не вдалося імпортува�
 The file has settings this version does not know, they are left out: {}	У файлі є налаштування, невідомі цій версії, їх пропущено: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не належить до жодного з форматів, з яких читаються вироби: CSV, JSON, BMEcat, EPLAN XML, EDZ або ZIP-пакет конфігуратора корпусів.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Перша головна функція та блок пристрою, а не список усіх; допоміжні контакти головної функції перелічуються завжди
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Вирішує перше правило, яке розрізняє два кінці; без нього джерелом кабелю є джерело його першого з’єднання. У звітах про кабелі джерело вказується першим.
 The folder holds no project folder (.oecproj file).	У папці немає папки проєкту (файлу .oecproj).
 The folder holds several project folders: choose the folder of one of them.	У папці кілька папок проєктів: виберіть папку одного з них.
 The form comes from the standard {}: make a new scheme of it to change it	Форма походить зі стандарту {}: щоб змінити її, створіть з неї нову схему
@@ -3715,6 +3722,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Порядок клем на колодці змінюється
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядковані стандарти, у яких шукаються елементи бібліотеки проєкту, списки окремих видів і кожен елемент з його стандартом і закріпленням
 The other paste commands go before this setting.	Інші команди вставлення мають пріоритет над цим параметром.
+The other way round than the rules for cables say; the reports of the cable follow	Навпаки порівняно з правилами для кабелів; звіти про кабель це враховують
 The page belongs to a switched-off option – read only	Сторінка належить до вимкненої опції – лише читання
 The page has changed	Сторінка змінилася
 The page keeps this grid size; the other pages use yours	Сторінка зберігає цей крок сітки; інші сторінки використовують ваш

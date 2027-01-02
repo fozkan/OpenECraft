@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	已存在名为 {} 的报表定义
 A round cutout, a hexagon and an octagon have one size: give a diameter	圆形开孔、6边形和8边形只有一个尺寸：请给出直径
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	布线规则需要一个要经过或避开的线槽、布线路径或柜门过线处
+A rule by letters needs letters	按字母的规则需要给出字母
 A segment cannot be moved below itself	规划段不能移动到其自身下方
 A segment needs two different nodes	布线段需要两个不同的节点
 A standard cannot hold {} yet: only {}	标准目前还不能包含 {}：仅限 {}
@@ -1950,6 +1951,7 @@ Unknown door hinge: {}	未知的铰链侧：{}
 Unknown door leaves: {}	未知的门扇：{}
 Unknown earth electrode: {}	未知接地极：{}
 Unknown earthing system: {}	未知接地系统：{}
+Unknown end of a cable: {} (source or target)	未知的电缆端：{}（source 或 target）
 Unknown extent {}: net, signal or potential	未知范围 {}：net、signal 或 potential
 Unknown fastening: {}	未知紧固方式：{}
 Unknown field object: {}	未知现场对象：{}
@@ -1984,6 +1986,7 @@ Unknown preset: {}	未知预设：{}
 Unknown program format {}	未知程序格式 {}
 Unknown prompt: {}	未知提示词：{}
 Unknown report scheme: {}	未知报表方案：{}
+Unknown rule for the ends of a cable: {}	未知的电缆端规则：{}
 Unknown rule {}: none, smaller or bigger	未知规则 {}：none、smaller 或 bigger
 Unknown segment kind: {}	未知布线段类型：{}
 Unknown separator: {}	未知分隔符：{}

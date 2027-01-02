@@ -702,6 +702,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("spatial", &["geom", "graphics", "model", "render"]),
     // cable_selection: what the connections of a cable need of its part (F09.9)
     ("cable_selection", &["cablegen", "model", "netlist", "ops", "parts", "production", "units"]),
+    // cable_ends: the ends of the connections of a cable, their devices and structure (F09.6)
+    ("cable_ends", &["model", "netlist", "structure", "symbols"]),
     // cable_voltage: the rated voltage of a cable beside the potentials of its connections (F09.10)
     ("cable_voltage", &["issue", "model", "netlist", "potentials", "units"]),
     // shield_symbol: the shields drawn at cable definition lines (F09.2)
@@ -712,7 +714,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("core_rules", &["cabledef", "cablegen", "geom", "model", "netlist", "ops", "parts", "potentials", "production", "structure"]),
     ("cabledef", &["geom", "issue", "line", "model", "ops", "properties", "props", "structure"]),
     // cablegen: the devices, protective conductors and cross-sections of the connections a cable is made for (F09.7)
-    ("cablegen", &["cabledef", "geom", "model", "netlist", "ops", "potentials", "production", "strips", "structure"]),
+    ("cablegen", &["cable_ends", "cabledef", "geom", "model", "netlist", "ops", "potentials", "production", "strips", "structure"]),
     ("structure_boxes", &["device_boxes", "geom", "issue", "model", "ops", "structure", "symbols"]),
     ("structure_edit", &["model", "ops", "structure"]),
     ("conndef", &["geom", "issue", "line", "model", "netlist", "potentials", "wirenum"]),

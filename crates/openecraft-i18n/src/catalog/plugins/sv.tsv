@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Det finns redan en rapportdefinition med namnet {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	Ett runt urtag, en sexkant och en åttkant har ett mått: ange en diameter
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En dragningsregel behöver en kabelkanal, dragningsväg eller dörrövergång att gå genom eller undvika
+A rule by letters needs letters	En regel efter bokstäver behöver bokstäver
 A segment cannot be moved below itself	Ett segment kan inte flyttas under sig självt
 A segment needs two different nodes	Ett avsnitt behöver två olika noder
 A standard cannot hold {} yet: only {}	En standard kan inte innehålla {} ännu: bara {}
@@ -1976,6 +1977,7 @@ Unknown door hinge: {}	Okänd gångjärnssida: {}
 Unknown door leaves: {}	Okända dörrblad: {}
 Unknown earth electrode: {}	Okänt jordtag: {}
 Unknown earthing system: {}	Okänt jordningssystem: {}
+Unknown end of a cable: {} (source or target)	Okänd kabelände: {} (source eller target)
 Unknown extent {}: net, signal or potential	Okänd omfattning {}: net, signal eller potential
 Unknown fastening: {}	Okänd fastsättning: {}
 Unknown field object: {}	Okänt fältobjekt: {}
@@ -2010,6 +2012,7 @@ Unknown preset: {}	Okänd förinställning: {}
 Unknown program format {}	Okänt programformat {}
 Unknown prompt: {}	Okänd prompt: {}
 Unknown report scheme: {}	Okänt rapportschema: {}
+Unknown rule for the ends of a cable: {}	Okänd regel för en kabels ändar: {}
 Unknown rule {}: none, smaller or bigger	Okänd regel {}: none, smaller eller bigger
 Unknown segment kind: {}	Okänd avsnittstyp: {}
 Unknown separator: {}	Okänd avgränsare: {}

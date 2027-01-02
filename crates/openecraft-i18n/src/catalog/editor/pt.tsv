@@ -1537,6 +1537,7 @@ Identifiers	Identificadores
 Identifiers in use that are not defined are reported by the check.	Os identificadores em uso que não estão definidos são relatados pela verificação.
 Identifiers of the structure management	Identificadores do gerenciamento de estruturas
 Identifying letters	Letras de identificação
+Identifying letters separated by blanks, e.g. X M	Letras de identificação separadas por espaços, p. ex. X M
 Illuminance outside	Iluminância externa
 Image drawn when the part has no picture	Imagem desenhada quando a peça não tem imagem
 Image…	Imagem…
@@ -3363,6 +3364,7 @@ Sort pages by designation	Ordenar páginas por designação
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Ordena uma vez os identificadores de cada nível; depois eles podem ser movidos à mão de novo
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Ordena as páginas dentro de suas seções por sua designação: os níveis da árvore de páginas e a ordem dos tipos de documento (gerenciamento de estruturas)
 Source and target	Origem e destino
+Source and target of cables	Origem e destino dos cabos
 Source and target of connections	Origem e destino das conexões
 Source language	Idioma de origem
 Source or target	Origem ou destino
@@ -3624,6 +3626,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	O armário ou a sala mostrados (o seu nome) e a sua vista: uma face, a planta ou 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	O gabinete fica com seu lado esquerdo encostado no lado direito do gabinete escolhido; os fios passam entre eles por passagens de cabos
 The enclosures bayed with this one beside it, as they stand in the line-up	Os invólucros acoplados a este ao seu lado, como estão na fila
+The end at a terminal or plug	A extremidade em um borne ou conector
+The end whose device has these letters	A extremidade cujo dispositivo tem estas letras
+The end whose device tag comes first	A extremidade cujo identificador de dispositivo vem primeiro
+The end whose structure identifiers come first	A extremidade cujos identificadores de estrutura vêm primeiro
 The endpoint cannot start: {}	O endpoint não pode iniciar: {}
 The export profile {} belongs to another export: choose another name	O perfil de exportação {} pertence a outra exportação: escolha outro nome
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	A face do armário à qual a chapa é paralela: sua posição e sua distância são medidas sobre essa face e a partir dela
@@ -3631,6 +3637,7 @@ The file could not be imported as parts.	O arquivo não pôde ser importado como
 The file has settings this version does not know, they are left out: {}	O arquivo tem configurações que esta versão não conhece; elas são omitidas: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	O arquivo não está em nenhum dos formatos dos quais as peças são lidas: CSV, JSON, BMEcat, XML do EPLAN, EDZ ou o pacote ZIP de um configurador de gabinetes.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	A primeira função principal e caixa de dispositivo, não uma lista de todas; os contatos auxiliares de uma função principal são sempre listados
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Decide a primeira regra que distingue as duas extremidades; sem ela, a origem da primeira conexão do cabo é a do cabo. Os relatórios de cabos listam a origem primeiro.
 The folder holds no project folder (.oecproj file).	A pasta não contém nenhuma pasta de projeto (arquivo .oecproj).
 The folder holds several project folders: choose the folder of one of them.	A pasta contém várias pastas de projeto: escolha a pasta de uma delas.
 The form comes from the standard {}: make a new scheme of it to change it	O formulário vem da norma {}: crie um novo esquema a partir dele para alterá-lo
@@ -3716,6 +3723,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	A ordem dos bornes na régua muda
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	As normas ordenadas em que os itens de biblioteca do projeto são procurados, as listas de tipos individuais e cada item com sua norma e fixação
 The other paste commands go before this setting.	Os outros comandos de colar têm prioridade sobre esta configuração.
+The other way round than the rules for cables say; the reports of the cable follow	Ao contrário do que dizem as regras para cabos; os relatórios do cabo acompanham
 The page belongs to a switched-off option – read only	A página pertence a uma opção desativada – somente leitura
 The page has changed	A página foi alterada
 The page keeps this grid size; the other pages use yours	A página mantém este tamanho de grade; as outras páginas usam o seu tamanho de grade geral

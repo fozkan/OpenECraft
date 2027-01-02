@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Визначення звіту з назвою {} уже існує
 A round cutout, a hexagon and an octagon have one size: give a diameter	Круглий виріз, шестикутник і восьмикутник мають один розмір: вкажіть діаметр
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Правилу прокладання потрібен кабельний канал, траса прокладання або дверний перехід, через який іти або який обминати
+A rule by letters needs letters	Для правила за літерами потрібні літери
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
@@ -1975,6 +1976,7 @@ Unknown door hinge: {}	Невідома сторона петель: {}
 Unknown door leaves: {}	Невідомі стулки дверей: {}
 Unknown earth electrode: {}	Невідомий заземлювач: {}
 Unknown earthing system: {}	Невідомий тип системи заземлення: {}
+Unknown end of a cable: {} (source or target)	Невідомий кінець кабелю: {} (source або target)
 Unknown extent {}: net, signal or potential	Невідоме охоплення {}: net, signal або potential
 Unknown fastening: {}	Невідоме кріплення: {}
 Unknown field object: {}	Невідомий польовий об’єкт: {}
@@ -2009,6 +2011,7 @@ Unknown preset: {}	Невідомий шаблон: {}
 Unknown program format {}	Невідомий формат програми {}
 Unknown prompt: {}	Невідомий промпт: {}
 Unknown report scheme: {}	Невідома схема звіту: {}
+Unknown rule for the ends of a cable: {}	Невідоме правило для кінців кабелю: {}
 Unknown rule {}: none, smaller or bigger	Невідоме правило {}: none, smaller або bigger
 Unknown segment kind: {}	Невідомий тип ділянки: {}
 Unknown separator: {}	Невідомий роздільник: {}

@@ -162,6 +162,19 @@ fn cable_connections_show_every_core() {
     assert!(w1.iter().all(|r| r[2] == "15"), "cable length");
 }
 
+/// F09.6: a changed rule table turns the cables round in the reports after the next analysis.
+#[test]
+fn cable_reports_follow_the_rules_for_the_ends() {
+    use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
+    let mut prj = demo_project();
+    prj.wire_settings.cable_ends = EndRules(vec![EndRule::new(EndBy::Terminal, "", ConnectionEnd::Target)]);
+    let an = crate::checked_analysis(&prj);
+    let t = an.report(&prj, ReportKind::CableConnections).unwrap();
+    assert!(rows(&t, "-W1").iter().all(|r| r[3].starts_with("-M1:") && r[5].starts_with("-X1:")), "{:?}", rows(&t, "-W1"));
+    let t = an.report(&prj, ReportKind::CableOverview).unwrap();
+    assert_eq!(rows(&t, "-W1")[0][5..7], ["-M1", "-X1"]);
+}
+
 #[test]
 fn device_connections_list_every_connection_point() {
     let prj = demo_project();

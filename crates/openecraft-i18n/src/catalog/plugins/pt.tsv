@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Já existe uma definição de relatório chamada {}
 A round cutout, a hexagon and an octagon have one size: give a diameter	Um recorte redondo, um hexágono e um octógono têm uma só medida: informe um diâmetro
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Uma regra de roteamento precisa de uma canaleta, um caminho de roteamento ou uma passagem de porta a percorrer ou a evitar
+A rule by letters needs letters	Uma regra por letras precisa de letras
 A segment cannot be moved below itself	Um segmento não pode ser movido para baixo de si mesmo
 A segment needs two different nodes	Um trecho precisa de dois nós diferentes
 A standard cannot hold {} yet: only {}	Uma norma ainda não pode conter {}: apenas {}
@@ -1976,6 +1977,7 @@ Unknown door hinge: {}	Lado de dobradiça desconhecido: {}
 Unknown door leaves: {}	Folhas de porta desconhecidas: {}
 Unknown earth electrode: {}	Eletrodo de aterramento desconhecido: {}
 Unknown earthing system: {}	Esquema de aterramento desconhecido: {}
+Unknown end of a cable: {} (source or target)	Extremidade de cabo desconhecida: {} (source ou target)
 Unknown extent {}: net, signal or potential	Extensão desconhecida {}: net, signal ou potential
 Unknown fastening: {}	Fixação desconhecida: {}
 Unknown field object: {}	Objeto de campo desconhecido: {}
@@ -2010,6 +2012,7 @@ Unknown preset: {}	Predefinição desconhecida: {}
 Unknown program format {}	Formato de programa desconhecido {}
 Unknown prompt: {}	Prompt desconhecido: {}
 Unknown report scheme: {}	Esquema de relatório desconhecido: {}
+Unknown rule for the ends of a cable: {}	Regra desconhecida para as extremidades de um cabo: {}
 Unknown rule {}: none, smaller or bigger	Regra desconhecida {}: none, smaller ou bigger
 Unknown segment kind: {}	Tipo de trecho desconhecido: {}
 Unknown separator: {}	Separador desconhecido: {}

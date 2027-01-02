@@ -2,6 +2,7 @@
 //! entries. The derived data they read is [`openecraft_core::analysis::Analysis`], the project
 //! checks are in [`crate::checks`].
 
+use openecraft_core::cable_ends::connections_of;
 use openecraft_core::production::SheetExt;
 use openecraft_core::manufacturing::bars::CopperBarExt;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -1301,21 +1302,6 @@ pub(crate) fn device_of(prj: &Project, pin: PinRef) -> String {
     prj.pages[pin.page].symbols[pin.sym].tag.clone()
 }
 
-/// Connections of a cable, oriented alike: the end at the device where the first
-/// connection starts comes first.
-pub(crate) fn cable_connections<'a>(prj: &Project, conns: impl IntoIterator<Item = &'a Connection>, cable: &str) -> Vec<Connection> {
-    let mut v: Vec<Connection> = conns.into_iter().filter(|c| c.cable == cable).cloned().collect();
-    if let Some(first) = v.first() {
-        let (from, to) = (device_of(prj, first.a), device_of(prj, first.b));
-        for c in &mut v {
-            if device_of(prj, c.b) == from || device_of(prj, c.a) == to {
-                std::mem::swap(&mut c.a, &mut c.b);
-            }
-        }
-    }
-    v
-}
-
 pub(crate) fn sorted_cables(prj: &Project) -> Vec<&Cable> {
     let mut v: Vec<&Cable> = prj.cables.iter().collect();
     v.sort_by(|a, b| natural_cmp(&a.tag, &b.tag));
@@ -1363,7 +1349,7 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
     ]);
     t.other_tag_columns = vec![0, 5, 6];
     for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, conns, &cable.tag);
+        let used = connections_of(prj, conns, &cable.tag);
         let ends = |f: fn(&Connection) -> PinRef| {
             let mut v: Vec<String> = used.iter().map(|c| device_of(prj, f(c))).collect();
             v.sort_by(|a, b| natural_cmp(a, b));
@@ -1412,7 +1398,7 @@ fn cable_diagram(prj: &Project, conns: &[Connection]) -> Table {
     ]);
     t.other_tag_columns = vec![0, 2, 3];
     for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, conns, &cable.tag);
+        let used = connections_of(prj, conns, &cable.tag);
         let mut cores = cable.core_list();
         // Cores in use that the cable does not list (shown by the project check).
         for c in &used {

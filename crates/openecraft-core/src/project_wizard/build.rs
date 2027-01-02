@@ -37,6 +37,7 @@ fn page(prj: &mut Project, section: u64, n: usize, desc: &str, kind: PageKind, f
 /// The project of a plan.
 pub fn project(w: &Wizard, plan: &Plan, parts: &[Part]) -> Project {
     let mut prj = Project { pages: Default::default(), ..Default::default() };
+    prj.wire_settings.cable_ends = crate::model::cable_ends::EndRules::standard();
     let street = w.site.street.trim();
     prj.info.name = if !w.name.trim().is_empty() {
         w.name.trim().into()

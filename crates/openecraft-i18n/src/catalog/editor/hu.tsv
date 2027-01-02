@@ -1539,6 +1539,7 @@ Identifiers	Azonosítók
 Identifiers in use that are not defined are reported by the check.	A használt, de nem definiált azonosítókat az ellenőrzés jelenti.
 Identifiers of the structure management	A struktúrakezelés azonosítói
 Identifying letters	Kódbetűk
+Identifying letters separated by blanks, e.g. X M	Azonosító betűk szóközzel elválasztva, pl. X M
 Illuminance outside	Megvilágítás kint
 Image drawn when the part has no picture	Kép, amely akkor jelenik meg, ha az alkatrésznek nincs képe
 Image…	Kép…
@@ -3367,6 +3368,7 @@ Sort pages by designation	Oldalak rendezése jelölés szerint
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Egyszer rendezi az egyes szintek azonosítóit; utána kézzel újra áthelyezhetők
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Rendezi az oldalakat a szakaszaikon belül a jelölésük szerint: az oldalfa szintjei és a dokumentumfajták sorrendje (struktúrakezelés)
 Source and target	Forrás és cél
+Source and target of cables	Kábelek forrása és célja
 Source and target of connections	Kapcsolatok forrása és célja
 Source language	Forrásnyelv
 Source or target	Forrás vagy cél
@@ -3629,6 +3631,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	A megjelenített szekrény vagy helyiség (a neve) és a nézete: egy oldal, az alaprajz vagy a 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	A szekrény bal oldalával a kiválasztott szekrény jobb oldalához áll; a vezetékek kábelátvezetéseken át futnak közöttük
 The enclosures bayed with this one beside it, as they stand in the line-up	Az ehhez sorolt szekrények mellette, ahogy a sorban állnak
+The end at a terminal or plug	A sorkapocsnál vagy csatlakozónál lévő vég
+The end whose device has these letters	Az a vég, amelynek eszköze e betűket viseli
+The end whose device tag comes first	Az a vég, amelynek eszközazonosítója előbb áll
+The end whose structure identifiers come first	Az a vég, amelynek szerkezeti azonosítói előbb állnak
 The endpoint cannot start: {}	A végpont nem tud elindulni: {}
 The export profile {} belongs to another export: choose another name	A(z) {} exportprofil egy másik exportáláshoz tartozik: válasszon másik nevet
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	A szekrény felülete, amellyel a lemez párhuzamos: helyét és távolságát ezen a felületen és ettől mérik
@@ -3636,6 +3642,7 @@ The file could not be imported as parts.	A fájlt nem sikerült alkatrészként 
 The file has settings this version does not know, they are left out: {}	A fájlban olyan beállítások vannak, amelyeket ez a verzió nem ismer, ezek kimaradnak: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	A fájl egyik olyan formátumnak sem felel meg, amelyből alkatrészek olvashatók: CSV, JSON, BMEcat, EPLAN XML, EDZ vagy egy szekrénykonfigurátor ZIP-csomagja.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Az első főfunkció és eszközdoboz, nem az összes listája; a főfunkció segédérintkezői mindig szerepelnek
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Az első szabály dönt, amely megkülönbözteti a két véget; enélkül a kábel első összeköttetésének forrása a kábelé. A kábeljelentések a forrást sorolják előre.
 The folder holds no project folder (.oecproj file).	A mappa nem tartalmaz projektmappát (.oecproj fájlt).
 The folder holds several project folders: choose the folder of one of them.	A mappa több projektmappát tartalmaz: válassza ki az egyikük mappáját.
 The form comes from the standard {}: make a new scheme of it to change it	Az űrlap a(z) {} szabványból származik: a módosításához készítsen belőle új sémát
@@ -3721,6 +3728,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	A sorkapcsok sorrendje a lécen megváltozik
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	A rendezett szabványok, amelyekben a projekt könyvtárelemeit keresik, az egyes fajták listái és minden elem a szabványával és rögzítésével
 The other paste commands go before this setting.	A többi beillesztési parancs elsőbbséget élvez ezzel a beállítással szemben.
+The other way round than the rules for cables say; the reports of the cable follow	Fordítva, mint ahogy a kábelekre vonatkozó szabályok mondják; a kábel jelentései követik
 The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott
 The page keeps this grid size; the other pages use yours	Az oldal megtartja ezt a rácsméretet; a többi oldal az Önét használja

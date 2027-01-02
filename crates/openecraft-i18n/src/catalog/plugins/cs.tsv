@@ -21,6 +21,7 @@ A property of the part such as part.width, or the name of a line of its technica
 A report definition named {} exists already	Definice výkazu s názvem {} již existuje
 A round cutout, a hexagon and an octagon have one size: give a diameter	Kruhový výřez, šestiúhelník a osmiúhelník mají jeden rozměr: zadejte průměr
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Pravidlo vedení potřebuje kabelový kanál, trasu vedení nebo přechod dveří, kterým má vést nebo kterému se má vyhnout
+A rule by letters needs letters	Pravidlo podle písmen potřebuje písmena
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
@@ -1976,6 +1977,7 @@ Unknown door hinge: {}	Neznámá strana závěsů: {}
 Unknown door leaves: {}	Neznámá křídla dveří: {}
 Unknown earth electrode: {}	Neznámý zemnič: {}
 Unknown earthing system: {}	Neznámá soustava uzemnění: {}
+Unknown end of a cable: {} (source or target)	Neznámý konec kabelu: {} (source nebo target)
 Unknown extent {}: net, signal or potential	Neznámý rozsah {}: net, signal nebo potential
 Unknown fastening: {}	Neznámé upevnění: {}
 Unknown field object: {}	Neznámý objekt v poli: {}
@@ -2010,6 +2012,7 @@ Unknown preset: {}	Neznámá předvolba: {}
 Unknown program format {}	Neznámý formát programu {}
 Unknown prompt: {}	Neznámý prompt: {}
 Unknown report scheme: {}	Neznámé schéma výkazu: {}
+Unknown rule for the ends of a cable: {}	Neznámé pravidlo pro konce kabelu: {}
 Unknown rule {}: none, smaller or bigger	Neznámé pravidlo {}: none, smaller nebo bigger
 Unknown segment kind: {}	Neznámý druh úseku: {}
 Unknown separator: {}	Neznámý oddělovač: {}

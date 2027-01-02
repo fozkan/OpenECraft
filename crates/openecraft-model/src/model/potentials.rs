@@ -271,9 +271,10 @@ impl Project {
         self.wire_defaults = WireDefaults { color, cross_section, ..std::mem::take(&mut self.wire_defaults) };
     }
 
-    /// A new, empty project with the default potential definitions.
+    /// A new, empty project with the default potential definitions and rules for the ends of cables.
     pub fn new_default() -> Project {
         let mut prj = Project::default();
+        prj.wire_settings.cable_ends = super::cable_ends::EndRules::standard();
         prj.apply_preset(Preset::Iec60204);
         prj
     }

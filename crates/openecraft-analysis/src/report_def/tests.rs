@@ -1222,7 +1222,7 @@ fn cable_table(prj: &Project, conns: &[Connection]) -> Table {
         ("Cross-section", 0.8),
     ]);
     for cable in crate::reports::sorted_cables(prj) {
-        let used = crate::reports::cable_connections(prj, conns, &cable.tag);
+        let used = openecraft_core::cable_ends::connections_of(prj, conns, &cable.tag);
         let length = if cable.length > 0.0 { format!("{}", cable.length) } else { String::new() };
         let mut cores = cable.core_list();
         for c in &used {

@@ -1504,6 +1504,7 @@ Identifiers	識別子
 Identifiers in use that are not defined are reported by the check.	定義されていない使用中の識別子はチェックで報告されます。
 Identifiers of the structure management	構造管理の識別子
 Identifying letters	識別文字
+Identifying letters separated by blanks, e.g. X M	空白で区切った識別文字、例: X M
 Illuminance outside	屋外照度
 Image drawn when the part has no picture	部品に画像がないときに描く画像
 Image…	画像…
@@ -3272,6 +3273,7 @@ Sort pages by designation	ページを識別子順に並べ替え
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	各レベルの識別子を一度並べ替えます。その後も手動で移動できます
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	セクション内でページを識別子順に並べ替えます: ページツリーのレベルと文書種別の順序 (構造管理)
 Source and target	ソースと接続先
+Source and target of cables	ケーブルのソースと接続先
 Source and target of connections	接続のソースと接続先
 Source language	ソース言語
 Source or target	ソースまたは接続先
@@ -3525,6 +3527,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	表示中の盤または部屋（その名前）とビュー：面、平面図、または 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	エンクロージャーの左側を選択したエンクロージャーの右側に接して設置します。電線はケーブル貫通口を通って両者の間を通ります
 The enclosures bayed with this one beside it, as they stand in the line-up	この盤に連結された盤を、列に並んでいるとおりに横に表示
+The end at a terminal or plug	端子またはプラグ側の端
+The end whose device has these letters	機器がこれらの文字を持つ端
+The end whose device tag comes first	機器タグが先に来る端
+The end whose structure identifiers come first	構造識別子が先に来る端
 The endpoint cannot start: {}	エンドポイントを開始できません: {}
 The export profile {} belongs to another export: choose another name	エクスポートプロファイル {} は別のエクスポートのものです。別の名前を選んでください
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	板が平行になるエンクロージャーの面: 位置と距離はその面の上で、その面から測ります
@@ -3532,6 +3538,7 @@ The file could not be imported as parts.	ファイルを部品としてインポ
 The file has settings this version does not know, they are left out: {}	ファイルにこのバージョンが認識しない設定があるため、除外します: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	このファイルは、部品を読み込める形式（CSV、JSON、BMEcat、EPLAN XML、EDZ、エンクロージャーコンフィギュレーターの ZIP パッケージ）のいずれでもありません。
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	最初の主機能と機器ボックスだけで、すべての一覧ではない。主機能の補助接点は常に一覧表示
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	2 つの端を区別できる最初の規則で決まります。なければケーブルの最初の接続のソースがケーブルのソースになります。ケーブルのレポートではソースが先に記載されます。
 The form comes from the standard {}: make a new scheme of it to change it	フォームは規格 {} からのものです。変更するには、新しいスキームを作成してください
 The format changed while this dialog was open. Reopen it to edit the format.	このダイアログを開いている間に書式が変更されました。書式を編集するには開き直してください。
 The format is empty: add its first part.	書式は空です。最初の部分を追加してください。
@@ -3614,6 +3621,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	端子台の端子の順序が変わります
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	プロジェクトのライブラリ項目を探す順序付き規格、種類ごとのリスト、および各項目の規格と固定
 The other paste commands go before this setting.	他の貼り付けコマンドはこの設定より優先されます。
+The other way round than the rules for cables say; the reports of the cable follow	ケーブルの規則とは逆にします。ケーブルのレポートも従います
 The page belongs to a switched-off option – read only	このページは無効なオプションに属しています – 読み取り専用
 The page has changed	ページが変更されました
 The page keeps this grid size; the other pages use yours	このページはこのグリッドサイズを保持し、他のページはあなたのグリッドサイズを使用します

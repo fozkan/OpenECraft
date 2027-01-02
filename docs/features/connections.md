@@ -517,6 +517,22 @@ connection list, the production wire list with its terminations of both ends, an
    functions give the same source wherever and whenever they are drawn). Ends without a tag
    keep the placement.
 
+A cable has a source and a target of its own, which the cable overview, the cable diagram and the
+cable connections list first and second. *Source and target of cables* in *Connections › Wire
+crossings…* (`cable_end_rules`) holds the rules in their order; the first that tells the two ends
+apart decides, looking at the first connection of the cable. A new project has these:
+
+1. the end at a terminal or plug is the source, when the other end is at none;
+2. the end whose structure identifiers come first in the structure management is the source;
+3. an end with the letter X is the target of one with other letters;
+4. the end whose device tag comes first is the source, numbers by their value (`-K8` before `-K12`).
+
+Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
+first connection counts. A project from before these rules has none, so its reports stay as they were;
+*Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Exchange source and target* in the context menu of a cable in the cable navigator
+(`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+
 ## Wire numbers
 
 One number per connection (all its wire segments; the two sides of a

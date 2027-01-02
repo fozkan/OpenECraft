@@ -1539,6 +1539,7 @@ Identifiers	Identyfikatory
 Identifiers in use that are not defined are reported by the check.	Używane identyfikatory bez definicji są zgłaszane przez kontrolę.
 Identifiers of the structure management	Identyfikatory zarządzania strukturą
 Identifying letters	Litery kodu
+Identifying letters separated by blanks, e.g. X M	Litery identyfikacyjne oddzielone spacjami, np. X M
 Illuminance outside	Natężenie oświetlenia na zewnątrz
 Image drawn when the part has no picture	Obraz rysowany, gdy artykuł nie ma obrazu
 Image…	Obraz…
@@ -3365,6 +3366,7 @@ Sort pages by designation	Sortuj strony według oznaczenia
 Sorts the identifiers of each level once; afterwards they can be moved by hand again	Sortuje raz identyfikatory każdego poziomu; potem można je znów przesuwać ręcznie
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortuje strony w obrębie ich sekcji według oznaczenia: poziomy drzewa stron i kolejność rodzajów dokumentów (zarządzanie strukturą)
 Source and target	Źródło i cel
+Source and target of cables	Źródło i cel kabli
 Source and target of connections	Źródło i cel połączeń
 Source language	Język źródłowy
 Source or target	Źródło lub cel
@@ -3629,6 +3631,10 @@ The element is drawn only when this text with its placeholders is not empty, e.g
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Pokazana szafa lub pomieszczenie (nazwa) i widok: ściana, rzut lub 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Obudowa przylega lewą stroną do prawej strony wybranej obudowy; przewody przechodzą między nimi przez przepusty kablowe
 The enclosures bayed with this one beside it, as they stand in the line-up	Obudowy zestawione z tą obok niej, tak jak stoją w szeregu
+The end at a terminal or plug	Koniec przy zacisku lub wtyczce
+The end whose device has these letters	Koniec, którego urządzenie ma te litery
+The end whose device tag comes first	Koniec, którego oznaczenie urządzenia jest pierwsze
+The end whose structure identifiers come first	Koniec, którego identyfikatory struktury są pierwsze
 The endpoint cannot start: {}	Nie można uruchomić punktu końcowego: {}
 The export profile {} belongs to another export: choose another name	Profil eksportu {} należy do innego eksportu: wybierz inną nazwę
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Powierzchnia szafy, do której blacha jest równoległa: jej położenie i odległość mierzy się na tej powierzchni i od niej
@@ -3636,6 +3642,7 @@ The file could not be imported as parts.	Pliku nie udało się zaimportować jak
 The file has settings this version does not know, they are left out: {}	Plik ma ustawienia, których ta wersja nie zna, zostają pominięte: {}
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Plik nie ma żadnego z formatów, z których odczytywane są artykuły: CSV, JSON, BMEcat, EPLAN XML, EDZ ani pakietu ZIP konfiguratora obudów.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Pierwsza funkcja główna i skrzynka urządzenia, nie lista wszystkich; styki pomocnicze funkcji głównej są zawsze wymienione
+The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first.	Decyduje pierwsza reguła, która rozróżnia oba końce; bez niej źródłem kabla jest źródło jego pierwszego połączenia. Raporty kabli podają źródło jako pierwsze.
 The folder holds no project folder (.oecproj file).	Folder nie zawiera folderu projektu (pliku .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Folder zawiera kilka folderów projektów: wybierz folder jednego z nich.
 The form comes from the standard {}: make a new scheme of it to change it	Formularz pochodzi z normy {}: utwórz z niego nowy wzorzec, aby go zmienić
@@ -3721,6 +3728,7 @@ The operation journal of the project cannot be written, and the files of the pro
 The order of the terminals on the strip changes	Kolejność zacisków na listwie się zmienia
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Uporządkowane normy, w których szuka się elementów biblioteki projektu, listy pojedynczych rodzajów oraz każdy element z jego normą i przypięciem
 The other paste commands go before this setting.	Pozostałe polecenia wklejania mają pierwszeństwo przed tym ustawieniem.
+The other way round than the rules for cables say; the reports of the cable follow	Odwrotnie niż mówią reguły dla kabli; raporty kabla to uwzględniają
 The page belongs to a switched-off option – read only	Strona należy do wyłączonej opcji – tylko do odczytu
 The page has changed	Strona uległa zmianie
 The page keeps this grid size; the other pages use yours	Strona zachowuje ten rozmiar siatki; pozostałe strony używają Twojego

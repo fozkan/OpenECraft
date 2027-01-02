@@ -57,6 +57,7 @@ A round cutout, a hexagon and an octagon have one size: give a diameter	Pyöreä
 A routing rule applies to one of these: a wire, a potential, a class, all cables or all wires	Reitityssääntö koskee yhtä näistä: johtoa, potentiaalia, luokkaa, kaikkia kaapeleita tai kaikkia johtoja
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Reitityssääntö tarvitsee johtokourun, reitityspolun tai oven ylityksen, jonka kautta kuljetaan tai jota vältetään
 A row needs a count of at least 1 and takes no label or pins: they are of one symbol	Rivi vaatii määrän vähintään 1 eikä ota label- tai pins-kenttiä: ne kuuluvat yhdelle symbolille
+A rule by letters needs letters	Kirjaimiin perustuva sääntö tarvitsee kirjaimet
 A script does not run the PLC {}: it is outside the simulation	Skripti ei suorita PLC:tä {}: se on simulaation ulkopuolella
 A script goes through at most {} elements of its lists	Skripti käy läpi enintään {} elementtiä luetteloistaan
 A script keeps at most {} MB of answers	Skripti säilyttää enintään {} MB vastauksia
@@ -2838,6 +2839,7 @@ Shows the rules in effect for the project: the national ones with those of the g
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves	Näyttää 3D-reitityksen säännöt ja muuttaa annetut: ruudukko, vapaa etäisyys, vapaan reitityksen kerroin, erottelu, taivutussäteet, katkaisupituudet, varat
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves, how lines are laid in rooms and the depth of slots and of lines in the floor	Näyttää 3D-reitityksen säännöt ja muuttaa annetut asetukset: ruudukko, välys, vapaa-ilmakerroin, erottelu, taivutussäteet, katkaisupituudet, varat, linjojen asennustapa huoneissa sekä seinäurien ja lattialinjojen syvyys
 Shows the rules of the field cable planning and changes those given	Näyttää kenttäkaapelisuunnittelun säännöt ja muuttaa annetut
+Shows the rules that say which end of a cable is its source, and sets those given. The first rule that tells the ends apart decides; without one the source of the first connection of the cable is that of the cable	Näyttää säännöt, jotka kertovat kumpi kaapelin pää on sen lähde, ja asettaa annetut. Ensimmäinen sääntö, joka erottaa päät toisistaan, ratkaisee; ilman sitä kaapelin lähde on sen ensimmäisen yhteyden lähde
 Shows the settings of the automatic cable selection and changes those given: the preselection list of cable parts and the cores to leave free	Näyttää automaattisen kaapelivalinnan asetukset ja muuttaa annettuja: kaapelituotteiden esivalintaluettelon ja vapaaksi jätettävät johtimet
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	Näyttää projektin tarkistuksen asetukset: käytöstä poistetut tarkistukset, muutetut ilmoitustasot ja hyväksytyt ilmoitukset
 Shows the standard cable of the project, or sets it: the connections crossed by a cable definition line drawn by hand get those of its cores that fit their kind, colour and cross-section. The new cable takes neither the part nor its type	Näyttää projektin vakiokaapelin tai asettaa sen: käsin piirretyn kaapelimäärityksen viivan ylittämät yhteydet saavat sen johtimista ne, jotka sopivat niiden lajiin, väriin ja poikkipinta-alaan. Uusi kaapeli ei saa tuotetta eikä sen tyyppiä
@@ -2893,6 +2895,7 @@ Sorts the identifiers of an aspect, level by level, or the codes of a page aspec
 Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number	Lajittelee sivut tunnuksensa mukaan osioiden sisällä: sivupuun tasojen mukaan (ilman niitä kaikkien aspektien mukaan), sivuaspektin koodien määrittelyjärjestyksen mukaan, sitten sivunumeron mukaan
 Sorts the pins of a plug once by a criterion; without one by their designations, and the order made by hand is forgotten	Lajittelee pistoliittimen nastat kerran perusteen mukaan; ilman perustetta nimitysten mukaan, ja käsin tehty järjestys unohdetaan
 Sorts the terminals of a strip once by a criterion; the levels of a block stay together	Lajittelee riviliitinriman liittimet kerran perusteen mukaan; lohkon kerrokset pysyvät yhdessä
+Source and target of the cable are the other way round than cable_end_rules says	Kaapelin lähde ja kohde ovat päinvastoin kuin cable_end_rules sanoo
 Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	Liitännän lähde: placement (ensin sijoitettu pää) tai tag_order (pää, jonka laitetunnus tulee ensin)
 Spacing of the row in mm, in steps of 4 mm; without it the width of the symbol in steps of 8 mm	Rivin väli mm:nä 4 mm:n askelin; ilman sitä symbolin leveys 8 mm:n askelin
 Spare terminals at the end of the strip	Varariviliittimet riman lopussa
@@ -3022,6 +3025,7 @@ Takes the clearances given by hand away: those of the part apply again	Poistaa k
 Takes the deleted and changed wires off the removal list, once the workshop has taken them out	Ottaa poistetut ja muutetut johdot pois poistoluettelosta, kun verstas on ottanut ne pois
 Takes the item's own setting of machining off: made by machine or by hand as its surface (machining_strategy by_hand)	Poistaa kohteen oman koneistusasetuksen: tehdään koneella tai käsin kuten sen pinta (machining_strategy by_hand)
 Takes the pin back: a sync offers newer copies of the item again	Poistaa kiinnityksen: synkronointi tarjoaa taas kohteen uudempia kopioita
+Takes the rules of a new project	Ottaa uuden projektin säännöt
 Takes the text of a property at a symbol from its placement scheme again, undoing the changes made at the symbol (a text the scheme does not place is removed)	Ottaa symbolissa olevan ominaisuuden tekstin uudelleen sen sijoituskaaviosta ja kumoaa symbolissa tehdyt muutokset (teksti, jota kaavio ei sijoita, poistetaan)
 Takes the text sizes of a project made before they were heights of the capitals (ISO 3098) over: scale keeps the printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers (the texts print about 11 % larger)	Ottaa käyttöön tekstikoot projektista, joka on tehty ennen kuin ne olivat versaalikorkeuksia (ISO 3098): scale säilyttää tulostetun korkeuden, scale_round pyöristää sen 0,1 mm:iin, keep jättää luvut (tekstit tulostuvat noin 11 % suurempina)
 Takes up the US conventions: lengths in inches, the NFPA symbols in front of the other standards and the ladder frame of 11 x 17 in (rungs numbered after the page) for the pages that choose no frame	Ottaa käyttöön US-käytännöt: pituudet tuumina, NFPA-symbolit ennen muita standardeja ja 11 x 17 in tikapuukehys (askelmat numeroitu sivun mukaan) sivuille, joille ei valita muuta kehystä
@@ -3314,6 +3318,7 @@ The row before the column where both are shown: /3.B.4 (default false)	Rivi enne
 The row runs down the page instead of to the right	Rivi kulkee sivua alaspäin oikealle kulkemisen sijaan
 The rows are numbered rungs of a ladder diagram, one ladder per column (NFPA 79): cross references and device numbers name the rung	Rivit ovat tikapuukaavion numeroituja askelmia, yksi tikapuukaavio saraketta kohden (NFPA 79): ristiviittaukset ja laitenumerot ilmoittavat askelman
 The rows, one identifier per line; without a second column a known description stays	Rivit, yksi tunnus riviä kohden; ilman toista saraketta tunnettu kuvaus säilyy
+The rules in their order: objects with by (terminal: the end at a terminal or plug; structure: the end whose structure identifiers come first; letters: the end whose device has one of the letters; tag: the end whose device tag comes first), letters (identifying letters separated by blanks) and end (source or target: what that end is)	Säännöt järjestyksessään: objektit, joissa on by (terminal: riviliittimessä tai pistokkeessa oleva pää; structure: pää, jonka rakennetunnukset ovat ensimmäiset; letters: pää, jonka laitteella on jokin kirjaimista; tag: pää, jonka laitetunnus on ensimmäinen), letters (tunnuskirjaimet välilyönnein erotettuina) ja end (source tai target: mikä kyseinen pää on)
 The rung numbers start with the page name (page 20: 2001)	Askelmanumerot alkavat sivun nimellä (sivu 20: 2001)
 The scanned or typed code	Skannattu tai kirjoitettu koodi
 The scheme as JSON: name, system, key and id (each column and convert), fields (each field description or part, column and convert), missing (leave, mark or delete); convert is an expression of the format language over value, the text of the column, e.g. upper(trim(value))	Kaavio JSON-muodossa: name, system, key ja id (kukin column ja convert), fields (kukin field description tai part, column ja convert), missing (leave, mark tai delete); convert on muotokielen lauseke arvosta value, sarakkeen tekstistä, esim. upper(trim(value))
@@ -3479,6 +3484,7 @@ Unknown door hinge: {}	Tuntematon saranapuoli: {}
 Unknown door leaves: {}	Tuntemattomat ovilehdet: {}
 Unknown earth electrode: {}	Tuntematon maadoituselektrodi: {}
 Unknown earthing system: {}	Tuntematon maadoitusjärjestelmä: {}
+Unknown end of a cable: {} (source or target)	Tuntematon kaapelin pää: {} (source tai target)
 Unknown extent {}: net, signal or potential	Tuntematon laajuus {}: net, signal tai potential
 Unknown fastening: {}	Tuntematon kiinnitys: {}
 Unknown field object: {}	Tuntematon kenttäobjekti: {}
@@ -3538,6 +3544,7 @@ Unknown protection {} (use none, read_only or locked)	Tuntematon suojaus {} (kä
 Unknown protection: {}	Tuntematon suojaus: {}
 Unknown report scheme: {}	Tuntematon raporttimalli: {}
 Unknown roof shape: {}	Tuntematon kattomuoto: {}
+Unknown rule for the ends of a cable: {}	Tuntematon sääntö kaapelin päille: {}
 Unknown rule {}: none, smaller or bigger	Tuntematon sääntö {}: none, smaller tai bigger
 Unknown segment kind: {}	Tuntematon osuuden laji: {}
 Unknown separator: {}	Tuntematon erotin: {}

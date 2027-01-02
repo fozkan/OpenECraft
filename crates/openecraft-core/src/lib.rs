@@ -11,6 +11,7 @@ pub use openecraft_design::{
     adoption,
     beyond,
     bill,
+    cable_ends,
     cable_numbering,
     cable_selection,
     cable_voltage,

@@ -126,3 +126,9 @@ fn a_wrong_sheet_is_refused() {
     let s = DesignSpec::from_rows(&rows("tag;kind\nV1;valve\nM1;motor\n")).unwrap();
     assert_eq!(s.problems().len(), 1);
 }
+
+/// F09.6: a generated project is a new one, with the rules for the ends of cables.
+#[test]
+fn a_generated_project_has_the_rules_for_the_ends_of_cables() {
+    assert_eq!(build(&sample()).unwrap().wire_settings.cable_ends, crate::model::cable_ends::EndRules::standard());
+}
