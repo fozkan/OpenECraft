@@ -11,6 +11,7 @@ use crate::glossary::TERMS;
 use crate::manual::{self, Kind};
 use crate::shortcuts;
 use openecraft_parts::changelog;
+use openecraft_ui::table::{Column, Table};
 use openecraft_ui::ui_kit::{card, card_header};
 
 pub const PRODUCT: &str = "OpenECraft";
@@ -598,26 +599,49 @@ fn quick_guide(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> bool {
 
 /// The keyboard shortcuts and mouse gestures; `true` when their settings are to be opened.
 fn shortcut_list(editor: &Editor, ui: &mut egui::Ui) -> bool {
-    egui::ScrollArea::horizontal().id_salt("help_keys_h").auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new("help_keys").striped(true).show(ui, |ui| {
-            let sc = &editor.shortcuts;
-            let configured: Vec<(String, &str)> = shortcuts::binding_ids().into_iter().map(|id| (sc.text(id), tr(shortcuts::title(id)))).filter(|(k, _)| !k.is_empty()).collect();
-            // The mouse gestures and modifiers as set in Keys and gestures.
-            let g = &editor.gestures;
-            let mouse = crate::gestures::MouseAction::ALL.into_iter().filter_map(|a| {
-                let keys: Vec<String> = g.mouse(a).iter().map(crate::gestures::Binding::text).collect();
-                (!keys.is_empty()).then(|| (format!("{} ({})", keys.join(" / "), tr(a.kind().title())), tr(a.title())))
-            });
-            let mods = crate::gestures::Role::ALL.into_iter().filter_map(|r| g.modifier(r).map(|m| (m.name().to_string(), tr(r.title()))));
-            let fixed: Vec<(String, &str)> = [(tr("Esc"), tr("Cancel / select tool / clear selection")), ("Alt / F10", tr("Key tips of the ribbon"))]
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), v))
-            .collect();
-            for (k, v) in configured.into_iter().chain(mouse).chain(mods).chain(fixed) {
-                ui.label(RichText::new(k).monospace());
-                ui.label(v);
-                ui.end_row();
+    let sc = &editor.shortcuts;
+    let configured: Vec<(String, &str)> = shortcuts::binding_ids().into_iter().map(|id| (sc.text(id), tr(shortcuts::title(id)))).filter(|(k, _)| !k.is_empty()).collect();
+    // The mouse gestures and modifiers as set in Keys and gestures.
+    let g = &editor.gestures;
+    let mouse = crate::gestures::MouseAction::ALL.into_iter().filter_map(|a| {
+        let keys: Vec<String> = g.mouse(a).iter().map(crate::gestures::Binding::text).collect();
+        (!keys.is_empty()).then(|| (format!("{} ({})", keys.join(" / "), tr(a.kind().title())), tr(a.title())))
+    });
+    let mods = crate::gestures::Role::ALL.into_iter().filter_map(|r| g.modifier(r).map(|m| (m.name().to_string(), tr(r.title()))));
+    let fixed: Vec<(String, &str)> = [(tr("Esc"), tr("Cancel / select tool / clear selection")), ("Alt / F10", tr("Key tips of the ribbon"))]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect();
+    let rows: Vec<(String, &str)> = configured.into_iter().chain(mouse).chain(mods).chain(fixed).collect();
+    let cols = [Column::new("key", tr("Key")), Column::new("command", tr("Command"))];
+    let mut table = Table::new(ui, "help_keys", &cols).max_height(360.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|(k, _)| k.as_str()).collect(),
+                _ => rows.iter().take(500).map(|(_, v)| *v).collect(),
             }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|(k, _)| k.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|(_, v)| *v)),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| if sort.column == 0 { rows[i].0.as_str() } else { rows[i].1 };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let (k, v) = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.label(RichText::new(k).monospace());
+        });
+        row.col(|ui| {
+            ui.label(*v);
         });
     });
     ui.add_space(8.0);

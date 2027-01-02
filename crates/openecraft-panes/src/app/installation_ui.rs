@@ -154,28 +154,82 @@ impl InstallationUi {
                 }
             }
         });
-        egui::Grid::new("instschemedev").num_columns(4).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
-            for d in &sc.devices {
-                let menu = row_menu::begin(ui, ("device", d.tag.as_str()));
-                let on = self.device.as_deref() == Some(d.tag.as_str());
-                let mut placing = on;
-                let tip = tr("Click in a room of the site plan below to place it there (again: to move it); a click on a socket outlet, switch, light or heating element placed without a device tag makes it this device");
+        let cols = [
+            Column::new("device", tr("Device")),
+            Column::new("kind", tr("Kind")),
+            Column::new("part", tr("Part")),
+            Column::new("room", tr("Room")),
+        ];
+        let mut table = Table::new(ui, "instschemedev", &cols).max_height(240.0).scrolled();
+        let rows: Vec<_> = sc
+            .devices
+            .iter()
+            .map(|d| {
+                let part = d.part.as_deref().unwrap_or_else(|| d.kind.default_part());
+                let room = match d.placed {
+                    Some((ri, _)) => prj.layout.enclosures[ri].name.as_str(),
+                    None => tr("Not placed"),
+                };
+                (d.tag.as_str(), d.kind.title(), part, room)
+            })
+            .collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => rows.iter().take(500).map(|r| r.0).collect(),
+                    1 => rows.iter().take(500).map(|r| r.1).collect(),
+                    2 => rows.iter().take(500).map(|r| r.2).collect(),
+                    _ => rows.iter().take(500).map(|r| r.3).collect(),
+                }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+                1 => table.fit_content(ui, col, rows.iter().map(|r| r.1)),
+                2 => table.fit_content(ui, col, rows.iter().map(|r| r.2)),
+                _ => table.fit_content(ui, col, rows.iter().map(|r| r.3)),
+            }
+        }
+        let mut order: Vec<usize> = (0..sc.devices.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => rows[i].0,
+                    1 => rows[i].1,
+                    2 => rows[i].2,
+                    _ => rows[i].3,
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+            let d = &sc.devices[order[row.index()]];
+            let menu = row_menu::begin(row_ui, ("device", d.tag.as_str()));
+            let on = self.device.as_deref() == Some(d.tag.as_str());
+            let mut placing = on;
+            let tip = tr("Click in a room of the site plan below to place it there (again: to move it); a click on a socket outlet, switch, light or heating element placed without a device tag makes it this device");
+            row.col(|ui| {
                 if ui.selectable_label(on, d.tag.as_str()).on_hover_text(tip).offered_switch(tr("Place"), &mut placing).clicked() {
                     self.device = if on { None } else { Some(d.tag.clone()) };
                     self.placing = false;
                 }
+            });
+            row.col(|ui| {
                 ui.label(d.kind.title());
+            });
+            row.col(|ui| {
                 match &d.part {
                     Some(p) => ui.label(p.as_str()),
                     None => ui.weak(d.kind.default_part()).on_hover_text(tr("No part yet: placed with this one, which becomes its part")),
                 };
+            });
+            row.col(|ui| {
                 match d.placed {
                     Some((ri, _)) => ui.label(prj.layout.enclosures[ri].name.as_str()),
                     None => ui.weak(tr("Not placed")),
                 };
-                ui.end_row();
-                menu.end(ui);
-            }
+            });
+            menu.end(row_ui);
         });
         if self.device.as_ref().is_some_and(|t| sc.device(t).is_none()) {
             self.device = None;

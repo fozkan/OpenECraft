@@ -864,34 +864,7 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
     ui.add_space(6.0);
     card(ui, |ui| {
         card_header(ui, tr("Default values"));
-        egui::ScrollArea::horizontal().id_salt("fn_defaults_h").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("fn_defaults").num_columns(3).striped(true).show(ui, |ui| {
-                for (k, pd) in &pdefs {
-                    let menu = row_menu::begin(ui, ("default", &d.key, k));
-                    ui.label(pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).on_hover_text(k);
-                    if let Some(v) = def.defaults.get_mut(k) {
-                        let r = ui.text_edit_singleline(v);
-                        // A quantity is typed and kept in the unit of its property (#1211).
-                        let checked = |d: &PropDef, v: &str| d.check(&d.entry_text(v, &d.unit)).map(|c| properties::to_map(d, &c));
-                        if r.lost_focus() {
-                            if let Some(norm) = pd.as_ref().and_then(|d| checked(d, v).ok()) {
-                                *v = norm;
-                            }
-                        }
-                        if let Some(Err(e)) = pd.as_ref().map(|d| checked(d, v)) {
-                            r.on_hover_text(e);
-                        } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
-                            r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
-                        }
-                    }
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        out.steps.push(Step::RemoveDefault(d.key.clone(), k.clone()));
-                    }
-                    ui.end_row();
-                    menu.end(ui);
-                }
-            });
-        });
+        fn_defaults_table(ui, &d.key, &pdefs, &mut def, out);
         if let Some(k) = key_picker_at(ui, prj, &classes, true, Some(OverrideLevel::Function), tr("➕ Default value")) {
             out.steps.push(Step::AddDefault(d.key.clone(), k));
         }
@@ -978,26 +951,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 });
                 let added = key_picker(ui, prj, &classes, false, tr("➕ Property"));
                 ui.add_space(4.0);
-                egui::ScrollArea::horizontal().id_salt("scheme_entries_h").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
-                        for (i, e) in s.entries.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("entry", &s.name, row_menu::content(e)));
-                            ui.label(&titles[i]).on_hover_text(&e.key);
-                            ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
-                            ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));
-                            ui.add(egui::DragValue::new(&mut e.size).range(1.0..=10.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
-                            ui.horizontal(|ui| {
-                                anchor_combo(ui, ("scheme_anchor", i), &mut e.anchor);
-                                ui.checkbox(&mut e.name, tr("Name")).on_hover_text(tr("Shown as \"Name: value\""));
-                            });
-                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                                out.steps.push(Step::RemoveEntry(scheme.name.clone(), i, e.key.clone()));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
-                        }
-                    });
-                });
+                scheme_entries_table(ui, &scheme.name, &titles, &mut s, out);
                 if let Some(k) = added {
                     out.steps.push(Step::AddEntry(scheme.name.clone(), k));
                 }
@@ -1842,6 +1796,163 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
     action = action.or(out.action.take());
     let notices = run_steps(session, plugins, st, out);
     PropertyDbOut { notices, action }
+}
+
+fn fn_defaults_table(ui: &mut egui::Ui, fn_key: &str, pdefs: &[(String, Option<PropDef>)], def: &mut FunctionDef, out: &mut Out) {
+    let cols = [
+        Column::new("property", tr("Property")),
+        Column::new("value", tr("Value")).min(120.0),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "fn_defaults", &cols).max_height(240.0).scrolled();
+    let titles: Vec<String> = pdefs.iter().map(|(k, pd)| pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).collect();
+    let values: Vec<String> = pdefs.iter().map(|(k, _)| def.defaults.get(k).cloned().unwrap_or_default()).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => titles.iter().take(500).map(String::as_str).collect(),
+                1 => values.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, titles.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, values.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..pdefs.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| if sort.column == 0 { titles[i].as_str() } else { values[i].as_str() };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.hold_order(ui, &mut order);
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let (k, pd) = &pdefs[i];
+        let menu = row_menu::begin(row_ui, ("default", fn_key, k));
+        row.col(|ui| {
+            ui.label(&titles[i]).on_hover_text(k);
+        });
+        row.col(|ui| {
+            if let Some(v) = def.defaults.get_mut(k) {
+                ui.push_id(i, |ui| {
+                    let w = ui.available_width().max(60.0);
+                    let r = ui.add(egui::TextEdit::singleline(v).desired_width(w));
+                    // A quantity is typed and kept in the unit of its property (#1211).
+                    let checked = |d: &PropDef, v: &str| d.check(&d.entry_text(v, &d.unit)).map(|c| properties::to_map(d, &c));
+                    if r.lost_focus() {
+                        if let Some(norm) = pd.as_ref().and_then(|d| checked(d, v).ok()) {
+                            *v = norm;
+                        }
+                    }
+                    if let Some(Err(e)) = pd.as_ref().map(|d| checked(d, v)) {
+                        r.on_hover_text(e);
+                    } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
+                        r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
+                    }
+                });
+            }
+        });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                out.steps.push(Step::RemoveDefault(fn_key.to_string(), k.clone()));
+            }
+        });
+        menu.end(row_ui);
+    });
+}
+
+fn scheme_entries_table(ui: &mut egui::Ui, scheme_name: &str, titles: &[String], s: &mut Scheme, out: &mut Out) {
+    let cols = [
+        Column::new("property", tr("Property")),
+        Column::new("x", "x").min(64.0),
+        Column::new("y", "y").min(64.0),
+        Column::new("size", tr("Size")).min(64.0),
+        Column::new("alignment", tr("Alignment")).min(130.0),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "scheme_entries", &cols).max_height(260.0).scrolled();
+    let xs: Vec<String> = s.entries.iter().map(|e| format!("{:.1}", e.offset.x)).collect();
+    let ys: Vec<String> = s.entries.iter().map(|e| format!("{:.1}", e.offset.y)).collect();
+    let sizes: Vec<String> = s.entries.iter().map(|e| format!("{:.1}", e.size)).collect();
+    let aligns: Vec<&str> = s
+        .entries
+        .iter()
+        .map(|e| match e.anchor {
+            Anchor::Left => tr("Left"),
+            Anchor::Center => tr("Centre"),
+            Anchor::Right => tr("Right"),
+        })
+        .collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => titles.iter().take(500).map(String::as_str).collect(),
+                1 => xs.iter().take(500).map(String::as_str).collect(),
+                2 => ys.iter().take(500).map(String::as_str).collect(),
+                3 => sizes.iter().take(500).map(String::as_str).collect(),
+                4 => aligns.iter().take(500).copied().collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, titles.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, xs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, ys.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, sizes.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, aligns.iter().copied()),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..s.entries.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => titles[i].as_str(),
+                1 => xs[i].as_str(),
+                2 => ys[i].as_str(),
+                3 => sizes[i].as_str(),
+                4 => aligns[i],
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.hold_order(ui, &mut order);
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let e = &mut s.entries[i];
+        let menu = row_menu::begin(row_ui, ("entry", scheme_name, row_menu::content(e)));
+        row.col(|ui| {
+            ui.label(&titles[i]).on_hover_text(&e.key);
+        });
+        row.col(|ui| {
+            ui.push_id(("sx", i), |ui| ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm")));
+        });
+        row.col(|ui| {
+            ui.push_id(("sy", i), |ui| ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm")));
+        });
+        row.col(|ui| {
+            ui.push_id(("ss", i), |ui| ui.add(egui::DragValue::new(&mut e.size).range(1.0..=10.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm")));
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                anchor_combo(ui, ("scheme_anchor", i), &mut e.anchor);
+                ui.checkbox(&mut e.name, tr("Name")).on_hover_text(tr("Shown as \"Name: value\""));
+            });
+        });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                out.steps.push(Step::RemoveEntry(scheme_name.to_string(), i, e.key.clone()));
+            }
+        });
+        menu.end(row_ui);
+    });
 }
 
 #[cfg(test)]

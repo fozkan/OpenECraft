@@ -7,6 +7,7 @@ use crate::logos::Logos;
 use openecraft_client::PortalKind;
 use crate::part_editor::{part_summary, size_text};
 use crate::row_menu::Offered;
+use crate::table::{Column, Table};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
@@ -520,16 +521,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
             }
         });
         if let Some(updates) = b.updates.as_ref().filter(|u| !u.is_empty()) {
-            egui::ScrollArea::vertical().id_salt("portal_updates").max_height(110.0).show(ui, |ui| {
-                egui::Grid::new("portal_updates_grid").num_columns(3).striped(true).show(ui, |ui| {
-                    for u in updates {
-                        ui.monospace(&u.number);
-                        ui.label(tr(u.kind.title()));
-                        ui.label(if u.successor.is_empty() { String::new() } else { tr_fmt!("Successor {}", u.successor) });
-                        ui.end_row();
-                    }
-                });
-            });
+            updates_table(ui, updates);
         }
     });
     let h = ui.available_height();
@@ -767,6 +759,60 @@ fn file_row(ui: &mut egui::Ui, index: usize, a: &Attachment, link: Option<String
             usage
         },
     )
+}
+
+fn updates_table(ui: &mut egui::Ui, updates: &[PartUpdate]) {
+    let rows: Vec<_> = updates
+        .iter()
+        .map(|u| {
+            let succ = if u.successor.is_empty() { String::new() } else { tr_fmt!("Successor {}", u.successor) };
+            (u.number.as_str(), tr(u.kind.title()), succ)
+        })
+        .collect();
+    let cols = [
+        Column::new("part", tr("Part number")),
+        Column::new("kind", tr("Kind")),
+        Column::new("successor", tr("Successor")),
+    ];
+    let mut table = Table::new(ui, "portal_updates_grid", &cols).max_height(140.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0).collect(),
+                1 => rows.iter().take(500).map(|r| r.1).collect(),
+                _ => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1)),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0,
+                1 => rows[i].1,
+                _ => rows[i].2.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let r = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.monospace(r.0);
+        });
+        row.col(|ui| {
+            ui.label(r.1);
+        });
+        row.col(|ui| {
+            ui.label(&r.2);
+        });
+    });
 }
 
 #[cfg(test)]

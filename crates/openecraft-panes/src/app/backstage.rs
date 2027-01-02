@@ -4,6 +4,7 @@
 //! workspace.
 
 use super::*;
+use openecraft_ui::table::{Column, Table};
 
 /// An entry of the backstage's left column: `selected` is the page shown, `highlighted`
 /// the entry Up and Down moved to (Enter opens it); its access character `key` at the right, if it has one.
@@ -171,14 +172,60 @@ pub fn help_facts(ui: &mut egui::Ui, facts: &[(&str, String)], copied: &str, plu
         ui.weak(tr("No plugins besides those of the program."));
     }
     for (id, title, list) in [("external", None, &external), ("own", Some(tr_fmt!("Plugins of the program ({})", own.len())), &own)] {
+        if list.is_empty() {
+            continue;
+        }
         let table = |ui: &mut egui::Ui| {
-            egui::Grid::new(("backstage_plugins", id)).num_columns(3).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
-                for p in list {
-                    ui.label(openecraft_api::params::text(&p.info.name)).on_hover_text(openecraft_api::params::text(&p.info.description));
-                    ui.label(&p.info.version);
-                    ui.weak(if p.enabled { "" } else { tr("Disabled") });
-                    ui.end_row();
+            let cols = [Column::new("plugin", tr("Plugin")), Column::new("version", tr("Version")), Column::new("status", tr("Status"))];
+            let mut tbl = Table::new(ui, ("backstage_plugins", id), &cols).max_height(240.0).scrolled();
+            let rows: Vec<_> = list
+                .iter()
+                .map(|p| {
+                    (
+                        openecraft_api::params::text(&p.info.name),
+                        openecraft_api::params::text(&p.info.description),
+                        p.info.version.as_str(),
+                        if p.enabled { "" } else { tr("Disabled") },
+                    )
+                })
+                .collect();
+            if tbl.fit_all_requested() {
+                tbl.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => rows.iter().take(500).map(|r| r.0).collect(),
+                        1 => rows.iter().take(500).map(|r| r.2).collect(),
+                        _ => rows.iter().take(500).map(|r| r.3).collect(),
+                    }
+                });
+            } else if let Some(col) = tbl.auto_size_column() {
+                match col {
+                    0 => tbl.fit_content(ui, col, rows.iter().map(|r| r.0)),
+                    1 => tbl.fit_content(ui, col, rows.iter().map(|r| r.2)),
+                    _ => tbl.fit_content(ui, col, rows.iter().map(|r| r.3)),
                 }
+            }
+            let mut order: Vec<usize> = (0..rows.len()).collect();
+            if let Some(sort) = tbl.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => rows[i].0,
+                        1 => rows[i].2,
+                        _ => rows[i].3,
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            tbl.show(ui, order.len(), |_, _| {}, |_, mut row| {
+                let r = &rows[order[row.index()]];
+                row.col(|ui| {
+                    ui.label(r.0).on_hover_text(r.1);
+                });
+                row.col(|ui| {
+                    ui.label(r.2);
+                });
+                row.col(|ui| {
+                    ui.weak(r.3);
+                });
             });
         };
         match title {

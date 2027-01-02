@@ -4,6 +4,7 @@
 use crate::session::Session;
 use openecraft_core::cable_numbering::{self, Options, Plan};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table};
 use serde_json::{json, Value};
 
 #[derive(Default)]
@@ -72,15 +73,39 @@ impl CableNumbering {
                 if !work && plan.released.is_empty() {
                     ui.label(tr("All cables are numbered already."));
                 }
-                egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                    egui::Grid::new("cable_numbering_plan").striped(true).num_columns(2).show(ui, |ui| {
-                        for (_, old, new) in &plan.renamed {
-                            ui.monospace(old);
-                            ui.monospace(format!("› {new}"));
-                            ui.end_row();
+                if !plan.renamed.is_empty() {
+                    let cols = [Column::new("current", tr("Current")), Column::new("new", tr("New"))];
+                    let mut table = Table::new(ui, "cable_numbering_plan", &cols).max_height(260.0).scrolled();
+                    if table.fit_all_requested() {
+                        table.fit_all_content(ui, |col| -> Vec<&str> {
+                            match col {
+                                0 => plan.renamed.iter().take(500).map(|(_, old, _)| old.as_str()).collect(),
+                                _ => plan.renamed.iter().take(500).map(|(_, _, new)| new.as_str()).collect(),
+                            }
+                        });
+                    } else if let Some(col) = table.auto_size_column() {
+                        match col {
+                            0 => table.fit_content(ui, col, plan.renamed.iter().map(|(_, old, _)| old.as_str())),
+                            _ => table.fit_content(ui, col, plan.renamed.iter().map(|(_, _, new)| new.as_str())),
                         }
+                    }
+                    let mut order: Vec<usize> = (0..plan.renamed.len()).collect();
+                    if let Some(sort) = table.sort() {
+                        order.sort_by(|&a, &b| {
+                            let cell = |i: usize| if sort.column == 0 { plan.renamed[i].1.as_str() } else { plan.renamed[i].2.as_str() };
+                            sort.compare(cell(a), cell(b))
+                        });
+                    }
+                    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+                        let (_, old, new) = &plan.renamed[order[row.index()]];
+                        row.col(|ui| {
+                            ui.monospace(old);
+                        });
+                        row.col(|ui| {
+                            ui.monospace(new);
+                        });
                     });
-                });
+                }
                 if !plan.released.is_empty() {
                     ui.label(tr_fmt!("Unchanged, on released pages: {}", plan.released.join(", ")));
                 }

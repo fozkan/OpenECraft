@@ -1334,21 +1334,7 @@ impl PanelUi {
             ui.separator();
             // Cables and tubes of the enclosure.
             ui.label(RichText::new(tr("Cables and tubes")).strong());
-            let mut pick = None;
-            egui::Grid::new("rroutes").striped(true).num_columns(4).show(ui, |ui| {
-                for &i in here.iter().filter(|&&i| r.items[i].kind != RouteKind::Wire) {
-                    let it = &r.items[i];
-                    let selected = self.selected_route.as_deref() == Some(it.key.as_str());
-                    if ui.selectable_label(selected, RichText::new(&it.label).color(class_color(it.class))).clicked() {
-                        pick = Some(if selected { None } else { Some(it.key.clone()) });
-                    }
-                    ui.label(it.class.title());
-                    ui.label(if it.whole() { format!("{:.0} mm", it.length) } else { "–".into() });
-                    ui.label(it.status_text());
-                    ui.end_row();
-                }
-            });
-            if let Some(key) = pick {
+            if let Some(key) = routes_table(ui, &r.items, &here, self.selected_route.as_deref()) {
                 self.hand.marker = None;
                 self.selected_route = key;
                 self.selected_segment = None;
@@ -1920,4 +1906,72 @@ fn rules(ui: &mut egui::Ui, prj: &mut Project) {
 fn length_text(it: &routing3d::RoutedItem) -> String {
     let length = if it.whole() { format!("{:.0} mm", it.length) } else { it.status_text() };
     format!("{} {}  {length}", it.kind.title(), it.label)
+}
+
+fn routes_table(ui: &mut egui::Ui, items: &[routing3d::RoutedItem], here: &[usize], selected: Option<&str>) -> Option<Option<String>> {
+    let rows: Vec<_> = here
+        .iter()
+        .filter(|&&i| items[i].kind != RouteKind::Wire)
+        .map(|&i| {
+            let it = &items[i];
+            let len = if it.whole() { format!("{:.0} mm", it.length) } else { "–".into() };
+            (it, it.class.title(), len, it.status_text())
+        })
+        .collect();
+    let cols = [
+        Column::new("route", tr("Route")),
+        Column::new("class", tr("Class")),
+        Column::new("length", tr("Length")),
+        Column::new("status", tr("Status")),
+    ];
+    let mut table = Table::new(ui, "rroutes", &cols).max_height(220.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0.label.as_str()).collect(),
+                1 => rows.iter().take(500).map(|r| r.1).collect(),
+                2 => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.3.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0.label.as_str())),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1)),
+            2 => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.3.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0.label.as_str(),
+                1 => rows[i].1,
+                2 => rows[i].2.as_str(),
+                _ => rows[i].3.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let mut pick = None;
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let (it, class, len, status) = &rows[order[row.index()]];
+        let is_selected = selected == Some(it.key.as_str());
+        row.col(|ui| {
+            if ui.selectable_label(is_selected, RichText::new(&it.label).color(class_color(it.class))).clicked() {
+                pick = Some(if is_selected { None } else { Some(it.key.clone()) });
+            }
+        });
+        row.col(|ui| {
+            ui.label(*class);
+        });
+        row.col(|ui| {
+            ui.label(len);
+        });
+        row.col(|ui| {
+            ui.label(status);
+        });
+    });
+    pick
 }

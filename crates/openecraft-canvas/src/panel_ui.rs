@@ -12,6 +12,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::PartDrag;
 use openecraft_ui::portal::group_text;
+use openecraft_ui::table::{Column, Table};
 use openecraft_ui::ui_kit;
 use openecraft_ui::row_menu::{self, Offered};
 use crate::commands::Cmd;
@@ -585,19 +586,7 @@ fn checks_section(ui: &mut egui::Ui, prj: &mut Project, ei: usize, findings: &[p
         }
         if !temps.is_empty() {
             egui::CollapsingHeader::new(tr("Air temperature at the devices")).id_salt("ptemps").show(ui, |ui| {
-                egui::Grid::new("ptemps_grid").striped(true).num_columns(3).show(ui, |ui| {
-                    for t in &temps {
-                        ui.label(RichText::new(&t.tag).monospace());
-                        let text = format!("{:.0} °C", t.temperature);
-                        if t.limit.is_some_and(|l| t.temperature > l) {
-                            ui.colored_label(crate::style::error(), text);
-                        } else {
-                            ui.label(text);
-                        }
-                        ui.label(t.limit.map(|l| tr_fmt!("max. {} °C", format!("{l:.0}"))).unwrap_or_default());
-                        ui.end_row();
-                    }
-                });
+                device_temps_table(ui, &temps);
             });
         }
         if findings.is_empty() {
@@ -2876,14 +2865,7 @@ impl PanelUi {
             panel::apply_anchors(e);
         }
         egui::CollapsingHeader::new(tr("Components (assembly)")).id_salt("components").show(ui, |ui| {
-            egui::Grid::new("pcomp").striped(true).num_columns(3).show(ui, |ui| {
-                for c in panel::components(e) {
-                    ui.label(c.role.title());
-                    ui.label(RichText::new(if c.part.is_empty() { tr("(included)") } else { &c.part }).monospace());
-                    ui.label(if c.count > 1 { format!("{} ×", c.count) } else { String::new() });
-                    ui.end_row();
-                }
-            });
+            enclosure_components_table(ui, e);
         });
         self.planes_section(ui, prj, ei);
         self.similar_section(ui, prj, ei);
@@ -5878,6 +5860,121 @@ fn face_summary(items: &[&PanelItem]) -> String {
     .map(|(n, one, many)| if n == 1 { one.to_string() } else { many })
     .collect();
     if parts.is_empty() { tr("empty").to_string() } else { parts.join(", ") }
+}
+
+fn device_temps_table(ui: &mut egui::Ui, temps: &[panel::thermal::DeviceTemperature]) {
+    let rows: Vec<_> = temps
+        .iter()
+        .map(|t| {
+            let temp = format!("{:.0} °C", t.temperature);
+            let over = t.limit.is_some_and(|l| t.temperature > l);
+            let limit = t.limit.map(|l| tr_fmt!("max. {} °C", format!("{l:.0}"))).unwrap_or_default();
+            (t.tag.as_str(), temp, over, limit)
+        })
+        .collect();
+    let cols = [
+        Column::new("device", tr("Device")),
+        Column::new("temperature", tr("Temperature")),
+        Column::new("limit", tr("Limit")),
+    ];
+    let mut table = Table::new(ui, "ptemps_grid", &cols).max_height(200.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0).collect(),
+                1 => rows.iter().take(500).map(|r| r.1.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.3.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.3.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0,
+                1 => rows[i].1.as_str(),
+                _ => rows[i].3.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let r = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.label(RichText::new(r.0).monospace());
+        });
+        row.col(|ui| {
+            if r.2 {
+                ui.colored_label(crate::style::error(), &r.1);
+            } else {
+                ui.label(&r.1);
+            }
+        });
+        row.col(|ui| {
+            ui.label(&r.3);
+        });
+    });
+}
+
+fn enclosure_components_table(ui: &mut egui::Ui, e: &Enclosure) {
+    let rows: Vec<_> = panel::components(e)
+        .into_iter()
+        .map(|c| {
+            let part = if c.part.is_empty() { tr("(included)").to_string() } else { c.part };
+            let count = if c.count > 1 { format!("{} ×", c.count) } else { String::new() };
+            (c.role.title(), part, count)
+        })
+        .collect();
+    let cols = [
+        Column::new("component", tr("Component")),
+        Column::new("part", tr("Part number")),
+        Column::new("count", tr("Count")),
+    ];
+    let mut table = Table::new(ui, "pcomp", &cols).max_height(220.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0).collect(),
+                1 => rows.iter().take(500).map(|r| r.1.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0,
+                1 => rows[i].1.as_str(),
+                _ => rows[i].2.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let r = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.label(r.0);
+        });
+        row.col(|ui| {
+            ui.label(RichText::new(&r.1).monospace());
+        });
+        row.col(|ui| {
+            ui.label(&r.2);
+        });
+    });
 }
 
 /// What a cut took from the panel layout ([`PanelUi::cut_items`]).

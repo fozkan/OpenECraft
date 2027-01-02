@@ -587,21 +587,74 @@ pub fn material_section(ui: &mut egui::Ui, prj: &Project, an: &openecraft_core::
         ui.weak(tr("No parts: choose those of the ends, protections and fixings."));
         return;
     }
-    egui::Grid::new("hmaterial").striped(true).num_columns(5).show(ui, |ui| {
-        for head in [tr("Kind"), tr("Part number"), tr("Description"), tr("Quantity"), tr("Unit")] {
-            ui.label(RichText::new(head).strong());
-        }
-        ui.end_row();
-        for l in &lines {
+    let cols = [
+        Column::new("kind", tr("Kind")),
+        Column::new("part", tr("Part number")),
+        Column::new("description", tr("Description")),
+        Column::new("quantity", tr("Quantity")),
+        Column::new("unit", tr("Unit")),
+    ];
+    let mut table = Table::new(ui, "hmaterial", &cols).max_height(240.0).scrolled();
+    let rows: Vec<_> = lines
+        .iter()
+        .map(|l| {
             let part = openecraft_core::parts::shown_part(prj, &l.part);
             let quantity = if l.quantity.fract() == 0.0 { format!("{:.0}", l.quantity) } else { format!("{:.2}", l.quantity) };
-            ui.label(l.kind.title());
-            ui.monospace(&l.part);
-            ui.label(part.as_ref().map_or("", |p| p.description.as_str()));
-            ui.label(if l.unknown { format!("{quantity} + ?") } else { quantity });
-            ui.label(part.as_ref().map_or("", |p| p.quantity_unit.as_str()));
-            ui.end_row();
+            let qty = if l.unknown { format!("{quantity} + ?") } else { quantity };
+            let desc = part.as_ref().map_or_else(String::new, |p| p.description.clone());
+            let unit = part.as_ref().map_or_else(String::new, |p| p.quantity_unit.clone());
+            (l.kind.title(), l.part.as_str(), desc, qty, unit)
+        })
+        .collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0).collect(),
+                1 => rows.iter().take(500).map(|r| r.1).collect(),
+                2 => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+                3 => rows.iter().take(500).map(|r| r.3.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.4.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1)),
+            2 => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+            3 => table.fit_content(ui, col, rows.iter().map(|r| r.3.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.4.as_str())),
         }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0,
+                1 => rows[i].1,
+                2 => rows[i].2.as_str(),
+                3 => rows[i].3.as_str(),
+                _ => rows[i].4.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let r = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.label(r.0);
+        });
+        row.col(|ui| {
+            ui.monospace(r.1);
+        });
+        row.col(|ui| {
+            ui.label(&r.2);
+        });
+        row.col(|ui| {
+            ui.label(&r.3);
+        });
+        row.col(|ui| {
+            ui.label(&r.4);
+        });
     });
 }
 

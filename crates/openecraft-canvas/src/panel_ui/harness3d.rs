@@ -12,6 +12,7 @@ use openecraft_core::model::Project;
 use openecraft_core::panel::{self, Face, SitePose};
 use openecraft_core::parts::vec3::{add, cross, norm, scale, sub, V3};
 use openecraft_i18n::tr;
+use openecraft_ui::table::{Column, Table};
 use std::collections::HashMap;
 
 /// How many sides the tube of a bundle has.
@@ -134,26 +135,82 @@ impl PanelUi {
         });
         ui.separator();
         ui.label(RichText::new(tr("Wires")).strong());
-        let mut pick = None;
-        let wired: HashMap<(&str, &str), _> = an.wiring.iter().map(|r| ((r.from.as_str(), r.to.as_str()), r)).collect();
-        egui::Grid::new("psegment_wires").num_columns(4).striped(true).show(ui, |ui| {
-            for w in segment.wires.iter().filter_map(|k| wires.get(*k)) {
-                let (from, to) = (joined(&w.from), joined(&w.to));
-                let key = wired.get(&(from.as_str(), to.as_str())).or_else(|| wired.get(&(to.as_str(), from.as_str()))).map(|r| r.key());
-                ui.label(&w.number);
-                if ui.add_enabled(key.is_some(), egui::Button::selectable(false, format!("{from} – {to}"))).clicked() {
-                    pick = key;
-                }
-                ui.label(format!("{} {}", w.color, w.cross_section));
-                ui.label(if w.length > 0.0 { format!("{:.0} mm", w.length) } else { "–".into() });
-                ui.end_row();
-            }
-        });
-        if let Some(key) = pick {
+        if let Some(key) = segment_wires_table(ui, &segment.wires, &wires, an) {
             self.select_wire(key);
         }
         true
     }
+}
+
+fn segment_wires_table(ui: &mut egui::Ui, segment_wires: &[usize], wires: &[HarnessWire], an: &Analysis) -> Option<String> {
+    let wired: HashMap<(&str, &str), _> = an.wiring.iter().map(|r| ((r.from.as_str(), r.to.as_str()), r)).collect();
+    let rows: Vec<_> = segment_wires
+        .iter()
+        .filter_map(|k| wires.get(*k))
+        .map(|w| {
+            let (from, to) = (joined(&w.from), joined(&w.to));
+            let key = wired.get(&(from.as_str(), to.as_str())).or_else(|| wired.get(&(to.as_str(), from.as_str()))).map(|r| r.key());
+            let ends = format!("{from} – {to}");
+            let spec = format!("{} {}", w.color, w.cross_section);
+            let length = if w.length > 0.0 { format!("{:.0} mm", w.length) } else { "–".into() };
+            (w.number.as_str(), ends, spec, length, key)
+        })
+        .collect();
+    let cols = [
+        Column::new("wire", tr("Wire")),
+        Column::new("route", tr("Route")),
+        Column::new("color", tr("Colour")),
+        Column::new("length", tr("Length")),
+    ];
+    let mut table = Table::new(ui, "psegment_wires", &cols).max_height(220.0).scrolled();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0).collect(),
+                1 => rows.iter().take(500).map(|r| r.1.as_str()).collect(),
+                2 => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.3.as_str()).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0)),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1.as_str())),
+            2 => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.3.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0,
+                1 => rows[i].1.as_str(),
+                2 => rows[i].2.as_str(),
+                _ => rows[i].3.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let mut pick = None;
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let r = &rows[order[row.index()]];
+        row.col(|ui| {
+            ui.label(r.0);
+        });
+        row.col(|ui| {
+            if ui.add_enabled(r.4.is_some(), egui::Button::selectable(false, &r.1)).clicked() {
+                pick = r.4.clone();
+            }
+        });
+        row.col(|ui| {
+            ui.label(&r.2);
+        });
+        row.col(|ui| {
+            ui.label(&r.3);
+        });
+    });
+    pick
 }
 
 /// The wire of a harness between two connection points.

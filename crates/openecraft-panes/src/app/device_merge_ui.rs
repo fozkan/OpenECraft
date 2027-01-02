@@ -4,6 +4,7 @@
 use openecraft_core::device_merge::{conflicts, Conflict};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table};
 use std::collections::BTreeSet;
 
 /// The conflicts of the two devices of the dialog and the properties whose value the joining device brings along.
@@ -49,30 +50,63 @@ impl MergeConflicts {
             };
             ui.colored_label(crate::style::warning(), text);
         }
-        if !self.found.iter().any(|c| matches!(c, Conflict::Value { .. })) {
+        let values: Vec<(&str, &str, &str, &str)> = self
+            .found
+            .iter()
+            .filter_map(|c| match c {
+                Conflict::Value { key, title, kept, dropped } => Some((key.as_str(), title.as_str(), kept.as_str(), dropped.as_str())),
+                _ => None,
+            })
+            .collect();
+        if values.is_empty() {
             return;
         }
         ui.label(tr("Values that differ: choose the one that stays"));
-        egui::ScrollArea::vertical().id_salt("merge_conflicts").max_height(240.0).show(ui, |ui| {
-            egui::Grid::new("merge_conflicts").num_columns(3).striped(true).spacing([12.0, 4.0]).show(ui, |ui| {
-                ui.strong(tr("Property"));
-                ui.strong(into);
-                ui.strong(from);
-                ui.end_row();
-                for c in &self.found {
-                    let Conflict::Value { key, title, kept, dropped } = c else { continue };
-                    let mut taken = self.take.contains(key);
-                    ui.label(title);
-                    ui.radio_value(&mut taken, false, kept);
-                    ui.radio_value(&mut taken, true, dropped);
-                    if taken {
-                        self.take.insert(key.clone());
-                    } else {
-                        self.take.remove(key);
-                    }
-                    ui.end_row();
+        let cols = [Column::new("property", tr("Property")), Column::new("into", into), Column::new("from", from)];
+        let mut table = Table::new(ui, "merge_conflicts", &cols).max_height(240.0).scrolled();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => values.iter().take(500).map(|v| v.1).collect(),
+                    1 => values.iter().take(500).map(|v| v.2).collect(),
+                    _ => values.iter().take(500).map(|v| v.3).collect(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, values.iter().map(|v| v.1)),
+                1 => table.fit_content(ui, col, values.iter().map(|v| v.2)),
+                _ => table.fit_content(ui, col, values.iter().map(|v| v.3)),
+            }
+        }
+        let mut order: Vec<usize> = (0..values.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => values[i].1,
+                    1 => values[i].2,
+                    _ => values[i].3,
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+            let (key, title, kept, dropped) = values[order[row.index()]];
+            let mut taken = self.take.contains(key);
+            row.col(|ui| {
+                ui.label(title);
+            });
+            row.col(|ui| {
+                ui.radio_value(&mut taken, false, kept);
+            });
+            row.col(|ui| {
+                ui.radio_value(&mut taken, true, dropped);
+            });
+            if taken {
+                self.take.insert(key.to_string());
+            } else {
+                self.take.remove(key);
+            }
         });
     }
 }
