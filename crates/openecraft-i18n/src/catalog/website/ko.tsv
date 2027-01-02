@@ -189,7 +189,6 @@ News	소식
 No messages. The project passes the check.	메시지가 없습니다. 프로젝트가 검사를 통과했습니다.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	스크린샷이 아닙니다. 이것은 OpenECraft의 페이지 편집기입니다. 심볼을 선택해 옮기고, 전선을 그리고, 접점을 배치한 뒤 상호 참조, 검사, 보고서가 따라가는 모습을 보세요.
 No. There is one OpenECraft, and everything this site describes is in it.	아니요. OpenECraft는 하나뿐이며, 이 사이트에서 설명하는 모든 것이 그 안에 들어 있습니다.
-Not imported	가져오지 않음
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	아직은 아닙니다. EPLAN Electric P8과 AutoCAD Electrical의 프로젝트는 가져올 수 없습니다. EDZ 파일과 EPLAN 부품 XML의 부품은 데이터, 심볼, 3D 모델과 함께 가져오며, DXF 및 DWG 도면은 그래픽으로 가져옵니다.
 Number the connections with Connections › Wire numbering.	연결 › 전선 번호 지정으로 연결에 번호를 지정합니다.
 On Windows, Linux and macOS as a desktop program, and in the browser as a web editor with nothing to install. All of them are built from the same code.	Windows, Linux, macOS에서는 데스크톱 프로그램으로, 브라우저에서는 설치가 필요 없는 웹 편집기로 실행됩니다. 모두 같은 코드로 만들어집니다.
@@ -410,7 +409,6 @@ within the limit	한계 이내
 {} % is within the limit of {} %.	{} %는 한계 {} % 이내입니다.
 {} commands. Type help and a name for its parameters, for example: help rename_device	명령 {}개. help와 이름을 입력하면 매개변수가 표시됩니다. 예: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	전기 심볼 {}개(범주 {}), 무료 오픈 소스 전기 CAE인 OpenECraft가 그림: {}
-{} pages	페이지 {}개
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	OpenECraft에 포함된 프로젝트 {}개로, 램프 회로부터 건물 전체까지 있습니다. 각각 시트, PDF, 라이브 데모에서 여는 링크가 있습니다.
 {} symbols	심볼 {}개
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	심볼 {}개(범주 {})와 그 그림, 식별 문자, 연결 지점. OpenECraft에 포함되어 있으며 회로도에서 자유롭게 사용할 수 있습니다.

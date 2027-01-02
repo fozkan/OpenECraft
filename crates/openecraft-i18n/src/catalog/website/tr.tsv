@@ -260,7 +260,6 @@ News	Haberler
 No messages. The project passes the check.	Mesaj yok. Proje kontrolden geçiyor.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Ekran görüntüsü değil: bu, OpenECraft'ın sayfa düzenleyicisidir. Sembolleri seçip taşıyın, tel çizin, bir kontak yerleştirin ve çapraz referansların, kontrollerin ve raporların bunu izlemesini görün.
 No. There is one OpenECraft, and everything this site describes is in it.	Hayır. Tek bir OpenECraft vardır ve bu sitenin anlattığı her şey onun içindedir.
-Not imported	İçe aktarılmadı
 Not public	Herkese açık değil
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Henüz değil. EPLAN Electric P8 ve AutoCAD Electrical projeleri içe aktarılamaz. EDZ dosyalarındaki ve EPLAN parça XML'indeki parçalar verileri, sembolleri ve 3D modelleriyle, DXF ve DWG çizimleri ise grafik olarak içe aktarılır.
 Number the connections with Connections › Wire numbering.	Bağlantıları Bağlantılar › Tel numaralandırma ile numaralandırın.
@@ -541,7 +540,6 @@ within the limit	sınır içinde
 {} % is within the limit of {} %.	%{} değeri %{} sınırının içinde.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} komut. Parametreleri için help ve bir ad yazın, örneğin: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektrik sembolü, {} kategorisinden, ücretsiz ve açık kaynaklı elektrik CAE'si OpenECraft tarafından çizildi: {}
-{} pages	{} sayfa
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	OpenECraft ile gelen {} proje; bir lamba devresinden bütün bir binaya kadar. Her birinin paftaları, PDF'i ve onu canlı demoda açan bir bağlantısı vardır.
 {} symbols	{} sembol
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} sembol, {} kategorisinden; çizimleri, tanıtma harfleri ve bağlantı noktalarıyla. OpenECraft ile gelirler ve şemalarınızda serbestçe kullanılabilirler.

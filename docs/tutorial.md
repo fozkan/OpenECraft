@@ -87,7 +87,8 @@ panel layout. Most steps below can be tried on it.
 
 - The *Insert center* on the right (*Insert › Insert center*, Ins) finds symbols of all
   libraries (IEC 60617, NFPA, fluid power, P&ID, installation plan, …), macros,
-  devices from parts and unplaced functions; `*` and `?` are placeholders. Click an
+  devices from parts and unplaced functions; `*` and `?` are placeholders,
+  and `AND`, `OR`, `NOT` and texts in quotes narrow the search (`contact NOT nc`). Click an
   entry, then click into the page to place it. Placing continues until Esc or a right
   click. The star keeps an entry among the favorites; the ones used last come first.
   *Move up* and *Move down* in the context menu of a favorite change their order.

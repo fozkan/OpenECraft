@@ -7,6 +7,7 @@ use crate::geom::{p, P};
 use crate::model::*;
 use crate::properties;
 use crate::symlib::Symbols;
+use crate::translation::extent;
 use std::sync::OnceLock;
 pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
@@ -50,7 +51,10 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
             t if t.is_empty() => t,
             t => with_name(t),
         }),
-        which => langs.compose(which, &|l| with_name(langs.translate(&v, l))),
+        which => {
+            let off = switched_off(prj, d, &obj);
+            langs.compose(which, &|l| with_name(if off { v.clone() } else { langs.translate(&v, l) }))
+        }
     }
 }
 
@@ -116,9 +120,35 @@ pub fn symbol_property_text(prj: &Project, page_i: usize, symbol: &SymbolInst, k
     symbol_property_shown(prj, page_i, symbol, key).text
 }
 
-/// The value `text` of the property `key` as the pages show it: a project text in the display languages.
-pub fn in_languages(prj: &Project, key: &str, text: String) -> String {
-    if properties::valid_key(prj, key).is_some_and(|d| d.is_project_text()) { prj.languages.shown(&text) } else { text }
+/// Whether the value of `d` of `object`, a text of the project, is of a kind or on a page that is not translated.
+fn switched_off(prj: &Project, d: &properties::PropDef, object: &properties::Object) -> bool {
+    use properties::Object;
+    let langs = &prj.languages;
+    if langs.skip_texts.is_empty() && langs.skip_pages.is_empty() {
+        return false;
+    }
+    let (holder, page) = match object {
+        Object::Project => ("project", None),
+        Object::Page(id) => ("page", prj.pages.iter().find(|pg| pg.id == *id)),
+        Object::Device(_) => ("device", None),
+        Object::Function(id) => ("symbol", extent::page_of(prj, *id)),
+        Object::Cable(_) => ("cable", None),
+        _ => return false,
+    };
+    match d.key.as_str() {
+        _ if d.translate => extent::skips(prj, &format!("{holder}.{}", d.key), page),
+        extent::PROJECT_DESCRIPTION | extent::PAGE_DESCRIPTION | extent::DEVICE_DESCRIPTION | extent::CABLE_DESCRIPTION => extent::skips(prj, &d.key, page),
+        // The function text and what is made of it.
+        _ => extent::skips(prj, extent::FUNCTION_TEXT, page),
+    }
+}
+
+/// The value `text` of the property `key` of `object` as the pages show it: a project text in the display languages.
+pub fn in_languages(prj: &Project, object: &properties::Object, key: &str, text: String) -> String {
+    match properties::valid_key(prj, key) {
+        Some(d) if d.is_project_text() && !switched_off(prj, d, object) => prj.languages.shown(&text),
+        _ => text,
+    }
 }
 
 /// The property `key` of `object` as the pages show it, in the display languages.
@@ -126,7 +156,7 @@ pub fn object_text(prj: &Project, object: &properties::Object, key: &str) -> Str
     if properties::valid_key(prj, key).is_some_and(|d| d.is_part_text()) {
         prj.languages.compose(&PropLanguages::Source, &|_| properties::display(prj, object, key))
     } else {
-        in_languages(prj, key, properties::display(prj, object, key))
+        in_languages(prj, object, key, properties::display(prj, object, key))
     }
 }
 
@@ -166,7 +196,7 @@ const LIST_GAP: f32 = 4.0;
 /// The lists a symbol can show ([`properties::PropDef::is_list`]).
 pub fn lists_at<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<&'a properties::PropDef> {
     let at = |d: &properties::PropDef| if d.kinds.is_empty() { vec![d.class] } else { d.kinds.clone() }.into_iter().any(|c| properties::object_at_symbol(prj, page_i, s, c).is_some());
-    prj.property_db.properties.iter().filter(|d| d.is_list() && at(d)).collect()
+    prj.property_db.properties.iter().filter(|d| d.is_list() && !d.deprecated && at(d)).collect()
 }
 
 /// Places the texts of every entry a list has at the symbol: an entry `distance` below the

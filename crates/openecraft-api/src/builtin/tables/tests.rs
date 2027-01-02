@@ -16,6 +16,23 @@ fn the_table_commands_make_typed_steps_that_undo() {
 }
 
 #[test]
+fn a_connection_is_tracked_over_the_pages() {
+    use crate::builtin::testing::*;
+    let mut s = new_session();
+    for (symbol, tag, y) in [("coil", "-K1", 40), ("coil", "-K2", 80)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": tag })).unwrap();
+    }
+    let wire = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 44], [100, 76]] })).unwrap()["ids"][0].clone();
+    for extent in ["net", "signal", "potential"] {
+        let t = run(&mut s, "track_connection", json!({ "wire": wire, "extent": extent })).unwrap();
+        assert_eq!((t["extent"].as_str(), &t["pages"][0]["wires"]), (Some(extent), &json!([wire])), "{t}");
+        assert_eq!(t["points"], json!(["-K1:A2", "-K2:A1"]));
+    }
+    assert!(run(&mut s, "track_connection", json!({ "wire": wire, "extent": "all" })).unwrap_err().contains("net, signal or potential"));
+    assert_eq!(run(&mut s, "track_connection", json!({ "wire": 999_999 })).unwrap_err(), "No wire with id 999999");
+}
+
+#[test]
 fn table_replace_leaves_out_what_a_working_section_keeps() {
     use crate::builtin::testing::run;
     use openecraft_core::model::SymbolInst;

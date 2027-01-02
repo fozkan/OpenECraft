@@ -396,3 +396,115 @@ fn the_table_to_edit_is_exported_and_only_an_editor_reads_it_back() {
     assert_eq!(kit.click("Export CSV…").export, Some("bill_quantities_csv"));
     assert!(!kit.click("Import CSV / Excel…").import, "a viewer changes nothing");
 }
+
+/// The places behind the line of `part`.
+fn places(kit: &mut Kit, part: &str) -> Vec<Place> {
+    line(kit.bill(), part).places.clone()
+}
+
+/// The pane with the line of `part` selected and nothing else in the table.
+fn selected(part: &str) -> Kit {
+    let mut kit = Kit::new();
+    kit.bill().filter = part.into();
+    kit.settle();
+    kit.bill().selected = Some((String::new(), part.into()));
+    kit
+}
+
+#[test]
+fn a_place_in_the_panel_layout_is_shown_and_its_part_replaced() {
+    let mut kit = selected(panel::ENCLOSURE_PART);
+    let body = places(&mut kit, panel::ENCLOSURE_PART)[0].clone();
+    assert_eq!(body.at, At::Enclosure(kit.session.prj.layout.enclosures[0].id));
+    assert_eq!(kit.click(&body.title()).show_place, Some(body.at));
+    for view_only in [false, true] {
+        let Kit { session, plugins, st, ctx, .. } = &mut kit;
+        let out = crate::app::testkit::click_icon(ctx, "Replace part", &mut |ui| bill_pane(session, plugins, st, 0, view_only, &[], ui));
+        assert_eq!(out.replace_place, (!view_only).then(|| (body.clone(), panel::ENCLOSURE_PART.to_string())));
+    }
+}
+
+#[test]
+fn a_length_is_told_and_no_field() {
+    let mut kit = selected(panel::RAIL_PART);
+    let (_, texts) = kit.draw(Vec::new());
+    assert_eq!(texts.iter().filter(|t| t.0 == "0.43 m").count(), 3);
+    assert!(texts.iter().all(|t| !t.0.starts_with("Also for")), "the enclosure has its rows");
+}
+
+#[test]
+fn a_part_is_replaced_at_each_kind_of_place_as_one_undo_step() {
+    use crate::test_steps::project;
+    let mut kit = Kit::new();
+    kit.settle();
+    let db = PartsDb::default();
+    let rail = places(&mut kit, panel::RAIL_PART)[0].at;
+    let cable = places(&mut kit, "GEN.CBL-4G1.5")[0].at;
+    let body = places(&mut kit, panel::ENCLOSURE_PART)[0].at;
+    let Kit { session, plugins, .. } = &mut kit;
+    for (at, part) in [(rail, "GEN.RAIL-TS35X15-1M"), (cable, "GEN.CBL-5G2.5"), (body, "ZZ-1")] {
+        let (before, steps) = (project(session), session.history.undo_steps());
+        replace_at(session, plugins, &db, at, part).unwrap();
+        let after = project(session);
+        // The commands of a batch are one undo step, but a revision each.
+        assert_eq!(session.history.undo_steps(), steps + 1, "one undo step");
+        session.undo();
+        assert_eq!(project(session), before, "undo");
+        session.redo();
+        assert_eq!(project(session), after, "redo");
+        assert!(session.prj.parts.iter().any(|p| p.number == part), "{part} came into the project in the same step");
+    }
+    let At::Item(_, id) = rail else { panic!("an item") };
+    let e = &session.prj.layout.enclosures[0];
+    let it = e.item(id).unwrap();
+    assert_eq!((it.part.as_str(), it.d, e.part.as_str()), ("GEN.RAIL-TS35X15-1M", 15.0, "ZZ-1"));
+    assert_eq!(session.prj.cables.iter().find(|c| At::Cable(c.id) == cable).unwrap().part, "GEN.CBL-5G2.5");
+}
+
+#[test]
+fn a_place_the_command_cannot_tell_apart_is_refused() {
+    use crate::test_steps::refused;
+    let mut kit = Kit::new();
+    let mut prj = Project::clone(&kit.session.prj);
+    let second = panel::new_enclosure(&mut prj, panel::ENCLOSURE_PART, "+CAB1");
+    let mut built = panel::new_enclosure(&mut prj, "", "+CAB9");
+    panel::apply_system(&mut built, panel::SYSTEMS[0].id(), None);
+    let (second, built) = {
+        let ids = (second.id, built.id);
+        prj.layout.enclosures.extend([second, built]);
+        ids
+    };
+    kit.session = Session::new(prj, None);
+    kit.session.wait_opened(&kit.plugins);
+    let Kit { session, plugins, .. } = &mut kit;
+    let db = PartsDb::default();
+    let mut error = |at, part: &str| refused(session, |s| replace_at(s, plugins, &db, at, part));
+    assert!(error(At::Enclosure(second), "ZZ-1").contains("+CAB1"));
+    assert!(error(At::Enclosure(built), panel::ENCLOSURE_PART).contains("+CAB9"), "its system and size give the body");
+    error(At::Cable(u64::MAX), "GEN.CBL-5G2.5");
+}
+
+#[test]
+fn a_part_without_a_device_is_removed_or_shown_from_its_menu() {
+    use crate::test_steps::{choose, one_step, row_menu};
+    let mut kit = Kit::new();
+    let mut prj = Project::clone(&kit.session.prj);
+    prj.parts.push(Part { number: "ZZ.SPARE-1".into(), ..Default::default() });
+    kit.session = Session::new(prj, None);
+    kit.session.wait_opened(&kit.plugins);
+    kit.bill().filter = "zz.spare".into();
+    kit.settle();
+    kit.click("Parts without a device");
+    let Kit { session, plugins, st, .. } = &mut kit;
+    let ctx = egui::Context::default();
+    let menu = row_menu(&ctx, "ZZ.SPARE-1", 0, &mut |ui| bill_pane(session, plugins, st, 0, true, &[], ui));
+    assert!(!menu.iter().any(|t| t == "Remove from the project"), "a viewer removes nothing: {menu:?}");
+    let ctx = egui::Context::default();
+    row_menu(&ctx, "ZZ.SPARE-1", 0, &mut |ui| bill_pane(session, plugins, st, 0, false, &[], ui));
+    let out = choose(&ctx, "Show in parts management", &mut |ui| bill_pane(session, plugins, st, 0, false, &[], ui));
+    assert!(out.iter().any(|o| o.manage.as_deref() == Some("ZZ.SPARE-1")));
+    let ctx = egui::Context::default();
+    row_menu(&ctx, "ZZ.SPARE-1", 0, &mut |ui| bill_pane(session, plugins, st, 0, false, &[], ui));
+    one_step(session, "delete_project_part", |s| choose(&ctx, "Remove from the project", &mut |ui| bill_pane(s, plugins, st, 0, false, &[], ui)));
+    assert!(session.prj.parts.iter().all(|p| p.number != "ZZ.SPARE-1"));
+}

@@ -140,7 +140,7 @@ pub fn plan(prj: &Project, opts: &Opts) -> Plan {
     }
     if opts.translations && whole_project {
         let dict = &prj.languages.dictionary;
-        let used = |p: &Project| translation::used_entries(dict, &translation::source_lines(p));
+        let used = |p: &Project| translation::used_entries(dict, &translation::lines_in_use(p));
         let (lines, in_revisions) = (used(&whole), used(&shown));
         for line in dict.keys().filter(|l| !lines.contains(*l)) {
             if in_revisions.contains(line) { &mut p.kept.translations } else { &mut p.remove.translations }.push(line.clone());

@@ -114,7 +114,7 @@ impl Shutdown {
                 PartsClose::Folder(None) | PartsClose::Pending => {}
             }
             progress.store(3, Ordering::Relaxed);
-            prepared.set_string("macros", macros.to_json());
+            crate::stored::set_macros(&mut prepared, &macros);
             progress.store(4, Ordering::Relaxed);
             // The last writes of the cache, one folder after the other, then those handed over
             // before (each stops for a newer one of its folder), waited for a moment only. No

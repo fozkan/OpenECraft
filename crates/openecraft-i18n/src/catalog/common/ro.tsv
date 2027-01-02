@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Peste {} V: nici SELV, nici PELV
 Access token	Token de acces
 Accessories	Accesorii
 Accessory	Accesoriu
+Active	Activă
 Actuated	Acționat
 Add	Adăugare
 Add a PDF of all pages	Adăugare PDF cu toate paginile
@@ -33,6 +34,7 @@ Add link	Adaugă link
 Add to favorites	Adăugare la favorite
 Address	Adresă
 Administrator	Administrator
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Toate cuvintele trebuie găsite; AND, OR și NOT cu majuscule, texte între ghilimele, * și ? ca metacaractere
 Aluminium	Aluminiu
 Ambient temperature	Temperatură ambiantă
 Angle	Unghi
@@ -59,11 +61,13 @@ Bold	Aldin
 Bottom	Bază
 Bottom with removable gland plate	Bază cu placă pentru presetupe detașabilă
 Brake	Frână
+Break point	Punct de separare
 Breaking capacity	Capacitate de rupere
 Breaking capacity of {} below the fault current at the origin	Capacitatea de rupere a {} sub curentul de defect la origine
 Bridge	Punte
 Building	Clădire
 Buildings	Clădiri
+Built-in	Încorporat
 Built-in scheme: copy it to change it.	Schemă integrată: copiați-o pentru a o modifica.
 Bundles	Mănunchiuri
 Bus coupler	Cuplor de magistrală
@@ -125,6 +129,8 @@ Coil voltage	Tensiunea bobinei
 Collision class	Clasă de coliziune
 Colour	Culoare
 Column	Coloană
+Column numbering	Numerotarea coloanelor
+Columns	Coloane
 Comment	Comentariu
 Commercial data	Date comerciale
 Compacting the database…	Se compactează baza de date…
@@ -142,6 +148,7 @@ Connected to	Conectat la
 Connecting…	Se conectează…
 Connection class	Clasă de conexiune
 Connection class {} already exists	Clasa de conexiune {} există deja
+Connection definition point	Punct de definire a conexiunii
 Connection point	Punct de conexiune
 Connection point {}	Punct de conexiune {}
 Connection points	Puncte de conexiune
@@ -160,6 +167,7 @@ Controller	Controler
 Cooling	Răcire
 Copper	Cupru
 Copper bars	Bare de cupru
+Copy	Copiere
 Core	Fir
 Cores	Fire
 Corner	Colț
@@ -202,6 +210,7 @@ Depth	Adâncime
 Descending	Descrescător
 Description	Descriere
 Description (for a whole page: default the page description)	Descriere (pentru o pagină întreagă: implicit descrierea paginii)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrierea paginilor generate; {report}, {group}, {from}, {to}, {page}, {pages} și numele coloanelor între acolade sunt înlocuite; gol: titlul raportului cu grupul
 Designation	Denumire
 Device	Dispozitiv
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispozitivul (generator fotovoltaic) căruia îi aparțin modulele; piesele lui le numără atunci în lista de materiale
@@ -297,6 +306,7 @@ Fluid device groups	Grupuri de dispozitive de fluid
 Fluid netlist	Listă de rețele de fluid
 Fluid power	Tehnică fluidică
 Format	Format
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Format al proiectului care spune dacă blocul se aplică, de ex. project.name = \"Line 1\"; un bloc care nu se aplică nu are pagini; gol: se aplică
 Forms and frames	Formulare și chenare
 Frame	Cadru
 Frequency	Frecvență
@@ -310,6 +320,7 @@ Function definitions	Definiții de funcție
 Function template	Șablon de funcție
 Function test	Probă de funcționare
 Function text	Text de funcție
+Function texts	Texte de funcție
 Functional safety	Siguranță funcțională
 Functions	Funcții
 Fuse	Siguranță fuzibilă
@@ -355,6 +366,7 @@ Inch	Țol
 Incomplete	Incomplet
 Info	Informație
 Input	Intrare
+Input bytes	Octeți de intrare
 Insert after this page (default: at the end)	Inserare după această pagină (implicit: la sfârșit)
 Inspection and test report	Raport de verificare
 Inspector	Verificator
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Lungimea de la c
 Letter-code class	Clasa codului de litere
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litere de la A la Z, alte coduri acceptate după | (QA|FC); gol: literele simbolurilor
 Level	Nivel
+Library	Bibliotecă
 Library items	Elemente de bibliotecă
 Lifecycle	Ciclu de viață
 Light	Luminos
@@ -591,6 +604,7 @@ Not a title block file: {}	Nu este un fișier de cartușe: {}
 Not a valid part: {}	Nu este un articol valid: {}
 Not a valid rule set file: {}	Nu este un fișier valid de set de reguli: {}
 Not applicable	Nu se aplică
+Not imported	Neimportat
 Not in the schematic	Nu este în schemă
 Not passed	Respins
 Not placed	Neplasat
@@ -602,6 +616,7 @@ Note	Notă
 Notes	Note
 Number	Număr
 Number of cables	Număr de cabluri
+Number of devices	Număr de dispozitive
 Number of down conductors (0: as many as the class needs for the walls)	Numărul conductoarelor de coborâre (0: câte cere clasa pentru pereți)
 Number the sections 1, 2, 3 … on every level first	Numerotează mai întâi secțiunile 1, 2, 3 … pe fiecare nivel
 Numbering schemes of the revision index	Scheme de numerotare a indicelui de revizie
@@ -611,6 +626,7 @@ Object	Obiect
 Off	Dezactivat
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Versiunile mai vechi ale OpenECraft, inclusiv cele ale colegilor, nu pot deschide proiectul convertit.
 On	Activat
+Only cables with a question mark in their tag get a number	Doar cablurile cu un semn de întrebare în identificator primesc un număr
 Only rows containing this text	Doar rândurile care conțin acest text
 Only the boxes this update scheme takes	Numai casetele pe care le ia această schemă de actualizare
 Only web and e-mail addresses (http, https, mailto) are links	Doar adresele web și de e-mail (http, https, mailto) sunt linkuri
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Deschidere
 Operating pressure	Presiune de lucru
 Operations	Operații
+Option	Opțiune
 Option {}: {} is not one of its choices	Opțiunea {}: {} nu este una dintre opțiunile sale de alegere
 Order number	Număr de comandă
 Orientation	Orientare
@@ -632,6 +649,7 @@ Other aspect	Alt aspect
 Outer diameter	Diametru exterior
 Outline	Contur
 Output	Ieșire
+Output bytes	Octeți de ieșire
 Output file; without it the content is returned	Fișier de ieșire; fără el, conținutul este returnat
 Output voltage (V)	Tensiune de ieșire (V)
 Overlap of nibbling hits (0 … 0.9)	Suprapunerea loviturilor de nibelare (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Numere de articol
 Part numbers that differ only in case	Numere de articol care diferă doar prin majuscule/minuscule
 Part picture	Imaginea articolului
 Part {}	Articolul {}
+Part {} exists already	Articolul {} există deja
 Partition	Perete despărțitor
 Parts	Articole
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Articole (CSV, JSON, BMEcat, XML EPLAN, EDZ, AASX, ZIP)
 Passed	Admis
 Password	Parolă
+Paste	Lipire
 Phase sequence	Succesiunea fazelor
 Phases	Faze
 Phone	Telefon
@@ -699,6 +719,7 @@ Place	Loc
 Placed	Plasat
 Placement	Plasare
 Placement scheme	Schemă de plasare
+Placement schemes	Scheme de plasare
 Plate on stand-offs	Placă pe distanțiere
 Plate standoff	Distanțier de placă
 Plinth	Soclu
@@ -846,6 +867,7 @@ Route	Traseu
 Routing	Pozare
 Routing rules	Reguli de pozare
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Rând cu rând (de la stânga la dreapta, apoi în jos) în loc de coloană cu coloană (de sus în jos, apoi la dreapta)
+Rows	Rânduri
 Rows of modules (east-west: rows of pairs)	Rânduri de module (est-vest: rânduri de perechi)
 Rule	Regulă
 Rule set	Set de reguli
@@ -912,6 +934,7 @@ Site	Teren
 Site plan	Plan de situație
 Size	Dimensiune
 Slot	Fantă
+Slot number	Număr slot
 Smallest illuminance	Cea mai mică iluminare
 Solenoid not linked	Bobină nelegată
 Sort by	Sortare după
@@ -944,6 +967,7 @@ Supplier	Furnizor
 Supply	Alimentare
 Supply system	Rețea de alimentare
 Swing frame	Cadru rabatabil
+Switched off	Dezactivate
 Symbol	Simbol
 Symbol key	Cheie simbol
 Symbol: {}	Simbol: {}
@@ -991,6 +1015,7 @@ The macro needs a name	Macro-ul are nevoie de un nume
 The month is 1 to 12 and the day one of that month	Luna este de la 1 la 12, iar ziua este o zi din acea lună
 The numbering scheme needs a name	Schema de numerotare are nevoie de un nume
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Lățimea și înălțimea de gabarit cotate (adâncimea într-o vedere de sus; nu într-o vedere izometrică)
+The pages of a group take the function and location of its device tag instead of those of the block	Paginile unui grup iau funcția și locația etichetei sale în locul celor ale blocului
 The part number must not be empty	Numărul de articol nu poate fi gol
 The plugin Project management is switched off	Pluginul Gestionarea proiectelor este dezactivat
 The plugin Sheets is switched off	Pluginul Foi este dezactivat
@@ -1020,9 +1045,11 @@ Thickest sheet or bar, mm	Cea mai groasă tablă sau bară, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Această pagină nu setează cookie-uri, nu folosește urmărire și nu încarcă nimic de pe alte servere.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Filete sau diametre exterioare ale porturilor unui articol de fluide, de ex. G1/4 sau 8 mm: unul pentru toate punctele de conexiune sau câte unul pentru fiecare în ordinea lor, separate prin punct și virgulă
 Thyristor, triac, transistor	Tiristor, triac, tranzistor
+Tightening torque	Cuplu de strângere
 Time	Timp
 Time per drilling, punching or bending operation, s	Timp per operație de găurire, poansonare sau îndoire, s
 Time per tool change, s	Timp per schimbare de sculă, s
+Title	Titlu
 Title block	Cartuș
 Title blocks	Cartușe
 To	Către
@@ -1030,6 +1057,7 @@ To check	De verificat
 Tools	Scule
 Top	Sus
 Total	Total
+Total quantity	Cantitate totală
 Total weight	Greutate totală
 Transformer	Transformator
 Tutorial	Tutorial
@@ -1047,6 +1075,7 @@ Unknown command: {}	Comandă necunoscută: {}
 Unknown connector: {}	Conector necunoscut: {}
 Unknown device: {}	Aparat necunoscut: {}
 Unknown enclosure system: {}	Sistem de carcase necunoscut: {}
+Unknown face {}	Față necunoscută {}
 Unknown face: {}	Față necunoscută: {}
 Unknown field: {}	Câmp necunoscut: {}
 Unknown format: {}	Format necunoscut: {}
@@ -1081,11 +1110,14 @@ Upload	Încărcare
 Uploading {}…	Se încarcă {}…
 Use	Utilizare
 Used	Utilizat
+Used for	Folosit pentru
 User	Utilizator
 User name	Nume de utilizator
 Users	Utilizatori
 VAT ID	Cod de TVA
 Value	Valoare
+Value set	Set de valori
+Values	Valori
 Variant	Variantă
 Variant of the macro (default: its first)	Varianta macro-ului (implicit: prima)
 Version	Versiune
@@ -1168,6 +1200,7 @@ yes	da
 {} exists already: pass overwrite to replace it	{} există deja: indicați overwrite pentru a-l înlocui
 {} is missing at this revision	{} lipsește din această revizie
 {} is not a PNG or JPEG image	{} nu este o imagine PNG sau JPEG
+{} is not a language of the project	{} nu este o limbă a proiectului
 {} is not a number	{} nu este un număr
 {} is not defined	{} nu este definit
 {} is used by: {}	{} este folosit de: {}
@@ -1176,6 +1209,7 @@ yes	da
 {} mm	{} mm
 {} must not be negative	{} nu trebuie să fie negativ
 {} on page {}	{} pe pagina {}
+{} pages	Pagini: {}
 {} parts	{} articole
 {} projects	{} proiecte
 {} users	{} utilizatori

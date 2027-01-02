@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	{} V を超える：SELV でも PELV でもない
 Access token	アクセストークン
 Accessories	付属品
 Accessory	付属品
+Active	有効
 Actuated	操作中
 Add	追加
 Add a PDF of all pages	全ページの PDF を追加
@@ -33,6 +34,7 @@ Add link	リンクを追加
 Add to favorites	お気に入りに追加
 Address	アドレス
 Administrator	管理者
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	すべての語を含むものを検索します。AND、OR、NOT は大文字、文字列は引用符で囲み、* と ? はワイルドカード
 Aluminium	アルミニウム
 Ambient temperature	周囲温度
 Angle	角度
@@ -58,10 +60,12 @@ Bold	太字
 Bottom	底板
 Bottom with removable gland plate	取り外し可能なグランドプレート付きの底板
 Brake	ブレーキ
+Break point	切断点
 Breaking capacity	遮断容量
 Breaking capacity of {} below the fault current at the origin	{} の遮断容量が引込口の故障電流を下回る
 Bridge	ブリッジ
 Buildings	建物
+Built-in	組み込み
 Built-in scheme: copy it to change it.	組み込みのスキーム: 変更するにはコピーしてください。
 Bundles	束
 Bus coupler	バスカプラー
@@ -121,6 +125,8 @@ Coil voltage	コイル電圧
 Collision class	干渉クラス
 Colour	色
 Column	列
+Column numbering	列の番号付け
+Columns	列
 Comment	コメント
 Commercial data	商用データ
 Compacting the database…	データベースを圧縮しています…
@@ -138,6 +144,7 @@ Connected to	接続先
 Connecting…	接続中…
 Connection class	接続クラス
 Connection class {} already exists	接続クラス {} は既に存在します
+Connection definition point	接続定義ポイント
 Connection point	接続ポイント
 Connection point {}	接続ポイント {}
 Connection points	接続ポイント
@@ -156,6 +163,7 @@ Controller	コントローラー
 Cooling	冷却
 Copper	銅
 Copper bars	銅バー
+Copy	コピー
 Core	心線
 Cores	心線
 Corner	コーナー
@@ -163,6 +171,7 @@ Corner radius	角の半径
 Correction of the time estimate	時間見積もりの補正
 Cost of running closer than the segregation distance	離隔距離より近くを通る場合のコスト
 Count	個数
+Counterpart	相手側
 Cover sheet	表紙
 Created by	作成者
 Cross reference text	相互参照テキスト
@@ -197,6 +206,7 @@ Depth	奥行き
 Descending	降順
 Description	説明
 Description (for a whole page: default the page description)	説明 (ページ全体の場合: 既定はページの説明)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	生成されるページの説明。{report}, {group}, {from}, {to}, {page}, {pages} と波括弧内の列名は置き換えられます。空の場合: レポートのタイトルとグループ
 Designation	名称
 Device	デバイス
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	モジュールが属する機器（PV発電機）。その部品が部品表でモジュールを数えます
@@ -291,6 +301,7 @@ Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
 Fluid power	流体技術
 Format	書式
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	ブロックが適用されるかを示すプロジェクトの書式 (例: project.name = \"Line 1\")。適用されないブロックにはページがありません。空: 適用
 Forms and frames	フォームと図枠
 Frame	枠
 Frequency	周波数
@@ -304,6 +315,7 @@ Function definitions	機能定義
 Function template	機能テンプレート
 Function test	動作試験
 Function text	機能テキスト
+Function texts	機能テキスト
 Functional safety	機能安全
 Functions	機能
 Fuse	ヒューズ
@@ -349,6 +361,7 @@ Inch	インチ
 Incomplete	未完了
 Info	情報
 Input	入力
+Input bytes	入力バイト
 Insert after this page (default: at the end)	このページの後に挿入 (既定: 末尾)
 Inspection and test report	点検・試験報告書
 Inspector	点検者
@@ -409,6 +422,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	切り欠きの�
 Letter-code class	英字コードのクラス
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A から Z の文字。ほかに認めるコードは | の後に (QA|FC)。空: シンボルの文字
 Level	レベル
+Library	ライブラリ
 Library items	ライブラリ項目
 Lifecycle	ライフサイクル
 Light	ライト
@@ -583,6 +597,7 @@ Not a title block file: {}	表題欄ファイルではありません: {}
 Not a valid part: {}	有効な部品ではありません: {}
 Not a valid rule set file: {}	有効なルールセットファイルではありません: {}
 Not applicable	該当なし
+Not imported	未インポート
 Not in the schematic	回路図にありません
 Not passed	不合格
 Not placed	未配置
@@ -594,6 +609,7 @@ Note	注記
 Notes	メモ
 Number	番号
 Number of cables	ケーブル数
+Number of devices	デバイス数
 Number of down conductors (0: as many as the class needs for the walls)	引下げ導線の数 (0: クラスが壁に必要とする数)
 Number the sections 1, 2, 3 … on every level first	最初に各レベルのセクションを 1, 2, 3 … と番号付けする
 Numbering schemes of the revision index	リビジョン番号の番号体系
@@ -603,6 +619,7 @@ Object	オブジェクト
 Off	オフ
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	以前のバージョンの OpenECraft では、チームの他のメンバーが使用しているものも含め、変換後のプロジェクトを開けません。
 On	オン
+Only cables with a question mark in their tag get a number	タグに「?」を含むケーブルだけに番号が付きます
 Only rows containing this text	このテキストを含む行のみ
 Only the boxes this update scheme takes	この更新スキームの対象となるボックスのみ
 Only web and e-mail addresses (http, https, mailto) are links	リンクにできるのは Web アドレスとメールアドレス（http、https、mailto）だけです
@@ -615,6 +632,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	開口部
 Operating pressure	使用圧力
 Operations	工程
+Option	オプション
 Option {}: {} is not one of its choices	オプション {}: {} は選択肢にありません
 Order number	注文番号
 Orientation	向き
@@ -624,6 +642,7 @@ Other aspect	その他のアスペクト
 Outer diameter	外径
 Outline	輪郭
 Output	出力
+Output bytes	出力バイト
 Output file; without it the content is returned	出力ファイル。指定しない場合は内容が返されます
 Output voltage (V)	出力電圧 (V)
 Overlap of nibbling hits (0 … 0.9)	ニブリングのヒットの重なり (0 … 0.9)
@@ -674,11 +693,13 @@ Part numbers	部品番号
 Part numbers that differ only in case	大文字と小文字だけが異なる部品番号
 Part picture	部品画像
 Part {}	部品 {}
+Part {} exists already	部品 {} は既に存在します
 Partition	仕切り板
 Parts	部品
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	部品 (CSV、JSON、BMEcat、EPLAN XML、EDZ、AASX、ZIP)
 Passed	合格
 Password	パスワード
+Paste	貼り付け
 Phase sequence	相順
 Phases	相
 Phone	電話
@@ -691,6 +712,7 @@ Place	位置
 Placed	配置済み
 Placement	配置
 Placement scheme	配置スキーム
+Placement schemes	配置スキーム
 Plate on stand-offs	スペーサー上の板
 Plate standoff	板用スペーサー
 Plinth	台座
@@ -836,6 +858,7 @@ Route	ルート
 Routing	配線ルート
 Routing rules	配線ルール
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	列ごと (上から下、次に右) ではなく行ごと (左から右、次に下)
+Rows	段
 Rows of modules (east-west: rows of pairs)	モジュールの列（東西向き：ペアの列）
 Rule	ルール
 Rule set	ルールセット
@@ -902,6 +925,7 @@ Site	敷地
 Site plan	敷地図
 Size	サイズ
 Slot	長穴
+Slot number	スロット番号
 Smallest illuminance	最小照度
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
@@ -933,6 +957,7 @@ Supplier	仕入先
 Supply	供給
 Supply system	電源系統
 Swing frame	スイングフレーム
+Switched off	無効
 Symbol	シンボル
 Symbol key	シンボルキー
 Symbol: {}	シンボル: {}
@@ -978,6 +1003,7 @@ The macro needs a name	マクロには名前が必要です
 The month is 1 to 12 and the day one of that month	月は1～12で、日はその月の日です
 The numbering scheme needs a name	番号体系には名前が必要です
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	全幅と全高を寸法表示（上面図では奥行き。等角図では表示しません）
+The pages of a group take the function and location of its device tag instead of those of the block	グループのページは、ブロックではなくその機器タグの機能と場所を使用します
 The part number must not be empty	部品番号は空にできません
 The plugin Project management is switched off	プラグイン プロジェクト管理はオフです
 The plugin Sheets is switched off	プラグイン シートはオフです
@@ -1004,9 +1030,11 @@ Thickest sheet or bar, mm	最大の板厚またはバー厚 (mm)
 This page sets no cookies, uses no tracking and loads nothing from other servers.	このページは Cookie を設定せず、トラッキングを使わず、他のサーバーから何も読み込みません。
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	流体部品のポートのねじまたは外径、例: G1/4 または 8 mm。すべての接続点に 1 つ、または順番に 1 つずつセミコロンで区切って指定します
 Thyristor, triac, transistor	サイリスター、トライアック、トランジスター
+Tightening torque	締付トルク
 Time	時間
 Time per drilling, punching or bending operation, s	穴あけ、パンチング、曲げ 1 回あたりの時間 (s)
 Time per tool change, s	工具交換 1 回あたりの時間 (s)
+Title	タイトル
 Title block	表題欄
 Title blocks	表題欄
 To	接続先
@@ -1014,6 +1042,7 @@ To check	要確認
 Tools	工具
 Top	上
 Total	合計
+Total quantity	合計数量
 Total weight	総重量
 Transformer	変圧器
 Tutorial	チュートリアル
@@ -1031,6 +1060,7 @@ Unknown command: {}	不明なコマンド：{}
 Unknown connector: {}	不明なコネクター: {}
 Unknown device: {}	不明な機器: {}
 Unknown enclosure system: {}	不明なエンクロージャーシステム: {}
+Unknown face {}	不明な面 {}
 Unknown face: {}	不明な面: {}
 Unknown field: {}	不明なフィールド: {}
 Unknown format: {}	不明な形式: {}
@@ -1065,11 +1095,14 @@ Upload	アップロード
 Uploading {}…	{} をアップロードしています…
 Use	用途
 Used	使用済み
+Used for	用途
 User	ユーザー
 User name	ユーザー名
 Users	ユーザー
 VAT ID	付加価値税番号
 Value	値
+Value set	値セット
+Values	値
 Variant	バリアント
 Variant of the macro (default: its first)	マクロのバリアント (既定: 最初のバリアント)
 Version	バージョン
@@ -1146,6 +1179,7 @@ yes	はい
 {} exists already	{} は既に存在します
 {} exists already: pass overwrite to replace it	{} は既に存在します。置き換えるには overwrite を指定してください
 {} is not a PNG or JPEG image	{} は PNG または JPEG 画像ではありません
+{} is not a language of the project	{} はプロジェクトの言語ではありません
 {} is not a number	{} は数値ではありません
 {} is not defined	{} は定義されていません
 {} is used by: {}	{} は次で使用されています: {}
@@ -1154,6 +1188,7 @@ yes	はい
 {} mm	{} mm
 {} must not be negative	{} に負の値は指定できません
 {} on page {}	ページ {1} 上の {0}
+{} pages	{} ページ
 {} parts	{} 個の部品
 {} projects	{} 件のプロジェクト
 {} users	ユーザー {} 人

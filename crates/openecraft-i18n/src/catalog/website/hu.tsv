@@ -260,7 +260,6 @@ News	Hírek
 No messages. The project passes the check.	Nincs üzenet. A projekt megfelel az ellenőrzésen.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Nem képernyőképek: ez az OpenECraft oldalszerkesztője. Jelöljön ki és mozgasson szimbólumokat, rajzoljon vezetékeket, helyezzen el egy érintkezőt, és figyelje, ahogy a kereszthivatkozások, az ellenőrzések és a kimutatások követik.
 No. There is one OpenECraft, and everything this site describes is in it.	Nem. Egyetlen OpenECraft van, és minden benne van, amit ez a webhely leír.
-Not imported	Nem importálva
 Not public	Nem nyilvános
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Még nem. Az EPLAN Electric P8 és az AutoCAD Electrical projektjei nem importálhatók. Az EDZ-fájlok és az EPLAN alkatrész-XML alkatrészei adataikkal, szimbólumaikkal és 3D-modelljeikkel együtt importálhatók, a DXF- és DWG-rajzok pedig grafikaként.
 Number the connections with Connections › Wire numbering.	Számozza meg az összeköttetéseket az Összeköttetések › Vezetékszámozás paranccsal.
@@ -541,7 +540,6 @@ within the limit	a határértéken belül
 {} % is within the limit of {} %.	{}% a(z) {}%-os határértéken belül van.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} parancs. A paramétereihez írja be: help és egy név, például: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} villamos szimbólum a(z) {} kategóriából, az OpenECraft, az ingyenes, nyílt forráskódú villamos CAE rajzolta: {}
-{} pages	{} oldal
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} projekt, amely az OpenECrafttal érkezik, a lámpaáramkörtől az egész épületig. Mindegyikhez tartoznak lapok, PDF és egy hivatkozás, amely megnyitja az élő bemutatóban.
 {} symbols	Szimbólumok: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} szimbólum a(z) {} kategóriából, rajzukkal, betűjelükkel és csatlakozási pontjaikkal. Az OpenECraft részei, és szabadon használhatók az Ön kapcsolási rajzaiban.

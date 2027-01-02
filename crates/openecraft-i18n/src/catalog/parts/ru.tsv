@@ -59,7 +59,6 @@ Block ball valves	Блочные шаровые краны
 Body	Каркас
 Brake motor	Двигатель с тормозом
 Built into the part	Встроено в изделие
-Built-in	Встроенная
 Bundled catalogs	Поставляемые каталоги
 Bunker	Бункер
 Busbar cover	Защитная крышка сборных шин
@@ -363,7 +362,6 @@ PV rail connector	Соединитель реек для ФЭМ
 Part (source)	Изделие (источник)
 Part (target)	Изделие (цель)
 Part files (documents, images, models, macros)	Файлы изделия (документы, изображения, модели, макросы)
-Part {} exists already	Изделие {} уже существует
 Part {} not found	Артикул {} не найден
 Parts import failed: {}	Ошибка импорта изделий: {}
 Parts per catalog	Изделия по каталогам
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Показывать панель с
 Shut-off accumulators	Запорные гидроаккумуляторы
 Shut-off control valve	Запорная арматура
 Shut-off flap	Запорная заслонка
-Side panel	Боковая стенка
 Sifter	Классификатор
 Sight glass	Смотровое стекло
 Sign in as an administrator to manage the server	Войдите как администратор, чтобы управлять сервером

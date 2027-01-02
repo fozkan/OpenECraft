@@ -552,6 +552,9 @@ pub struct Code {
     pub id: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
+    /// Free text beside the description, translated as it is.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub supplement: String,
 }
 
 /// What a new page number counts in.

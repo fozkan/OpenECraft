@@ -61,7 +61,6 @@ Block ball valves	Lohkopalloventtiilit
 Body	Runko
 Brake motor	Jarrumoottori
 Built into the part	Osaan sisäänrakennettu
-Built-in	Sisäänrakennettu
 Bundled catalogs	Mukana tulevat luettelot
 Bunker	Bunkkeri
 Busbar cover	Kokoojakiskon suojus
@@ -382,7 +381,6 @@ Part (source)	Osa (lähde)
 Part (target)	Osa (kohde)
 Part files (documents, images, models, macros)	Osan tiedostot (asiakirjat, kuvat, mallit, makrot)
 Part {} added	Osa {} lisätty
-Part {} exists already	Osa {} on jo olemassa
 Part {} not found	Nimikettä {} ei löytynyt
 Part {} removed	Osa {} poistettu
 Parts folder (ZIP)	Osakansio (ZIP)
@@ -503,7 +501,6 @@ Show the dashboard with graphs of the parts	Näytä koontinäyttö osien kaavioi
 Shut-off accumulators	Sulkuakut
 Shut-off control valve	Sulkuventtiili
 Shut-off flap	Sulkuläppä
-Side panel	Sivuseinä
 Sifter	Seulain
 Sight glass	Näkölasi
 Sign in as an administrator to manage the server	Kirjaudu sisään järjestelmänvalvojana hallitaksesi palvelinta

@@ -5,7 +5,8 @@
 //! and scrolling at the edges of the list.
 
 use super::*;
-use openecraft_core::{page_tree, sections};
+use openecraft_core::page_tree::{self, Level};
+use openecraft_core::sections;
 use openecraft_core::structure::{Aspect, Dt};
 
 /// What is dragged in the page list (the drag payload).
@@ -27,23 +28,45 @@ pub enum DropAt {
     Group { like: usize, aspects: [bool; Aspect::ALL.len()] },
 }
 
-/// The aspects the group `designation` of the page tree stands for, `like` a page in it: those of the levels down to it,
-/// all where the tree groups by the whole designation and for the pages without one.
-fn group_aspects(prj: &Project, like: usize, designation: &str) -> [bool; Aspect::ALL.len()] {
-    let levels = page_tree::levels(&prj.structures);
+/// The levels of the page tree down to its group `designation`, `like` a page in it; none where the tree groups by the
+/// whole designation and for the pages without one.
+fn levels_to(prj: &Project, levels: &[Level], like: usize, designation: &str) -> Option<Vec<Level>> {
     let (mut above, mut at) = (Vec::new(), String::new());
-    for level in &levels {
-        let id = level.of(&prj.pages[like]);
+    for level in levels {
+        let id = level.of(prj.pages.get(like)?);
         if id.is_empty() {
             continue;
         }
         at.push_str(&level.format(&id));
         above.push(*level);
         if at == designation {
-            return Aspect::ALL.map(|a| above.contains(&page_tree::Level::Aspect(a)));
+            return Some(above);
         }
     }
-    Aspect::ALL.map(|a| levels.is_empty() || levels.contains(&page_tree::Level::Aspect(a)))
+    None
+}
+
+/// The aspects the group `designation` of the page tree stands for, `like` a page in it: those of the levels down to it,
+/// all where the tree groups by the whole designation and for the pages without one.
+fn group_aspects(prj: &Project, like: usize, designation: &str) -> [bool; Aspect::ALL.len()] {
+    let levels = page_tree::levels(&prj.structures);
+    match levels_to(prj, &levels, like, designation) {
+        Some(above) => Aspect::ALL.map(|a| above.contains(&Level::Aspect(a))),
+        None => Aspect::ALL.map(|a| levels.is_empty() || levels.contains(&Level::Aspect(a))),
+    }
+}
+
+/// The identifier or code the group `designation` of the page tree stands for, `like` a page in it: the one of its own
+/// level; where the tree groups by the whole designation, none if that has several.
+pub fn group_identifier(prj: &Project, like: usize, designation: &str) -> Option<(Level, String)> {
+    let page = prj.pages.get(like)?;
+    let levels = page_tree::levels(&prj.structures);
+    let level = if levels.is_empty() {
+        Level::all().into_iter().find(|l| !l.of(page).is_empty() && l.format(&l.of(page)) == designation)?
+    } else {
+        levels_to(prj, &levels, like, designation)?.pop()?
+    };
+    Some((level, level.of(page)))
 }
 
 /// The identifiers of [`DropAt::Group`].

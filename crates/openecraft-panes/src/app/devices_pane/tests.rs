@@ -47,14 +47,14 @@ fn pane_lines(s: &mut Session, by_type: bool, filter: &str, devices: bool) -> Ve
 fn navigator_lines(prj: &Project, idx: &Index, by_type: bool, filter: &str, devices: bool) -> Vec<String> {
     let f = filter.to_lowercase();
     let matches = |t: &String| t.to_lowercase().contains(&f) || structure::further_designations(prj, t).iter().any(|d| d.to_lowercase().contains(&f));
-    let tags: Vec<&String> = idx.sorted_tags().into_iter().filter(|t| f.is_empty() || matches(t)).collect();
+    let tags: Vec<&String> = openecraft_core::unplaced::all_devices(prj, idx).into_iter().filter(|t| f.is_empty() || matches(t)).collect();
     let groups = if by_type { structure::type_groups(prj, tags.iter().copied()) } else { openecraft_view::device_groups_in(prj, tags.iter().copied()) };
     let structured = !by_type && groups.iter().any(|g| !g.0.is_empty());
     let mut out = Vec::new();
     let device = |out: &mut Vec<String>, tag: &String, depth: usize| {
         out.push(format!("{}{}", "  ".repeat(depth), openecraft_view::device_title(prj, tag, structured)));
         if devices {
-            out.extend(openecraft_view::places(prj, &idx.devices[tag]).iter().map(|p| format!("{}> {}", "  ".repeat(depth + 1), p.text(|t| t))));
+            out.extend(idx.devices.get(tag).map(|d| openecraft_view::places(prj, d)).unwrap_or_default().iter().map(|p| format!("{}> {}", "  ".repeat(depth + 1), p.text(|t| t))));
         }
     };
     fn walk(out: &mut Vec<String>, nodes: &[openecraft_view::Node<&String>], depth: usize, device: &dyn Fn(&mut Vec<String>, &String, usize)) {
@@ -107,7 +107,7 @@ fn frame(ctx: &egui::Context, pane: &mut DevicesPane, s: &mut Session, events: V
     let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
     ctx.run_ui(raw, |ui| {
         let idx = std::mem::take(&mut s.index);
-        out = pane.ui(ui, s, &idx, "", None, selected, selected.is_some(), &[]);
+        out = pane.ui(ui, s, &idx, "", None, selected, selected.is_some(), &[], true);
         s.index = idx;
     })
     .textures_delta

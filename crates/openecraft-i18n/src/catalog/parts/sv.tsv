@@ -59,7 +59,6 @@ Block ball valves	Blockkulventiler
 Body	Stomme
 Brake motor	Bromsmotor
 Built into the part	Inbyggd i artikeln
-Built-in	Inbyggd
 Bundled catalogs	Medföljande kataloger
 Bunker	Bunker
 Busbar cover	Samlingsskenskydd
@@ -363,7 +362,6 @@ PV rail connector	Skarvskena för solceller
 Part (source)	Artikel (källa)
 Part (target)	Artikel (mål)
 Part files (documents, images, models, macros)	Artikelfiler (dokument, bilder, modeller, makron)
-Part {} exists already	Artikeln {} finns redan
 Part {} not found	Artikeln {} hittades inte
 Parts import failed: {}	Artikelimporten misslyckades: {}
 Parts per catalog	Artiklar per katalog
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Visa översikten med diagram över a
 Shut-off accumulators	Avstängningsackumulatorer
 Shut-off control valve	Avstängningsventil
 Shut-off flap	Avstängningsspjäll
-Side panel	Sidovägg
 Sifter	Siktare
 Sight glass	Synglas
 Sign in as an administrator to manage the server	Logga in som administratör för att hantera servern

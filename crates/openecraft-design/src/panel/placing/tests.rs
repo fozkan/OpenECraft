@@ -2,7 +2,7 @@ use super::*;
 use crate::model::DeviceData;
 use crate::panel::row::row;
 use crate::panel::{accessory, device_preview, profile_between, EnclosureExt, Face};
-use crate::parts::PartRef;
+use crate::parts::{DrillingPattern, PartRef};
 
 /// A cabinet of 600 x 800 mm with a rail of 300 mm from x = 50, three devices of 40 x 80 x 60 mm to place and an accessory
 /// of 20 x 30 mm.
@@ -150,4 +150,38 @@ fn a_rail_takes_the_length_of_the_free_space_or_of_its_neighbour() {
     assert_eq!(profiles(&prj, (100.0, 300.0), (150.0, 300.0), of(Length::Free)), [(60.0, 282.5, 440.0, 35.0)]);
     // As drawn in the middle between them.
     assert_eq!(profiles(&prj, (100.0, 300.0), (200.0, 300.0), PlaceOptions { centred: true, ..Default::default() }), [(230.0, 282.5, 100.0, 35.0)]);
+}
+
+#[test]
+fn a_rail_takes_the_length_of_the_whole_face() {
+    let mut prj = project();
+    // A duct in the way does not count.
+    prj.layout.enclosures[0].items.push(PanelItem { id: 4, kind: ItemKind::Duct, x: 300.0, y: 200.0, w: 40.0, h: 300.0, d: 60.0, ..Default::default() });
+    let (width, height) = prj.layout.enclosures[0].face_size(Face::Plate);
+    let opt = PlaceOptions { length: Length::Face, ..Default::default() };
+    assert_eq!(profiles(&prj, (100.0, 300.0), (150.0, 300.0), opt), [(0.0, 282.5, width, 35.0)]);
+    assert_eq!(profiles(&prj, (100.0, 300.0), (100.0, 400.0), opt), [(82.5, 0.0, 35.0, height)]);
+}
+
+#[test]
+fn a_device_keeps_the_drilling_pattern_it_is_placed_with() {
+    let mut prj = project();
+    let md = &mut prj.parts[0].mounting_data;
+    md.holes = vec![[5.0, 5.0]];
+    md.patterns = vec![DrillingPattern { name: "REAR".into(), holes: vec![[10.0, 10.0], [30.0, 70.0]], ..Default::default() }];
+    let preview = |prj: &Project, x: f32| device_preview(prj, &prj.layout.enclosures[0], "-K1", p(x, 300.0), Face::Plate);
+    let mut it = preview(&prj, 300.0);
+    assert!(!fit_pattern(&prj, &mut it, "TURNED") && it.pattern.is_empty());
+    assert!(fit_pattern(&prj, &mut it, "REAR"));
+    let (ids, _) = crate::part_macros::place_devices(&mut prj, 0, vec![it]);
+    // Those are the holes that are drilled.
+    let placed = prj.layout.enclosures[0].item(ids[0]).unwrap();
+    let (_, holes) = crate::production::part_hole_places(placed, &prj.parts).unwrap();
+    assert_eq!(holes, [p(310.0, 310.0), p(330.0, 370.0)]);
+    // Placed again it has it still, until the part's own is chosen or it has another part.
+    let mut again = preview(&prj, 400.0);
+    assert_eq!(again.pattern, "REAR");
+    assert!(fit_pattern(&prj, &mut again, "") && again.pattern.is_empty());
+    prj.devices.get_mut("-K1").unwrap().parts[0].number = "LAMP".into();
+    assert_eq!(preview(&prj, 400.0).pattern, "");
 }

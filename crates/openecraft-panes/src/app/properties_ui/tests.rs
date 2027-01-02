@@ -66,4 +66,39 @@ fn the_lists_of_a_device_are_offered_only_for_attribute_blocks() {
     list.format.text = "each point in device_functions\naddress: point.plc.address".into();
     assert!(offered(&list, ObjectClass::Function, true) && !offered(&list, ObjectClass::Function, false));
     assert!(offered(&list, ObjectClass::Device, false) && !offered(&list, ObjectClass::Page, true));
+    list.deprecated = true;
+    assert!(!offered(&list, ObjectClass::Device, false), "a deprecated property is not for new use");
+}
+
+#[test]
+fn the_definitions_are_filtered_by_use_and_an_object_is_found_on_its_page() {
+    let mut prj = openecraft_core::sample::demo_project();
+    for key in ["user.used", "user.free"] {
+        properties::define(&mut prj, PropDef { key: key.into(), name: key.into(), deprecated: key == "user.free", ..Default::default() }).unwrap();
+    }
+    let (page, symbol) = prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| !s.tag.is_empty())?.clone()))).unwrap();
+    properties::set(&mut prj, &Object::Device(symbol.tag.clone()), "user.used", "A").unwrap();
+    let session = Session::new(prj, None);
+    let ctx = egui::Context::default();
+    let mut st = uses::UsesUi::default();
+    let start = std::time::Instant::now();
+    while st.count("user.used").is_none() {
+        st.update(&session, 0, &ctx, 1.0);
+        assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(30)), "the job does not finish");
+        std::thread::yield_now();
+    }
+    assert_eq!((st.count("user.used"), st.count("user.free"), st.count("device.speed")), (Some(1), Some(0), None));
+    assert_eq!(st.unused(), ["user.free"]);
+    let mut shown = |usage| {
+        st.filter = usage;
+        properties::all_defs(&session.prj).filter(|d| st.shows(d)).map(|d| d.key.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(shown(Some(uses::Usage::Used)), ["user.used"]);
+    assert_eq!(shown(Some(uses::Usage::Unused)), ["user.free"]);
+    assert_eq!(shown(Some(uses::Usage::Deprecated)), ["user.free"]);
+    assert!(shown(None).len() > 2);
+    assert_eq!(uses::place(&session.prj, &Object::Function(symbol.id)), Some((page, symbol.id)));
+    assert_eq!(uses::place(&session.prj, &Object::Page(session.prj.pages[page].id)), Some((page, 0)));
+    assert!(uses::place(&session.prj, &Object::Device(symbol.tag)).is_some());
+    assert_eq!(uses::place(&session.prj, &Object::Project), None);
 }

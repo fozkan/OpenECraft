@@ -61,3 +61,10 @@ fn drawing_the_dialog_changes_nothing() {
     }
     assert_eq!(state.rows, rows);
 }
+
+#[test]
+fn pages_of_another_project_are_foreign_also_without_a_folder() {
+    let (source, target) = (demo_project(), demo_project());
+    assert!(AdaptPages::new(source.clone(), vec![1], None, &target).folders(None).is_none());
+    assert!(AdaptPages::new(source, vec![1], None, &target).of_another_project().folders(None).is_some());
+}

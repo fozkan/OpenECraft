@@ -1,0 +1,1 @@
+- **Twisted pairs of cable cores:** a cable knows which of its cores are twisted with each other: from `2x2x0.5` as its cores, from its part, in the context menu of the cable navigator, in its properties or by `set_core_pairs`. The lists of connections and cores and the report formats give the pair, and a pair of a single core is reported.

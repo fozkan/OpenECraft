@@ -5,9 +5,9 @@
 //! motor feeder direct on line or star-delta, chosen when inserting.
 
 use crate::ops::ClipExt;
-use openecraft_i18n::tr_fmt;
+use openecraft_i18n::{tr, tr_fmt};
 use crate::macro_class::MacroClassExt;
-pub use crate::model::macros::{page_representation, Macro, MacroData, MacroKind, MacroRepresentation, MacroVariant, ValueSet, FIRST_VARIANT, MULTI_LINE, PANEL_2D, PREPLANNING, REPRESENTATIONS, SINGLE_LINE};
+pub use crate::model::macros::{page_representation, Macro, MacroData, MacroKind, MacroPage, MacroRepresentation, MacroVariant, ValueSet, FIRST_VARIANT, MULTI_LINE, PANEL_2D, PREPLANNING, REPRESENTATIONS, SINGLE_LINE};
 use crate::model::*;
 use crate::ops::{self, Clip};
 use serde::{Deserialize, Serialize};
@@ -133,6 +133,8 @@ fn window_of(v: &crate::symlib::ema::Variant, base: &crate::symlib::UserSymbol) 
         clip.symbols.push(SymbolInst { id: clip.symbols.len() as u64 + 1, ..s.clone() });
     }
     clip.junctions.clone_from(&c.junctions);
+    let breaks = v.connection_markers.iter().filter(|m| m.kind == crate::symlib::ema::BREAK_POINT);
+    clip.junctions.extend(breaks.map(|m| Junction::new(JunctionKind::Break, m.position)));
     clip.conn_defs.clone_from(&c.conn_defs);
     clip.structure_boxes.clone_from(&c.structure_boxes);
     Macro { name: v.symbol.name.clone(), category: "EPLAN".into(), description: v.description.clone(), clip, autoconnect: true, ..Default::default() }
@@ -170,16 +172,26 @@ impl MacroLibrary {
     /// as an empty library because of the defaults, so the key decides.)
     pub fn from_json(text: &str) -> Result<MacroLibrary, String> {
         let value: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-        if value.get("macros").is_some() {
-            serde_json::from_value(value).map_err(|e| e.to_string())
+        let read = if value.get("macros").is_some() {
+            serde_json::from_value(value)
         } else {
-            serde_json::from_value::<Macro>(value).map(|m| MacroLibrary { macros: vec![m], ..Default::default() }).map_err(|e| e.to_string())
-        }
+            serde_json::from_value::<Macro>(value).map(|m| MacroLibrary { macros: vec![m], ..Default::default() })
+        };
+        let mut lib: MacroLibrary = read.map_err(|e| e.to_string())?;
+        lib.macros.iter_mut().for_each(Macro::settle_kind);
+        Ok(lib)
     }
 
     /// The library as the applications store it between sessions.
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).unwrap_or_default()
+    }
+
+    /// The library without its macros of several pages, and a library of those alone. The editor stores them apart: a build
+    /// that does not know their kind could read neither the one library of both nor keep it at its end.
+    pub fn split_pages(&self) -> (MacroLibrary, MacroLibrary) {
+        let (pages, macros): (Vec<Macro>, Vec<Macro>) = self.macros.iter().cloned().partition(|m| m.kind == MacroKind::Pages);
+        (MacroLibrary { macros, order: self.order.clone() }, MacroLibrary { macros: pages, ..Default::default() })
     }
 
     /// Adds a macro or replaces the one with the same name.
@@ -203,7 +215,13 @@ impl MacroLibrary {
                         None => x.properties.push(d),
                     }
                 }
-                x.set_variant(variant, m.description, m.clip, m.page_description)
+                // Whether its first page is a single-line drawing goes with the pages.
+                if variant == x.main_variant() && (!m.pages.is_empty() || !x.pages.is_empty()) {
+                    x.representation = m.representation;
+                }
+                let existed = x.set_variant(variant, m.description, m.clip, m.page_description);
+                x.set_pages(variant, m.pages);
+                existed
             }
             None => {
                 m.variant = if variant == FIRST_VARIANT { String::new() } else { variant.to_string() };
@@ -399,7 +417,7 @@ pub trait MacroExt {
 impl MacroExt for Macro {
     fn placeholders(&self) -> Vec<String> {
         let mut set = BTreeSet::new();
-        for clip in std::iter::once(&self.clip).chain(self.representations.iter().map(|r| &r.clip)) {
+        for clip in std::iter::once(&self.clip).chain(self.pages.iter().map(|p| &p.clip)).chain(self.representations.iter().map(|r| &r.clip)) {
             let mut clip = clip.clone();
             for t in texts_mut(&mut clip) {
                 scan(t, &mut set);
@@ -426,6 +444,7 @@ impl MacroExt for Macro {
             }
         }
         scan(&self.page_description, &mut set);
+        self.pages.iter().for_each(|p| scan(&p.page_description, &mut set));
         set.into_iter().collect()
     }
 
@@ -458,6 +477,9 @@ impl MacroExt for Macro {
         if r.is_empty() {
             return Err(tr_fmt!("The representation {} holds nothing", r.kind));
         }
+        if !r.clip.is_empty() {
+            self.one_drawing()?;
+        }
         if r.kind == self.representation_key() {
             let (own, page) = (self.main_variant().to_string(), self.page_description.clone());
             return Ok(self.set_variant(&own, String::new(), r.clip, page));
@@ -471,7 +493,7 @@ impl MacroExt for Macro {
 
     fn values_read(&self, values: &BTreeMap<String, String>) -> BTreeMap<String, String> {
         // As [`fill`] finds them: any name in braces, wherever the drawings have it.
-        let mut texts = serde_json::to_string(&(&self.clip, &self.variants, &self.page_description)).unwrap_or_default();
+        let mut texts = serde_json::to_string(&(&self.clip, &self.pages, &self.variants, &self.page_description)).unwrap_or_default();
         let parameters = self.parameter_list();
         let mut read = BTreeMap::new();
         loop {
@@ -546,8 +568,8 @@ impl MacroExt for Macro {
     }
 
     fn include_properties(&mut self, prj: &Project) {
-        let used: BTreeSet<&str> = std::iter::once(&self.clip)
-            .chain(self.variants.iter().map(|v| &v.clip))
+        let used: BTreeSet<&str> = self
+            .clips()
             .flat_map(|clip| {
                 clip.symbols
                     .iter()
@@ -662,6 +684,53 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
     Ok(m)
 }
 
+/// A macro of the pages `pages` (indices) of the project, in this order, each with what [`capture`] takes of a page; one
+/// page alone is a page macro.
+pub fn capture_pages(prj: &Project, pages: &[usize], name: &str) -> Result<Macro, String> {
+    let &[first, _, ..] = pages else {
+        let first = pages.first().ok_or_else(|| tr("Choose the pages to copy").to_string())?;
+        return capture(prj, *first, None, name);
+    };
+    if let Some(page) = pages.iter().map(|&i| &prj.pages[i]).find(|p| !p.kind.is_drawing()) {
+        return Err(tr_fmt!("Page {} is no drawing", page.name));
+    }
+    let mut drawings: Vec<Clip> = pages.iter().map(|&i| {
+        let page = &prj.pages[i];
+        // Their tags stay complete, as the structure boxes come along.
+        Clip { symbols: page.symbols.clone(), ..from_page(page, name).clip }
+    }).collect();
+    // The data of the items of all pages goes to the first one: a strip or a plug can have its terminals on several.
+    let mut all = Clip {
+        symbols: drawings.iter().flat_map(|c| &c.symbols).cloned().collect(),
+        wires: drawings.iter().flat_map(|c| &c.wires).cloned().collect(),
+        conn_defs: drawings.iter().flat_map(|c| &c.conn_defs).cloned().collect(),
+        cable_defs: drawings.iter().flat_map(|c| &c.cable_defs).cloned().collect(),
+        ..drawings[0].clone()
+    };
+    all.include_project_data(prj);
+    let mut symbols = std::mem::take(&mut all.symbols).into_iter();
+    for clip in &mut drawings {
+        clip.symbols = symbols.by_ref().take(clip.symbols.len()).collect();
+        crate::line::give_shown(prj, &mut clip.wires);
+    }
+    let own = drawings.remove(0);
+    let clip = Clip { symbols: own.symbols, wires: own.wires, conn_defs: own.conn_defs, cable_defs: own.cable_defs, ..all };
+    let representation = |i: usize| if page_representation(&prj.pages[i]) == SINGLE_LINE { SINGLE_LINE.to_string() } else { String::new() };
+    let further = drawings.into_iter().zip(&pages[1..]);
+    let mut m = Macro {
+        name: name.into(),
+        kind: MacroKind::Pages,
+        clip,
+        page_description: prj.pages[first].description.clone(),
+        description: prj.pages[first].description.clone(),
+        representation: representation(first),
+        pages: further.map(|(clip, &i)| MacroPage { clip, page_description: prj.pages[i].description.clone(), representation: representation(i) }).collect(),
+        ..Default::default()
+    };
+    m.include_properties(prj);
+    Ok(m)
+}
+
 /// The macro `name` the project keeps: one with parameters, or one a configuration can contain.
 pub fn kept<'a>(prj: &'a Project, name: &str) -> Option<&'a Macro> {
     prj.component_classes.iter().find(|m| m.name == name).map(|m| &**m)
@@ -744,6 +813,39 @@ pub(crate) fn put(prj: &mut Project, m: &Macro) {
 pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
     let after_overview = prj.pages.get(after).is_some_and(|p| p.kind == PageKind::Overview);
     insert_drawing(prj, after, m, values, after_overview)
+}
+
+/// Inserts the pages of a macro after page `after`, in their order and each in the structure it was saved in; one of one
+/// page as [`insert_page`] does. Returns the indices of the new pages.
+pub fn insert_pages(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> Result<std::ops::Range<usize>, String> {
+    if m.kind == MacroKind::Pages && m.is_class() {
+        return Err(several_with_parameters(m));
+    }
+    if m.pages.is_empty() {
+        // A variant of one page in a macro that has others of several.
+        let m = Macro { kind: MacroKind::Page, ..m.clone() };
+        return insert_page(prj, after, &m, values).map(|at| at..at + 1);
+    }
+    let filled = |clip: &Clip| Macro { clip: clip.clone(), ..Default::default() }.resolve(values);
+    let first = (after + 1).min(prj.pages.len());
+    let own = (&m.clip, &m.page_description, &m.representation);
+    let mut clips = Vec::new();
+    for (clip, description, representation) in std::iter::once(own).chain(m.pages.iter().map(|p| (&p.clip, &p.page_description, &p.representation))) {
+        let at = first + clips.len();
+        let id = prj.new_id();
+        let kind = if representation == SINGLE_LINE { PageKind::Overview } else { PageKind::Schematic };
+        let page = Page::new(id, &ops::next_page_name(prj, at), &fill(description, values), kind);
+        ops::insert_page(prj, at, page);
+        prj.page_number_given(at);
+        clips.push(filled(clip));
+    }
+    ops::paste_pages(prj, first, &clips);
+    Ok(first..first + clips.len())
+}
+
+/// Why a macro with parameters cannot have several pages: its bindings name items of one drawing.
+pub(crate) fn several_with_parameters(m: &Macro) -> String {
+    tr_fmt!("Macro {}: a macro of several pages cannot have parameters or components", m.name)
 }
 
 /// Adds a page macro as a new last page, for pages that are generated: whatever page is the last

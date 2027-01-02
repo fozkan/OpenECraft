@@ -16,8 +16,38 @@ fn explicit_rotations_turn_asymmetric_drilling_without_scaling_hole_spacing() {
     for (angle,expected) in [(0,p(103.,207.)),(90,p(133.,203.)),(180,p(117.,233.)),(270,p(107.,217.))] {
         let mut dev=item(1,ItemKind::Device,100.,200.,80.,80.);
         dev.part=part.number.clone();dev.rotation=openecraft_core::panel::PanelRotation::from_degrees(angle);
-        let holes=item_holes(&dev,std::slice::from_ref(&part));
+        let holes=item_holes(&dev, &with(std::slice::from_ref(&part)));
         assert_eq!(holes.len(),1);assert_eq!(holes[0].pos,expected);assert_eq!(holes[0].thread,"M5");
+    }
+}
+
+/// A project with these parts, to drill items of no project.
+fn with(parts: &[Part]) -> Project {
+    Project { parts: parts.to_vec(), ..Default::default() }
+}
+
+/// A variant states only what differs from its base: it is drilled as the base.
+#[test]
+fn a_variant_is_drilled_with_the_mounting_data_of_its_base() {
+    let mut base = Part { number: "X.BASE".into(), width: 90.0, height: 150.0, ..Default::default() };
+    let hole = |at: [f32; 2]| PlacedCutout { offset: at, ..PlacedCutout::centered(Cutout::Round { d: 12.0 }) };
+    base.mounting_data.hole_thread = "M5".into();
+    base.mounting_data.holes = vec![[15.0, 10.0], [75.0, 140.0]];
+    base.mounting_data.patterns = vec![openecraft_core::parts::DrillingPattern { name: "REAR".into(), holes: vec![[20.0, 30.0]], cutouts: vec![hole([0.0, 0.0])], ..Default::default() }];
+    base.mounting_data.front_cutouts = vec![hole([5.0, 5.0])];
+    let variant = Part { number: "X.BASE-RED".into(), variant_of: "X.BASE".into(), description: "Red".into(), ..Default::default() };
+    let prj = with(&[variant, base]);
+    for pattern in ["", "REAR"] {
+        let drilled = |part: &str| {
+            let dev = PanelItem { part: part.into(), pattern: pattern.into(), tag: "-Q1".into(), ..item(1, ItemKind::Device, 100.0, 200.0, 90.0, 150.0) };
+            let e = Enclosure { width: 600.0, height: 800.0, depth: 300.0, items: vec![dev.clone()], ..Default::default() };
+            let holes: Vec<_> = item_holes(&dev, &prj).into_iter().map(|h| (h.pos, h.thread)).collect();
+            let cutouts = [Face::Plate, Face::Door].map(|face| openings(&e, &prj, face).iter().map(|o| (o.center, o.w)).collect::<Vec<_>>());
+            (holes, cutouts)
+        };
+        let (holes, cutouts) = drilled("X.BASE");
+        assert_eq!((holes.len(), cutouts[0].len(), cutouts[1].len()), if pattern.is_empty() { (2, 0, 1) } else { (1, 1, 1) });
+        assert_eq!(drilled("X.BASE-RED"), (holes, cutouts), "{pattern}");
     }
 }
 
@@ -43,12 +73,12 @@ fn holes_along_profiles() {
     assert_eq!(line_positions(20.0, 12.5, 200.0), vec![10.0]);
     // A horizontal rail: M5 holes on its centre line.
     let rail = item(1, ItemKind::Rail, 10.0, 100.0, 400.0, 35.0);
-    let hs = item_holes(&rail, &[]);
+    let hs = item_holes(&rail, &Project::default());
     assert!(hs.iter().all(|h| h.pos.y == 117.5 && h.thread == "M5" && h.diameter == 4.2));
     assert_eq!(hs.first().unwrap().pos.x, 22.5);
     // Busbar systems: a pair of holder holes per position.
     let bb = item(2, ItemKind::Busbar, 0.0, 300.0, 500.0, 75.0);
-    let hs = item_holes(&bb, &[]);
+    let hs = item_holes(&bb, &Project::default());
     assert_eq!(hs.len(), 2 * line_positions(500.0, 25.0, 250.0).len());
     assert!(hs.iter().all(|h| h.thread == "M6"));
     let e = Enclosure { items: vec![bb], ..Default::default() };
@@ -60,18 +90,18 @@ fn device_holes_from_part_data() {
     let mut part = Part { number: "T".into(), width: 78.0, height: 84.0, ..Default::default() };
     // Devices on rails need no holes, devices on the plate two by default.
     let mut dev = PanelItem { id: 1, kind: ItemKind::Device, part: "T".into(), x: 100.0, y: 50.0, w: 78.0, h: 84.0, z: 7.5, ..Default::default() };
-    assert!(item_holes(&dev, std::slice::from_ref(&part)).is_empty());
+    assert!(item_holes(&dev, &with(std::slice::from_ref(&part))).is_empty());
     dev.z = 0.0;
-    let hs = item_holes(&dev, std::slice::from_ref(&part));
+    let hs = item_holes(&dev, &with(std::slice::from_ref(&part)));
     assert_eq!(hs.iter().map(|h| h.pos).collect::<Vec<_>>(), vec![p(105.0, 55.0), p(173.0, 129.0)]);
     part.tech_data = "Mounting holes: M5: 9,12; 69,72".into();
-    let hs = item_holes(&dev, std::slice::from_ref(&part));
+    let hs = item_holes(&dev, &with(std::slice::from_ref(&part)));
     assert_eq!(hs.iter().map(|h| h.pos).collect::<Vec<_>>(), vec![p(109.0, 62.0), p(169.0, 122.0)]);
     assert!(hs.iter().all(|h| h.thread == "M5"));
     // Turned by 90°: the pattern turns with the device.
     dev.w = 84.0;
     dev.h = 78.0;
-    let hs = item_holes(&dev, std::slice::from_ref(&part));
+    let hs = item_holes(&dev, &with(std::slice::from_ref(&part)));
     assert_eq!(hs.iter().map(|h| h.pos).collect::<Vec<_>>(), vec![p(100.0 + 84.0 - 12.0, 59.0), p(100.0 + 84.0 - 72.0, 119.0)]);
     for h in &hs {
         assert!(dev.rect().contains(h.pos));
@@ -90,7 +120,7 @@ fn a_device_is_drilled_with_the_pattern_it_is_fitted_with() {
         openecraft_core::parts::DrillingPattern { name: "REAR".into(), holes: vec![[15.0, 10.0], [75.0, 10.0], [15.0, 140.0], [75.0, 140.0]], cutouts: vec![stud(-30.0), stud(0.0), stud(30.0)], ..Default::default() },
         openecraft_core::parts::DrillingPattern { name: "TURNED".into(), hole_thread: "M5".into(), holes: vec![[10.0, 75.0]], ..Default::default() },
     ];
-    let parts = [part];
+    let parts = with(&[part]);
     let mut dev = PanelItem { part: "X.CB".into(), tag: "-Q1".into(), ..item(1, ItemKind::Device, 100.0, 200.0, 90.0, 150.0) };
     let at = |dev: &PanelItem| item_holes(dev, &parts).iter().map(|h| h.pos).collect::<Vec<_>>();
     let plate = |dev: &PanelItem| openings(&Enclosure { items: vec![dev.clone()], ..Default::default() }, &parts, dev.face).iter().map(|o| (o.center, o.w)).collect::<Vec<_>>();
@@ -126,7 +156,7 @@ fn plain_holes_are_listed_as_through_holes() {
     let e = &mut prj.layout.enclosures[0];
     e.items.push(PanelItem { part: "X.PLAIN".into(), tag: "-X91".into(), ..item(9101, ItemKind::Device, 400.0, 600.0, 60.0, 100.0) });
     e.items.push(PanelItem { part: "X.TAPPED".into(), tag: "-X92".into(), ..item(9102, ItemKind::Device, 500.0, 600.0, 60.0, 100.0) });
-    let faces = drilling(e, &prj.parts);
+    let faces = drilling(&prj.layout.enclosures[0], &prj);
     let plate = faces.iter().find(|f| f.face == Face::Plate).unwrap();
     let kind_of = |id: u64| &plate.kinds[plate.features.iter().find(|x| x.item == id).unwrap().kind];
     let plain = kind_of(9101);
@@ -170,7 +200,7 @@ fn nc_export() {
     let (_, ph) = e.plate_size();
     let csv = nc_csv(&prj, 0, Face::Plate);
     let lines: Vec<&str> = csv.lines().collect();
-    let n_holes = holes(&prj.layout.enclosures[0], &prj.parts).len();
+    let n_holes = holes(&prj.layout.enclosures[0], &prj).len();
     assert!(n_holes > 0);
     assert_eq!(lines.len(), 1 + n_holes + 1);
     // Coordinates from the bottom left corner of the plate.
@@ -182,7 +212,7 @@ fn nc_export() {
     assert!(dxf.contains("\nCUTOUT\n"));
     assert!(dxf.contains("\nPLATE\n"));
     assert!(dxf.ends_with("EOF\n"));
-    assert_eq!(dxf.matches("0\nCIRCLE\n").count(), n_holes + holes(&prj.layout.enclosures[0], &prj.parts).iter().filter(|h| !h.thread.is_empty()).count() + 1);
+    assert_eq!(dxf.matches("0\nCIRCLE\n").count(), n_holes + holes(&prj.layout.enclosures[0], &prj).iter().filter(|h| !h.thread.is_empty()).count() + 1);
 }
 
 #[test]
@@ -321,12 +351,12 @@ fn terminations_keep_the_wire_end_straight() {
 fn door_cutouts_and_nc_data() {
     let prj = demo_project();
     let e = &prj.layout.enclosures[0];
-    let door = openings(e, &prj.parts, Face::Door);
+    let door = openings(e, &prj, Face::Door);
     // One cutout per door device: Ø22.5 for command and signal devices.
     assert_eq!(door.len(), 6);
     assert!(door.iter().all(|o| o.round && o.w == 22.5));
     // The door has no drilling pattern of the plate and vice versa.
-    assert!(openings(e, &prj.parts, Face::Plate).is_empty());
+    assert!(openings(e, &prj, Face::Plate).is_empty());
     let csv = nc_csv(&prj, 0, Face::Door);
     assert_eq!(csv.lines().count(), 1 + 6);
     assert!(csv.lines().skip(1).all(|l| l.contains(";Door;") && l.contains("Cutout round")));
@@ -358,18 +388,19 @@ fn devices_on_the_plate_get_their_front_cutouts_in_the_door() {
     meter.mounting_data.door_cutouts = vec![PlacedCutout { shape: Cutout::Rect { w: 92.0, h: 92.0 }, ..cutout }];
     prj.parts.push(Part { number: "X.METER2".into(), mounting_data: Default::default(), ..meter.clone() });
     prj.parts.push(meter);
-    let e = &mut prj.layout.enclosures[0];
-    let before = openings(e, &prj.parts, Face::Door).len();
+    let mut e = prj.layout.enclosures[0].clone();
+    let before = openings(&e, &prj, Face::Door).len();
     e.items.push(PanelItem { part: "X.METER".into(), tag: "-P9".into(), ..item(9002, ItemKind::Device, 300.0, 200.0, 96.0, 96.0) });
     e.items.push(PanelItem { part: "X.METER2".into(), tag: "-P8".into(), ..item(9003, ItemKind::Device, 300.0, 400.0, 96.0, 96.0) });
-    assert_eq!(openings(e, &prj.parts, Face::Door).len(), before, "no door cutouts for door devices on the plate");
+    assert_eq!(openings(&e, &prj, Face::Door).len(), before, "no door cutouts for door devices on the plate");
     e.items.push(PanelItem { part: "X.MCCB".into(), tag: "-Q9".into(), ..item(9001, ItemKind::Device, 100.0, 200.0, 105.0, 161.0) });
-    let door = openings(e, &prj.parts, Face::Door);
+    let door = openings(&e, &prj, Face::Door);
     assert_eq!(door.len(), before + 1);
     let o = door.iter().find(|o| o.item == 9001).unwrap();
     let plate = e.face_offset(Face::Plate);
     assert_eq!((o.center, o.w, o.h, o.round), (p(152.5 + plate.x, 270.5 + plate.y), 95.0, 77.0, false));
-    assert!(!openings(e, &prj.parts, Face::Plate).iter().any(|o| o.item == 9001));
+    assert!(!openings(&e, &prj, Face::Plate).iter().any(|o| o.item == 9001));
+    prj.layout.enclosures[0] = e;
     // Within the front of the breaker: no warning that it reaches beyond it.
     let findings = openecraft_core::panel::validate(&prj, &prj.layout.enclosures[0]);
     assert!(!findings.iter().any(|f| f.items.contains(&9001) && f.message.contains("beyond its front")), "{:?}", findings.iter().map(|f| &f.message).collect::<Vec<_>>());
@@ -382,11 +413,11 @@ fn an_assembly_has_no_door_to_cut_for_front_cutouts() {
     let parts = [part];
     let breaker = PanelItem { part: "X.MCCB".into(), ..item(1, ItemKind::Device, 100.0, 200.0, 105.0, 161.0) };
     let mut e = Enclosure { items: vec![breaker], ..Default::default() };
-    assert_eq!(openings(&e, &parts, Face::Door).len(), 1);
-    assert!(drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    assert_eq!(openings(&e, &with(&parts), Face::Door).len(), 1);
+    assert!(drilling(&e, &with(&parts)).iter().any(|d| d.face == Face::Door));
     e.kind = openecraft_core::panel::EnclosureKind::Assembly;
-    assert!(openings(&e, &parts, Face::Door).is_empty());
-    assert!(!drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    assert!(openings(&e, &with(&parts), Face::Door).is_empty());
+    assert!(!drilling(&e, &with(&parts)).iter().any(|d| d.face == Face::Door));
     let mut prj = demo_project();
     prj.parts.extend(parts);
     prj.layout.enclosures = vec![e].into();
@@ -402,7 +433,7 @@ fn the_leaves_of_a_double_door_are_drilled_apart() {
     for (id, x) in [(1, 100.0), (2, 500.0), (3, 600.0)] {
         e.items.push(PanelItem { part: "LAMP".into(), face: Face::Door, ..item(id, ItemKind::Device, x, 200.0, 30.0, 30.0) });
     }
-    let parts = std::slice::from_ref(&lamp);
+    let parts = &with(std::slice::from_ref(&lamp));
     // A sheet for each leaf instead of the door.
     let all = sheets(&e);
     let door: Vec<Sheet> = all.iter().copied().filter(|s| s.face == Face::Door).collect();
@@ -439,11 +470,11 @@ fn a_cutout_over_the_joint_of_the_leaves_is_cut_on_each_leaf() {
     e.items.push(PanelItem { face: Face::Door, ..item(1, ItemKind::Cutout, 260.0, 100.0, 80.0, 40.0) });
     e.items.push(PanelItem { face: Face::Door, round: true, ..item(2, ItemKind::Cutout, 290.0, 300.0, 30.0, 30.0) });
     let (left, right) = (Sheet { face: Face::Door, leaf: Some(0) }, Sheet { face: Face::Door, leaf: Some(1) });
-    let cut = |s: Sheet| sheet_openings(&e, &[], s).iter().map(|o| (o.item, o.center.x, o.w)).collect::<Vec<_>>();
+    let cut = |s: Sheet| sheet_openings(&e, &Project::default(), s).iter().map(|o| (o.item, o.center.x, o.w)).collect::<Vec<_>>();
     // The round one on the right leaf (its middle at 305), over the edge.
     assert_eq!(cut(left), [(1, 280.0, 40.0)]);
     assert_eq!(cut(right), [(1, 20.0, 40.0), (2, 5.0, 30.0)]);
-    let o = sheet_openings(&e, &[], right);
+    let o = sheet_openings(&e, &Project::default(), right);
     assert!(!over_edge(&o[0], 500.0) && over_edge(&o[1], 500.0));
     // The machine leaves the round one to the hand.
     let mut prj = Project::new_default();
@@ -465,7 +496,7 @@ fn cutouts_sit_where_the_part_has_them_and_turn_with_the_item() {
     ];
     let mut e = Enclosure { width: 800.0, height: 1000.0, ..Default::default() };
     e.items.push(PanelItem { part: "HMI".into(), face: Face::Door, ..item(1, ItemKind::Device, 100.0, 100.0, 214.0, 158.0) });
-    let parts = std::slice::from_ref(&part);
+    let parts = &with(std::slice::from_ref(&part));
     let o = openings(&e, parts, Face::Door);
     assert_eq!(o.len(), 2, "both cutouts of the part");
     assert_eq!((o[0].center, o[0].w, o[0].h, o[0].radius), (p(207.0, 172.5), 197.0, 141.0, 3.0));
@@ -479,7 +510,7 @@ fn cutouts_sit_where_the_part_has_them_and_turn_with_the_item() {
     // A cutout turned by its own angle keeps it on the face.
     part.mounting_data.cutouts[0].angle = 30.0;
     e.items[0] = PanelItem { rotation: None, w: 214.0, h: 158.0, ..e.items[0].clone() };
-    let o = openings(&e, std::slice::from_ref(&part), Face::Door);
+    let o = openings(&e, &with(std::slice::from_ref(&part)), Face::Door);
     assert_eq!((o[0].w, o[0].h, o[0].angle), (197.0, 141.0, 30.0));
     let b = o[0].bounds();
     assert!(b.width() > 197.0 && b.height() > 141.0, "the turned outline is wider: {b:?}");
@@ -739,11 +770,36 @@ fn a_ferrule_is_chosen_for_the_opening_it_goes_into() {
     assert!(prj.layout.terminations.is_empty(), "{:?}", prj.layout.terminations);
 }
 
+/// F06.15: a part tells how far a conductor is stripped for its clamp and how the clamp is tightened. A bare conductor is
+/// stripped as it says, a ferrule as long as it fits in.
+#[test]
+fn a_clamp_says_how_far_a_conductor_is_stripped() {
+    use openecraft_core::production::choose_termination;
+    let mut prj = demo_project();
+    prj.layout.ferrules = false;
+    let w = Analysis::build(&prj).wiring.iter().find(|w| w.from.starts_with("-K1:")).unwrap().clone();
+    let mut p = openecraft_core::panel::part_by_number(&prj, &prj.layout.enclosures[0].items.iter().find(|i| i.tag == "-K1").unwrap().part.clone()).unwrap().into_owned();
+    p.connection_points = openecraft_core::parts::default_connection_points(&p);
+    p.connection_points.iter_mut().for_each(|c| (c.strip, c.min_torque, c.max_torque) = (10.0, 0.8, 1.2));
+    prj.parts.retain(|x| x.number != p.number);
+    prj.parts.push(p);
+    let end = |prj: &openecraft_core::model::Project| Analysis::build(prj).ends.end(prj, &w.from, &w.to, "1.5 mm²").unwrap();
+    let ends = Analysis::build(&prj).ends;
+    assert_eq!((ends.clamp(&w.from).torque_text(), ends.clamp(&w.to).torque_text()), ("0.8 – 1.2".to_string(), String::new()));
+    assert_eq!((end(&prj).kind, end(&prj).strip), (Termination::Bare, 10.0));
+    assert_eq!(ends.end(&prj, &w.to, &w.from, "1.5 mm²").unwrap().strip, 8.0, "nothing is known of the other end");
+    // The ferrule that goes in as far.
+    choose_termination(&mut prj, &ends, &w.from, &w.to, Some(Termination::Ferrule));
+    assert_eq!((end(&prj).part(), end(&prj).strip), ("GEN.FER-1.5-10".to_string(), 10.0));
+    choose_termination(&mut prj, &ends, &w.from, &w.to, Some(Termination::Bare));
+    assert_eq!(end(&prj).strip, 10.0);
+}
+
 #[test]
 fn the_cutout_of_a_resized_accessory_follows_its_size() {
     let fan = |w, h| PanelItem { id: 1, kind: ItemKind::Accessory, part: "GEN.FAN-OUTLET-120".into(), face: Face::Door, x: 100.0, y: 100.0, w, h, ..Default::default() };
     let cutout = |it: PanelItem| {
-        let found = openings(&Enclosure { items: vec![it], ..Default::default() }, &[], Face::Door);
+        let found = openings(&Enclosure { items: vec![it], ..Default::default() }, &Project::default(), Face::Door);
         assert_eq!(found.len(), 1);
         (found[0].w, found[0].h)
     };
@@ -798,7 +854,7 @@ fn shapes_reach_the_nc_data_and_the_program() {
     let m = openecraft_core::manufacturing::machines::builtin().remove(0);
     let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, Face::Plate, &m, &Default::default());
     assert_eq!((plan.count("mill_contour"), plan.ops.len()), (3, 3), "{:?}", plan.problems);
-    let d = drilling(&prj.layout.enclosures[0], &prj.parts);
+    let d = drilling(&prj.layout.enclosures[0], &prj);
     let sizes: Vec<String> = d[0].kinds.iter().map(|k| k.size()).collect();
     assert_eq!(sizes, ["HEX 30", "OCT 40", "60 x 20 R10 45°"]);
 }
@@ -851,19 +907,95 @@ fn an_item_that_is_not_machined_leaves_the_program_but_keeps_its_screws() {
     prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items, ..Default::default() });
     let made = |prj: &Project| {
         let e = &prj.layout.enclosures[0];
-        (holes(e, &prj.parts).len(), openings(e, &prj.parts, Face::Plate).len())
+        (holes(e, prj).len(), openings(e, prj, Face::Plate).len())
     };
     let screws = fastening_material(&prj);
     assert_eq!(made(&prj), (4, 1));
     for i in [1, 2] {
-        prj.layout.enclosures[0].items[i].not_machined = true;
+        prj.layout.enclosures[0].items[i].not_machined = Some(true);
     }
     assert_eq!(made(&prj), (2, 0));
     assert!(!screws.is_empty());
     assert_eq!(fastening_material(&prj), screws);
     let e = &prj.layout.enclosures[0];
-    assert_eq!(unsure(e, &prj.parts, Face::Plate), Unsure { assumed: vec![], left_out: vec![2, 3] });
-    assert!(drilling(e, &prj.parts)[0].features.iter().all(|f| f.item == 1));
+    assert_eq!(unsure(e, &prj, Face::Plate), Unsure { assumed: vec![], left_out: vec![2, 3] });
+    assert!(drilling(e, &prj)[0].features.iter().all(|f| f.item == 1));
+}
+
+/// F26.1: the surface says what the machine makes, and the switch of an item wins over it.
+#[test]
+fn the_surface_presets_what_is_machined() {
+    use openecraft_core::manufacturing::strategy::Surface;
+    let part = Part { number: "CLIP".into(), width: 80.0, height: 80.0, tech_data: "Mounting holes: M4: 5,5; 75,75\nFront cutout: 46 x 46".into(), ..Default::default() };
+    let device = |id: u64, x: f32| PanelItem { part: "CLIP".into(), ..item(id, ItemKind::Device, x, 200.0, 80.0, 80.0) };
+    let mut prj = with(&[part]);
+    prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items: vec![device(1, 100.0), device(2, 300.0)], ..Default::default() });
+    let items = |prj: &Project, face: Face| {
+        let e = &prj.layout.enclosures[0];
+        let mut v: Vec<u64> = holes_on(e, prj, face).iter().map(|h| h.item).chain(openings(e, prj, face).iter().map(|o| o.item)).collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    };
+    assert_eq!((items(&prj, Face::Plate), items(&prj, Face::Door)), (vec![1, 2], vec![1, 2]));
+    let screws = openecraft_core::panel::fastening::fastening_material(&prj);
+    // The cutout in front of a device of the plate is in the door, and made as the door is.
+    prj.layout.manufacturing.strategy.by_hand = [Surface::MountingPlate].into();
+    assert_eq!((items(&prj, Face::Plate), items(&prj, Face::Door)), (vec![], vec![1, 2]));
+    assert_eq!(unsure(&prj.layout.enclosures[0], &prj, Face::Plate).left_out, [1, 2]);
+    assert_eq!(openecraft_core::panel::fastening::fastening_material(&prj), screws);
+    prj.layout.manufacturing.strategy.by_hand = [Surface::Door].into();
+    assert_eq!((items(&prj, Face::Plate), items(&prj, Face::Door)), (vec![1, 2], vec![]));
+    // The switch of the item, both ways.
+    prj.layout.enclosures[0].items[0].not_machined = Some(false);
+    prj.layout.enclosures[0].items[1].not_machined = Some(true);
+    assert_eq!((items(&prj, Face::Plate), items(&prj, Face::Door)), (vec![1], vec![1]));
+}
+
+/// The switch was true or left out before it could say that the machine makes an item all the same.
+#[test]
+fn the_machining_switch_reads_as_it_was_stored() {
+    let read = |text: &str| serde_json::from_str::<PanelItem>(text).unwrap().not_machined;
+    assert_eq!((read(r#"{"not_machined":true}"#), read("{}"), read(r#"{"not_machined":false}"#)), (Some(true), None, Some(false)));
+    assert!(!serde_json::to_string(&PanelItem::default()).unwrap().contains("not_machined"));
+    let s = serde_json::to_string(&openecraft_core::manufacturing::Strategy::default()).unwrap();
+    assert!(!s.contains("by_hand") && !s.contains("holes_from"), "{s}");
+}
+
+/// F26.1: the holes of rails and ducts keep their spacing from the side of the project.
+#[test]
+fn holes_of_rails_and_ducts_are_counted_from_the_side_of_the_project() {
+    use openecraft_core::manufacturing::strategy::HolesFrom;
+    // Not perforated: no slot moves a hole.
+    let of = |x: HolesFrom, y: HolesFrom| {
+        let mut prj = with(&[Part { number: "SOLID".into(), ..Default::default() }]);
+        (prj.layout.manufacturing.strategy.holes_from_x, prj.layout.manufacturing.strategy.holes_from_y) = (x, y);
+        prj
+    };
+    let along = |it: &PanelItem, prj: &Project| {
+        let mut v: Vec<f32> = item_holes(it, prj).iter().map(|h| if it.horizontal() { h.pos.x - it.x } else { h.pos.y - it.y }).collect();
+        v.sort_by(f32::total_cmp);
+        v
+    };
+    let near = |a: &[f32], b: &[f32]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a - b).abs() < 0.01);
+    let expected = [
+        (ItemKind::Rail, [12.5, 188.75, 365.0, 541.25, 717.5].to_vec(), [12.5, 212.5, 412.5, 612.5, 717.5].to_vec()),
+        (ItemKind::Duct, [20.0, 250.0, 480.0, 710.0].to_vec(), [20.0, 320.0, 620.0, 710.0].to_vec()),
+    ];
+    for (kind, even, counted) in expected {
+        let lying = PanelItem { part: "SOLID".into(), ..item(1, kind, 100.0, 300.0, 730.0, 35.0) };
+        let upright = PanelItem { part: "SOLID".into(), ..item(2, kind, 100.0, 300.0, 35.0, 730.0) };
+        let turned: Vec<f32> = counted.iter().rev().map(|t| 730.0 - t).collect();
+        for (x, y, lies, stands) in [
+            (HolesFrom::Even, HolesFrom::Even, &even, &even),
+            (HolesFrom::Start, HolesFrom::End, &counted, &turned),
+            (HolesFrom::End, HolesFrom::Start, &turned, &counted),
+        ] {
+            let prj = of(x, y);
+            let (a, b) = (along(&lying, &prj), along(&upright, &prj));
+            assert!(near(&a, lies) && near(&b, stands), "{x:?} {y:?}: {a:?} {b:?}");
+        }
+    }
 }
 
 /// The sheet has the holes all the same: a machined one too close to them is still found.
@@ -872,7 +1004,7 @@ fn holes_made_by_hand_still_keep_their_distance() {
     let found = |not_machined: bool| {
         let duct = |id: u64, y: f32| item(id, ItemKind::Duct, 100.0, y, 300.0, 40.0);
         let mut prj = Project::default();
-        let items = vec![duct(1, 100.0), PanelItem { not_machined, ..duct(2, 105.0) }];
+        let items = vec![duct(1, 100.0), PanelItem { not_machined: Some(not_machined), ..duct(2, 105.0) }];
         prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items, ..Default::default() });
         let e = &prj.layout.enclosures[0];
         openecraft_core::panel::validate(&prj, e).iter().filter(|f| f.kind == openecraft_core::panel::CheckKind::Manufacturing && f.items == [1, 2]).count()
@@ -885,9 +1017,9 @@ fn a_front_cutout_that_is_not_machined_is_named_at_the_door() {
     let part = Part { number: "CLIP".into(), width: 80.0, height: 80.0, tech_data: "Fastening: clip\nFront cutout: 46 x 46".into(), ..Default::default() };
     let device = PanelItem { part: "CLIP".into(), ..item(1, ItemKind::Device, 200.0, 200.0, 80.0, 80.0) };
     let mut e = Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items: vec![device], ..Default::default() };
-    let parts = [part];
+    let parts = with(&[part]);
     assert_eq!((openings(&e, &parts, Face::Door).len(), unsure(&e, &parts, Face::Door)), (1, Unsure::default()));
-    e.items[0].not_machined = true;
+    e.items[0].not_machined = Some(true);
     assert_eq!((openings(&e, &parts, Face::Door).len(), unsure(&e, &parts, Face::Door).left_out), (0, vec![1]));
     assert_eq!(unsure(&e, &parts, Face::Plate), Unsure::default());
 }
@@ -907,6 +1039,6 @@ fn items_without_drilling_data_are_reported() {
     assert!(found.iter().any(|m| m.ends_with("-T1")) && found.iter().any(|m| m.ends_with("-T2")), "{found:?}");
     // The maker's holes, or drilled by hand: nothing is assumed any more.
     prj.parts[0].tech_data = "Mounting holes: M4: 5,5; 75,75".into();
-    prj.layout.enclosures[0].items[1].not_machined = true;
+    prj.layout.enclosures[0].items[1].not_machined = Some(true);
     assert!(openecraft_core::panel::drilling_problems(&prj).is_empty());
 }

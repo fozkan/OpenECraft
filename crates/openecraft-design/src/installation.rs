@@ -939,7 +939,7 @@ fn legs(prj: &Project, nl: &Netlist, conns: &[Connection], routes: Routes, poses
             }
             Some(leg(&pa, &pb) / 1000.0 + BOX_RESERVE)
         };
-        let known = cable.filter(|x| x.length > 0.0 && x.own(prj, FIXED_LENGTH).is_some_and(|v| v == "true")).map(|x| x.length);
+        let known = cable.filter(|x| x.length > 0.0 && x.length_known(prj)).map(|x| x.length);
         let length = known.or(routed).or_else(estimate);
         out.push(Leg { cable_type: cable.map(|x| x.cable_type.clone()).unwrap_or_default(), cable: c.cable.clone(), mm2, length, routed: routed.is_some(), from, to });
     }
@@ -1126,8 +1126,7 @@ pub fn write_cables(prj: &mut Project, list: &[Circuit]) -> usize {
     let mut n = 0;
     for l in list.iter().flat_map(|c| &c.legs) {
         let (Some(length), false) = (l.length, l.cable.is_empty()) else { continue };
-        let fixed = |x: &crate::model::Cable| x.own(prj, FIXED_LENGTH).is_some_and(|v| v == "true");
-        let Some(i) = prj.cables.iter().position(|x| x.tag == l.cable && !fixed(x)) else { continue };
+        let Some(i) = prj.cables.iter().position(|x| x.tag == l.cable && !x.length_known(prj)) else { continue };
         if let Some(cable) = prj.cables.get_mut(i) {
             cable.length = (length * 2.0).ceil() / 2.0;
             n += 1;
@@ -1582,7 +1581,7 @@ fn draw_into(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Res
     }
     if let Some(l) = opts.length.filter(|l| *l > 0.0) {
         c.length = l;
-        c.values.insert(FIXED_LENGTH.into(), "true".into());
+        c.values.insert(crate::model::Cable::FIXED_LENGTH.into(), "true".into());
     }
     let sized = opts.mm2.is_some() || opts.cable_type.is_some();
     // The closing two-way switch of a circuit takes the lights hung on the switches
@@ -1624,10 +1623,6 @@ fn draw_into(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Res
     }
     Ok(tag)
 }
-
-/// Property of a cable whose length is known (measured or given): it is taken instead
-/// of the 3D route or the estimate and not written over.
-pub const FIXED_LENGTH: &str = "cable.fixed_length";
 
 /// Makes the installation page of circuit `c` (after the page of its protective device)
 /// and puts the interruption points of the phase conductors (the first of `labels`) at

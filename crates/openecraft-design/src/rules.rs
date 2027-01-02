@@ -222,6 +222,7 @@ pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
         Scope::Part => {
             let mut used: BTreeSet<&str> = prj.devices.values().flat_map(|d| d.parts.iter().map(|p| p.number.as_str())).collect();
             used.extend(prj.cables.iter().map(|c| c.part.as_str()).filter(|p| !p.is_empty()));
+            used.extend(prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.area_part.as_str()).filter(|p| !p.is_empty()));
             for p in used.into_iter().filter_map(|n| crate::sizing::part(prj, n)) {
                 let mut it = Item { label: p.number.clone(), ..Default::default() };
                 for (k, v) in [

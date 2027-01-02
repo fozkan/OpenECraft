@@ -26,8 +26,36 @@ pub struct PlacedPoint {
     pub dir: V3,
     /// From the part's own data; false if generated from its function templates.
     pub exact: bool,
-    /// Depth of its opening, mm (0: not known, [`crate::parts::ConnectionPoint::depth`]).
+    /// What the part tells about its clamp.
+    pub clamp: Clamp,
+}
+
+/// How the clamp of a connection point is used, as its part tells it ([`ConnectionPoint`]); 0: not known.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Clamp {
+    /// Depth of its opening, mm.
     pub depth: f32,
+    /// How far a conductor is stripped for it, mm.
+    pub strip: f32,
+    /// Least and greatest tightening torque of its screw, Nm.
+    pub torque: [f32; 2],
+}
+
+impl Clamp {
+    fn of(c: &ConnectionPoint) -> Clamp {
+        Clamp { depth: c.depth, strip: c.strip, torque: [c.min_torque, c.max_torque] }
+    }
+
+    /// Its tightening torque in Nm, written for the user: `0.5 – 0.6`, one value where only one is known or both are the
+    /// same; empty when none is.
+    pub fn torque_text(&self) -> String {
+        let n = |v: f32| openecraft_i18n::decimal(v.into(), 2).trim_end_matches('0').trim_end_matches(['.', ',']).to_string();
+        match self.torque {
+            [min, max] if min > 0.0 && max > 0.0 && min != max => format!("{} – {}", n(min), n(max)),
+            [min, max] if min.max(max) > 0.0 => n(min.max(max)),
+            _ => String::new(),
+        }
+    }
 }
 
 /// One part of a device and where it sits in depth (front mounted accessories are
@@ -80,16 +108,16 @@ pub fn nozzles(prj: &Project, it: &PanelItem) -> Vec<(String, V3, V3)> {
         .collect()
 }
 
-/// Whether a part of the project tells how deep the openings of its connection points are.
-pub fn has_openings(prj: &Project) -> bool {
-    prj.parts.iter().any(|p| p.connection_points.iter().any(|c| c.depth > 0.0))
+/// Whether a part of the project tells how the clamps of its connection points are used.
+pub fn has_clamps(prj: &Project) -> bool {
+    prj.parts.iter().any(|p| p.connection_points.iter().any(ConnectionPoint::has_clamp_data))
 }
 
-/// How deep the openings of the connection points `conns` end at are, where the parts of their
-/// devices tell it: by designation (`-X1:3`), mm.
-pub fn opening_depths(prj: &Project, conns: &[Connection]) -> HashMap<String, f32> {
+/// The clamps of the connection points `conns` end at, where the parts of their devices tell something
+/// about them: by designation (`-X1:3`).
+pub fn clamps(prj: &Project, conns: &[Connection]) -> HashMap<String, Clamp> {
     let mut out = HashMap::new();
-    if !has_openings(prj) {
+    if !has_clamps(prj) {
         return out;
     }
     let mut devices: HashMap<&str, Vec<PlacedPoint>> = HashMap::new();
@@ -97,8 +125,8 @@ pub fn opening_depths(prj: &Project, conns: &[Connection]) -> HashMap<String, f3
     for pin in conns.iter().flat_map(|c| [c.a, c.b]) {
         let s = &prj.pages[pin.page].symbols[pin.sym];
         let points = devices.entry(s.tag.as_str()).or_insert_with(|| device_points(prj, &PanelItem { kind: ItemKind::Device, tag: s.tag.clone(), w: 1.0, h: 1.0, d: 1.0, ..Default::default() }));
-        if let Some(p) = point_of(prj, points, s, pin.pin).filter(|p| p.depth > 0.0) {
-            out.insert(crate::netlist::pin_designation_by(prj, &keys, pin), p.depth);
+        if let Some(p) = point_of(prj, points, s, pin.pin).filter(|p| p.clamp != Clamp::default()) {
+            out.insert(crate::netlist::pin_designation_by(prj, &keys, pin), p.clamp);
         }
     }
     out
@@ -253,8 +281,9 @@ pub fn device_points(prj: &Project, it: &PanelItem) -> Vec<PlacedPoint> {
                 let (pos, (exit, dir)) = ([q.x, q.y, z], turned(&c, rotation));
                 // A device standing on the floor without connection points of its own
                 // (a motor) is connected on top, where its terminal box is.
+                let clamp = Clamp::of(&c);
                 let (pos, exit, dir) = if it.face == Face::Bottom && !exact { ([pos[0], it.y + it.h / 2.0, it.z + it.d], Exit::Front, Exit::Front.vector()) } else { (pos, exit, dir) };
-                out.push(PlacedPoint { pin: c.pin, terminal: terminal.clone(), pos, exit, dir, exact, depth: c.depth });
+                out.push(PlacedPoint { pin: c.pin, terminal: terminal.clone(), pos, exit, dir, exact, clamp });
             }
         }
     }
@@ -268,8 +297,8 @@ fn piece_points(out: &mut Vec<PlacedPoint>, part: &Part, [pw, ph, pd]: [f32; 3],
         let z = b.z + c.pos[2] * (b.d / pd.max(1e-3));
         let length=if rotation.is_quarter() {b.h} else {b.w};
         let q=super::front_point(b,rotation,0.,length,[c.pos[0]/pw,c.pos[1]/ph]);
-        let (exit, dir) = turned(&c, rotation);
-        out.push(PlacedPoint { pin: c.pin, terminal: String::new(), pos: [q.x, q.y, z], exit, dir, exact, depth: c.depth });
+        let ((exit, dir), clamp) = (turned(&c, rotation), Clamp::of(&c));
+        out.push(PlacedPoint { pin: c.pin, terminal: String::new(), pos: [q.x, q.y, z], exit, dir, exact, clamp });
     }
 }
 

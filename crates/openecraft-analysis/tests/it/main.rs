@@ -63,6 +63,7 @@ mod shortcircuit;
 mod sizing;
 mod sizing_nfpa;
 mod solar_strings;
+mod opened_terminals;
 mod strips;
 mod svg;
 mod standards;

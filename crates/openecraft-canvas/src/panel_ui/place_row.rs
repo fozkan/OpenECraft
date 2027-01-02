@@ -106,12 +106,28 @@ impl PanelUi {
     /// The item of the tool whose handles are offered: the device, the first one of a row, the accessory.
     fn held_item(&self, prj: &Project, ei: usize) -> Option<PanelItem> {
         let zero = p(0.0, 0.0);
-        match &self.tool {
-            Tool::PlaceDevice(tag) => Some(panel::device_preview(prj, &prj.layout.enclosures[ei], tag, zero, self.face)),
-            Tool::PlaceRow(tags) => Some(panel::device_preview(prj, &prj.layout.enclosures[ei], tags.first()?, zero, self.face)),
-            Tool::Accessory(part) => Some(panel::accessory(prj, part, self.face, zero)),
-            _ => None,
+        let item = match &self.tool {
+            Tool::PlaceDevice(tag) => panel::device_preview(prj, &prj.layout.enclosures[ei], tag, zero, self.face),
+            Tool::PlaceRow(tags) => panel::device_preview(prj, &prj.layout.enclosures[ei], tags.first()?, zero, self.face),
+            Tool::Accessory(part) => panel::accessory(prj, part, self.face, zero),
+            _ => return None,
+        };
+        Some(self.with_pattern(prj, item))
+    }
+
+    /// An item that is placed, fitted with the drilling pattern chosen where its part has that one.
+    pub(super) fn with_pattern(&self, prj: &Project, mut item: PanelItem) -> PanelItem {
+        if let Some(name) = self.place_pattern.as_deref().filter(|_| !self.in_room) {
+            placing::fit_pattern(prj, &mut item, name);
         }
+        item
+    }
+
+    /// [`Self::with_pattern`] for the item `id` just placed.
+    pub(super) fn fit_placed(&self, prj: &mut Project, ei: usize, id: u64) {
+        let Some(at) = prj.layout.enclosures[ei].items.iter().position(|i| i.id == id) else { return };
+        let item = self.with_pattern(prj, prj.layout.enclosures[ei].items[at].clone());
+        prj.layout.enclosures[ei].items[at] = item;
     }
 
     /// The handle a row is held by, one of its first device: the one chosen last, else its middle.
@@ -130,12 +146,14 @@ impl PanelUi {
         let plain = PlaceOptions::default();
         let o = &self.place_options;
         let repeated = (several || lengths) && o.count > 1;
-        let set = o.offset != plain.offset || o.centred || repeated || (lengths && o.length != plain.length);
+        let pattern = held.is_some() && self.place_pattern.as_ref().is_some_and(|name| !name.is_empty());
+        let set = o.offset != plain.offset || o.centred || pattern || repeated || (lengths && o.length != plain.length);
         let button = ui.add(egui::Button::new(tr("Placement options")).selected(set)).on_hover_text(tr("Handle, offset, centring, repeating and length of what is placed. The preview shows what the click does."));
         egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             egui::Grid::new("place_options").num_columns(2).show(ui, |ui| {
                 if let Some(item) = &held {
                     self.handle_row(ui, item, &prj.parts);
+                    self.pattern_row(ui, prj, item);
                 }
                 ui.label(tr("Offset")).on_hover_text(tr("From the point clicked to where it goes, to the right and down"));
                 ui.horizontal(|ui| {
@@ -168,6 +186,7 @@ impl PanelUi {
             if ui.button(tr("Reset")).clicked() {
                 self.place_options = plain;
                 self.handle = None;
+                self.place_pattern = None;
             }
         });
     }
@@ -180,6 +199,24 @@ impl PanelUi {
             for key in pairs_ui::keys(item, parts) {
                 if ui.radio(key == now, pairs_ui::handle_title(&key)).clicked() {
                     self.handle = Some(key);
+                }
+            }
+        });
+        ui.end_row();
+    }
+
+    /// The drilling patterns of the part, for one that has further ones.
+    fn pattern_row(&mut self, ui: &mut egui::Ui, prj: &Project, item: &PanelItem) {
+        let Some(part) = panel::part_by_number(prj, &item.part).filter(|part| !part.mounting_data.patterns.is_empty()) else { return };
+        let own = tr("The part's own");
+        let tip = tr("The holes and cutouts the device is fitted with: its part's own or a further pattern of the part (rear connection, turned)");
+        ui.label(tr("Drilling pattern")).on_hover_text(tip);
+        // As for the handle, a list of its own would close the menu.
+        ui.menu_button(if item.pattern.is_empty() { own } else { item.pattern.as_str() }, |ui| {
+            let further = part.mounting_data.patterns.iter().map(|dp| (dp.name.as_str(), dp.name.as_str()));
+            for (name, title) in std::iter::once(("", own)).chain(further) {
+                if ui.radio(item.pattern == name, title).clicked() {
+                    self.place_pattern = Some(name.into());
                 }
             }
         });
@@ -208,9 +245,10 @@ impl PanelUi {
 
     /// Where the row goes with the pointer at `q`, on the handle of the first device.
     pub(super) fn row_at(&self, prj: &Project, ei: usize, tags: &[String], q: P) -> Row {
-        let first = tags.first().map(|t| panel::device_preview(prj, &prj.layout.enclosures[ei], t, p(0.0, 0.0), self.face));
+        let first = tags.first().map(|t| self.with_pattern(prj, panel::device_preview(prj, &prj.layout.enclosures[ei], t, p(0.0, 0.0), self.face)));
         let at = first.and_then(|it| placing::corner_at(&it, &prj.parts, &self.row_handle(&it, &prj.parts), q)).unwrap_or(q);
-        row(prj, ei, tags, at, self.face, self.options_here())
+        let Row { items, left } = row(prj, ei, tags, at, self.face, self.options_here());
+        Row { items: items.into_iter().map(|it| self.with_pattern(prj, it)).collect(), left }
     }
 
     /// Places the row; the devices that find no room stay to be placed with the next click.

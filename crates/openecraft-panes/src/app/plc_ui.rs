@@ -296,7 +296,10 @@ pub fn plc_hw_pane(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, 
                     plc_descriptions(&session.prj, ui, &mut actions);
                 }
                 Tab::Drives => plc_drives(&session.prj, ui),
-                Tab::Points => plc_kept_points(&session.prj, ui),
+                Tab::Points => {
+                    plc_kept_points(&session.prj, ui);
+                    plc_free_addresses(&session.prj, ui);
+                }
             });
         });
     });
@@ -756,6 +759,28 @@ fn plc_drives(prj: &Project, ui: &mut egui::Ui) {
                 ui.label(&f.tag);
                 ui.label(&f.device_type);
                 ui.label(&prj.pages[f.page].name);
+                ui.end_row();
+            }
+        });
+    });
+}
+
+/// The free symbolic addresses of the cards (F10.6, E-10-040).
+fn plc_free_addresses(prj: &Project, ui: &mut egui::Ui) {
+    if plc::free_addresses(prj).next().is_none() {
+        return;
+    }
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.label(RichText::new(tr("Free symbolic addresses")).strong());
+        egui::Grid::new("plcfreeaddresses").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
+            for h in [tr("Card"), tr("Symbolic address"), tr("Address"), tr("Data type"), tr("Function text")] {
+                ui.label(RichText::new(h).strong());
+            }
+            ui.end_row();
+            for (card, f) in plc::free_addresses(prj) {
+                for text in [card, &f.symbolic, &f.address, &f.data_type, &f.comment] {
+                    ui.label(text);
+                }
                 ui.end_row();
             }
         });

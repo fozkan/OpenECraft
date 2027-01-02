@@ -1,8 +1,8 @@
 //! Data of `crate::manufacturing` that the project file holds (see `docs/architecture.md`).
 
-use super::panel::{CutoutShape, Face};
+use super::panel::{CutoutShape, Enclosure, Face, PanelItem, PlaneKind};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use crate::geom::P;
 use openecraft_i18n::tr;
 
@@ -40,6 +40,10 @@ pub struct Manufacturing {
     /// The wires given to the wire machines, as they were then.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub wire_exports: Vec<WireExport>,
+    /// Only the holes and cutouts of these items (their ids) are made. In memory only: of the copy of the project that
+    /// an export of a selection works on (`crate::manufacturing::nc_files::only`).
+    #[serde(skip)]
+    pub only: Option<BTreeSet<u64>>,
 }
 
 /// A wire as it was given to a wire machine: a snapshot, not changed when its devices are renamed, so that the
@@ -215,6 +219,47 @@ pub struct Strategy {
     /// What the name of that second program ends with.
     #[serde(skip_serializing_if = "is_rework_suffix")]
     pub rework_suffix: String,
+    /// The surfaces whose holes and cutouts the machine does not make, unless an item has a switch of its own
+    /// ([`PanelItem::not_machined`]).
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub by_hand: BTreeSet<Surface>,
+    /// From where the holes of the horizontal mounting rails and cable ducts are counted: the start is the left.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub holes_from_x: HolesFrom,
+    /// The same of the vertical ones: the start is the top.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub holes_from_y: HolesFrom,
+}
+
+/// What a sheet of a cabinet is, which says whether the machine makes its holes and cutouts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Surface {
+    /// The mounting plate, and the further plates on stand-offs.
+    MountingPlate,
+    Door,
+    /// The left and the right side.
+    SidePanel,
+    RearWall,
+    Roof,
+    /// The floor sheet (gland plate).
+    Bottom,
+    Partition,
+    SwingFrame,
+    Barrier,
+}
+
+/// Where the count of the holes along a mounting rail or a cable duct starts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HolesFrom {
+    /// At neither end: evenly spaced between both.
+    #[default]
+    Even,
+    /// At the left or the top end.
+    Start,
+    /// At the right or the bottom end.
+    End,
 }
 
 /// Which tool makes a hole that has none of its size.
@@ -582,6 +627,7 @@ impl Default for Manufacturing {
             feedback: Vec::new(),
             wire_exports_of: String::new(),
             wire_exports: Vec::new(),
+            only: None,
         }
     }
 }
@@ -610,7 +656,109 @@ impl NcDxf {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { cutouts: Method::Auto, tap: true, drill_max: 13.0, tolerance: 0.1, nibble_overlap: 0.2, optimize: true, next_tool: NextTool::None, next_limit: NEXT_LIMIT, tab_width: 0.0, tabs_from: TABS_FROM, rework: false, rework_suffix: REWORK_SUFFIX.into() }
+        Strategy { cutouts: Method::Auto, tap: true, drill_max: 13.0, tolerance: 0.1, nibble_overlap: 0.2, optimize: true, next_tool: NextTool::None, next_limit: NEXT_LIMIT, tab_width: 0.0, tabs_from: TABS_FROM, rework: false, rework_suffix: REWORK_SUFFIX.into(), by_hand: BTreeSet::new(), holes_from_x: HolesFrom::Even, holes_from_y: HolesFrom::Even }
+    }
+}
+
+impl Strategy {
+    /// The holes and cutouts of this surface are made by hand, where no item says otherwise.
+    pub fn is_by_hand(&self, e: &Enclosure, face: Face) -> bool {
+        Surface::of(e, face).is_some_and(|s| self.by_hand.contains(&s))
+    }
+
+    /// The machine makes the holes and cutouts of an item in the sheet of `face`: its own switch says so, else the surface.
+    pub fn machines(&self, e: &Enclosure, it: &PanelItem, face: Face) -> bool {
+        it.not_machined.map_or_else(|| !self.is_by_hand(e, face), |off| !off)
+    }
+}
+
+impl Surface {
+    pub const ALL: [Surface; 9] =
+        [Surface::MountingPlate, Surface::Door, Surface::SidePanel, Surface::RearWall, Surface::Roof, Surface::Bottom, Surface::Partition, Surface::SwingFrame, Surface::Barrier];
+
+    /// What the sheet of a face is; none in a room, which no machine makes.
+    pub fn of(e: &Enclosure, face: Face) -> Option<Surface> {
+        if e.is_room() {
+            return None;
+        }
+        Some(match face {
+            Face::Plate => Surface::MountingPlate,
+            Face::Door => Surface::Door,
+            Face::Left | Face::Right => Surface::SidePanel,
+            Face::Rear => Surface::RearWall,
+            Face::Roof => Surface::Roof,
+            Face::Bottom => Surface::Bottom,
+            Face::Plane(id, _) => match e.planes.iter().find(|pl| pl.id == id)?.kind {
+                PlaneKind::Plate => Surface::MountingPlate,
+                PlaneKind::Partition => Surface::Partition,
+                PlaneKind::SwingFrame => Surface::SwingFrame,
+                PlaneKind::Barrier => Surface::Barrier,
+            },
+            _ => return None,
+        })
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Surface::MountingPlate => tr("Mounting plate"),
+            Surface::Door => tr("Door"),
+            Surface::SidePanel => tr("Side panel"),
+            Surface::RearWall => tr("Rear wall"),
+            Surface::Roof => tr("Roof"),
+            Surface::Bottom => tr("Bottom"),
+            Surface::Partition => tr("Partition"),
+            Surface::SwingFrame => tr("Swing frame"),
+            Surface::Barrier => tr("Barrier"),
+        }
+    }
+
+    /// Key in files and on the command line.
+    pub fn key(self) -> &'static str {
+        match self {
+            Surface::MountingPlate => "mounting_plate",
+            Surface::Door => "door",
+            Surface::SidePanel => "side_panel",
+            Surface::RearWall => "rear_wall",
+            Surface::Roof => "roof",
+            Surface::Bottom => "bottom",
+            Surface::Partition => "partition",
+            Surface::SwingFrame => "swing_frame",
+            Surface::Barrier => "barrier",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Surface> {
+        Surface::ALL.into_iter().find(|s| s.key() == key)
+    }
+}
+
+impl HolesFrom {
+    pub const ALL: [HolesFrom; 3] = [HolesFrom::Even, HolesFrom::Start, HolesFrom::End];
+
+    /// Its name for the horizontal or the vertical items.
+    pub fn title(self, vertical: bool) -> &'static str {
+        match (self, vertical) {
+            (HolesFrom::Even, _) => tr("Evenly spaced"),
+            (HolesFrom::Start, false) => tr("Left"),
+            (HolesFrom::End, false) => tr("Right"),
+            (HolesFrom::Start, true) => tr("Top"),
+            (HolesFrom::End, true) => tr("Bottom"),
+        }
+    }
+
+    /// Its key on the command line.
+    pub fn key(self, vertical: bool) -> &'static str {
+        match (self, vertical) {
+            (HolesFrom::Even, _) => "even",
+            (HolesFrom::Start, false) => "left",
+            (HolesFrom::End, false) => "right",
+            (HolesFrom::Start, true) => "top",
+            (HolesFrom::End, true) => "bottom",
+        }
+    }
+
+    pub fn from_key(key: &str, vertical: bool) -> Option<HolesFrom> {
+        HolesFrom::ALL.into_iter().find(|f| f.key(vertical) == key)
     }
 }
 

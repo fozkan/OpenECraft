@@ -91,11 +91,11 @@ impl Views {
                 let stale = k.stale.replace(BTreeSet::new());
                 let translated = std::mem::replace(&mut k.lang, lang) != lang;
                 if is_local(&def) {
-                    local_tags(idx, stale, &changed)
+                    local_tags(prj, idx, &k.rows, stale, &changed)
                 } else if translated {
                     None
                 } else if updates_by_device(&def, &k.rows) {
-                    page_tags(prj, idx, stale, &changed, &mut k.on_pages)
+                    page_tags(prj, idx, &k.rows, stale, &changed, &mut k.on_pages)
                 } else {
                     stale.filter(|s| s.is_empty() && changed.is_empty())
                 }
@@ -119,7 +119,7 @@ impl Views {
                     ReportRoot::Page => prj.pages.len(),
                     ReportRoot::Cable => prj.cables.len(),
                     ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::Comment | ReportRoot::PlcPoint | ReportRoot::StripTerminal | ReportRoot::PlugContact | ReportRoot::PlugSide | ReportRoot::Unplaced | ReportRoot::HarnessItem => rows.rows.len(),
-                    _ => idx.devices.len(),
+                    _ => idx.devices.len() + openecraft_core::unplaced::devices(prj, idx).len(),
                 };
                 let issues = read.map(|lang| (an.issues.clone(), lang));
                 let on_pages = if !is_local(&def) && updates_by_device(&def, &rows) { prj.pages.iter().map(|p| (p.id, tags_on(p))).collect() } else { HashMap::new() };
@@ -143,15 +143,19 @@ impl Views {
 /// The tags whose rows a local view evaluates again: those the index changed (`stale`) and those
 /// whose row of the device table changed; `None`: all, when either is not known or the parts of
 /// the project (the types of the devices) changed.
-fn local_tags(idx: &Index, stale: Option<BTreeSet<String>>, changed: &ChangeSet) -> Option<BTreeSet<String>> {
+fn local_tags(prj: &Project, idx: &Index, rows: &ViewRows, stale: Option<BTreeSet<String>>, changed: &ChangeSet) -> Option<BTreeSet<String>> {
     let mut tags = stale?;
     if changed.contains(Input::All) || changed.contains(Input::Area("parts")) {
         return None;
     }
-    let rows = changed.devices()?;
-    if !rows.is_empty() {
-        // shortcut: hashes every tag of the index to find the rows named, upgrade when a profile shows it.
-        tags.extend(idx.devices.keys().filter(|t| matches!(Input::device(t), Input::Device(h) if rows.contains(&h))).cloned());
+    let devices = changed.devices()?;
+    if !devices.is_empty() {
+        // Also the devices without a symbol, and those listed whose row is gone.
+        let listed = rows.rows.iter().filter_map(|r| if let openecraft_core::properties::Object::Device(t) = &r.object { Some(t) } else { None });
+        let mut all: BTreeSet<&String> = idx.devices.keys().chain(prj.devices.keys()).chain(listed).collect();
+        // shortcut: hashes every tag of the project to find the rows named, upgrade when a profile shows it.
+        all.retain(|t| matches!(Input::device(t), Input::Device(h) if devices.contains(&h)));
+        tags.extend(all.into_iter().cloned());
     }
     Some(tags)
 }
@@ -166,11 +170,11 @@ fn tags_on(page: &openecraft_core::model::Page) -> BTreeSet<String> {
 /// and after; `None`: all, when anything beyond the pages and the device table changed (the list of
 /// pages, the library, the parts, the side tables), or a page while the columns of the pages count
 /// on, since the place of a device then depends on the pages before its own.
-fn page_tags(prj: &Project, idx: &Index, stale: Option<BTreeSet<String>>, changed: &ChangeSet, on_pages: &mut HashMap<u64, BTreeSet<String>>) -> Option<BTreeSet<String>> {
+fn page_tags(prj: &Project, idx: &Index, rows: &ViewRows, stale: Option<BTreeSet<String>>, changed: &ChangeSet, on_pages: &mut HashMap<u64, BTreeSet<String>>) -> Option<BTreeSet<String>> {
     if changed.iter().any(|i| !matches!(i, Input::Page(_) | Input::Device(_) | Input::Record("devices", _) | Input::Area("devices" | "names"))) {
         return None;
     }
-    let mut tags = local_tags(idx, stale, changed)?;
+    let mut tags = local_tags(prj, idx, rows, stale, changed)?;
     let pages: Vec<u64> = changed.iter().filter_map(|i| if let Input::Page(id) = i { Some(id) } else { None }).collect();
     if !pages.is_empty() && openecraft_core::frame::columns_count_on(prj) {
         return None;

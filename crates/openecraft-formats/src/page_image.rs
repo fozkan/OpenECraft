@@ -8,6 +8,7 @@ use openecraft_core::plotstyle::OutputMode;
 use openecraft_core::svg;
 use openecraft_i18n::{tr, tr_fmt};
 use resvg::{tiny_skia, usvg};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::Cursor;
 use std::ops::RangeInclusive;
 use std::sync::{Arc, OnceLock};
@@ -141,28 +142,69 @@ fn fonts() -> Arc<usvg::fontdb::Database> {
         .clone()
 }
 
-/// The page as a picture, in the proportions of its sheet.
-pub fn picture(prj: &Project, an: &Analysis, page: usize, style: Style) -> Result<Vec<u8>, String> {
-    let Style { format, width, mode, depth, .. } = style;
+/// The SVG of a page read with the fonts of the editor.
+fn tree_of(drawing: &str) -> Result<usvg::Tree, String> {
     let fonts = fonts();
     let family = fonts.family_name(&usvg::fontdb::Family::SansSerif).to_string();
     let options = usvg::Options { fontdb: fonts, font_family: family, ..Default::default() };
+    usvg::Tree::from_str(drawing, &options).map_err(|e| e.to_string())
+}
+
+/// The height of a picture `width` pixels wide.
+fn height_of(tree: &usvg::Tree, width: u32) -> u32 {
+    ((tree.size().height() * width as f32 / tree.size().width()).round() as u32).max(1)
+}
+
+/// The page on white.
+fn painted(tree: &usvg::Tree, width: u32, height: u32) -> Result<tiny_skia::Pixmap, String> {
+    let scale = width as f32 / tree.size().width();
+    let mut pixmap = tiny_skia::Pixmap::new(width, height).ok_or_else(|| tr("The picture is too large").to_string())?;
+    pixmap.fill(tiny_skia::Color::WHITE);
+    resvg::render(tree, tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    Ok(pixmap)
+}
+
+/// A small picture of a page ([`thumbnail`]).
+pub struct Thumbnail {
+    /// The number of what the page draws: the same while its picture is the same.
+    pub drawing: u64,
+    /// Width and height in pixels.
+    pub size: [usize; 2],
+    /// Four bytes a pixel, opaque.
+    pub rgba: Vec<u8>,
+}
+
+/// The page as a small picture `width` pixels wide, its lines at least a pixel thick; none when it still draws `known`.
+pub fn thumbnail(prj: &Project, an: &Analysis, page: usize, width: u32, known: Option<u64>) -> Result<Option<Thumbnail>, String> {
+    let svg = svg::page_svg_pixels(prj, an, page, OutputMode::Colour, width);
+    let mut hasher = DefaultHasher::new();
+    svg.hash(&mut hasher);
+    let drawing = hasher.finish();
+    if known == Some(drawing) {
+        return Ok(None);
+    }
+    let tree = tree_of(&svg)?;
+    let height = height_of(&tree, width);
+    let rgba = painted(&tree, width, height)?.take();
+    Ok(Some(Thumbnail { drawing, size: [width as usize, height as usize], rgba }))
+}
+
+/// The page as a picture, in the proportions of its sheet.
+pub fn picture(prj: &Project, an: &Analysis, page: usize, style: Style) -> Result<Vec<u8>, String> {
+    let Style { format, width, mode, depth, .. } = style;
     let drawing = match depth {
         Depth::Bit => svg::page_svg_pixels(prj, an, page, mode, width),
         Depth::Colour | Depth::Grey => svg::page_svg_mode(prj, an, page, mode),
     };
-    let tree = usvg::Tree::from_str(&drawing, &options).map_err(|e| e.to_string())?;
-    let scale = width as f32 / tree.size().width();
-    let height = ((tree.size().height() * scale).round() as u32).max(1);
+    let tree = tree_of(&drawing)?;
+    let height = height_of(&tree, width);
     if u64::from(width) * u64::from(height) > MAX_PIXELS {
         return Err(tr_fmt!("A picture of {} x {} pixels is too large (at most {} million pixels): choose a smaller width", width, height, MAX_PIXELS / 1_000_000));
     }
     if width.max(height) > format.max_side() {
         return Err(tr_fmt!("A {} picture has at most {} pixels a side, not {}: choose a smaller width or another file type", format.key().to_uppercase(), format.max_side(), width.max(height)));
     }
-    let mut pixmap = tiny_skia::Pixmap::new(width, height).ok_or_else(|| tr("The picture is too large").to_string())?;
-    pixmap.fill(tiny_skia::Color::WHITE);
-    resvg::render(&tree, tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    let mut pixmap = painted(&tree, width, height)?;
     let data = pixmap.data_mut();
     match format {
         Format::Gif => gif(width, height, depth, data),

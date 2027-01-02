@@ -227,7 +227,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `project.new_object_color` (geschrieben `#rrggbb`) färben das Ausgewählte, das
   Hervorgehobene und die Vorschau dessen, was platziert wird, im Seiteneditor, im
   Schaltschrankaufbau und in der 3D-Ansicht anstelle der Farben des Designs;
-  `project.hide_axis_triad` blendet das Achsenkreuz der 3D-Ansicht aus. Es sind
+  `project.hide_axis_triad` blendet das Achsenkreuz der 3D-Ansicht aus, und mit
+  `project.junctions_as_dots` beginnen die Werkzeuge der Verbindungssymbole mit dem Punkt. Es sind
   Einstellungen dieses Computers wie `project.recent_projects`: `set_setting_level
   --level user --key handle_size --value 12` hält einen Wert, und *Einstellungen › 2D-
   und 3D-Umgebung* des Editors schreibt dieselbe Datei.

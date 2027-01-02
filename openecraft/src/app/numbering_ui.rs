@@ -1,6 +1,6 @@
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
-use openecraft_core::allocation::Reuse;
+use openecraft_core::allocation::{Insertion, Reuse};
 use openecraft_core::numbering::{self, DEVICE_FORMATS};
 use egui::RichText;
 use std::collections::BTreeSet;
@@ -17,6 +17,7 @@ impl App {
         if self.session.prj.device_tags.by_format {
             self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
         }
+        self.numbering_ui.devices.untagged |= self.session.prj.device_tags.insertion == Insertion::Empty;
         self.numbering_ui.show_devices = true;
     }
 
@@ -71,6 +72,7 @@ impl App {
                 ui.end_row();
             });
             ui.checkbox(&mut st.devices.only_open, tr("Only tags with a question mark (pasted to number later)"));
+            ui.checkbox(&mut st.devices.untagged, tr("Devices without a tag too"));
             ui.checkbox(&mut st.devices.group, tr("One counter for different identifying letters (-K1, -KT2, -KA3)"));
             ui.checkbox(&mut st.devices.by_rows, tr("Row by row (left to right, then down) instead of column by column (top to bottom, then right)"));
             ui.add_enabled(!st.devices.only_open, egui::Checkbox::new(&mut st.devices.skip_terminals, tr("Terminal strips, plugs and PLC cards keep their tags")));
@@ -154,6 +156,13 @@ impl App {
             Ok(tag) => ui.label(RichText::new(tr_fmt!("e.g. {}", tag)).weak()),
             Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
         };
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.label(tr("When a symbol is placed"));
+            ui.radio_value(&mut t.draft.insertion, Insertion::Number, tr("Number the device"));
+            ui.radio_value(&mut t.draft.insertion, Insertion::Later, tr("Give a tag to be numbered later (-K1?)"));
+            ui.radio_value(&mut t.draft.insertion, Insertion::Empty, tr("Leave the device without a tag"));
+            ui.label(RichText::new(tr("Device numbering… gives these devices their tags later. Terminals, plugs, PLC cards, device boxes and placed parts always get a tag.")).weak());
+        });
         openecraft_ui::ui_kit::card(ui, |ui| {
             ui.checkbox(&mut t.draft.by_format, tr("Tag new devices by format"));
             ui.label(RichText::new(tr("Off: identifying letters and a counter per structure (-K1, -K2).")).weak());

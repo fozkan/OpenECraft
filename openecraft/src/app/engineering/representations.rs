@@ -66,7 +66,7 @@ impl App {
     /// else is to be placed).
     pub(crate) fn place_on_mounting(&mut self, ctx: &egui::Context, m: &Macro, values: &BTreeMap<String, String>) -> bool {
         let Some(PageKind::Mounting(enclosure)) = self.session.prj.pages.get(self.session.page).map(|p| p.kind) else { return false };
-        if m.kind == MacroKind::Page {
+        if m.is_page() {
             return false;
         }
         let values = match m.texts(values) {

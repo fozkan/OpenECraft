@@ -59,6 +59,19 @@ fn the_same_settings_again_are_no_edit_and_a_change_back_leaves_no_step() {
     assert_eq!(session.history.rev, rev);
 }
 
+/// F09.10: choosing a standard cable brings its part along, in one step.
+#[test]
+fn the_standard_cable_is_one_step_with_its_part() {
+    let (_, mut app) = opened_demo();
+    let part = openecraft_core::parts::Part { number: "STD-3".into(), group: "Cables".into(), tech_data: "Cores: BN BU GNYE".into(), ..Default::default() };
+    app.parts_db.push(part);
+    let before = project(&app.session);
+    set_standard_cable(&mut app.session, &app.parts_db, "STD-3").unwrap();
+    assert_eq!(openecraft_core::core_rules::standard_cable(&app.session.prj).map(|p| p.number.clone()).as_deref(), Some("STD-3"));
+    app.session.undo();
+    assert_eq!(project(&app.session), before);
+}
+
 /// F06.13: the rules for the wiring order are one step; the table draws a rule of each way.
 #[test]
 fn the_rules_for_the_wiring_order_are_one_step() {

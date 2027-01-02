@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Flere priser
 Generate from function template	Generer fra funktionsskabelon
 Hides this form and takes a screenshot of the window as it is now	Skjuler denne formular og tager et skærmbillede af vinduet, som det ser ud nu
+How far a conductor is stripped for the clamp (0: not known)	Hvor langt en leder afisoleres til klemstedet (0: ukendt)
 Identifying letter of devices using this part (K, Q, S …)	Kendebogstav for enheder, der bruger denne artikel (K, Q, S …)
 Import LDT / IES…	Importér LDT / IES…
 Import PNG / JPG…	Importér PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Isometrisk visning, alt vist
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Den opretter kun forbindelse til den artikelserver, du angiver, som modtager dine forespørgsler, dit login og de artikler, du gemmer. Dens operatør har sin egen privatlivsmeddelelse.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Det virker kun monteret på en af de artikler, det passer til; projektkontrollen melder det på en enhed uden en sådan artikel
 Largest conductor the clamp takes (0: not known)	Største leder, klemmen tager (0: ukendt)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Mindste og største tilspændingsmoment for klemstedets skrue (0: ukendt)
 Light distribution (LDT, IES)	Lysfordeling (LDT, IES)
 Links of the catalog {}	Links i kataloget {}
 Loaded the library {}	Biblioteket {} er indlæst
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Mindste leder, klemmen tager (
 Stands on the floor of a room	Står på gulvet i et rum
 Stands on the floor of a room, like pumps, tanks and compressors	Står på gulvet i et rum, som pumper, tanke og kompressorer
 Steps to reproduce (optional)	Trin til at genskabe det (valgfrit)
+Stripping length	Afisoleringslængde
 Successor {}	Efterfølger {}
 Symbol variants	Symbolvarianter
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Allerede placerede symboler forbliver, som de er; en ny import af artiklen bringer ikke varianten tilbage

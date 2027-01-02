@@ -540,8 +540,14 @@ pub fn macro_diff(before: &Macro, after: &Macro) -> Vec<Field> {
     let shown = |m: &Macro| {
         let mut value = json!(m);
         value["clip"] = drawing(&m.clip);
+        for (i, p) in m.pages.iter().enumerate() {
+            value["pages"][i]["clip"] = drawing(&p.clip);
+        }
         for (i, v) in m.variants.iter().enumerate() {
             value["variants"][i]["clip"] = drawing(&v.clip);
+            for (j, p) in v.pages.iter().enumerate() {
+                value["variants"][i]["pages"][j]["clip"] = drawing(&p.clip);
+            }
         }
         for (i, r) in m.representations.iter().enumerate().filter(|(_, r)| !r.clip.is_empty()) {
             value["representations"][i]["clip"] = drawing(&r.clip);

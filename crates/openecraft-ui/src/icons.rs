@@ -59,6 +59,8 @@ pub enum Icon {
     Corner,
     Crossing,
     Bridge,
+    BreakPoint,
+    Diagonal,
     CableDef,
     Interruption,
     Potential,
@@ -229,12 +231,12 @@ pub enum Icon {
 
 impl Icon {
     /// Every icon, for the tests.
-    pub const ALL: [Icon; 211] = [
+    pub const ALL: [Icon; 213] = [
         Icon::File, Icon::FileNew, Icon::SchematicPage, Icon::FolderOpen, Icon::Save, Icon::SaveAs, Icon::Download, Icon::Upload, Icon::Print, Icon::Template,
         Icon::Info, Icon::Settings, Icon::Help, Icon::Quit, Icon::Home, Icon::Undo, Icon::Redo, Icon::Cut, Icon::Copy, Icon::Paste,
         Icon::Delete, Icon::Rotate, Icon::Mirror, Icon::Align, Icon::Distribute, Icon::Move, Icon::MultiCopy, Icon::Find, Icon::Select,
         Icon::SelectAll, Icon::PageProperties, Icon::Renumber, Icon::Previous, Icon::Next, Icon::Report, Icon::Table, Icon::Symbol,
-        Icon::Device, Icon::InsertCenter, Icon::Wire, Icon::ConnDef, Icon::Junction, Icon::Corner, Icon::Crossing, Icon::Bridge, Icon::CableDef, Icon::Interruption, Icon::Potential, Icon::Macro,
+        Icon::Device, Icon::InsertCenter, Icon::Wire, Icon::ConnDef, Icon::Junction, Icon::Corner, Icon::Crossing, Icon::Bridge, Icon::BreakPoint, Icon::Diagonal, Icon::CableDef, Icon::Interruption, Icon::Potential, Icon::Macro,
         Icon::Text, Icon::PathText, Icon::LadderRungs, Icon::SpecialText, Icon::Line, Icon::Rect, Icon::Circle, Icon::Ellipse, Icon::Arc, Icon::Sector, Icon::Spline, Icon::Polyline,
         Icon::Polygon, Icon::Image, Icon::Dimension, Icon::Comment, Icon::Markup, Icon::AutoConnect, Icon::KeepConnections, Icon::Route, Icon::SnapEndpoint, Icon::SnapMidpoint, Icon::SnapIntersection, Icon::SnapPerpendicular, Icon::SnapTangent, Icon::SnapCentre, Icon::Join, Icon::Layer,
         Icon::Properties, Icon::Fit, Icon::Grid, Icon::Pins, Icon::RevisionMarks, Icon::MacroBoxes, Icon::SwitchedOffOptions, Icon::WireColours, Icon::Panes,
@@ -359,6 +361,8 @@ impl Icon {
             Icon::Junction => "M 1.5 5 14.5 5 ; M 8 5 8 14.5 ; M 11.5 5 8 8.5",
             Icon::Corner => "M 4 1.5 4 12 14.5 12",
             Icon::Crossing => "M 8 1.5 8 14.5 ; M 1.5 8 14.5 8 ; M 8 4.5 4.5 8 ; M 8 11.5 11.5 8",
+            Icon::BreakPoint => "M 1.5 8 5 8 ; M 11 8 14.5 8 ; M 6 5.5 10 10.5 ; M 10 5.5 6 10.5",
+            Icon::Diagonal => "M 4 1.5 4 4 12 12 12 14.5 ; M 12 1.5 12 4 9.5 6.5 ; M 6.5 9.5 4 12 4 14.5",
             Icon::Bridge => "M 8 1.5 8 14.5 ; M 1.5 8 14.5 8 ; M 8 4.5 4.5 8 ; M 8 4.5 11.5 8",
             Icon::CableDef => "M 4 2 4 14 ; M 8 2 8 14 ; M 12 2 12 14 ; M 1.5 12.5 14.5 3.5",
             Icon::Interruption => "M 1.5 8 9 8 ; F 9 4.5 14.5 8 9 11.5",

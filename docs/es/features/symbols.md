@@ -17,7 +17,7 @@ interruptores-seccionadores, interruptores automáticos, diferenciales, guardamo
 relés de sobrecarga, motores y ventiladores CA / CC / EC, lámparas de señalización,
 luminarias (L, N, PE), balizas, sirenas, aparatos de medida indicadores, registradores e
 integradores, transformadores de corriente, transformadores monofásicos y trifásicos
-(grupos de conexión) y autotransformadores, rectificadores y convertidores, bornes,
+(grupos de conexión) y autotransformadores, rectificadores y convertidores, bornes, empalmes y conectores de hilo,
 entradas/salidas de PLC, potenciales, puntos de interrupción, y electrónica:
 resistencias, condensadores (también polarizados), diodos, diodos Zener y fotodiodos,
 LED, transistores NPN / PNP, MOSFET de canal N, tiristor, triac, termistor NTC,
@@ -259,6 +259,12 @@ muestra la lista en una línea que se abre a sus entradas, y **Colocar todo** en
 los textos en filas junto al símbolo. La pestaña **Galería** de la **Base de propiedades** tiene formatos prediseñados,
 como una tabla de E/S de PLC, una lista de E/S de PLC o el cableado de un aparato, con una vista previa; uno forma parte
 del proyecto solo después de **Añadir al proyecto**.
+
+La pestaña **Definiciones de propiedades** cuenta dónde se usa cada propiedad de usuario y filtra la lista por usadas,
+sin usar u obsoletas. **Buscar dónde se usa** lista los objetos con un valor y los formatos, elementos de biblioteca,
+ajustes y revisiones que nombran la propiedad; **Mostrar** va a un objeto en su página. **Eliminar los no usados**
+elimina exactamente las propiedades que nada usa, en un solo paso de deshacer; una en uso no se puede eliminar. Una
+propiedad marcada como **Obsoleta** conserva y muestra sus valores, pero ya no se ofrece para un uso nuevo.
 
 El texto de función contiene solo lo que se ha escrito. **Texto de función automático** muestra ese texto y, donde no se ha
 escrito ninguno, lo que da un formato; sin formato es el texto de función de ruta de la columna. **Formato del texto de

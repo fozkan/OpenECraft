@@ -44,6 +44,12 @@ pub enum Column {
     Group,
     /// Running number of the row.
     Number,
+    /// Data of the part of what is marked (roadmap F14.12): of the device, the terminal or the cable.
+    PartNumber,
+    TypeNumber,
+    OrderNumber,
+    Manufacturer,
+    Description,
 }
 
 /// Output layout for a marking program (EPLAN: labeling scheme): which markers, which
@@ -112,7 +118,10 @@ impl Settings {
 }
 
 impl Column {
-    pub const ALL: [Column; 7] = [Column::Material, Column::Category, Column::Text, Column::Count, Column::Enclosure, Column::Group, Column::Number];
+    pub const ALL: [Column; 12] = [
+        Column::Material, Column::Category, Column::Text, Column::Count, Column::Enclosure, Column::Group, Column::Number,
+        Column::PartNumber, Column::TypeNumber, Column::OrderNumber, Column::Manufacturer, Column::Description,
+    ];
 
     /// Header in the export and code in commands (not translated).
     pub fn code(self) -> &'static str {
@@ -124,6 +133,11 @@ impl Column {
             Column::Enclosure => "Enclosure",
             Column::Group => "Group",
             Column::Number => "No",
+            Column::PartNumber => "PartNumber",
+            Column::TypeNumber => "TypeNumber",
+            Column::OrderNumber => "OrderNumber",
+            Column::Manufacturer => "Manufacturer",
+            Column::Description => "Description",
         }
     }
 
@@ -136,6 +150,11 @@ impl Column {
             Column::Enclosure => tr("Enclosure"),
             Column::Group => tr("Group"),
             Column::Number => tr("Number"),
+            Column::PartNumber => tr("Part number"),
+            Column::TypeNumber => tr("Type number"),
+            Column::OrderNumber => tr("Order number"),
+            Column::Manufacturer => tr("Manufacturer"),
+            Column::Description => tr("Description"),
         }
     }
 

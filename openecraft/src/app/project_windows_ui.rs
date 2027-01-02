@@ -37,6 +37,7 @@ impl App {
         std::mem::swap(&mut self.languages_ui, &mut p.languages_ui);
         std::mem::swap(&mut self.page_filter, &mut p.page_filter);
         std::mem::swap(&mut self.page_list, &mut p.page_list);
+        std::mem::swap(&mut self.page_preview, &mut p.page_preview);
         // A pane asked for opens whichever project is in front.
         self.languages_ui.open |= std::mem::take(&mut p.languages_ui.open);
         std::mem::swap(&mut self.machining_ui, &mut p.machining_ui);
@@ -190,7 +191,7 @@ impl App {
         editor.gestures = self.editor.gestures.clone();
         editor.share_graphics_card(&self.editor);
         let n = self.projects.add();
-        self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), compare_ui: Default::default(), languages_ui: Default::default(), page_filter: page_filter_ui::PageFilter::new(self.shell.page_filter.clone()), page_list: Default::default(), machining_ui: Default::default() });
+        self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), compare_ui: Default::default(), languages_ui: Default::default(), page_filter: page_filter_ui::PageFilter::new(self.shell.page_filter.clone()), page_list: Default::default(), page_preview: Default::default(), machining_ui: Default::default() });
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }

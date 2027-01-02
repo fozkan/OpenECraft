@@ -15,6 +15,13 @@ un sous-ensemble incorporé de la police Ubuntu, avec recherche et copie possibl
 d'export `paper` et `margin`, p. ex. un projet A3 sur A4 ; les commentaires sont relus à leur place),
 avec des liens qui s'ouvrent au zoom choisi (`zoom` : `page` ou un pourcentage) et des signets selon l'arborescence des
 pages ou par type de page (`bookmarks`) avec un texte de votre choix (`bookmark_text`, p. ex. `{sheet} {page.description}`),
+en plusieurs langues du projet dans un fichier (`languages`, p. ex. `de, en` :
+toutes les pages une fois par langue, chaque langue avec ses propres signets), sur demande avec une page par appareil
+après les dessins (`device_pages` : ses propriétés, ses articles et un lien vers chaque endroit où il est dessiné ; sa
+fonction principale dans le dessin y mène ; `device_filter` ne prend que les appareils dont le repère correspond, p. ex.
+`*-K*, =A1*` ; `device_areas` choisit ses sections et leur ordre, `device_properties` et `part_properties` les propriétés
+qu'elles contiennent, chacune sous un nom de votre choix si demandé, p. ex. `device.description=Usage; device.width`), sur demande avec des liens à travers tous les endroits d'un appareil (`jump_chain` : un clic sur le tiers
+gauche d'un symbole mène à l'endroit suivant, sur le tiers droit au précédent, au milieu à la fonction principale),
 sur demande en lecture seule (`read_only` : les lecteurs refusent les modifications et les commentaires, une règle et non un
 verrou) ou avec un mot de passe pour l'ouvrir (`password` : chiffré en AES-256 ; un profil d'export enregistré ne le garde jamais)
 ou pour l'affichage web rapide (`fast_web_view` : un lecteur montre les pages d'un fichier sur un serveur web avant de l'avoir
@@ -389,6 +396,13 @@ qu'il a omis : les pages de chaque sorte et celles qu'il n'a pas pu lire (une pa
 n'arrête pas l'import), les placements dont il ne peut pas dessiner le symbole, les repères de
 connexion, espaces réservés et reports et les enregistrements qu'il n'a pas compris. Les
 potentiels ne sont pas encore importés.
+
+Le rapport *Rapport d'importation* (*Rapports*, `report --kind import_report` en ligne de commande)
+énumère le tout un par un et reste dans le projet : chaque page omise, chaque symbole, appareil, câble et
+point de connexion ou de potentiel avec sa page et son ID dans le fichier, chaque propriété que l'import
+ne lit pas (par son numéro, avec sa fréquence et sa première valeur, si bien qu'un texte de fonction
+perdu se remarque) et les enregistrements hors des pages par leur nom. Une ligne mène à son objet ou à
+sa page. Les attributs des enregistrements eux-mêmes ne sont pas listés.
 
 Les nombres devant le numéro de page d'un identifiant de page (`1 2:5`) ne sont pas des textes de
 structure, et l'export ne les relie pas aux textes ; la structure des pages n'est donc pas

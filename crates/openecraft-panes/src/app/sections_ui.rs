@@ -157,6 +157,8 @@ impl PageTree<'_> {
             pick(ui, !first, tr("Move up"), SectionAction::Move(id, true));
             pick(ui, !last, tr("Move down"), SectionAction::Move(id, false));
             pick(ui, true, tr("Delete section"), SectionAction::Delete(id));
+            ui.separator();
+            action = std::mem::replace(&mut action, PageAction::None).or(view.group_menu(ui, g));
         });
         action
     }

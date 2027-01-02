@@ -279,6 +279,11 @@ fn is_catalog_body(part: &str) -> bool {
     part.is_empty() || crate::parts::catalog().iter().any(|p| p.number == part)
 }
 
+/// Whether `part` would not become the body of the enclosure: its system and size give one of the built-in catalog.
+pub fn body_follows(e: &Enclosure, part: &str) -> bool {
+    e.system().is_some() && is_catalog_body(part)
+}
+
 /// Depth of the front of a maker's enclosure that opens with the door when its model
 /// does not mark the door ([`crate::parts::DOOR_PAINT`]), mm.
 const DOOR_ZONE: f32 = 20.0;

@@ -82,6 +82,30 @@ fn the_part_selection_keeps_the_part_it_replaces_until_it_closes() {
     assert!(parts_ui.selector_open() && parts_ui.replacing().is_none());
 }
 
+/// For a rail the rails are offered, for a cable the cables, and nothing that asks about a device.
+#[test]
+fn the_part_selection_for_a_place_offers_parts_of_its_kind() {
+    let (prj, db) = (demo_project(), PartsDb::new(parts::default_catalog()));
+    let place = |at, counted| Place { at, owner: "+CAB1".into(), name: "Mounting rail".into(), device: String::new(), quantity: 1.0, counted };
+    for (place, old, text, other) in [
+        (place(At::Item(1, 2), Counted::Length), "GEN.RAIL-TS35-1M", "GEN.RAIL-TS15-1M", "GEN.DUCT-40X40"),
+        (place(At::Cable(3), Counted::Cable), "GEN.CBL-4G1.5", "GEN.CBL-5G2.5", "GEN.RAIL-TS15-1M"),
+    ] {
+        for (text, offered) in [(text, true), (other, false)] {
+            let mut parts_ui = PartsUi::default();
+            parts_ui.replace_at(place.clone(), old);
+            // In small letters, so that the field is told from the part.
+            parts_ui.sel_filter.text = text.to_lowercase();
+            let ctx = egui::Context::default();
+            let mut draw = |ui: &mut egui::Ui| assert!(parts_ui.selector(&ui.ctx().clone(), &db, &prj).is_none());
+            // The groups of the tree open over some frames.
+            let shown = (0..6).map(|_| crate::test_steps::shown_now(&ctx, &mut draw)).last().unwrap();
+            assert_eq!(shown.iter().any(|t| t == text), offered, "{text}: {shown:?}");
+            assert!(!shown.iter().any(|t| t == "Device selection"));
+        }
+    }
+}
+
 #[test]
 fn project_parts_wait_for_a_project() {
     let ctx = egui::Context::default();
@@ -402,4 +426,29 @@ fn the_json_export_takes_the_symbols_along_unless_it_is_switched_off() {
     assert_eq!(ui.symbol_copies(&mut prj, "ACME.1"), None);
     assert_eq!(prj.parts.last().unwrap().symbols, taken);
     assert_eq!(ui.symbol_copies(&mut prj, "ACME.1"), None, "asked once");
+}
+
+#[test]
+fn the_comparison_takes_only_what_is_listed_and_ticked() {
+    let part = |description: &str, current: &str| Part { number: "A.1".into(), description: description.into(), current: current.into(), ..Default::default() };
+    let mut prj = Project { parts: vec![part("Mine", "10 A")], ..Default::default() };
+    let mut compare = compare::Compare::new(&prj, &PartsDb::new(vec![part("Theirs", "12 A")]));
+    compare.kept.insert(("A.1".into(), "description".into()));
+    // The database changed after the list was made: the note was never shown.
+    let later = PartsDb::new(vec![Part { note: "late".into(), ..part("Theirs", "16 A") }]);
+    assert_eq!(compare.apply(&mut prj, &later), ["A.1"]);
+    let a = &prj.parts[0];
+    assert_eq!((a.description.as_str(), a.current.as_str(), a.note.as_str()), ("Mine", "16 A", ""));
+}
+
+#[test]
+fn the_comparison_closes_with_its_project() {
+    let prj = Project::default();
+    let mut parts = PartsUi::default();
+    parts.follow_project(1);
+    parts.compare = Some(compare::Compare::new(&prj, &PartsDb::new(Vec::new())));
+    parts.follow_project(1);
+    assert!(parts.compare.is_some(), "the same project stays");
+    parts.follow_project(2);
+    assert!(parts.compare.is_none(), "another one came to the front");
 }

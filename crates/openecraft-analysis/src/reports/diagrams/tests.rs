@@ -42,6 +42,85 @@ fn a_strip_can_have_its_external_side_below() {
     assert_eq!(wired, [wired_internal, wired_external], "the columns of the graphic");
 }
 
+/// Roadmap F08.14: a terminal with four connection points has a row for each pair, with what is connected at each point.
+#[test]
+fn a_terminal_with_several_points_has_a_row_for_each_pair() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let x = k.sym("term_4", 80.0, 80.0, "-X1", "1");
+    let one = k.sym("term", 160.0, 80.0, "-X1", "2");
+    let lamps: Vec<u64> = (0..3).map(|i| k.sym("lamp", 40.0 + 40.0 * i as f32, 140.0, &format!("-H{}", i + 1), "")).collect();
+    let (top, bottom) = {
+        let def = k.prj.symbol("term_4").unwrap();
+        (def.side_pins(false), def.side_pins(true))
+    };
+    for (at, lamp) in [((x, bottom[0]), lamps[0]), ((x, bottom[1]), lamps[1]), ((one, 1), lamps[2])] {
+        k.wire_at(at, (lamp, 0));
+    }
+    let s = k.prj.pages[0].symbols.iter_mut().find(|s| s.id == x).unwrap();
+    s.pins = vec![String::new(); 4];
+    for (pin, name) in [(top[0], "a"), (top[1], "b"), (bottom[0], "c"), (bottom[1], "d")] {
+        s.pins[pin] = name.into();
+    }
+    // Terminal, external target and point, internal point and target.
+    let points = |prj: &Project| -> Vec<[String; 5]> {
+        let t = crate::checked_analysis(prj).report(prj, ReportKind::TerminalPoints).unwrap();
+        assert!(t.targets.iter().all(Option::is_some));
+        t.rows.iter().map(|r| [1, 4, 6, 7, 9].map(|i| r[i].clone())).collect()
+    };
+    let found = points(&k.prj);
+    assert_eq!(found, [["1", "", "a", "c", "-H1:X1"], ["1", "", "b", "d", "-H2:X1"], ["2", "", "1", "2", "-H3:X1"]].map(|r| r.map(String::from)));
+    // With the external side of the strip below the points change their columns.
+    k.prj.strips.entry("-X1".into()).or_default().external_below = true;
+    assert_eq!(points(&k.prj)[0], ["1", "-H1:X1", "c", "a", ""].map(String::from));
+    // The switch of the terminal diagram leaves the strip out here too.
+    k.prj.strips.entry("-X1".into()).or_default().left_out.insert(StripReport::TerminalDiagram);
+    assert!(points(&k.prj).is_empty());
+}
+
+/// Roadmap F08.9: what is connected at a piece stands at the point of the terminal it is, a further point has its own row.
+#[test]
+fn the_points_of_a_terminal_include_those_of_its_pieces() {
+    use openecraft_core::geom::p;
+    let mut k = openecraft_core::testkit::Kit::new();
+    let x = k.sym("term", 80.0, 80.0, "-X1", "1");
+    let piece = openecraft_core::placement_ops::place(&mut k.prj, x, 0, "term", p(160.0, 80.0), 0, false).unwrap().id;
+    for (i, at) in [x, piece].into_iter().enumerate() {
+        let lamp = k.sym("lamp", 80.0 + 80.0 * i as f32, 140.0, &format!("-H{}", i + 1), "");
+        k.wire_at((at, 1), (lamp, 0));
+    }
+    let mut points = |names: [[&str; 2]; 2]| -> Vec<[String; 5]> {
+        for (id, names) in [x, piece].into_iter().zip(names) {
+            k.prj.pages[0].symbols.iter_mut().find(|s| s.id == id).unwrap().pins = names.map(String::from).to_vec();
+        }
+        let t = crate::checked_analysis(&k.prj).report(&k.prj, ReportKind::TerminalPoints).unwrap();
+        t.rows.iter().map(|r| [1, 4, 6, 7, 9].map(|i| r[i].clone())).collect()
+    };
+    let text = |r: [&str; 5]| r.map(String::from);
+    assert_eq!(points([["", ""], ["", ""]]), [text(["1", "", "1", "2", "-H1:X1, -H2:X1"])]);
+    assert_eq!(points([["a", "b"], ["a", "b"]]), [text(["1", "", "a", "b", "-H1:X1, -H2:X1"])]);
+    assert_eq!(points([["a", "b"], ["c", "d"]]), [text(["1", "", "a", "b", "-H1:X1"]), text(["1", "", "c", "d", "-H2:X1"])]);
+    // A terminal drawn open is marked, as in the terminal diagram.
+    k.prj.pages[0].symbols.iter_mut().find(|s| s.id == x).unwrap().opened = true;
+    let t = crate::checked_analysis(&k.prj).report(&k.prj, ReportKind::TerminalPoints).unwrap();
+    assert!(t.rows.iter().all(|r| r[12] == "(open)"), "{:?}", t.rows);
+}
+
+/// Cables stand at their point; a jumper is a number and no target.
+#[test]
+fn the_points_of_the_demo_name_the_cables_and_no_jumpers() {
+    let mut prj = demo_project();
+    let table = |prj: &Project| crate::checked_analysis(prj).report(prj, ReportKind::TerminalPoints).unwrap();
+    let before = table(&prj);
+    let one = rows(&before, "-X1").into_iter().find(|r| r[1] == "1").unwrap().clone();
+    assert!([(4, 5), (9, 8)].into_iter().any(|(target, cable)| one[target] == "-M1:U1" && one[cable] == "-W1 BN"), "{one:?}");
+    for key in ["1", "2"] {
+        openecraft_core::strips::set_jumper(&mut prj, "-X1", key, 1);
+    }
+    let after = table(&prj);
+    let one_after = rows(&after, "-X1").into_iter().find(|r| r[1] == "1").unwrap().clone();
+    assert_eq!((one_after[3].as_str(), &one_after[4..10]), ("1", &one[4..10]));
+}
+
 #[test]
 fn cable_connections_show_every_core() {
     let prj = demo_project();
@@ -156,7 +235,7 @@ fn terminal_diagram_names_wired_ends_conductor_and_jumper_kind() {
     }
     let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::TerminalDiagram).unwrap();
-    assert_eq!(t.headers.len(), 14);
+    assert_eq!(t.headers.len(), 15);
     assert!(t.rows.iter().all(|r| r.len() == t.headers.len()));
     let x1 = rows(t, "-X1");
     let row = |label: &str| x1.iter().find(|r| r[1] == label).unwrap_or_else(|| panic!("{label}: {x1:?}"));

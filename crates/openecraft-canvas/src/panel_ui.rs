@@ -828,6 +828,8 @@ pub struct PanelUi {
     device_filter: String,
     /// How something new is placed.
     place_options: panel::placing::PlaceOptions,
+    /// The drilling pattern chosen for what is placed, empty for the part's own.
+    place_pattern: Option<String>,
     new_enclosure: Option<new_enclosure::NewEnclosure>,
     /// The search of the last new enclosure dialog, kept for the next one.
     enclosure_filter: Option<parts::EnclosureFilter>,
@@ -1134,6 +1136,7 @@ impl Default for PanelUi {
             cam_goal: None,
             device_filter: String::new(),
             place_options: Default::default(),
+            place_pattern: None,
             new_enclosure: None,
             enclosure_filter: None,
             fetch_part: None,
@@ -2591,10 +2594,15 @@ impl PanelUi {
                 }
                 if !in_room {
                     ui.label(tr("Machining"));
-                    let mut on = !it.not_machined;
-                    if ui.checkbox(&mut on, tr("Holes and cutouts by machine")).on_hover_text(tr("Off: its holes and cutouts are left out of the drilling pattern and the programs of the machines, made by hand or there already")).changed() {
-                        it.not_machined = !on;
-                    }
+                    let mut on = prj.layout.manufacturing.strategy.machines(e, &it, it.face);
+                    ui.horizontal(|ui| {
+                        if ui.checkbox(&mut on, tr("Holes and cutouts by machine")).on_hover_text(tr("Off: its holes and cutouts are left out of the drilling pattern and the programs of the machines, made by hand or there already")).changed() {
+                            it.not_machined = Some(!on);
+                        }
+                        if it.not_machined.is_some() && ui.small_button(tr("As its surface")).on_hover_text(tr("Takes the item's own setting off: made as the machining strategy says of its surface")).clicked() {
+                            it.not_machined = None;
+                        }
+                    });
                     ui.end_row();
                 }
                 if !opening {
@@ -2933,7 +2941,7 @@ impl PanelUi {
         ui.separator();
         ui.add(egui::Label::new(tr_fmt!("{} devices placed, {} wires routed ({} m)", devices, wires.len(), format!("{:.1}", total / 1000.0))).wrap());
         let problems = panel::problems_of(&findings).len();
-        let holes = openecraft_core::production::holes(e, &prj.parts).len();
+        let holes = openecraft_core::production::holes(e, prj).len();
         let cutouts = e.items.iter().filter(|i| i.kind == ItemKind::Cutout).count();
         ui.add(egui::Label::new(tr_fmt!("Mounting plate: {} holes, {} cutouts", holes, cutouts)).wrap());
         ui.horizontal_wrapped(|ui| {
@@ -2948,7 +2956,7 @@ impl PanelUi {
             }
         });
         let door_devices = e.items.iter().filter(|i| i.face == Face::Door && i.kind == ItemKind::Device).count();
-        ui.label(tr_fmt!("Door: {} devices, {} cutouts", door_devices, openecraft_core::production::openings(e, &prj.parts, Face::Door).len()));
+        ui.label(tr_fmt!("Door: {} devices, {} cutouts", door_devices, openecraft_core::production::openings(e, prj, Face::Door).len()));
         let leaves: Vec<panel::Sheet> = openecraft_core::production::sheets(e).into_iter().filter(|s| s.leaf.is_some()).collect();
         if leaves.is_empty() {
             ui.horizontal_wrapped(|ui| {
@@ -2965,7 +2973,7 @@ impl PanelUi {
         }
         // A door of several leaves: each leaf is a sheet of its own.
         for s in leaves {
-            let (n, m) = (openecraft_core::production::sheet_holes(e, &prj.parts, s).len(), openecraft_core::production::sheet_openings(e, &prj.parts, s).len());
+            let (n, m) = (openecraft_core::production::sheet_holes(e, prj, s).len(), openecraft_core::production::sheet_openings(e, prj, s).len());
             ui.label(tr_fmt!("{}: {} holes, {} cutouts", s.title(e), n, m));
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Download, tr("NC data (DXF)")).clicked() {
@@ -2983,8 +2991,8 @@ impl PanelUi {
             // The sheet of the face shown: a wall, or a mounting plane with what is on
             // both of its sides.
             let sheet = panel::Sheet::from(self.face);
-            let n = openecraft_core::production::sheet_holes(e, &prj.parts, sheet).len();
-            ui.label(tr_fmt!("{}: {} holes, {} cutouts", sheet.title(e), n, openecraft_core::production::sheet_openings(e, &prj.parts, sheet).len()));
+            let n = openecraft_core::production::sheet_holes(e, prj, sheet).len();
+            ui.label(tr_fmt!("{}: {} holes, {} cutouts", sheet.title(e), n, openecraft_core::production::sheet_openings(e, prj, sheet).len()));
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Download, tr("NC data of this face (DXF)")).clicked() {
                     self.export = Some((ei, sheet, NcFormat::Dxf));
@@ -5189,6 +5197,7 @@ impl PanelUi {
                     if let Some(items) = options {
                         self.selection = self.place_repeated(prj, ei, items).into_iter().collect();
                     } else if let Some(id) = panel::place_accessory(prj, ei, &part, self.face, at) {
+                        self.fit_placed(prj, ei, id);
                         if let Some(hung) = &hung {
                             self.mount_placed(prj, ei, id, hung);
                         }

@@ -12,6 +12,7 @@ use crate::session::Session;
 use openecraft_api::Translator;
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
+use openecraft_core::translation::extent::{self, Choice};
 use openecraft_core::translation::{self, language_name, normalize_code, run::Run};
 use egui::RichText;
 use serde_json::{Map, Value};
@@ -103,6 +104,10 @@ pub enum Step {
     Keep(String),
     /// Takes a text off that list.
     Unkeep(String),
+    /// Translates the texts of this kind or leaves them as they are.
+    TextKind(String, bool),
+    /// Translates the texts on the pages of this type or leaves them as they are.
+    PageType(String, bool),
     /// Adds the lines of the project texts to the dictionary.
     Collect,
     /// Removes the entries of the dictionary the project no longer uses.
@@ -209,6 +214,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
             run_preview(ui, st, &mut clicked);
         }
         keep_list(ui, st, &langs, &mut steps);
+        extent_choice(ui, session, &mut steps);
         if langs.targets.is_empty() {
             ui.weak(tr("Add a target language to translate the project texts."));
         } else if langs.dictionary.is_empty() {
@@ -469,6 +475,28 @@ fn keep_list(ui: &mut egui::Ui, st: &mut LanguagesUi, langs: &translation::Langu
     });
 }
 
+/// What is translated: the kinds of texts and the types of pages, each with a check mark.
+fn extent_choice(ui: &mut egui::Ui, session: &Session, steps: &mut Vec<Step>) {
+    let prj = &session.prj;
+    let off = prj.languages.skip_texts.len() + prj.languages.skip_pages.len();
+    let title = if off == 0 { tr("What is translated").to_string() } else { tr_fmt!("What is translated ({} switched off)", off) };
+    egui::CollapsingHeader::new(title).id_salt("languages_extent").show(ui, |ui| {
+        ui.weak(tr("What is not checked stays in the source language everywhere and is not listed as missing. Its translations stay in the dictionary."));
+        let mut choices = |ui: &mut egui::Ui, title: &str, list: Vec<Choice>, step: fn(String, bool) -> Step| {
+            ui.label(RichText::new(title).strong());
+            ui.horizontal_wrapped(|ui| {
+                for mut c in list {
+                    if ui.checkbox(&mut c.on, &c.title).changed() {
+                        steps.push(step(c.key, c.on));
+                    }
+                }
+            });
+        };
+        choices(ui, tr("Texts"), extent::text_kinds(prj), Step::TextKind);
+        choices(ui, tr("Texts on pages of the type"), extent::page_kinds(prj), Step::PageType);
+    });
+}
+
 /// The dictionary as a grid without the texts that are not translated (a right click on a line puts it on their list): a
 /// column per language, the lines the filter and the untranslated choice keep; an edit of
 /// a machine translation marks it reviewed. A translation that names a placeholder its line lacks stays in its field
@@ -677,6 +705,16 @@ pub fn languages_step(session: &mut Session, st: &mut LanguagesUi, step: Step) -
         }
         Step::Unkeep(text) => edit_copy(session, "remove_do_not_translate", |prj| {
             prj.languages.remove_keep(&text);
+            Ok(())
+        })
+        .map(|()| None),
+        Step::TextKind(key, on) => edit_copy(session, "set_translation_extent", |prj| {
+            prj.languages.translate_texts(&key, on);
+            Ok(())
+        })
+        .map(|()| None),
+        Step::PageType(key, on) => edit_copy(session, "set_translation_extent", |prj| {
+            prj.languages.translate_pages(&key, on);
             Ok(())
         })
         .map(|()| None),

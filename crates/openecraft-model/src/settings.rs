@@ -446,10 +446,12 @@ pub const HIGHLIGHT_COLOR: &str = "project.highlight_color";
 pub const NEW_OBJECT_COLOR: &str = "project.new_object_color";
 /// The 3D view shows no axis triad in its corner.
 pub const HIDE_AXIS_TRIAD: &str = "project.hide_axis_triad";
+/// The connection symbol tools begin with the dot instead of the symbol that shows the targets (roadmap F06.9).
+pub const JUNCTIONS_AS_DOTS: &str = "project.junctions_as_dots";
 
 /// The settings of the 2D and 3D environment of the user (roadmap F27B.9, E-27-443 and
 /// E-27-447), in the order the settings dialog shows them.
-pub const ENVIRONMENT: [&str; 7] = [HANDLE_SIZE, KEY_POINT_RADIUS, KEY_POINT_TIME, SELECTION_COLOR, HIGHLIGHT_COLOR, NEW_OBJECT_COLOR, HIDE_AXIS_TRIAD];
+pub const ENVIRONMENT: [&str; 8] = [HANDLE_SIZE, KEY_POINT_RADIUS, KEY_POINT_TIME, SELECTION_COLOR, HIGHLIGHT_COLOR, NEW_OBJECT_COLOR, HIDE_AXIS_TRIAD, JUNCTIONS_AS_DOTS];
 
 /// The colours of the environment.
 pub const COLORS: [&str; 3] = [SELECTION_COLOR, HIGHLIGHT_COLOR, NEW_OBJECT_COLOR];
@@ -478,6 +480,11 @@ pub fn key_point_time() -> f64 {
 /// The colour of the levels of this computer for `key` (one of [`COLORS`]), if one is set.
 pub fn color(key: &str) -> Option<[u8; 3]> {
     outer(key).and_then(|(v, _)| parse_color(&v))
+}
+
+/// Whether new connection symbols are drawn as a dot ([`JUNCTIONS_AS_DOTS`]).
+pub fn junctions_as_dots() -> bool {
+    outer(JUNCTIONS_AS_DOTS).is_some_and(|(v, _)| v == "true")
 }
 
 /// Whether the 3D view shows its axis triad ([`HIDE_AXIS_TRIAD`]).

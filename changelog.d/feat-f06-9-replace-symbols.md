@@ -1,0 +1,2 @@
+- **Connection symbols replace each other:** a T-junction, corner, crossing or bridge placed on another connection symbol takes its place and keeps the wires that fit (`replace` of the `add_…` commands).
+- **New connection symbols as a dot:** a setting of the user and *Dot* in the properties of the symbol tools draw new T-junctions, crossings and bridges as a dot (`project.junctions_as_dots`).

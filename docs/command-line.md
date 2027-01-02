@@ -205,7 +205,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `project.highlight_color` and `project.new_object_color` (written `#rrggbb`) paint
   what is selected, what is highlighted and the preview of what is placed in the page
   editor, the panel layout and the 3D view in place of the colours of the theme;
-  `project.hide_axis_triad` hides the axis triad of the 3D view. They are settings of
+  `project.hide_axis_triad` hides the axis triad of the 3D view and
+  `project.junctions_as_dots` begins the connection symbol tools with the dot. They are settings of
   this computer, like `project.recent_projects`: `set_setting_level --level user --key
   handle_size --value 12` keeps one, and *Settings › 2D and 3D environment* of the editor
   writes the same file.

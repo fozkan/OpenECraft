@@ -772,6 +772,7 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
     match pane {
         Pane::Properties => app.props_tab = properties_panel::PropTab::Parts,
         Pane::Navigator(LeftTab::Review) => app.review_ui.all_pages = true,
+        Pane::Tool(T::PagePreview) => app.page_preview.show(vec![prj.pages[0].id], &app.page_marks),
         Pane::Tool(T::PropertyDatabase) => app.properties_ui.filter = name(),
         Pane::Tool(T::Find) => {
             let query = openecraft_core::search::Query { text: "a".into(), ..Default::default() };

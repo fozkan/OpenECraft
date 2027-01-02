@@ -201,6 +201,34 @@ pub struct LineupBox {
     pub spare: bool,
 }
 
+/// The page numbers of a report block: they count on from the last page before the block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BlockNumbering {
+    /// Distance of the first page from the page before it; 1: the next number.
+    pub offset: u32,
+    /// The first page takes the next multiple of this number (page 12 and an offset of 5 give 20 for 10); 0 or 1: any.
+    pub round: u32,
+    /// Offset and rounding for the first page of every group, not only for the first page of the block.
+    pub every_group: bool,
+    /// The further pages of a group are subpages of its first one (`20.1`, `20.2`).
+    pub subpages: bool,
+}
+
+impl Default for BlockNumbering {
+    fn default() -> Self {
+        BlockNumbering { offset: 1, round: 0, every_group: false, subpages: false }
+    }
+}
+
+impl BlockNumbering {
+    /// The number of a first page after the page numbered `last`.
+    pub fn next(&self, last: u64) -> u64 {
+        let n = last.saturating_add(u64::from(self.offset.max(1)));
+        n.checked_next_multiple_of(u64::from(self.round.max(1))).unwrap_or(n)
+    }
+}
+
 /// A set of report pages generated together.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -243,6 +271,21 @@ pub struct ReportBlock {
     /// Not generated again: its pages keep the content they had when it was frozen ([`ReportPart::held`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub frozen: bool,
+    /// Description of the generated pages with placeholders (`crate::report_blocks::describe`); empty: the title of the
+    /// report with the group.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The pages of a group take the structure of its device tag (`=A1+CAB1-X1`: function A1, location CAB1) instead of
+    /// that of the block, which stands for a tag without one.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub own_structure: bool,
+    /// How its pages are numbered with every generation; none: they keep the names they have.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub numbering: Option<BlockNumbering>,
+    /// A format of the project that says whether the block applies (`project.name = "Line 1"`); one that does
+    /// not has no pages. Empty: it applies.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub condition: String,
     /// The report the pages were last generated from, as `language:hash` (the rows are texts of a language); empty: not
     /// known (never generated, by an older version, or a block that follows the project). Derived, so it raises no file format.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -266,6 +309,10 @@ impl Default for ReportBlock {
             view: Default::default(),
             auto: false,
             frozen: false,
+            description: String::new(),
+            own_structure: false,
+            numbering: None,
+            condition: String::new(),
             result: String::new(),
         }
     }

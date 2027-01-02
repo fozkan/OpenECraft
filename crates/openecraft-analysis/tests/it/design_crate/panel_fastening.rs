@@ -1,5 +1,6 @@
 use openecraft_core::panel::fastening::*;
 // uses of the module
+use openecraft_core::model::Project;
 use openecraft_core::panel::{Face, ItemKind, PanelItem};
 use openecraft_core::model::panel::Fastening;
 use openecraft_core::panel::Enclosure;
@@ -29,21 +30,21 @@ fn automatic_fastening_by_kind_and_face() {
 
 #[test]
 fn holes_follow_the_fastening() {
-    let tapped = item_holes(&rail(Face::Plate, Fastening::Auto), &[]);
+    let tapped = item_holes(&rail(Face::Plate, Fastening::Auto), &Project::default());
     assert!(!tapped.is_empty());
     assert!(tapped.iter().all(|h| h.thread == "M5" && (h.diameter - 4.2).abs() < 0.01));
-    let through = item_holes(&rail(Face::Plate, Fastening::Through), &[]);
+    let through = item_holes(&rail(Face::Plate, Fastening::Through), &Project::default());
     assert_eq!(through.len(), tapped.len());
     assert!(through.iter().all(|h| h.thread.is_empty() && h.thread_size == "M5" && (h.diameter - 5.5).abs() < 0.01));
-    let rivet = item_holes(&rail(Face::Plate, Fastening::RivetNut), &[]);
+    let rivet = item_holes(&rail(Face::Plate, Fastening::RivetNut), &Project::default());
     assert!(rivet.iter().all(|h| (h.diameter - 7.0).abs() < 0.01));
     // A rail is always screwed or riveted: glue or a clip chosen for it are left out.
-    assert_eq!(item_holes(&rail(Face::Plate, Fastening::Adhesive), &[]), tapped);
-    assert_eq!(item_holes(&rail(Face::Plate, Fastening::Clip), &[]), tapped);
+    assert_eq!(item_holes(&rail(Face::Plate, Fastening::Adhesive), &Project::default()), tapped);
+    assert_eq!(item_holes(&rail(Face::Plate, Fastening::Clip), &Project::default()), tapped);
     let glued = PanelItem { kind: ItemKind::Duct, ..rail(Face::Plate, Fastening::Adhesive) };
-    assert!(item_holes(&glued, &[]).is_empty());
+    assert!(item_holes(&glued, &Project::default()).is_empty());
     // Riveted: a plain hole for a 4.8 mm blind rivet where the M5 screw would go.
-    let riveted = item_holes(&rail(Face::Plate, Fastening::Rivet), &[]);
+    let riveted = item_holes(&rail(Face::Plate, Fastening::Rivet), &Project::default());
     assert_eq!(riveted.len(), tapped.len());
     assert!(riveted.iter().all(|h| h.thread.is_empty() && h.fastening == Fastening::Rivet && (h.diameter - 5.0).abs() < 0.01));
 }
@@ -58,7 +59,7 @@ fn rails_are_screwed_or_riveted() {
     assert_eq!(Fastening::Rivet.operation(), "Drill + blind rivet");
     // The fixing points of a perforated rail lie in its slots (25 mm apart from 12.5).
     let it = rail(Face::Plate, Fastening::Auto);
-    for h in item_holes(&it, &[]) {
+    for h in item_holes(&it, &Project::default()) {
         let t = h.pos.x - it.x;
         assert!(((t - 12.5) / 25.0 - ((t - 12.5) / 25.0).round()).abs() < 1e-4, "hole at {t} is in a slot");
     }
@@ -69,7 +70,7 @@ fn rails_are_screwed_or_riveted() {
     }
     let material = fastening_material(&prj);
     let rivets = material.iter().find(|m| m.0 == "GEN.RIVET-4.8X10").map_or(0, |m| m.1);
-    let holes: usize = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Rail).map(|i| item_holes(i, &prj.parts).len()).sum();
+    let holes: usize = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Rail).map(|i| item_holes(i, &prj).len()).sum();
     assert!(rivets > 0 && rivets as usize == holes, "{material:?}");
     assert!(openecraft_core::parts::catalog().iter().any(|p| p.number == "GEN.RIVET-4.8X10" && p.subgroup == "Blind rivet"));
     assert!(openecraft_core::panel::layout_material(&prj).iter().any(|m| m.0 == "GEN.RIVET-4.8X10"));
@@ -91,7 +92,7 @@ fn weld_studs_in_the_nc_data() {
     let mut e = Enclosure { name: "+S1".into(), ..Default::default() };
     e.items.push(rail(Face::Rear, Fastening::Stud));
     prj.layout.enclosures = vec![e].into();
-    let studs = holes_on(&prj.layout.enclosures[0], &prj.parts, Face::Rear);
+    let studs = holes_on(&prj.layout.enclosures[0], &prj, Face::Rear);
     assert!(!studs.is_empty() && studs.iter().all(|h| h.fastening == Fastening::Stud));
     let csv = nc_csv(&prj, 0, Face::Rear);
     assert!(csv.contains("Weld stud") && csv.contains(";M5;"), "{csv}");

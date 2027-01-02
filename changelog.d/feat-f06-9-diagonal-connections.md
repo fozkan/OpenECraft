@@ -1,0 +1,1 @@
+- **Diagonal connections:** *Insert › Connections › Diagonal connection* draws a connection straight between two points, also at an angle, e.g. where two phases change places.

@@ -260,7 +260,6 @@ News	Nyheter
 No messages. The project passes the check.	Inga meddelanden. Projektet klarar kontrollen.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Inga skärmbilder: det här är sideditorn i OpenECraft. Markera och flytta symboler, rita ledningar, placera en kontakt och se hur korsreferenser, kontroller och rapporter följer med.
 No. There is one OpenECraft, and everything this site describes is in it.	Nej. Det finns ett enda OpenECraft, och allt som den här webbplatsen beskriver ingår i det.
-Not imported	Inte importerat
 Not public	Inte offentlig
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Inte än. Projekt från EPLAN Electric P8 och AutoCAD Electrical kan inte importeras. Artiklar från EDZ-filer och EPLAN-artikel-XML importeras med sina data, symboler och 3D-modeller, och DXF- och DWG-ritningar som grafik.
 Number the connections with Connections › Wire numbering.	Numrera förbindelserna med Förbindelser › Ledningsnumrering.
@@ -541,7 +540,6 @@ within the limit	inom gränsen
 {} % is within the limit of {} %.	{} % är inom gränsen på {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} kommandon. Skriv help och ett namn för dess parametrar, till exempel: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektriska symboler i kategorin {}, ritade av OpenECraft, det fria el-CAE-programmet med öppen källkod: {}
-{} pages	{} sidor
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} projekt som följer med OpenECraft, från en lampkrets till en hel byggnad. Vart och ett har sina blad, sin PDF och en länk som öppnar det i livedemon.
 {} symbols	{} symboler
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symboler i kategorin {} med sina ritningar, bokstavskoder och anslutningspunkter. De följer med OpenECraft och är fria att använda i dina kretsscheman.

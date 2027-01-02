@@ -52,6 +52,7 @@ pub fn choices(j: &Junction) -> Vec<Junction> {
         }
         JunctionKind::Crossing => [(TeeDir::Up, 1), (TeeDir::Up, 2), (TeeDir::Left, 1), (TeeDir::Left, 2)].into_iter().map(|(dir, variant)| Junction { dir, variant, ..j.clone() }).collect(),
         JunctionKind::Bridge => TeeDir::ALL.into_iter().map(|dir| Junction { dir, ..j.clone() }).collect(),
+        JunctionKind::Break => vec![j.clone()],
     }
 }
 
@@ -69,6 +70,7 @@ pub fn kind_name(kind: JunctionKind) -> &'static str {
         JunctionKind::Corner => tr("Corner"),
         JunctionKind::Crossing => tr("Crossing"),
         JunctionKind::Bridge => tr("Bridge"),
+        JunctionKind::Break => tr("Break point"),
     }
 }
 
@@ -100,6 +102,7 @@ pub fn describe(j: &Junction) -> String {
             side(links[2].1)
         ),
         JunctionKind::Bridge => tr_fmt!("Source {}, targets {}, {} and {}", side(links[0].0), side(links[0].1), side(links[1].1), side(links[2].1)),
+        JunctionKind::Break => tr("Automatic connections do not run across it").to_string(),
     }
 }
 
@@ -206,12 +209,32 @@ fn pin_at(prj: &Project, page: &Page, q: P) -> bool {
 
 /// The wires at the junction form it: a T-junction's stem and two arms across it, a
 /// corner's two arms, the four arms of a crossing or a bridge, nothing else and no
-/// connection point there.
+/// connection point there. A break point fits where no wire runs and no two wires meet.
 pub fn fits(prj: &Project, page: &Page, j: &Junction) -> bool {
+    if j.is_break() {
+        let ends = page.wires.iter().flat_map(|w| [w.a, w.b]).filter(|q| q.same(j.pos)).count();
+        return ends < 2 && !page.wires.iter().any(|w| w.contact_inside(j.pos));
+    }
     let Some(arms) = arms(page, j.pos) else { return false };
     let mut want = j.arms();
     want.sort();
     arms == want && !pin_at(prj, page, j.pos)
+}
+
+/// Where conductors run through the devices of `page` ([`crate::model::SymbolInst::passages`]): the place on either side.
+pub(crate) fn passages(prj: &Project, page: &Page) -> Vec<(P, P)> {
+    passed_devices(prj, page).into_iter().map(|(_, a, b)| (a, b)).collect()
+}
+
+/// [`passages`] with the tag of each device.
+pub(crate) fn passed_devices<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a str, P, P)> {
+    let through = page.symbols.iter().filter(|s| s.may_let_through());
+    let of = |s: &'a crate::model::SymbolInst| {
+        let d = prj.symbol(&s.sym)?;
+        let at = |pin| d.pin_world(pin, s.pos, s.rot, s.mirror);
+        Some(s.passages(&d).into_iter().map(|(a, b)| (s.tag.as_str(), at(a), at(b))).collect::<Vec<_>>())
+    };
+    through.filter_map(of).flatten().collect()
 }
 
 /// The connection symbols of the project that route a connection (T-junctions,
@@ -227,7 +250,7 @@ impl<'a> Tees<'a> {
 
     /// [`Tees::new`] with the junctions of the pages `pages` only: enough for the nets whose wires run over none else.
     pub fn of_pages(prj: &'a Project, pages: &std::collections::BTreeSet<usize>) -> Tees<'a> {
-        Tees { pages: prj.pages.iter().enumerate().map(|(pi, pg)| if pages.contains(&pi) { pg.junctions.iter().filter(|j| !j.is_corner() && fits(prj, pg, j)).collect() } else { Vec::new() }).collect() }
+        Tees { pages: prj.pages.iter().enumerate().map(|(pi, pg)| if pages.contains(&pi) { pg.junctions.iter().filter(|j| !j.is_corner() && !j.is_break() && fits(prj, pg, j)).collect() } else { Vec::new() }).collect() }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -332,6 +355,13 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
                 let m = node(&mut uf, Key::Point(pin.page, other.key()));
                 uf.union(n, m);
             }
+        }
+    }
+    // A conductor that runs through a device goes on behind it.
+    for &pi in &net.wires.iter().map(|w| w.0).collect::<std::collections::BTreeSet<_>>() {
+        for (a, b) in passages(prj, &prj.pages[pi]) {
+            let (na, nb) = (node(&mut uf, Key::Point(pi, a.key())), node(&mut uf, Key::Point(pi, b.key())));
+            uf.union(na, nb);
         }
     }
     // Components: their device pins in schematic order and the arms leading into them.
@@ -621,6 +651,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
                     JunctionKind::Corner => crate::issue!(Severity::Warning, target, "Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there", pg.name),
                     JunctionKind::Crossing => crate::issue!(Severity::Warning, target, "Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there", pg.name),
                     JunctionKind::Bridge => crate::issue!(Severity::Warning, target, "Bridge on page {} does not fit its wires: it needs a wire in all four directions and no connection point there", pg.name),
+                    JunctionKind::Break => crate::issue!(Severity::Warning, target, "Break point on page {} lies on a wire: the connection is not interrupted", pg.name),
                 });
             }
             if pg.junctions[..i].iter().any(|o| o.pos.same(j.pos)) {

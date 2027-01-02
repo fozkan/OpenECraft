@@ -60,7 +60,7 @@ pub struct Segment {
     pub divider: bool,
     /// Share of the cross-section kept free, percent.
     pub reserve: f32,
-    /// Part number of the carrier (bill of materials per metre).
+    /// Part number of the carrier (bill of materials per metre, or in pieces of its stock length).
     pub part: String,
     /// Length in metres; 0 = from the node positions.
     pub length: f32,
@@ -364,9 +364,9 @@ impl Field {
     }
 
     /// Cable routes and accessories, independent of device endpoint tags.
-    pub fn rename_cable(&mut self,old:&str,new:&str) {
-        for route in self.routes.iter_mut().filter(|route|route.cable==old) {route.cable.set(new);}
-        for accessory in self.accessories.iter_mut().filter(|accessory|accessory.cable==old) {accessory.cable.set(new);}
+    pub fn rename_cables(&mut self,tags:&std::collections::HashMap<&str,&str>) {
+        for route in &mut self.routes {if let Some(new)=tags.get(route.cable.as_str()) {route.cable.set(*new);}}
+        for accessory in &mut self.accessories {if let Some(new)=tags.get(accessory.cable.as_str()) {accessory.cable.set(*new);}}
     }
 }
 

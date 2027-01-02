@@ -13,7 +13,7 @@ use openecraft_api::Plugins;
 use openecraft_core::harness;
 use openecraft_core::manufacturing::handoff::{self, Program};
 use openecraft_core::manufacturing::machines::{self, Dialect, Exception, Machine, MachineKind, Tool, ToolExt, ToolKind};
-use openecraft_core::manufacturing::strategy::{self, NextTool};
+use openecraft_core::manufacturing::strategy::{self, HolesFrom, NextTool, Surface};
 use openecraft_core::manufacturing::{enclosure_index, file_stem, machine_file, nc_files, program_names, template, Method, Strategy};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, Enclosure, Face};
@@ -61,6 +61,10 @@ pub struct MachiningUi {
     pub wire_list: usize,
     /// The page shown and what is selected on it, as the editor has them.
     pub selection: (usize, BTreeSet<u64>),
+    /// The items selected in the panel layout, by id.
+    pub items: BTreeSet<u64>,
+    /// The sheets ticked in the table, by their keys, and the id of their enclosure.
+    pub picked: (u64, BTreeSet<String>),
 }
 
 /// The lists for wire machines the pane saves (their exporters).
@@ -116,6 +120,8 @@ pub enum Place {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SheetRow {
     pub title: String,
+    /// Key of the sheet (`door_left`), `bars` for the copper bars.
+    pub key: String,
     pub place: Place,
     /// Id of its machine.
     pub machine: String,
@@ -161,12 +167,13 @@ pub fn sheet_rows(prj: &Project, enc: usize) -> Vec<SheetRow> {
     let mf = &prj.layout.manufacturing;
     let sheets = nc_files::drilled_sheets(prj, enc).into_iter().map(|sheet| SheetRow {
         title: sheet.title(e),
+        key: sheet.key(e),
         place: if Face::from_key(sheet.face.key()).is_some() { Place::Face(sheet.face.key()) } else { Place::Plane },
         machine: mf.machine_of(sheet.face).to_string(),
         programs: handoff::sheet_programs(prj, enc, sheet),
     });
     let bars = handoff::bar_program(prj, enc).map(|p| p.into_iter().collect::<Vec<_>>());
-    let bars = Some(bars).filter(|b| !matches!(b, Ok(list) if list.is_empty())).map(|programs| SheetRow { title: tr("Copper bars").into(), place: Place::Bars, machine: mf.bar_machine.clone(), programs });
+    let bars = Some(bars).filter(|b| !matches!(b, Ok(list) if list.is_empty())).map(|programs| SheetRow { title: tr("Copper bars").into(), key: "bars".into(), place: Place::Bars, machine: mf.bar_machine.clone(), programs });
     sheets.chain(bars).collect()
 }
 
@@ -395,7 +402,12 @@ pub fn machining_pane(session: &mut Session, plugins: &Plugins, st: &mut Machini
     let all = machines::all(prj);
     let refused = refusal(plugins);
     let may = refused.is_none();
-    toolbar(ui, prj, plugins, (&cabinets, enc), may, st, &mut out, &mut steps);
+    if st.picked.0 != id {
+        st.picked = (id, BTreeSet::new());
+    }
+    let rows = shown.and_then(|sheets| sheets.as_ref().ok()).into_iter().flatten();
+    let faces: Vec<&str> = rows.map(|r| r.key.as_str()).filter(|key| st.picked.1.contains(*key)).collect();
+    toolbar(ui, prj, plugins, (&cabinets, enc, &faces.join(",")), may, st, &mut out, &mut steps);
     if let Some(why) = refused {
         ui.weak(why);
     }
@@ -411,8 +423,8 @@ pub fn machining_pane(session: &mut Session, plugins: &Plugins, st: &mut Machini
             }
             match shown {
                 Some(Ok(rows)) => {
-                    sheets_table(ui, prj, rows, &all, (now, may), &mut out, &mut steps);
-                    remarks(ui, &prj.layout.enclosures[enc], rows);
+                    sheets_table(ui, prj, (rows, &mut st.picked.1), &all, (now, may), &mut out, &mut steps);
+                    remarks(ui, prj, &prj.layout.enclosures[enc], rows);
                 }
                 Some(Err(e)) => {
                     ui.colored_label(crate::style::error(), e.as_str());
@@ -458,9 +470,10 @@ fn done(st: &mut MachiningUi, command: &str, v: &Value, out: &mut MachiningOut) 
     }
 }
 
-/// The enclosure, and what is done with all its programs. `cabinets`: the enclosures to choose from and the one shown.
+/// The enclosure, and what is done with its programs. `cabinets`: the enclosures to choose from and the one shown; `faces`:
+/// the sheets ticked in the table, separated by commas.
 #[allow(clippy::too_many_arguments)]
-fn toolbar(ui: &mut egui::Ui, prj: &Project, plugins: &Plugins, (cabinets, enc): (&[usize], usize), may: bool, st: &mut MachiningUi, out: &mut MachiningOut, steps: &mut Steps) {
+fn toolbar(ui: &mut egui::Ui, prj: &Project, plugins: &Plugins, (cabinets, enc, faces): (&[usize], usize, &str), may: bool, st: &mut MachiningUi, out: &mut MachiningOut, steps: &mut Steps) {
     let name = &prj.layout.enclosures[enc].name;
     // The commands take an enclosure by its name.
     let named = enclosure_index(prj, name) == Some(enc);
@@ -478,6 +491,15 @@ fn toolbar(ui: &mut egui::Ui, prj: &Project, plugins: &Plugins, (cabinets, enc):
             let save = ui.add_enabled_ui(named && plugins.exporter("cnc_programs").is_some(), |ui| icons::text_button(ui, Icon::Download, tr("Save programs…"))).inner;
             if save.clicked() {
                 out.export = Some(("cnc_programs", format!("{}_programs.zip", file_stem(name)), json!({ "enclosure": name })));
+            }
+            if !faces.is_empty() && ui.add_enabled(named && plugins.exporter("cnc_programs").is_some(), egui::Button::new(tr("Save ticked faces…"))).clicked() {
+                out.export = Some(("cnc_programs", format!("{}_faces.zip", file_stem(name)), json!({ "enclosure": name, "faces": faces })));
+            }
+            let save = ui.add_enabled(!st.items.is_empty() && plugins.exporter("cnc_programs").is_some(), egui::Button::new(tr("Save selected items…")));
+            let hint = tr("Programs with only the holes and cutouts of the items selected in the panel layout, in one ZIP file");
+            if save.on_hover_text(hint).on_disabled_hover_text(hint).clicked() {
+                let items: Vec<String> = st.items.iter().map(u64::to_string).collect();
+                out.export = Some(("cnc_programs", "selected_items.zip".into(), json!({ "items": items.join(",") })));
             }
             let hand_off = ui.add_enabled(named && may, egui::Button::new(tr("Hand off as a job")));
             if hand_off.on_hover_text(tr("Records the programs as they are now as a job of the production; the check names programs that change afterwards")).clicked() {
@@ -512,8 +534,8 @@ fn machine_choice(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Debu
     picked
 }
 
-/// The sheets with their machines and programs. `now`: they are of the project as it is now; `may`: it can be changed.
-fn sheets_table(ui: &mut egui::Ui, prj: &Project, rows: &[SheetRow], all: &[Machine], (now, may): (bool, bool), out: &mut MachiningOut, steps: &mut Steps) {
+/// The sheets with their machines and programs. `picked`: the keys of those ticked; `now`: they are of the project as it is now; `may`: it can be changed.
+fn sheets_table(ui: &mut egui::Ui, prj: &Project, (rows, picked): (&[SheetRow], &mut BTreeSet<String>), all: &[Machine], (now, may): (bool, bool), out: &mut MachiningOut, steps: &mut Steps) {
     if rows.is_empty() {
         ui.weak(tr("Nothing to machine: no item of the enclosure needs a hole or a cutout."));
         return;
@@ -543,6 +565,7 @@ fn sheets_table(ui: &mut egui::Ui, prj: &Project, rows: &[SheetRow], all: &[Mach
         Column::new("time", tr("Time")),
         Column::new("problems", tr("Problems")),
         Column::new("program", tr("Program")).min(120.0),
+        Column::new("picked", "").fixed(28.0),
         Column::new("actions", "").fixed(32.0),
     ];
     let mut table = Table::new(ui, "machining_sheets", &cols).max_height(320.0).scrolled();
@@ -593,6 +616,16 @@ fn sheets_table(ui: &mut egui::Ui, prj: &Project, rows: &[SheetRow], all: &[Mach
             ui.label(&text[5]);
         });
         row.col(|ui| {
+            // Once a sheet; the copper bars are none.
+            if r.place == Place::Bars || program.is_some_and(|p| p.rework) {
+                return;
+            }
+            let mut on = picked.contains(&r.key);
+            if ui.checkbox(&mut on, "").on_hover_text(tr("Save ticked faces…")).changed() && !picked.remove(&r.key) {
+                picked.insert(r.key.clone());
+            }
+        });
+        row.col(|ui| {
             // Not one that is being planned anew.
             let Some(p) = program.filter(|_| now) else { return };
             if icons::button(ui, Icon::Download, tr("Save this program")).clicked() {
@@ -604,7 +637,7 @@ fn sheets_table(ui: &mut egui::Ui, prj: &Project, rows: &[SheetRow], all: &[Mach
 }
 
 /// What is not made as drawn, with the reason, and what stays for the hand.
-fn remarks(ui: &mut egui::Ui, e: &Enclosure, rows: &[SheetRow]) {
+fn remarks(ui: &mut egui::Ui, prj: &Project, e: &Enclosure, rows: &[SheetRow]) {
     let mut any = false;
     let mut line = |ui: &mut egui::Ui, text: String| {
         any = true;
@@ -633,9 +666,13 @@ fn remarks(ui: &mut egui::Ui, e: &Enclosure, rows: &[SheetRow]) {
         }
     }
     // A sheet with nothing else to machine has no row.
-    let off: Vec<String> = e.items.iter().filter(|it| it.not_machined).map(|it| panel::item_name(e, it.id)).collect();
+    let off: Vec<String> = e.items.iter().filter(|it| it.not_machined == Some(true)).map(|it| panel::item_name(e, it.id)).collect();
     if !off.is_empty() {
         line(ui, tr_fmt!("Machining switched off: {}", off.join(", ")));
+    }
+    let by_hand: Vec<&str> = prj.layout.manufacturing.strategy.by_hand.iter().map(|s| s.title()).collect();
+    if !by_hand.is_empty() {
+        line(ui, tr_fmt!("Made by hand, as the machining strategy says: {}", by_hand.join(", ")));
     }
     if !any && !rows.is_empty() {
         ui.weak(tr("Every hole and cutout is made as drawn."));
@@ -723,8 +760,41 @@ fn strategy_section(ui: &mut egui::Ui, prj: &Project, all: &[Machine], st: &mut 
     });
     ui_kit::hairline(ui);
     tabs_section(ui, s, st, steps);
+    ui_kit::hairline(ui);
+    surfaces_section(ui, s, steps);
     if *s != Strategy::default() && ui.button(tr("Default strategy")).clicked() {
         steps.push(("machining_strategy", json!({ "reset": true })));
+    }
+}
+
+/// Which surfaces the machine makes, and from where the holes of the rails and cable ducts are counted.
+fn surfaces_section(ui: &mut egui::Ui, s: &Strategy, steps: &mut Steps) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Made by machine"));
+        for surface in Surface::ALL {
+            let was = !s.by_hand.contains(&surface);
+            let mut on = was;
+            let hint = tr("Off: the holes and cutouts of these surfaces are left out of the drilling pattern and the programs, unless an item says otherwise");
+            if ui.checkbox(&mut on, surface.title()).on_hover_text(hint).changed() {
+                let by_hand: Vec<&str> = Surface::ALL.into_iter().filter(|x| if *x == surface { was } else { s.by_hand.contains(x) }).map(Surface::key).collect();
+                steps.push(("machining_strategy", json!({ "by_hand": by_hand.join(",") })));
+            }
+        }
+    });
+    for (key, label, vertical, now) in [
+        ("horizontal_from", tr("Holes of horizontal rails and ducts counted from"), false, s.holes_from_x),
+        ("vertical_from", tr("Holes of vertical rails and ducts counted from"), true, s.holes_from_y),
+    ] {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(label);
+            egui::ComboBox::from_id_salt(("machining_holes", key)).selected_text(now.title(vertical)).show_ui(ui, |ui| {
+                for from in HolesFrom::ALL {
+                    if ui.selectable_label(from == now, from.title(vertical)).clicked() && from != now {
+                        steps.push(("machining_strategy", json!({ key: from.key(vertical) })));
+                    }
+                }
+            });
+        });
     }
 }
 

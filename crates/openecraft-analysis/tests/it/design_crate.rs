@@ -1,5 +1,7 @@
 //! Tests of `openecraft-design` that need the rest of core (the sample project, edits, the analysis).
 
+mod cable_numbering;
+mod cablegen;
 mod climate;
 mod conndef;
 mod core_rules;
@@ -53,7 +55,9 @@ mod routing3d_queries;
 pub(crate) mod routing3d_room;
 pub(crate) mod shortcircuit;
 pub(crate) mod sizing;
+mod shield_symbol;
 mod strip_areas;
 pub(crate) mod strips;
+mod terminal_optimize;
 mod terminal_pieces;
 pub(crate) mod wirenum;

@@ -58,7 +58,6 @@ Bind name of a user without service account; {user} is replaced	没有服务帐�
 Block ball valves	块式球阀
 Body	柜体
 Brake motor	制动电机
-Built-in	内置
 Bundled catalogs	随附目录
 Bunker	料仓
 Busbar cover	母线防护罩
@@ -362,7 +361,6 @@ PV rail connector	光伏导轨连接件
 Part (source)	部件（源）
 Part (target)	部件（目标）
 Part files (documents, images, models, macros)	部件文件（文档、图像、模型、宏）
-Part {} exists already	部件 {} 已存在
 Part {} not found	未找到部件 {}
 Parts import failed: {}	部件导入失败：{}
 Parts per catalog	按目录统计部件
@@ -476,7 +474,6 @@ Show the dashboard with graphs of the parts	显示带有部件图表的仪表板
 Shut-off accumulators	截止式蓄能器
 Shut-off control valve	截止阀
 Shut-off flap	截止挡板
-Side panel	侧板
 Sifter	筛分机
 Sight glass	视镜
 Sign in as an administrator to manage the server	以管理员身份登录以管理服务器

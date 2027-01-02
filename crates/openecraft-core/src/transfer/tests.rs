@@ -181,6 +181,19 @@ fn a_symbol_only_a_standard_of_the_source_holds_comes_with_the_page() {
     assert_eq!(to.symbol(&own.key).unwrap().name, own.name);
 }
 
+/// Roadmap F08.5: the part of an area of a terminal strip is named by its main terminal alone.
+#[test]
+fn the_part_of_an_area_comes_with_the_page() {
+    let mut src = demo_project();
+    let t = crate::strips::terminals(&src, "-X1").remove(1);
+    crate::strips::areas::set_part(&mut src, "-X1", t.id, "GEN.TB-DISC-4").unwrap();
+    let page = src.pages[t.page].id;
+    let mut to = Project::default();
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert!(r.parts.contains(&"GEN.TB-DISC-4".to_string()));
+    assert!(to.parts.iter().any(|p| p.number == "GEN.TB-DISC-4"));
+}
+
 #[test]
 fn a_part_of_the_target_stays_the_targets() {
     let (src, page) = source();

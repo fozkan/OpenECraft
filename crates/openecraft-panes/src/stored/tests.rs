@@ -55,3 +55,13 @@ fn settings_stored_before_as_ron_are_read() {
     storage.set_string("parts", json);
     assert_eq!(get_as(&storage, "parts", openecraft_parts::PartsDb::from_json), Some(openecraft_parts::PartsDb::new(Vec::new())));
 }
+
+#[test]
+fn macros_of_several_pages_are_stored_apart_from_those_an_older_build_reads() {
+    let lib = MacroLibrary::from_json(r#"{"macros": [{"name": "A"}, {"name": "B", "kind": "Pages", "pages": [{}]}]}"#).unwrap();
+    let mut storage = Memory::default();
+    assert!(macros(&storage).is_none());
+    set_macros(&mut storage, &lib);
+    assert!(!storage.get_string("macros").unwrap().contains("Pages"));
+    assert_eq!(macros(&storage), Some(lib));
+}

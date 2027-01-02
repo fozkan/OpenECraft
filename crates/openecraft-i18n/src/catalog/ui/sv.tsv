@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Fler priser
 Generate from function template	Generera från funktionsmall
 Hides this form and takes a screenshot of the window as it is now	Döljer formuläret och tar en skärmbild av fönstret som det ser ut nu
+How far a conductor is stripped for the clamp (0: not known)	Hur långt en ledare avisoleras för klämstället (0: okänt)
 Identifying letter of devices using this part (K, Q, S …)	Kodbokstav för apparater som använder den här artikeln (K, Q, S …)
 Import LDT / IES…	Importera LDT / IES…
 Import PNG / JPG…	Importera PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Isometrisk vy, allt visas
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Den ansluter endast till den artikelserver du anger, som tar emot dina förfrågningar, din inloggning och de artiklar du sparar. Dess operatör har ett eget integritetsmeddelande.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Det fungerar bara monterat på en av de artiklar det passar till; projektkontrollen rapporterar det på en enhet utan en sådan artikel
 Largest conductor the clamp takes (0: not known)	Största ledare som klämman tar (0: okänt)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Minsta och största åtdragningsmoment för klämställets skruv (0: okänt)
 Light distribution (LDT, IES)	Ljusfördelning (LDT, IES)
 Links of the catalog {}	Länkar i katalogen {}
 Loaded the library {}	Biblioteket {} har lästs in
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Minsta ledare som klämman tar
 Stands on the floor of a room	Står på golvet i ett rum
 Stands on the floor of a room, like pumps, tanks and compressors	Står på golvet i ett rum, som pumpar, tankar och kompressorer
 Steps to reproduce (optional)	Steg för att återskapa (valfritt)
+Stripping length	Avisoleringslängd
 Successor {}	Efterföljare {}
 Symbol variants	Symbolvarianter
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Redan placerade symboler förblir som de är; en ny import av artikeln tar inte tillbaka varianten

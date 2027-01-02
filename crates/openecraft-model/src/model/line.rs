@@ -29,6 +29,9 @@ pub struct Core {
     pub cross_section: String,
 }
 
+/// The place of a core without a pair in [`Cable::core_pairs`].
+pub const NO_PAIR: &str = "-";
+
 /// What a shield covers.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -118,6 +121,28 @@ pub struct Shield {
 }
 
 impl Cable {
+    /// The pair index of the first core named `name`; empty: it is twisted with no other.
+    pub fn pair_of(&self, name: &str) -> &str {
+        let at = self.cores.split_whitespace().position(|c| c == name.trim());
+        at.and_then(|i| self.core_pairs.split_whitespace().nth(i)).filter(|p| *p != NO_PAIR).unwrap_or_default()
+    }
+
+    /// Sets the pair index of each core in their order; an empty one and [`NO_PAIR`] are none.
+    pub fn set_pairs<'a>(&mut self, pairs: impl IntoIterator<Item = &'a str>) {
+        let mut pairs: Vec<&str> = pairs.into_iter().map(|p| if p.trim().is_empty() { NO_PAIR } else { p.trim() }).collect();
+        while pairs.last() == Some(&NO_PAIR) {
+            pairs.pop();
+        }
+        self.core_pairs = pairs.join(" ");
+    }
+
+    /// The same cores in another order, with some more or fewer: the pair indexes go with their designations.
+    pub fn order_cores(&mut self, names: &[String]) {
+        let pairs: Vec<String> = names.iter().map(|n| self.pair_of(n).to_string()).collect();
+        self.cores = names.join(" ");
+        self.set_pairs(pairs.iter().map(String::as_str));
+    }
+
     /// The row of the first core named `name`.
     pub fn core_row(&self, name: &str) -> Option<&Core> {
         self.core_rows.iter().find(|c| c.name == name.trim())

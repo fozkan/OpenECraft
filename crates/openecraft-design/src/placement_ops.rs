@@ -117,7 +117,32 @@ pub fn place(prj: &mut Project, id: u64, page: usize, sym: &str, pos: P, rot: u8
     Ok(Placed { id: new_id, moved_from: takes_over.then_some(function), wires_cut })
 }
 
-/// Draws a further piece of the terminal `function` as the symbol `def`, which has as many connection points as the terminal's.
+/// The most pieces [`distribute`] draws at once.
+pub const MAX_PIECES: usize = 100;
+
+/// Draws pieces of the terminal of symbol `id` on page `page`, one at each place `at` gives for its number, turned like
+/// the terminal: `count` of them, or as many as the connection points of its part take that are not drawn yet. Gives
+/// the new symbols. After an error some may be drawn: run it on a copy.
+pub fn distribute(prj: &mut Project, id: u64, page: usize, count: Option<usize>, at: impl Fn(usize) -> Result<P, String>) -> Result<Vec<Placed>, String> {
+    let function = prj.function_id(id)?;
+    let (_, f, def) = drawn(prj, function)?;
+    if f.func(&def) != Func::Terminal {
+        return Err(tr_fmt!("{} is no terminal: only a terminal can be drawn in pieces", f.tag));
+    }
+    let (rot, mirror, sym) = (f.rot, f.mirror, f.sym.clone());
+    let count = count.unwrap_or_else(|| crate::strips::distributed::open_points(prj, function).len().div_ceil(def.pins.len().max(1)));
+    if count == 0 {
+        return Err(tr_fmt!("{}: the part of terminal {} names no connection point that is not drawn yet; give the number of pieces", f.tag, prj.terminal_key(f)));
+    }
+    if count > MAX_PIECES {
+        return Err(tr_fmt!("At most {} pieces can be drawn at once", MAX_PIECES));
+    }
+    let places = (0..count).map(at).collect::<Result<Vec<P>, String>>()?;
+    places.into_iter().map(|q| place(prj, function, page, &sym, q, rot, mirror)).collect()
+}
+
+/// Draws a further piece of the terminal `function` as the symbol `def`, which has as many connection points as the
+/// terminal's; it shows the next ones of the part that are free ([`crate::strips::distributed::free_points`]).
 fn place_piece(prj: &mut Project, function: u64, page: usize, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> Result<Placed, String> {
     released(prj, [page])?;
     let (at, f, old) = drawn(prj, function)?;
@@ -127,7 +152,8 @@ fn place_piece(prj: &mut Project, function: u64, page: usize, def: &SymbolDef, p
     if def.pins.len() != old.pins.len() {
         return Err(tr_fmt!("{}: symbol {} has not as many connection points as the terminal", f.tag, def.key));
     }
-    let mut new = SymbolInst { sym: def.key.to_string(), pos, rot, mirror, pins: f.pins.clone(), function, piece: true, ..SymbolInst::default() };
+    let pins = crate::strips::distributed::free_points(prj, function, def.pins.len());
+    let mut new = SymbolInst { sym: def.key.to_string(), pos, rot, mirror, pins, function, piece: true, ..SymbolInst::default() };
     new.set_tag(f.tag.clone());
     new.id = prj.new_id();
     properties::apply_default_scheme(prj, &mut new);
@@ -404,6 +430,34 @@ pub fn merge_device(prj: &mut Project, from: &str, into: &str) {
         }
     }
     prj.settle_part_refs();
+}
+
+/// Why the devices `a` and `b` cannot exchange their tags ([`exchange_tags`]), whatever the revision; none: they
+/// can, once the pages of both are not released ([`exchange_released`]).
+pub fn exchange_problem(prj: &Project, a: &str, b: &str) -> Option<String> {
+    if a == b {
+        return Some(tr_fmt!("{} cannot exchange its tag with itself", a));
+    }
+    if let Some(tag) = [a, b].into_iter().find(|t| prj.cable(t).is_some() || prj.harnesses.iter().any(|h| h.tag == **t)) {
+        return Some(tr_fmt!("{} is a cable or a harness and cannot exchange its tag with a device", tag));
+    }
+    let known = |tag: &str| !tag.is_empty() && (prj.all_tags().iter().any(|t| t == tag) || prj.unplaced_tags().any(|t| t == tag));
+    [a, b].into_iter().find(|t| !known(t)).map(|t| tr_fmt!("No device {}", t))
+}
+
+/// The released pages exchanging the tags of `a` and `b` would change.
+pub fn exchange_released(prj: &Project, a: &str, b: &str) -> Refusal {
+    Refusal::of(prj, prj.pages.iter().filter(|pg| pg.symbols.iter().any(|s| s.tag == a || s.tag == b)).map(|pg| pg.id))
+}
+
+/// Exchanges the tags of the devices `a` and `b`: each keeps its id, functions, parts, data, places and connections,
+/// and every reference follows the device it means. The caller asks [`exchange_problem`] first.
+pub fn exchange_tags(prj: &mut Project, a: &str, b: &str) {
+    let used: BTreeSet<String> = prj.tags_in_use().map(String::from).collect();
+    let between = (0..).map(|n| format!("{a}_{n}")).find(|t| !used.contains(t)).expect("a free tag");
+    for (old, new) in [(a, between.as_str()), (b, a), (&between, b)] {
+        ops::rename_device(prj, old, new);
+    }
 }
 
 /// Takes the function of the symbol `id` off its page and keeps it unplaced ([`Project::unplaced_functions`]): its id,

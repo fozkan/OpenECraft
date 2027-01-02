@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Overige prijzen
 Generate from function template	Genereren uit functiesjabloon
 Hides this form and takes a screenshot of the window as it is now	Verbergt dit formulier en maakt een schermafbeelding van het venster zoals het nu is
+How far a conductor is stripped for the clamp (0: not known)	Hoe ver een geleider voor het klempunt wordt gestript (0: onbekend)
 Identifying letter of devices using this part (K, Q, S …)	Kenletter van apparaten met dit artikel (K, Q, S …)
 Import LDT / IES…	LDT / IES importeren…
 Import PNG / JPG…	PNG / JPG importeren…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Isometrische weergave, alles zichtbaar
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Het maakt alleen verbinding met de artikelserver die u opgeeft; die ontvangt uw verzoeken, uw aanmelding en de artikelen die u opslaat. De exploitant daarvan heeft een eigen privacyverklaring.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Het werkt alleen bevestigd aan een van de artikelen waarop het past; de projectcontrole meldt het bij een apparaat zonder zo'n artikel
 Largest conductor the clamp takes (0: not known)	Grootste geleider die de klem opneemt (0: onbekend)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Kleinste en grootste aanhaalmoment van de schroef van het klempunt (0: onbekend)
 Light distribution (LDT, IES)	Lichtverdeling (LDT, IES)
 Links of the catalog {}	Links van de catalogus {}
 Loaded the library {}	Bibliotheek {} geladen
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Kleinste geleider die de klem 
 Stands on the floor of a room	Staat op de vloer van een ruimte
 Stands on the floor of a room, like pumps, tanks and compressors	Staat op de vloer van een ruimte, zoals pompen, tanks en compressoren
 Steps to reproduce (optional)	Stappen om het na te bootsen (optioneel)
+Stripping length	Striplengte
 Successor {}	Opvolger {}
 Symbol variants	Symboolvarianten
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Al geplaatste symbolen blijven zoals ze zijn; opnieuw importeren van het artikel brengt de variant niet terug

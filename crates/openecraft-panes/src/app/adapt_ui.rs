@@ -39,6 +39,8 @@ pub struct AdaptPages {
     pub chosen: Vec<usize>,
     /// The folder of the source, for the links of reference drawings.
     folder: Option<PathBuf>,
+    /// The pages are of another project, also when both have the same folder or none.
+    foreign: bool,
     pub rows: Vec<Row>,
     /// Tags given by hand: source tag and tag of the copy.
     pub tags: BTreeMap<String, String>,
@@ -62,12 +64,17 @@ impl AdaptPages {
     pub fn new(source: Project, chosen: Vec<usize>, folder: Option<PathBuf>, target: &Project) -> AdaptPages {
         let fitting = Adapt::fitting(&source, &chosen, target);
         let aspects = target.structures.page_aspects();
-        let mut state = AdaptPages { source, chosen, folder, rows: Vec::new(), tags: BTreeMap::new(), overwrite: false, automatic_names: false, aspects, made: None, preview: Preview::default() };
+        let mut state = AdaptPages { source, chosen, folder, foreign: false, rows: Vec::new(), tags: BTreeMap::new(), overwrite: false, automatic_names: false, aspects, made: None, preview: Preview::default() };
         state.reset();
         for (row, fit) in state.rows.iter_mut().zip(fitting.pages) {
             row.structure = fit.structure.unwrap_or_else(|| row.structure.clone());
         }
         state
+    }
+
+    /// The same dialog for pages known to be of another project, whatever its folder.
+    pub fn of_another_project(self) -> AdaptPages {
+        AdaptPages { foreign: true, ..self }
     }
 
     /// Everything as in the source again, also the aspects the target does not use.
@@ -100,7 +107,7 @@ impl AdaptPages {
 
     /// The folders as [`transfer::copy_pages_adapted`] takes them; none within one project.
     pub fn folders<'a>(&'a self, here: Option<&'a Path>) -> Option<Folders<'a>> {
-        (self.folder.as_deref() != here).then_some(Folders { from: self.folder.as_deref(), to: here })
+        (self.foreign || self.folder.as_deref() != here).then_some(Folders { from: self.folder.as_deref(), to: here })
     }
 
     /// Makes the preview of the changes, once for each state of them and of the project; `here` finds the folder of the

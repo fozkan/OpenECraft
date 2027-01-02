@@ -243,6 +243,13 @@ impl Structures {
                 }
             }
         }
+        for p in &mut self.page_aspects {
+            for c in p.entries.iter_mut().filter(|c| c.supplement.is_empty()) {
+                if let Some(f) = from.code(&p.key, &c.id) {
+                    c.supplement.clone_from(&f.supplement);
+                }
+            }
+        }
         for f in &from.segments {
             if !self.segments.iter().any(|s| s.aspect == f.aspect && s.identifier == f.identifier) && taken.insert(f.id) {
                 self.segments.push(f.clone().undefined());

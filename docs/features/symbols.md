@@ -14,7 +14,7 @@ disconnectors, disconnectors and switch-disconnectors, circuit breakers, RCDs, m
 protection switches, overload relays, AC / DC / EC motors and fans, signal lamps,
 luminaires (L, N, PE), beacons, sirens, indicating, recording and integrating meters, current transformers,
 1- and 3-phase transformers (vector groups) and autotransformers, rectifiers and
-converters, terminals, PLC inputs/outputs, potentials, interruption points, and
+converters, terminals, splices and line connectors, PLC inputs/outputs, potentials, interruption points, and
 electronics: resistors, capacitors (also polarized), diodes, Zener and photodiodes, LEDs,
 NPN / PNP transistors, N-channel MOSFET, thyristor, triac, NTC thermistor,
 photoresistor, optocoupler and bridge rectifier.
@@ -229,6 +229,12 @@ then has texts of its own (`user.points[2].name`). The property grid shows the l
 entries, and **Place all** under **Property placement** puts all texts beside the symbol in rows. The tab **Gallery** of
 the **Property database** has premade formats, such as a PLC I/O table, a PLC I/O list or the wiring of a device, with a
 preview; one is part of the project only after **Add to project**.
+
+The tab **Property definitions** counts where each user property is used and filters the list to the used, unused or
+deprecated ones. **Find where used** lists the objects with a value and the formats, library items, settings and
+revisions that name the property; **Show** goes to an object on its page. **Remove unused** removes exactly the
+properties nothing uses, in one undo step; one in use cannot be deleted. A property marked as **Deprecated** keeps its
+values and shows them, but is no longer offered for new use.
 
 The function text holds only what was typed. **Automatic function text** shows that text and, where none was typed, what a
 format gives; without a format it is the path function text of the column. **Format of the automatic function text** is

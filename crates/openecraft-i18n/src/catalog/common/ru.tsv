@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Выше {} В: не БСНН и не ЗСНН
 Access token	Маркер доступа
 Accessories	Принадлежности
 Accessory	Принадлежность
+Active	Активна
 Actuated	Задействовано
 Add	Добавить
 Add a PDF of all pages	Добавить PDF всех листов
@@ -33,6 +34,7 @@ Add link	Добавить ссылку
 Add to favorites	Добавить в избранное
 Address	Адрес
 Administrator	Администратор
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Должны найтись все слова; AND, OR и NOT заглавными буквами, тексты в кавычках, * и ? как подстановочные знаки
 Aluminium	Алюминий
 Ambient temperature	Температура окружающей среды
 Angle	Угол
@@ -59,11 +61,13 @@ Bold	Полужирный
 Bottom	Дно
 Bottom with removable gland plate	Дно со съёмной фланцевой панелью
 Brake	Тормоз
+Break point	Точка разделения
 Breaking capacity	Отключающая способность
 Breaking capacity of {} below the fault current at the origin	Отключающая способность {} ниже тока КЗ на вводе
 Bridge	Мост
 Building	Здание
 Buildings	Здания
+Built-in	Встроенная
 Built-in scheme: copy it to change it.	Встроенная схема: чтобы изменить, скопируйте её.
 Bundles	Пучки
 Bus coupler	Шинный соединитель
@@ -125,6 +129,8 @@ Coil voltage	Напряжение катушки
 Collision class	Класс коллизий
 Colour	Цвет
 Column	Столбец
+Column numbering	Нумерация столбцов
+Columns	Столбцы
 Comment	Комментарий
 Commercial data	Коммерческие данные
 Compacting the database…	Сжатие базы данных…
@@ -142,6 +148,7 @@ Connected to	Соединено с
 Connecting…	Подключение…
 Connection class	Класс соединения
 Connection class {} already exists	Класс соединения {} уже существует
+Connection definition point	Точка определения соединения
 Connection point	Точка подключения
 Connection point {}	Точка подключения {}
 Connection points	Точки подключения
@@ -160,6 +167,7 @@ Controller	Контроллер
 Cooling	Охлаждение
 Copper	Медь
 Copper bars	Медные шины
+Copy	Копировать
 Core	Жила
 Cores	Жилы
 Corner	Угол
@@ -202,6 +210,7 @@ Depth	Глубина
 Descending	По убыванию
 Description	Описание
 Description (for a whole page: default the page description)	Описание (для всего листа: по умолчанию описание листа)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Описание созданных страниц; {report}, {group}, {from}, {to}, {page}, {pages} и имена столбцов в фигурных скобках заменяются; пусто: заголовок отчёта с группой
 Designation	Обозначение
 Device	Устройство
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Устройство (фотоэлектрический генератор), к которому относятся модули; его изделия тогда учитывают их в спецификации
@@ -297,6 +306,7 @@ Fluid device groups	Группы устройств гидропневматик
 Fluid netlist	Список цепей гидропневматики
 Fluid power	Гидропневматика
 Format	Формат
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Формат проекта, который говорит, действует ли блок, например project.name = \"Line 1\"; у недействующего блока нет страниц; пусто: действует
 Forms and frames	Формы и рамки
 Frame	Рамка
 Frequency	Частота
@@ -310,6 +320,7 @@ Function definitions	Определения функций
 Function template	Шаблон функции
 Function test	Проверка функционирования
 Function text	Текст функции
+Function texts	Тексты функций
 Functional safety	Функциональная безопасность
 Functions	Функции
 Fuse	Предохранитель
@@ -355,6 +366,7 @@ Inch	Дюйм
 Incomplete	Не завершено
 Info	Информация
 Input	Вход
+Input bytes	Байты входов
 Insert after this page (default: at the end)	Вставить после этого листа (по умолчанию: в конец)
 Inspection and test report	Протокол осмотра и испытаний
 Inspector	Проверяющий
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Длина, на
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
 Level	Уровень
+Library	Библиотека
 Library items	Элементы библиотеки
 Lifecycle	Жизненный цикл
 Light	Светлая
@@ -591,6 +604,7 @@ Not a title block file: {}	Не файл основных надписей: {}
 Not a valid part: {}	Недопустимое изделие: {}
 Not a valid rule set file: {}	Недопустимый файл набора правил: {}
 Not applicable	Не применимо
+Not imported	Не импортировано
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
 Not placed	Не размещено
@@ -602,6 +616,7 @@ Note	Примечание
 Notes	Примечания
 Number	Номер
 Number of cables	Число кабелей
+Number of devices	Число устройств
 Number of down conductors (0: as many as the class needs for the walls)	Число токоотводов (0: столько, сколько требует класс для стен)
 Number the sections 1, 2, 3 … on every level first	Сначала пронумеровать разделы 1, 2, 3 … на каждом уровне
 Numbering schemes of the revision index	Схемы нумерации индекса ревизии
@@ -611,6 +626,7 @@ Object	Объект
 Off	Откл.
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Более старые версии OpenECraft, в том числе у коллег, не могут открыть преобразованный проект.
 On	Вкл.
+Only cables with a question mark in their tag get a number	Номер получают только кабели с вопросительным знаком в обозначении
 Only rows containing this text	Только строки с этим текстом
 Only the boxes this update scheme takes	Только рамки, которые берёт эта схема обновления
 Only web and e-mail addresses (http, https, mailto) are links	Ссылками могут быть только веб- и почтовые адреса (http, https, mailto)
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Проём
 Operating pressure	Рабочее давление
 Operations	Операции
+Option	Параметр
 Option {}: {} is not one of its choices	Параметр {}: {} не входит в его варианты выбора
 Order number	Номер для заказа
 Orientation	Ориентация
@@ -632,6 +649,7 @@ Other aspect	Прочий аспект
 Outer diameter	Наружный диаметр
 Outline	Контур
 Output	Выход
+Output bytes	Байты выходов
 Output file; without it the content is returned	Выходной файл; без него возвращается содержимое
 Output voltage (V)	Выходное напряжение (В)
 Overlap of nibbling hits (0 … 0.9)	Перекрытие ударов высечки (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Номера изделий
 Part numbers that differ only in case	Номера изделий, различающиеся только регистром
 Part picture	Изображение изделия
 Part {}	Изделие {}
+Part {} exists already	Изделие {} уже существует
 Partition	Разделительная пластина
 Parts	Изделия
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Изделия (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Пройдено
 Password	Пароль
+Paste	Вставить из буфера
 Phase sequence	Чередование фаз
 Phases	Фазы
 Phone	Телефон
@@ -699,6 +719,7 @@ Place	Место
 Placed	Размещено
 Placement	Размещение
 Placement scheme	Схема размещения
+Placement schemes	Схемы размещения
 Plate on stand-offs	Панель на стойках
 Plate standoff	Стойка панели
 Plinth	Цоколь
@@ -846,6 +867,7 @@ Route	Обход
 Routing	Прокладка
 Routing rules	Правила прокладки
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	По строкам (слева направо, затем вниз), а не по столбцам (сверху вниз, затем вправо)
+Rows	Ряды
 Rows of modules (east-west: rows of pairs)	Ряды модулей (восток-запад: ряды пар)
 Rule	Правило
 Rule set	Набор правил
@@ -912,6 +934,7 @@ Site	Участок
 Site plan	Генплан
 Size	Размер
 Slot	Паз
+Slot number	Номер слота
 Smallest illuminance	Наименьшая освещённость
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
@@ -944,6 +967,7 @@ Supplier	Поставщик
 Supply	Снабжение
 Supply system	Питающая сеть
 Swing frame	Поворотная рама
+Switched off	Отключённые
 Symbol	Символ
 Symbol key	Ключ символа
 Symbol: {}	Символ: {}
@@ -991,6 +1015,7 @@ The macro needs a name	Макросу нужно имя
 The month is 1 to 12 and the day one of that month	Месяц от 1 до 12, а день — один из дней этого месяца
 The numbering scheme needs a name	Схеме нумерации нужно имя
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Габаритные ширина и высота образмерены (глубина на виде сверху; не на изометрическом виде)
+The pages of a group take the function and location of its device tag instead of those of the block	Страницы группы получают функцию и место её обозначения вместо заданных в блоке
 The part number must not be empty	Номер изделия не может быть пустым
 The plugin Project management is switched off	Плагин «Управление проектами» отключён
 The plugin Sheets is switched off	Плагин «Оформление листов» отключён
@@ -1020,9 +1045,11 @@ Thickest sheet or bar, mm	Максимальная толщина листа и�
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Эта страница не устанавливает файлы cookie, не использует отслеживание и ничего не загружает с других серверов.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Резьбы или наружные диаметры портов гидравлического или пневматического изделия, например G1/4 или 8 mm: один для всех точек подключения или по одному для каждой в их порядке, через точку с запятой
 Thyristor, triac, transistor	Тиристор, симистор, транзистор
+Tightening torque	Момент затяжки
 Time	Время
 Time per drilling, punching or bending operation, s	Время на операцию сверления, пробивки или гибки, s
 Time per tool change, s	Время на смену инструмента, s
+Title	Заголовок
 Title block	Основная надпись
 Title blocks	Основные надписи
 To	К
@@ -1030,6 +1057,7 @@ To check	Проверить
 Tools	Инструменты
 Top	Сверху
 Total	Итого
+Total quantity	Общее количество
 Total weight	Общая масса
 Transformer	Трансформатор
 Tutorial	Учебник
@@ -1047,6 +1075,7 @@ Unknown command: {}	Неизвестная команда: {}
 Unknown connector: {}	Неизвестный коннектор: {}
 Unknown device: {}	Неизвестное устройство: {}
 Unknown enclosure system: {}	Неизвестная система корпусов: {}
+Unknown face {}	Неизвестная поверхность {}
 Unknown face: {}	Неизвестная поверхность: {}
 Unknown field: {}	Неизвестное поле: {}
 Unknown format: {}	Неизвестный формат: {}
@@ -1081,11 +1110,14 @@ Upload	Выгрузить
 Uploading {}…	Выгрузка {}…
 Use	Назначение
 Used	Используется
+Used for	Используется для
 User	Пользователь
 User name	Имя пользователя
 Users	Пользователи
 VAT ID	Номер плательщика НДС
 Value	Значение
+Value set	Набор значений
+Values	Значения
 Variant	Вариант
 Variant of the macro (default: its first)	Вариант макроса (по умолчанию: первый)
 Version	Версия
@@ -1168,6 +1200,7 @@ yes	да
 {} exists already: pass overwrite to replace it	{} уже существует: укажите overwrite, чтобы заменить
 {} is missing at this revision	{} отсутствует в этой ревизии
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
+{} is not a language of the project	{} не является языком проекта
 {} is not a number	{} не является числом
 {} is not defined	{} не определён
 {} is used by: {}	{} используется: {}
@@ -1176,6 +1209,7 @@ yes	да
 {} mm	{} мм
 {} must not be negative	{} не может быть отрицательным
 {} on page {}	{} на листе {}
+{} pages	Листов: {}
 {} parts	Изделий: {}
 {} projects	Проектов: {}
 {} users	Пользователей: {}

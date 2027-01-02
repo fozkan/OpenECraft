@@ -1,0 +1,1 @@
+- **Named shields at cable definition lines:** the shield drawn at a definition line can have a name. It is then the shield of that name of the cable and covers the cores its lines cross: the same name on another page is the same shield, another name another one. The check of cable cores reports a drawn shield that does not fit its cable. Command: `show_shield`

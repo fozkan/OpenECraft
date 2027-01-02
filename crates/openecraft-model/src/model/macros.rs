@@ -15,6 +15,9 @@ pub enum MacroKind {
     #[default]
     Window,
     Page,
+    /// Several pages ([`MacroPage`]). A kind of its own, so that a build that knows one page alone refuses the file
+    /// instead of dropping the others.
+    Pages,
 }
 
 /// Named values for the placeholders of a macro (e.g. "Pump 1.5 kW").
@@ -25,6 +28,20 @@ pub struct ValueSet {
     pub values: BTreeMap<String, String>,
 }
 
+/// A further page of a macro of several pages. The project data of its items (devices, cables, parts, symbol definitions,
+/// strips, plugs, PLC cards) is in the drawing of the first page, as each is there only once.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct MacroPage {
+    pub clip: Clip,
+    /// Description of the inserted page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub page_description: String,
+    /// Representation type of `clip` (empty: [`MULTI_LINE`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub representation: String,
+}
+
 /// A further variant of a macro.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -33,6 +50,9 @@ pub struct MacroVariant {
     pub description: String,
     pub clip: Clip,
     pub page_description: String,
+    /// Its pages after the first.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pages: Vec<MacroPage>,
     /// The items its bindings and the other variants know by key ([`super::macro_class`]).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub children: Children,
@@ -139,6 +159,9 @@ pub struct Macro {
     pub clip: Clip,
     /// Page macros: description of the inserted page.
     pub page_description: String,
+    /// The pages after the first, which `clip` holds.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pages: Vec<MacroPage>,
     /// Named values for its placeholders and parameters: the presets of the macro.
     pub value_sets: Vec<ValueSet>,
     /// What can be chosen when it is inserted ([`super::macro_class`]).
@@ -187,6 +210,56 @@ impl Macro {
     /// Whether the macro has parameters, bindings, combinations or components; one without is inserted as its items are.
     pub fn is_class(&self) -> bool {
         !self.parameters.is_empty() || !self.bindings.is_empty() || !self.combinations.is_empty() || !self.components.is_empty()
+    }
+
+    /// Whether it is inserted as pages of its own, one or several.
+    pub fn is_page(&self) -> bool {
+        self.kind != MacroKind::Window
+    }
+
+    /// Its kind by the name the commands have for it.
+    pub fn kind_key(&self) -> &'static str {
+        match self.kind {
+            MacroKind::Window => "window",
+            MacroKind::Page => "page",
+            MacroKind::Pages => "pages",
+        }
+    }
+
+    /// Refuses a macro of several pages where one drawing is needed.
+    pub fn one_drawing(&self) -> Result<(), String> {
+        if self.kind == MacroKind::Pages { Err(tr_fmt!("The macro {} holds several pages: it can only be inserted as pages", self.name)) } else { Ok(()) }
+    }
+
+    /// Sets the pages after the first of the variant `name`.
+    pub fn set_pages(&mut self, name: &str, pages: Vec<MacroPage>) {
+        if name == self.main_variant() {
+            self.pages = pages;
+        } else if let Some(v) = self.variants.iter_mut().find(|v| v.name == name) {
+            v.pages = pages;
+        }
+        self.settle_kind();
+    }
+
+    /// Makes the kind say whether a variant has several pages.
+    pub fn settle_kind(&mut self) {
+        if !self.pages.is_empty() || self.variants.iter().any(|v| !v.pages.is_empty()) {
+            self.kind = MacroKind::Pages;
+        } else if self.kind == MacroKind::Pages {
+            self.kind = MacroKind::Page;
+        }
+    }
+
+    /// Every drawing of it: its own, those of its variants and its further representation types, each with its further pages.
+    pub fn clips(&self) -> impl Iterator<Item = &Clip> {
+        let variants = self.variants.iter().flat_map(|v| std::iter::once(&v.clip).chain(v.pages.iter().map(|p| &p.clip)));
+        std::iter::once(&self.clip).chain(self.pages.iter().map(|p| &p.clip)).chain(variants).chain(self.representations.iter().map(|r| &r.clip))
+    }
+
+    /// [`Macro::clips`] to change.
+    pub fn clips_mut(&mut self) -> impl Iterator<Item = &mut Clip> {
+        let variants = self.variants.iter_mut().flat_map(|v| std::iter::once(&mut v.clip).chain(v.pages.iter_mut().map(|p| &mut p.clip)));
+        std::iter::once(&mut self.clip).chain(self.pages.iter_mut().map(|p| &mut p.clip)).chain(variants).chain(self.representations.iter_mut().map(|r| &mut r.clip))
     }
 
     /// Key of the representation type of the macro's own items, or of the one asked for
@@ -256,6 +329,7 @@ impl Macro {
         Some(Macro {
             clip: v.clip.clone(),
             page_description: v.page_description.clone(),
+            pages: v.pages.clone(),
             description: if v.description.is_empty() { self.description.clone() } else { v.description.clone() },
             variant: v.name.clone(),
             children: v.children.clone(),
@@ -268,12 +342,14 @@ impl Macro {
     pub fn remove_variant(&mut self, name: &str) -> bool {
         let n = self.variants.len();
         self.variants.retain(|v| v.name != name);
+        self.settle_kind();
         n != self.variants.len()
     }
 
-    /// Number of symbols / wires / texts and graphics.
+    /// Number of symbols / wires / texts and graphics, on all its pages.
     pub fn summary(&self) -> String {
-        let c = &self.clip;
-        tr_fmt!("{} symbols, {} wires, {} texts / graphics", c.symbols.len(), c.wires.len(), c.texts.len() + c.shapes.len())
+        let count = |n: fn(&Clip) -> usize| n(&self.clip) + self.pages.iter().map(|p| n(&p.clip)).sum::<usize>();
+        let counts = tr_fmt!("{} symbols, {} wires, {} texts / graphics", count(|c| c.symbols.len()), count(|c| c.wires.len()), count(|c| c.texts.len() + c.shapes.len()));
+        if self.pages.is_empty() { counts } else { format!("{}: {counts}", tr_fmt!("{} pages", self.pages.len() + 1)) }
     }
 }

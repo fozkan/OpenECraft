@@ -47,6 +47,22 @@ setzt. Ein Schutzleiter übernimmt keine Farbvorgabe. Ein älteres Projekt zeigt
 Potenziale weitergeben* eingeschaltet wird; vorher wird genannt, wie viele Verbindungen andere Werte erhalten. Der Befehl
 `set_wire_defaults` nimmt `through_potentials`, und `dry_run` zählt nur.
 
+Ein Potenzial und ein Verbindungsdefinitionspunkt können eine **Ebene** nennen (*Ebene* im Bereich Potenziale und in den Eigenschaften
+des Punkts, `line_layer` von `set_potential` und der Befehle der Definitionspunkte): Die Verbindungen werden mit Linienart und Linienstärke
+der Ebene gezeichnet und mit ihrer Farbe, wo sie keine Aderfarbe zeigen, am Bildschirm, im Druck und in Exporten. Der Punkt geht dem Potenzial
+vor. Eine ausgeblendete oder nicht gedruckte Ebene blendet die Verbindungen nicht aus.
+
+**Verfolgen** (*Verbindungen › Potenziale*) hebt die Verbindung der ausgewählten Leitung auf jeder Seite hervor und bleibt beim
+Blättern an; derselbe Befehl erneut schaltet es aus. *Netz verfolgen* folgt den Leitungen über Unterbrechungspunkte bis zu den
+nächsten Anschlüssen von Betriebsmitteln und Klemmen, *Signal verfolgen* geht weiter durch Klemmen, Stecker und
+Schutzgeräte (Sicherungen, Leitungsschutzschalter) bis zu den Hauptkontakten, die es schalten, und den Verbrauchern, *Potenzial verfolgen* auch
+durch Hauptkontakte und Hauptschalter. Das Verfolgen endet, wo eine Leitung einen eigenen Potenzialnamen hat (`1L1` hinter einem Schutzschalter). Der Befehl
+`track_connection` (`wire`, `extent` net, signal oder potential) listet die erreichten Seiten, Leitungen und Anschlüsse.
+
+Die Karte *Stellen im Schaltplan* im Bereich Potenziale (*Verbindungen › Potenziale*) listet jedes Potenzial mit einem Symbol,
+auch eines ohne Definition: die Querverweise seiner Potenzialsymbole und Unterbrechungspunkte (ein Klick zeigt einen), seine Seiten
+und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potential_places` (wahlweise `name`) liefert dasselbe mit den Leitungen.
+
 **Nur die Leitungsnummer** in den Eigenschaften eines Verbindungsdefinitionspunkts (`number_only` der Befehle der Definitionspunkte) macht ihn zu einem
 Punkt allein für die Nummer: Seine anderen Werte entfallen, die Befehle lehnen neue ab, und die Leiter behalten ihre, auch die Kabelader. Eine
 Farbe, die im Bereich Verbindungen für die Verbindung eingegeben wird, kommt an einen anderen ihrer Punkte oder an einen neuen.
@@ -130,10 +146,53 @@ platziert sie wieder automatisch. Berichte Kabelübersicht und
 Kabelplan, Kabel in der Stückliste nach Länge, Prüfungen auf unbekannte Kabel, Adern, die
 doppelt verwendet werden oder nicht im Kabel sind.
 
+Bei einem Kabel mit Artikel vergleicht der Kabelnavigator die Adern mit denen, die der Artikel nennt: Eine Ader mit dem
+Vermerk *nicht im Artikel* hat der Artikel nicht, und eine Zeile unter den Adern nennt die des Artikels, die dem Kabel
+fehlen. Ist der Artikel unbekannt oder nennt er keine Adern, sagt die Zeile, dass nichts geprüft wurde. `list_cable_cores`
+antwortet dasselbe mit `in_part` an jeder Ader und `missing`.
+
+Eine Kabeldefinitionslinie kann einen *Schirm* zeichnen. Mit einem Namen in ihren Eigenschaften ist er der Schirm dieses
+Namens am Kabel (`show_shield --page 1 --id 42 --name S1`): Ein neuer umfasst die Adern, die die Linie kreuzt, und eine
+weitere Linie mit demselben Namen, auch auf einer anderen Seite, zeigt denselben Schirm und fügt die Adern hinzu, die sie
+kreuzt. Ein anderer Name ist ein anderer Schirm; an der einzigen Linie eingegeben, die einen Schirm zeigt, benennt er ihn um. Der
+Name steht vor dem Anfang der Linie. Eine gekürzte Linie nimmt dem Schirm keine Ader. Die Prüfung der Kabeladern
+meldet einen Namen, zu dem das Kabel keinen Schirm hat, und eine gekreuzte Ader, die der Schirm nicht umfasst; der Befehl
+`show_shield` mit demselben Namen fügt die Ader hinzu.
+Die Adern eines Kabels werden als Bezeichnungen mit Leerzeichen dazwischen eingegeben (`BN BK GY GNYE`)
+oder in Kurzform: `4x1.5` ergibt die Adern 1 bis 4 mit 1,5 mm², `4G1.5` drei Adern und den Schutzleiter
+GNYE, `2x2x0.5` zwei verseilte Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
+auf den Adern an ihrer Stelle. Die Eingabetaste oder das Verlassen des Feldes übernimmt die Adern; eine
+Kurzform, die kein Kabel ergibt (`3x120+70`, `0x1.5`), wird mit dem Grund abgelehnt. `add_cable` und `set_cable` nehmen dasselbe in `cores`.
+
+**Aderpaare** im Kontextmenü eines Kabels im Kabel-Navigator legt fest, welche Adern miteinander verseilt sind: paarweise oder in Sternvierern, in der Reihenfolge
+der Adern, ohne den Schutzleiter. Die Eingabe der Adern als `2x2x0.5` tut es auch, ebenso ein Kabelartikel, dessen Daten sie nennen
+(`Core pairs: 1 1 2 2`). Die Eigenschaft *Aderpaare* des Kabels nimmt jede andere Aufteilung an. Jede Ader zeigt ihr Paar im
+Navigator, und die Prüfung `cable_cores` meldet ein Paar mit nur einer Ader.
+
 *Zusatzlänge der Feldkabel* in den Eigenschaften eines Betriebsmittels kommt zu jedem Feldkabel hinzu, das an ihm endet, einmal je
 Ende, z. B. für den Weg in einer Maschine vom letzten Knoten bis zum Motor. Sie gilt zusätzlich zur Reserve und zur Länge im Schaltschrank, die
 die Regeln der *Feldverdrahtung* jedem Kabel geben; danach wird die Schnittlänge aufgerundet. `field_plan` zeigt beide Enden als
 `extra_m`. Eine negative Länge wird gemeldet und nicht addiert. In 3D verlegte Kabel in einem Schaltschrank lesen sie nicht.
+
+**Kabel erzeugen…** in *Verbindungen › Kabel* erzeugt Kabel für die Verbindungen ohne Kabel:
+die zwischen Geräten verschiedener Einbauorte (`+`) im ganzen Projekt oder auf der aktuellen Seite
+oder alle Verbindungen der ausgewählten Geräte. Jedes Gerätepaar erhält ein Kabel mit einer Ader je
+Verbindung, oder jedes Symbol eines Geräts sein eigenes (der Motor und seine Bremse); der
+Schutzleiter nimmt die grün-gelbe Ader. Der Dialog listet die Kabel, bevor sich etwas ändert, und
+quer über die nebeneinander laufenden Leitungen wird eine Kabeldefinitionslinie gezeichnet. Ein
+Querschnitt, den keine Verbindung nennt, bleibt leer. Ein weiterer Lauf, auch mit anderen
+Einstellungen, ersetzt die zuvor erzeugten Kabel; ein Kabel, das noch eine Verbindung führt, behält
+Kennzeichen, Artikel und Länge. Von Hand angelegte Kabel werden nie geändert: *Als manuelle Kabel
+behalten* macht erzeugte zu solchen, *Erzeugte Kabel löschen* entfernt sie. Kabel auf
+freigegebenen Seiten bleiben, wie sie sind, und Verbindungen, die auf einer freigegebenen Seite
+enden, bleiben ohne Kabel; der Dialog nennt ihre Anzahl.
+
+**Kabel nummerieren…** in *Verbindungen › Nummerierung* gibt den Kabeln neue Kennzeichen in der
+Reihenfolge der Zeichnung, gezählt je Struktur und Kennbuchstaben, zuerst mit einer Liste der alten
+und neuen Kennzeichen. *Vorhandene Kabelkennzeichen behalten* nummeriert nur die Kabel mit einem
+Fragezeichen im Kennzeichen (`-W?`). Jedes Kabel behält seine Buchstaben, solange
+*Kennbuchstaben jedes Kabels behalten* an ist. Die Kabel freigegebener Seiten behalten ihre Kennzeichen und
+werden genannt.
 
 **Adern neu zuordnen** im Kontextmenü eines Kabels im Kabel-Navigator legt seine Verbindungen auf
 passende Adern: einen Schutzleiter auf eine Schutzleiterader, einen Schirm auf einen Schirm und eine
@@ -142,6 +201,31 @@ auf eine Ader, die das auch angibt. Eine Ader ohne Querschnitt ist keine Antwort
 die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nimmt sie neu in der
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
+
+**Leiter durch einen Stromwandler**: Mit *Der Leiter läuft durch* in den Eigenschaften eines Stromwandlers (`function.conductor_passes`) läuft der Leiter
+seiner Primärseite in einem Stück durch ihn, wie bei einem Aufsteck- oder Schienenstromwandler. Die Verbindung geht dann vom Betriebsmittel davor zum
+Betriebsmittel dahinter, mit einer Nummer, einer Länge und zwei Leitungsenden; P1 und P2 zeigen nur, wo sie durchläuft. Potenziale, Strom und Schutz
+gehen durch wie bisher. `list_connections` und Auswertungsformate nennen die Wandler, durch die eine Verbindung läuft (`feedthroughs`), für alle, die nach der
+Liste verdrahten; wo sich mehrere Verbindungen die Leitungen eines Netzes teilen, wird keiner genannt. Ohne die Einstellung enden die Leitungen an P1 und P2.
+
+**Spleiße und Leitungsverbinder** (Symbole *Spleiß*, *Spleiß, vier Anschlüsse* und *Leitungsverbinder* bei den
+Klemmen) sind Betriebsmittel mit Kennzeichen und Artikeln. Jede Leitung endet an ihnen und ist eine eigene Verbindung, während das Potenzial durchgeht,
+anders als bei einem T-Stück, das nur sagt, wie ein Netz verdrahtet ist. *Durchgehende Verbindungen* in den Eigenschaften eines Spleißes
+(`function.continuous_points`, z. B. `1:2`, oder `1:2 3:4` bei vier Anschlüssen) nennt die Anschlüsse, zwischen denen ein Leiter ungeschnitten durchläuft,
+wie bei einer Abzweigklemme auf einer Leitung: Das ist eine Verbindung mit einer Nummer und einer Länge, die Listen nennen den Spleiß als einen, durch den
+sie läuft (`feedthroughs`), und der Abzweig endet weiterhin am Spleiß.
+
+Eine von Hand gezeichnete Linie ohne Artikel nummeriert die Adern ihres neuen Kabels. Mit einem *Standardkabel* unter
+*Verbindungen › Leitungskreuzungen…* (`standard_cable --part GEN.CBL-5G2.5`) erhalten die gekreuzten Verbindungen die
+passenden Adern dieses Kabels mit seinem Querschnitt; das neue Kabel hat nur diese Adern und übernimmt weder den Artikel
+noch seinen Typ. Eine Verbindung, zu der keine Ader passt, erhält keine, und die Prüfung der Definitionslinie nennt sie.
+Über Leitungen eines Kabels gezeichnet, gehört die Linie zu diesem Kabel und gibt dessen freie Adern den anderen
+Verbindungen.
+
+*Länge bekannt* im Kontextmenü eines Kabels im Kabelnavigator (`set_cable --cable -W1 --length 12 --fixed_length true`) behält
+die eingetragene Länge, z. B. die eines fertig gekauften Kabels: *Schnittlängen übernehmen* der *Feldverdrahtung*
+(`field_plan --apply true`) und *Kabellängen schreiben* der Gebäudeinstallation lassen sie stehen. Die Prüfung *Feldverdrahtung* meldet eine
+bekannte Länge, die kürzer ist als der geplante Weg mit seinen Abgängen und Reserven, und ein so markiertes Kabel ohne Länge.
 
 ## Verbindungs- und Kabeldefinitionen
 
@@ -182,6 +266,11 @@ Kabel-/Aderzuordnungen und andere Seiten bleiben unverändert. Wird keine freie
 Platzierung gefunden, die Optionen ändern oder die Texte einzeln platzieren.
 Gespeicherte Positionen überstehen Speichern/erneutes Öffnen und verwenden denselben
 Darstellungsweg für den SVG-/PDF-Export.
+
+Ein Kabel, das auf mehreren Seiten gezeichnet ist, nennt unter der Beschriftung jeder seiner
+Definitionslinien, wo seine Linien auf den anderen Seiten stehen, etwa `/2.4`. Die Verweise haben
+das Format der Querverweise des Projekts (mit *Nur den ersten Querverweis je Darstellungsart anzeigen*: der erste davon) und führen mit
+Strg + Klick und als Links der PDF-Datei zur anderen Linie. Ein Kabel auf nur einer Seite zeigt keine.
 
 Um ein Kabel umzubenennen, auf seine Definitionslinie oder Beschriftung rechtsklicken und
 **Kabel umbenennen…** wählen. Dieselbe Aktion steht im Kabelnavigator und in den
@@ -404,12 +493,27 @@ Verknüpfungen zwischen seinen Armen; wo eine Leitung ein anderes Symbol erreich
 dieses Symbol die
 Betriebsmittel der Arme weiter, die mit dem verknüpft sind, an dem die Leitung ankommt.
 
+Ein Verbindungssymbol, das auf ein anderes platziert wird, **nimmt dessen Platz ein**: ein T-Stück auf einer Ecke behält die zwei Leitungen, dreht sich nach ihnen
+und wird mit *Autoverbinden* mit dem Anschluss verbunden, der seinem neuen Arm gegenüberliegt. Ein Symbol ohne Arm für eine der Leitungen dort wird
+abgelehnt, und ein Trennpunkt ersetzt nichts. Solange ein Symbolwerkzeug aktiv ist, zeichnet *Punkt* im Bereich Eigenschaften die nächsten Symbole als Punkt, für alle Werkzeuge, bis es
+ausgeschaltet wird; *Einstellungen › 2D- und 3D-Umgebung* sagt, womit die Werkzeuge beginnen. Befehle: `replace` von `add_t_junction`, `add_corner`, `add_crossing` und `add_bridge`.
+
+Eine **diagonale Verbindung** (*Einfügen › Verbindungen › Diagonale Verbindung*) läuft gerade zwischen den zwei angeklickten Punkten, auch schräg: zwei
+davon tauschen die Plätze zweier Phasen. Diagonalen, die sich kreuzen, verbinden sich nicht, und auf das Ende einer Diagonale gehört kein
+Verbindungssymbol. Befehl: `add_wire` mit den zwei Punkten.
+
+Ein **Trennpunkt** (*Einfügen › Verbindungen › Trennpunkt*) hält zwei einander zugewandte Anschlüsse
+getrennt: Automatische Verbindungen laufen nicht darüber. Auf eine Leitung gesetzt, entfernt er die Verbindung bis zum
+nächsten Anschluss oder Abzweig auf beiden Seiten. Er wird als kleines Kreuz nur auf dem Bildschirm gezeichnet, nicht in
+Ausdrucken und Exporten, und verbindet keine Leitungen; die Prüfung meldet einen, durch den eine Leitung läuft. Ohne den Trennpunkt
+zeichnet *Autoverbinden* die Verbindung wieder. Trennpunkte aus EPLAN-Makros und Projektexporten werden ebenfalls gesetzt.
+
 Befehle: `add_t_junction` (Richtung aus den Leitungen dort, wenn nicht angegeben),
 `add_corner`
 (Arme aus den Leitungen dort, z. B. `down left`), `add_crossing` (`line` vertical oder
 horizontal, `variant` 1 oder 2), `add_bridge` (`direction`, aus der die Verbindung
 kommt), alle
-mit `autoconnect`, um die Leitungen zu zugewandten Anschlusspunkten zu zeichnen, `update_connection_symbol`,
+mit `autoconnect`, um die Leitungen zu zugewandten Anschlusspunkten zu zeichnen, `add_break_point`, `update_connection_symbol`,
 `list_connection_symbols` (Art, Verlegung, Verknüpfungen und die Drähte von jedem).
 `autoconnect`
 nimmt auch die IDs von Verbindungssymbolen.
@@ -544,3 +648,12 @@ Kennzeichen wieder in Einklang mit ihren Plätzen. Einmal vergebene Nummern werd
 wieder vergeben, außer *Lücken gelöschter Betriebsmittel füllen* ist gewählt; jedes
 automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tags`,
 `next_device_tag`.
+
+*Beim Platzieren eines Symbols* wählt zwischen einer Nummer, einem später zu nummerierenden Kennzeichen
+(`-K1?`, es wird keine Nummer verbraucht) und keinem Kennzeichen. Ohne Kennzeichen bleiben ein
+Betriebsmittel und seine Kontakte unbenannt; Klemmen, Spleiße, Stecker, SPS-Karten, Gerätekästen und platzierte
+Artikel erhalten immer eines, ebenso ein Symbol, dessen Kennzeichen eingegeben wurde. *Betriebsmittel
+nummerieren…* mit *Auch Betriebsmittel ohne Kennzeichen* nummeriert die Hauptfunktionen ohne Kennzeichen
+auf den Schaltplanseiten; Kontakte ohne Kennzeichen behalten keines, da ihr Betriebsmittel nicht bekannt
+ist. Bis dahin nennt die Prüfung `open_tags` diese Betriebsmittel. Befehle: `device_tags` mit `insertion`,
+`renumber_devices` mit `untagged`.

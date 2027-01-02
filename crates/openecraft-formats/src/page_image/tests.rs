@@ -53,6 +53,18 @@ fn setup() -> (Project, Analysis) {
     (prj, an)
 }
 
+#[test]
+fn a_thumbnail_is_made_again_only_when_the_page_draws_something_else() {
+    let (mut prj, an) = setup();
+    let first = thumbnail(&prj, &an, 1, 300, None).unwrap().unwrap();
+    assert_eq!((first.size[0], first.rgba.len()), (300, 300 * first.size[1] * 4));
+    assert!(first.size[1] < 300, "an A3 sheet on its side");
+    assert!(first.rgba.chunks_exact(4).any(|p| p[0] < 128) && first.rgba.chunks_exact(4).all(|p| p[3] == 255));
+    assert!(thumbnail(&prj, &an, 1, 300, Some(first.drawing)).unwrap().is_none());
+    prj.pages[1].texts.push(openecraft_core::model::TextItem { id: 890_001, text: "New".into(), pos: openecraft_core::geom::p(100.0, 100.0), ..Default::default() });
+    assert_ne!(thumbnail(&prj, &an, 1, 300, Some(first.drawing)).unwrap().unwrap().drawing, first.drawing);
+}
+
 fn coloured(pixels: &[[u8; 3]]) -> usize {
     pixels.iter().filter(|p| p[0].abs_diff(p[1]) > 2 || p[1].abs_diff(p[2]) > 2).count()
 }

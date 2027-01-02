@@ -83,6 +83,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Diğer fiyatlar
 Generate from function template	Fonksiyon şablonundan oluştur
 Hides this form and takes a screenshot of the window as it is now	Bu formu gizler ve pencerenin şimdiki halinin ekran görüntüsünü alır
+How far a conductor is stripped for the clamp (0: not known)	Bir iletkenin bağlantı yeri için ne kadar soyulduğu (0: bilinmiyor)
 Identifying letter of devices using this part (K, Q, S …)	Bu parçayı kullanan cihazların tanıtıcı harfi (K, Q, S …)
 Import LDT / IES…	LDT / IES içe aktar…
 Import PNG / JPG…	PNG / JPG içe aktar…
@@ -98,6 +99,7 @@ Isometric view, everything shown	İzometrik görünüm, her şey görünür
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Yalnızca sizin belirttiğiniz parça sunucusuna bağlanır; bu sunucu isteklerinizi, oturum açma bilgilerinizi ve kaydettiğiniz parçaları alır. İşletmecisinin kendi gizlilik bildirimi vardır.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Yalnızca uyduğu parçalardan birine takılıyken çalışır; proje kontrolü böyle bir parçası olmayan cihazda bunu bildirir
 Largest conductor the clamp takes (0: not known)	Klemensin aldığı en büyük iletken (0: bilinmiyor)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Bağlantı yeri vidasının en küçük ve en büyük sıkma torku (0: bilinmiyor)
 Light distribution (LDT, IES)	Işık dağılımı (LDT, IES)
 Links of the catalog {}	{} kataloğunun bağlantıları
 Loaded the library {}	{} kütüphanesi yüklendi
@@ -188,6 +190,7 @@ Smallest conductor the clamp takes (0: not known)	Klemensin aldığı en küçü
 Stands on the floor of a room	Bir odanın zemininde durur
 Stands on the floor of a room, like pumps, tanks and compressors	Pompalar, tanklar ve kompresörler gibi bir odanın zemininde durur
 Steps to reproduce (optional)	Yeniden oluşturma adımları (isteğe bağlı)
+Stripping length	Soyma uzunluğu
 Successor {}	Halef {}
 Symbol variants	Sembol varyantları
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Yerleştirilmiş semboller olduğu gibi kalır; parçanın yeniden içe aktarılması varyantı geri getirmez

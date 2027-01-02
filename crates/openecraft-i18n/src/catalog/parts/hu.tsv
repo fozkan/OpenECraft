@@ -59,7 +59,6 @@ Block ball valves	Blokk-golyóscsapok
 Body	Test
 Brake motor	Fékmotor
 Built into the part	A cikkbe építve
-Built-in	Beépített
 Bundled catalogs	Mellékelt katalógusok
 Bunker	Bunker
 Busbar cover	Gyűjtősín-burkolat
@@ -368,7 +367,6 @@ PV rail connector	PV sínösszekötő
 Part (source)	Alkatrész (forrás)
 Part (target)	Alkatrész (cél)
 Part files (documents, images, models, macros)	Alkatrészfájlok (dokumentumok, képek, modellek, makrók)
-Part {} exists already	A(z) {} alkatrész már létezik
 Part {} not found	A(z) {} cikk nem található
 Parts import failed: {}	Sikertelen alkatrészimportálás: {}
 Parts per catalog	Alkatrészek katalógusonként
@@ -484,7 +482,6 @@ Show the dashboard with graphs of the parts	Az irányítópult megjelenítése a
 Shut-off accumulators	Elzáró tárolók
 Shut-off control valve	Elzáró szerelvény
 Shut-off flap	Elzárócsappantyú
-Side panel	Oldalfal
 Sifter	Osztályozó
 Sight glass	Kémlelőüveg
 Sign in as an administrator to manage the server	Jelentkezzen be rendszergazdaként a szerver kezeléséhez

@@ -2,7 +2,7 @@
 //! a rail or duct takes over.
 
 use super::placement::{carriers, fitted, free_space, meets, overlap, room, span, supports, End, Supports};
-use super::{busbar_of, pairs, snap_to_rail, support, Enclosure, ItemKind, PanelItem};
+use super::{busbar_of, pairs, part_by_number, snap_to_rail, support, Enclosure, ItemKind, PanelItem};
 use crate::geom::{p, P};
 use crate::model::Project;
 use crate::parts::Part;
@@ -22,18 +22,21 @@ pub enum Length {
     Drawn,
     /// That of the free space it is in, as [`super::placement::fit`] gives it.
     Free,
+    /// That of its face or mounting plate, from edge to edge, whatever stands in the way.
+    Face,
     /// That of the nearest rail, duct or busbar that runs the same way: both ends of one beside it, the length of one in
     /// line with it.
     Neighbour,
 }
 
 impl Length {
-    pub const ALL: [Length; 3] = [Length::Drawn, Length::Free, Length::Neighbour];
+    pub const ALL: [Length; 4] = [Length::Drawn, Length::Free, Length::Face, Length::Neighbour];
 
     pub fn key(self) -> &'static str {
         match self {
             Length::Drawn => "drawn",
             Length::Free => "free",
+            Length::Face => "face",
             Length::Neighbour => "neighbour",
         }
     }
@@ -42,6 +45,7 @@ impl Length {
         match self {
             Length::Drawn => tr("As drawn"),
             Length::Free => tr("Of the free space"),
+            Length::Face => tr("Of the whole face"),
             Length::Neighbour => tr("Of the nearest rail or duct"),
         }
     }
@@ -81,6 +85,7 @@ pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions
         let ends = match opt.length {
             Length::Drawn => None,
             Length::Free => fitted(e, &on, &it, &End::ALL, 0.0),
+            Length::Face => Some(area_along(e, &it, it.horizontal())).filter(|(from, to)| to - from >= it.min_length()),
             Length::Neighbour => like_neighbour(e, &it),
         };
         if let Some((from, to)) = ends {
@@ -131,6 +136,17 @@ pub fn placed(prj: &Project, e: &Enclosure, mut it: PanelItem, opt: PlaceOptions
 pub fn corner_at(item: &PanelItem, parts: &[Part], handle: &str, q: P) -> Option<P> {
     let h = pairs::handles(item, false, parts).into_iter().find(|h| h.key == handle)?;
     Some(q - p(h.at[0] - item.x, h.at[1] - item.y))
+}
+
+/// Fits an item with the drilling pattern `name` of its part, with an empty name the part's own. False where its part has no
+/// such pattern: the item stays as it is.
+pub fn fit_pattern(prj: &Project, it: &mut PanelItem, name: &str) -> bool {
+    let name = name.trim();
+    let known = name.is_empty() || part_by_number(prj, &it.part).is_some_and(|part| part.drilling_pattern(name).is_some());
+    if known {
+        it.pattern = name.into();
+    }
+    known
 }
 
 /// Moves an item that is not in the enclosure yet.

@@ -32,6 +32,7 @@ Access token	Käyttöoikeustokeni
 Accessories	Tarvikkeet
 Accessories several parts share: the parts refer to the list, it is edited once	Useiden osien jakamat lisävarusteet: osat viittaavat luetteloon, jota muokataan kerran
 Accessory	Tarvike
+Active	Aktiivinen
 Actuated	Aktivoitu
 Add	Lisää
 Add a PDF of all pages	Lisää kaikista sivuista PDF
@@ -42,6 +43,7 @@ Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
 Advanced	Lisäasetukset
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Kaikkien sanojen on löydyttävä; AND, OR ja NOT isoin kirjaimin, tekstit lainausmerkeissä, * ja ? jokerimerkkeinä
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
 Angle	Kulma
@@ -79,6 +81,7 @@ Bottom	Pohja
 Bottom with removable gland plate	Pohja irrotettavalla läpivientilevyllä
 Brake	Jarru
 Branches need a project folder	Haarat vaativat projektikansion
+Break point	Katkaisupiste
 Breaking capacity	Katkaisukyky
 Breaking capacity of {} below the fault current at the origin	Kohteen {} katkaisukyky alle liittymiskohdan vikavirran
 Bridge	Silta
@@ -86,6 +89,7 @@ Building	Rakennus
 Building (location, e.g. +B1)	Rakennus (sijainti, esim. +B1)
 Building entry	Taloliittymän sisäänvienti
 Buildings	Rakennukset
+Built-in	Sisäänrakennettu
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
 Bus coupler	Väyläliitin
@@ -156,6 +160,8 @@ Coil voltage	Kelan jännite
 Collision class	Törmäysluokka
 Colour	Väri
 Column	Sarake
+Column numbering	Sarakkeiden numerointi
+Columns	Sarakkeet
 Comment	Kommentti
 Commercial data	Kaupalliset tiedot
 Compacting the database…	Tiivistetään tietokantaa…
@@ -173,6 +179,7 @@ Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
 Connection class {} already exists	Yhteysluokka {} on jo olemassa
+Connection definition point	Yhteyden määrityspiste
 Connection point	Liitäntäpiste
 Connection point index {} is out of range	Liitäntäpisteen indeksi {} on sallitun alueen ulkopuolella
 Connection point {}	Liitäntäpiste {}
@@ -192,6 +199,7 @@ Controller	Ohjain
 Cooling	Jäähdytys
 Copper	Kupari
 Copper bars	Kuparikiskot
+Copy	Kopioi
 Core	Johdin
 Cores	Johtimet
 Corner	Kulma
@@ -237,6 +245,7 @@ Depth	Syvyys
 Descending	Laskeva
 Description	Kuvaus
 Description (for a whole page: default the page description)	Kuvaus (koko sivulle: oletuksena sivun kuvaus)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Luotujen sivujen kuvaus; {report}, {group}, {from}, {to}, {page}, {pages} ja aaltosulkeissa olevat sarakkeiden nimet korvataan; tyhjä: raportin otsikko ja ryhmä
 Designation	Nimitys
 Device	Laite
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Laite (aurinkosähkögeneraattori), johon moduulit kuuluvat; sen osat laskevat ne silloin osaluetteloon
@@ -351,6 +360,7 @@ Fluid device groups	Fluidilaiteryhmät
 Fluid netlist	Fluidiverkkoluettelo
 Fluid power	Fluiditekniikka
 Format	Muoto
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektin muoto, joka kertoo koskeeko lohko projektia, esim. project.name = \"Line 1\"; lohkolla, joka ei koske, ei ole sivuja; tyhjä: koskee
 Forms and frames	Lomakkeet ja kehykset
 Frame	Kehys
 Frequency	Taajuus
@@ -365,6 +375,7 @@ Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
+Function texts	Toimintotekstit
 Functional safety	Toiminnallinen turvallisuus
 Functions	Toiminnot
 Fuse	Sulake
@@ -420,6 +431,7 @@ Incomplete	Keskeneräinen
 Infer panel rotation from part dimensions	Päättele keskuksen kiertokulma osan mitoista
 Info	Tieto
 Input	Tulo
+Input bytes	Tulotavut
 Input {} is given by the macro {}. Change the values of the macro	Syötteen {} antaa makro {}. Muuta makron arvoja
 Insert after this page (default: at the end)	Lisää tämän sivun jälkeen (oletus: loppuun)
 Inspection and test report	Tarkastus- ja testauspöytäkirja
@@ -493,6 +505,7 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Pinnankorkeus
 Level {} has no floor plan	Kerroksella {} ei ole pohjapiirustusta
 Level: its name or number (1 = the lowest)	Kerros: nimi tai numero (1 = alin)
+Library	Kirjasto
 Library items	Kirjaston kohteet
 Lifecycle	Elinkaari
 Light	Vaalea
@@ -591,6 +604,7 @@ Name (default: the name of the file)	Nimi (oletus: tiedoston nimi)
 Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
+Name of the shield	Suojan nimi
 Name of the template	Mallin nimi
 Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
@@ -614,6 +628,7 @@ No PLC named {}	Logiikkaa (PLC) nimeltä {} ei löydy
 No Vault item matches a part of the project	Mikään Vault-nimike ei vastaa projektin osaa
 No accessory list {}	Lisävarusteluetteloa {} ei ole
 No building named {}	Rakennusta nimeltä {} ei löydy
+No cable definition {}	Kaapelimääritystä {} ei ole
 No cable {}	Ei kaapelia {}
 No circuit {}	Ei virtapiiriä {}
 No circuits found	Virtapiirejä ei löytynyt
@@ -702,6 +717,7 @@ Not a valid design specification: {}	Virheellinen suunnittelumäärittely: {}
 Not a valid part: {}	Ei kelvollinen osa: {}
 Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
 Not applicable	Ei sovellu
+Not imported	Ei tuotu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
@@ -716,6 +732,7 @@ Notes	Huomautukset
 Nothing changed since the last commit	Mitään ei ole muuttunut viimeisimmän commitin jälkeen
 Number	Numero
 Number of cables	Kaapelien määrä
+Number of devices	Laitteiden määrä
 Number of down conductors (0: as many as the class needs for the walls)	Alastulojohtimien määrä (0: niin monta kuin luokka seinille vaatii)
 Number of slots (0: no limit)	Paikkojen määrä (0: ei rajoitusta)
 Number the sections 1, 2, 3 … on every level first	Numeroi ensin osiot 1, 2, 3 … jokaisella tasolla
@@ -727,6 +744,7 @@ Off	Pois
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	OpenECraftin vanhemmat versiot, myös työtovereiden, eivät voi avata muunnettua projektia.
 On	Päällä
 On the head station	Pääasemalla
+Only cables with a question mark in their tag get a number	Vain kaapelit, joiden tunnuksessa on kysymysmerkki, saavat numeron
 Only list what the import would change (default: true)	Luettele vain, mitä tuonti muuttaisi (oletus: true)
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
 Only the boxes this update scheme takes	Vain laatikot, jotka tämä päivityskaavio ottaa
@@ -740,6 +758,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Aukko
 Operating pressure	Käyttöpaine
 Operations	Työvaiheet
+Option	Vaihtoehto
 Option {}: {} is not one of its choices	Vaihtoehto {}: {} ei ole sen valinnoissa
 Order number	Tilausnumero
 Orientation	Suunta
@@ -750,6 +769,7 @@ Out of date	Vanhentunut
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
+Output bytes	Lähtötavut
 Output file; without it the content is returned	Tulostiedosto; ilman sitä sisältö palautetaan
 Output voltage (V)	Lähtöjännite (V)
 Overlap of nibbling hits (0 … 0.9)	Nakerrusiskujen limitys (0 … 0.9)
@@ -783,6 +803,7 @@ Page to put it under	Sivu, jonka alle se sijoitetaan
 Page type	Sivutyyppi
 Page {}	Sivu {}
 Page {} is generated and cannot be edited	Sivu {} on luotu automaattisesti, eikä sitä voi muokata
+Page {} is no drawing	Sivu {} ei ole piirustus
 Page {} is no report page	Sivu {} ei ole raporttisivu
 Page {} of {}	Sivu {} / {}
 Page {}: {}	Sivu {}: {}
@@ -805,12 +826,14 @@ Part numbers that differ only in case	Osanumerot, jotka eroavat vain kirjainkool
 Part picture	Osan kuva
 Part quantity exceeds the supported range	Osamäärä ylittää tuetun alueen
 Part {}	Osa {}
+Part {} exists already	Osa {} on jo olemassa
 Partition	Väliseinä
 Parts	Osat
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Osat (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Parts of the project as saved filters, which exports and reports can be limited to	Projektin osiot tallennettuina suodattimina, joihin viennit ja raportit voidaan rajata
 Passed	Hyväksytty
 Password	Salasana
+Paste	Liitä
 Perpendicular	Kohtisuora
 Phase sequence	Vaihejärjestys
 Phases	Vaiheet
@@ -825,6 +848,7 @@ Placed	Sijoitettu
 Placed wire labels	Sijoitetut johdinmerkinnät
 Placement	Sijoittelu
 Placement scheme	Sijoitteluskeema
+Placement schemes	Sijoitteluskeemat
 Plan symbol	Tasopiirrossymboli
 Plate on stand-offs	Levy välitapeilla
 Plate standoff	Levyn välitappi
@@ -985,6 +1009,7 @@ Routing	Reititys
 Routing rule {}: step {} is overruled by routing rule {}	Reitityssääntö {}: vaiheen {} ohittaa reitityssääntö {}
 Routing rules	Reitityssäännöt
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Riveittäin (vasemmalta oikealle, sitten alas) sarakkeittain numeroimisen (ylhäältä alas, sitten oikealle) sijaan
+Rows	Rivit
 Rows of modules (east-west: rows of pairs)	Moduulirivit (itä-länsi: paririvit)
 Rule	Sääntö
 Rule set	Sääntökokoelma
@@ -1060,6 +1085,7 @@ Site	Tontti
 Site plan	Asemapiirros
 Size	Koko
 Slot	Ura
+Slot number	Korttipaikan numero
 Smallest illuminance	Pienin valaistusvoimakkuus
 Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
@@ -1096,6 +1122,7 @@ Supply	Syöttö
 Supply system	Syöttöverkko
 Surge arrester	Ylijännitesuoja
 Swing frame	Kääntökehys
+Switched off	Pois päältä
 Symbol	Symboli
 Symbol key	Symbolin avain
 Symbol: {}	Symboli: {}
@@ -1154,6 +1181,7 @@ The mounting layout shows no enclosure	Asennuskuva ei näytä yhtään koteloa
 The numbering scheme needs a name	Numerointikaava tarvitsee nimen
 The operation journal cannot be read: {}	Toimintolokia ei voida lukea: {}
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Kokonaisleveys ja -korkeus mitoitettuina (syvyys ylhäältä katsottuna; ei isometrisessä näkymässä)
+The pages of a group take the function and location of its device tag instead of those of the block	Ryhmän sivut saavat toiminnon ja sijainnin ryhmän laitetunnuksesta eivätkä lohkosta
 The parameter {} is there twice	Parametri {} esiintyy kahdesti
 The part number must not be empty	Osanumero ei saa olla tyhjä
 The plugin Project management is switched off	Lisäosa Projektinhallinta on poistettu käytöstä
@@ -1198,9 +1226,11 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Fluidiosan porttien kierteet tai ulkohalkaisijat, esim. G1/4 tai 8 mm: yksi kaikille liitäntäpisteille tai yksi kullekin niiden järjestyksessä, puolipistein erotettuina
 Thyristor, triac, transistor	Tyristori, triac, transistori
+Tightening torque	Kiristysmomentti
 Time	Aika
 Time per drilling, punching or bending operation, s	Aika poraus-, lävistys- tai taivutustoimenpidettä kohden, s
 Time per tool change, s	Aika työkalunvaihtoa kohden, s
+Title	Otsikko
 Title block	Nimiö
 Title blocks	Nimiöt
 To	Mihin
@@ -1209,6 +1239,7 @@ Tool	Työkalu
 Tools	Työkalut
 Top	Ylhäällä
 Total	Yhteensä
+Total quantity	Kokonaismäärä
 Total weight	Kokonaispaino
 Transformer	Muuntaja
 Tutorial	Opetusohjelma
@@ -1231,6 +1262,7 @@ Unknown device or part: {}	Tuntematon laite tai osa: {}
 Unknown device: {}	Tuntematon laite: {}
 Unknown enclosure system: {}	Tuntematon kotelojärjestelmä: {}
 Unknown export: {}	Tuntematon vienti: {}
+Unknown face {}	Tuntematon pinta {}
 Unknown face: {}	Tuntematon pinta: {}
 Unknown field: {}	Tuntematon kenttä: {}
 Unknown format: {}	Tuntematon muoto: {}
@@ -1263,18 +1295,22 @@ Unknown user symbol: {}	Tuntematon käyttäjäsymboli: {}
 Unknown view: {}	Tuntematon näkymä: {}
 Unplaced	Sijoittamattomat
 Unresolved placements ({})	Selvittämättömät sijoitukset ({})
+Unused	Käyttämätön
 Update	Päivitä
 Update schemes of macros	Makrojen päivityskaaviot
 Upload	Lataa palvelimelle
 Uploading {}…	Ladataan {} palvelimelle…
 Use	Käyttötarkoitus
 Used	Käytetty
+Used for	Käyttötarkoitus
 User	Käyttäjä
 User name	Käyttäjänimi
 Users	Käyttäjät
 VAT ID	ALV-tunniste
 Value	Arvo
+Value set	Arvojoukko
 Value set of the macro; values given too come first	Makron arvojoukko; lisäksi annetut arvot ovat ensisijaisia
+Values	Arvot
 Values of the macro's parameters and placeholders by name	Makron parametrien ja paikkamerkkien arvot nimen mukaan
 Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
@@ -1383,6 +1419,7 @@ yes	kyllä
 {} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language	{} ei ole parametrin nimi: pienet kirjaimet, numerot ja _, ei part eikä muotoilukielen sana
 {} is no parameter of the macro	{} ei ole makron parametri
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
+{} is not a language of the project	{} ei ole projektin kieli
 {} is not a number	{} ei ole luku
 {} is not a room	{} ei ole huone
 {} is not a target language of the project	{} ei ole projektin kohdekieli
@@ -1395,6 +1432,7 @@ yes	kyllä
 {} more in the check settings	{} lisää tarkistusasetuksissa
 {} must not be negative	{} ei saa olla negatiivinen
 {} on page {}	{} sivulla {}
+{} pages	{} sivua
 {} parts	{} osaa
 {} projects	{} projektia
 {} users	{} käyttäjää

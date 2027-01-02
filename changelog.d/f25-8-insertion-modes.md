@@ -1,0 +1,1 @@
+- **Tag of a placed symbol:** *Device tags…* chooses whether a placed device gets the next number, a tag to be numbered later (`-K1?`) or none, and *Device numbering…* numbers the devices without a tag too. The check *Tags still to be numbered* names every main function without a tag on a schematic page.

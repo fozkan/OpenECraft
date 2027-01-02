@@ -1,0 +1,1 @@
+- **Line look of connections:** a potential and a connection definition point can name a layer; their connections are drawn with its line type and line weight, and with its colour where they show no wire colour, on screen, in print and in exports. `set_potential` and the commands of the definition points take `line_layer`.

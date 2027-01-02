@@ -332,6 +332,23 @@ fn a_translation_typed_is_an_open_edit_of_the_dictionary() {
 }
 
 #[test]
+fn a_rename_asked_for_by_the_page_tree_is_the_rename_of_the_row() {
+    let ctx = egui::Context::default();
+    let mut session = session();
+    let mut st = StructureUi { filter: "nothing has this".into(), rename_alone: true, ..Default::default() };
+    for (level, text) in [(Level::Aspect(Aspect::Function), "A1"), (Level::Page(document()), "EFS")] {
+        st.ask_rename(level, text);
+        let action = super::super::test_steps::click(&ctx, tr("Rename"), |ui| structure_pane(&mut session, &plugins(), &mut st, false, &[], ui)).action;
+        assert!(!st.show_rename, "the row was drawn with its field");
+        match (level, action) {
+            (Level::Aspect(_), Some(Action::Edit(Step::Rename(Aspect::Function, old, _, false)))) => assert_eq!(old, text),
+            (Level::Page(_), Some(Action::Edit(Step::RenameCode(_, old, _)))) => assert_eq!(old, text),
+            _ => panic!("no rename of {text}"),
+        }
+    }
+}
+
+#[test]
 fn the_rename_row_asks_whether_the_levels_below_follow() {
     let ctx = egui::Context::default();
     let mut prj = demo();

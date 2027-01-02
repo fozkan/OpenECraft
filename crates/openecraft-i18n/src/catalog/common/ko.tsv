@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	{} V 초과: SELV 또는 PELV 아님
 Access token	액세스 토큰
 Accessories	부속품
 Accessory	부속품
+Active	활성
 Actuated	작동됨
 Add	추가
 Add a PDF of all pages	모든 페이지의 PDF 추가
@@ -33,6 +34,7 @@ Add link	링크 추가
 Add to favorites	즐겨찾기에 추가
 Address	주소
 Administrator	관리자
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	모든 단어가 있어야 합니다. AND, OR, NOT은 대문자로, 텍스트는 따옴표로, * 와 ? 는 와일드카드
 Aluminium	알루미늄
 Ambient temperature	주위 온도
 Angle	각도
@@ -58,10 +60,12 @@ Bold	굵게
 Bottom	바닥
 Bottom with removable gland plate	분리형 글랜드 플레이트가 있는 바닥
 Brake	브레이크
+Break point	분리점
 Breaking capacity	차단 용량
 Breaking capacity of {} below the fault current at the origin	{}의 차단 용량이 인입점의 고장 전류보다 낮음
 Bridge	브리지
 Buildings	건물
+Built-in	기본 제공
 Built-in scheme: copy it to change it.	기본 제공 스키마: 변경하려면 복사하세요.
 Bundles	번들
 Bus coupler	버스 커플러
@@ -120,6 +124,8 @@ Coil voltage	코일 전압
 Collision class	충돌 클래스
 Colour	색상
 Column	열
+Column numbering	열 번호 매기기
+Columns	열
 Comment	주석
 Commercial data	상업 데이터
 Compacting the database…	데이터베이스를 압축하는 중…
@@ -137,6 +143,7 @@ Connected to	연결 대상
 Connecting…	연결 중…
 Connection class	연결 클래스
 Connection class {} already exists	연결 클래스 {}이(가) 이미 있습니다
+Connection definition point	연결 정의점
 Connection point	연결 지점
 Connection point {}	연결 지점 {}
 Connection points	연결 지점
@@ -155,6 +162,7 @@ Controller	컨트롤러
 Cooling	냉각
 Copper	구리
 Copper bars	동바
+Copy	복사
 Core	심선
 Cores	심선
 Corner	모서리
@@ -162,6 +170,7 @@ Corner radius	모서리 반경
 Correction of the time estimate	시간 추정 보정
 Cost of running closer than the segregation distance	분리 거리보다 가깝게 지나는 경우의 비용
 Count	개수
+Counterpart	상대 플러그
 Cover sheet	표지
 Created by	작성자
 Cross reference text	상호 참조 텍스트
@@ -196,6 +205,7 @@ Depth	깊이
 Descending	내림차순
 Description	설명
 Description (for a whole page: default the page description)	설명(페이지 전체: 기본값은 페이지 설명)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	생성된 페이지의 설명. {report}, {group}, {from}, {to}, {page}, {pages} 및 중괄호 안의 열 이름은 값으로 바뀝니다. 비어 있으면 보고서 제목과 그룹
 Designation	명칭
 Device	장치
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	모듈이 속한 장치(태양광 발전기); 그 부품이 자재 명세서에서 모듈을 셉니다
@@ -290,6 +300,7 @@ Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
 Fluid power	유체 동력
 Format	형식
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	블록 적용 여부를 나타내는 프로젝트 형식, 예: project.name = \"Line 1\". 적용되지 않는 블록에는 페이지가 없습니다. 비어 있음: 적용
 Forms and frames	양식 및 프레임
 Frame	프레임
 Frequency	주파수
@@ -303,6 +314,7 @@ Function definitions	기능 정의
 Function template	기능 템플릿
 Function test	기능 시험
 Function text	기능 텍스트
+Function texts	기능 텍스트
 Functional safety	기능 안전
 Functions	기능
 Fuse	퓨즈
@@ -348,6 +360,7 @@ Inch	인치
 Incomplete	미완료
 Info	정보
 Input	입력
+Input bytes	입력 바이트
 Insert after this page (default: at the end)	이 페이지 뒤에 삽입(기본값: 끝에)
 Inspection and test report	검사 및 시험 보고서
 Inspector	검사자
@@ -408,6 +421,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	컷아웃 가장
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
+Library	라이브러리
 Library items	라이브러리 항목
 Lifecycle	수명 주기
 Light	밝게
@@ -582,6 +596,7 @@ Not a title block file: {}	표제란 파일이 아님: {}
 Not a valid part: {}	유효한 부품이 아님: {}
 Not a valid rule set file: {}	유효한 규칙 세트 파일이 아님: {}
 Not applicable	해당 없음
+Not imported	가져오지 않음
 Not in the schematic	회로도에 없음
 Not passed	불합격
 Not placed	배치 안 됨
@@ -593,6 +608,7 @@ Note	참고
 Notes	메모
 Number	번호
 Number of cables	케이블 수
+Number of devices	장치 수
 Number of down conductors (0: as many as the class needs for the walls)	인하 도선 수 (0: 등급이 벽에 요구하는 만큼)
 Number the sections 1, 2, 3 … on every level first	먼저 각 수준의 구역에 1, 2, 3 … 번호 매기기
 Numbering schemes of the revision index	개정 번호의 번호 매기기 구성표
@@ -602,6 +618,7 @@ Object	개체
 Off	끄기
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	이전 버전의 OpenECraft에서는 동료가 사용하는 버전도 포함하여 변환된 프로젝트를 열 수 없습니다.
 On	켜기
+Only cables with a question mark in their tag get a number	태그에 물음표가 있는 케이블만 번호를 받습니다
 Only rows containing this text	이 텍스트가 포함된 행만
 Only the boxes this update scheme takes	이 업데이트 스키마가 선택하는 박스만
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
@@ -614,6 +631,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	개구부
 Operating pressure	작동 압력
 Operations	작업
+Option	옵션
 Option {}: {} is not one of its choices	옵션 {0}: {1}은(는) 선택 항목에 없습니다
 Order number	주문 번호
 Orientation	방향
@@ -623,6 +641,7 @@ Other aspect	기타 측면
 Outer diameter	외경
 Outline	외곽선
 Output	출력
+Output bytes	출력 바이트
 Output file; without it the content is returned	출력 파일. 지정하지 않으면 내용이 반환됩니다
 Output voltage (V)	출력 전압 (V)
 Overlap of nibbling hits (0 … 0.9)	니블링 타격 겹침(0 … 0.9)
@@ -673,11 +692,13 @@ Part numbers	부품 번호
 Part numbers that differ only in case	대소문자만 다른 부품 번호
 Part picture	부품 이미지
 Part {}	부품 {}
+Part {} exists already	부품 {}이(가) 이미 있습니다
 Partition	격벽
 Parts	부품
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	부품(CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	합격
 Password	암호
+Paste	붙여넣기
 Phase sequence	상순
 Phases	상
 Phone	전화
@@ -690,6 +711,7 @@ Place	자리
 Placed	배치됨
 Placement	배치
 Placement scheme	배치 스키마
+Placement schemes	배치 스키마
 Plate on stand-offs	스페이서 위의 판
 Plate standoff	판 스페이서
 Plinth	받침대
@@ -835,6 +857,7 @@ Route	경로 설정
 Routing	배선 경로
 Routing rules	배선 경로 규칙
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	열 단위(위에서 아래, 그다음 오른쪽) 대신 행 단위(왼쪽에서 오른쪽, 그다음 아래)
+Rows	단
 Rows of modules (east-west: rows of pairs)	모듈 열 (동서 방향: 쌍의 열)
 Rule	규칙
 Rule set	규칙 세트
@@ -901,6 +924,7 @@ Site	부지
 Site plan	부지 계획
 Size	크기
 Slot	슬롯
+Slot number	슬롯 번호
 Smallest illuminance	최소 조도
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
@@ -932,6 +956,7 @@ Supplier	공급업체
 Supply	공급
 Supply system	전원 계통
 Swing frame	회전 프레임
+Switched off	꺼짐
 Symbol	심볼
 Symbol key	심볼 키
 Symbol: {}	심볼: {}
@@ -977,6 +1002,7 @@ The macro needs a name	매크로에 이름이 필요합니다
 The month is 1 to 12 and the day one of that month	월은 1~12이고 일은 그 달의 날짜여야 합니다
 The numbering scheme needs a name	번호 체계에는 이름이 필요합니다
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	전체 폭과 높이 치수 표시(평면도에서는 깊이, 등각 뷰에서는 표시 안 함)
+The pages of a group take the function and location of its device tag instead of those of the block	그룹의 페이지는 블록의 값 대신 해당 기기 태그의 기능과 위치를 사용합니다
 The part number must not be empty	부품 번호는 비워 둘 수 없습니다
 The plugin Project management is switched off	플러그인 프로젝트 관리가 꺼져 있습니다
 The plugin Sheets is switched off	플러그인 시트가 꺼져 있습니다
@@ -1003,9 +1029,11 @@ Thickest sheet or bar, mm	최대 판금 또는 바 두께(mm)
 This page sets no cookies, uses no tracking and loads nothing from other servers.	이 페이지는 쿠키를 설정하지 않고, 추적을 사용하지 않으며, 다른 서버에서 아무것도 불러오지 않습니다.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	유체 부품 포트의 나사 또는 외경, 예: G1/4 또는 8 mm. 모든 연결점에 하나 또는 순서대로 각각 하나, 세미콜론으로 구분
 Thyristor, triac, transistor	사이리스터, 트라이액, 트랜지스터
+Tightening torque	조임 토크
 Time	시간
 Time per drilling, punching or bending operation, s	드릴링, 펀칭 또는 굽힘 작업당 시간(s)
 Time per tool change, s	공구 교환당 시간(s)
+Title	제목
 Title block	표제란
 Title blocks	표제란
 To	끝
@@ -1013,6 +1041,7 @@ To check	확인 필요
 Tools	공구
 Top	위쪽
 Total	총계
+Total quantity	총 수량
 Total weight	총 중량
 Transformer	변압기
 Tutorial	튜토리얼
@@ -1030,6 +1059,7 @@ Unknown command: {}	알 수 없는 명령: {}
 Unknown connector: {}	알 수 없는 커넥터: {}
 Unknown device: {}	알 수 없는 장치: {}
 Unknown enclosure system: {}	알 수 없는 외함 시스템: {}
+Unknown face {}	알 수 없는 면 {}
 Unknown face: {}	알 수 없는 면: {}
 Unknown field: {}	알 수 없는 필드: {}
 Unknown format: {}	알 수 없는 형식: {}
@@ -1064,11 +1094,14 @@ Upload	업로드
 Uploading {}…	{} 업로드 중…
 Use	용도
 Used	사용됨
+Used for	용도
 User	사용자
 User name	사용자 이름
 Users	사용자
 VAT ID	부가가치세 번호
 Value	값
+Value set	값 세트
+Values	값
 Variant	변형
 Variant of the macro (default: its first)	매크로의 변형(기본값: 첫 번째)
 Version	버전
@@ -1146,6 +1179,7 @@ yes	예
 {} exists already	{}이(가) 이미 있습니다
 {} exists already: pass overwrite to replace it	{}이(가) 이미 있습니다. 바꾸려면 overwrite를 지정하세요
 {} is not a PNG or JPEG image	{}은(는) PNG 또는 JPEG 이미지가 아닙니다
+{} is not a language of the project	{}은(는) 프로젝트의 언어가 아닙니다
 {} is not a number	{}은(는) 숫자가 아닙니다
 {} is not defined	{}이(가) 정의되어 있지 않습니다
 {} is used by: {}	{}을(를) 사용하는 항목: {}
@@ -1154,6 +1188,7 @@ yes	예
 {} mm	{} mm
 {} must not be negative	{}은(는) 음수일 수 없습니다
 {} on page {}	페이지 {1}의 {0}
+{} pages	페이지 {}개
 {} parts	부품 {}개
 {} projects	프로젝트 {}개
 {} users	사용자 {}개

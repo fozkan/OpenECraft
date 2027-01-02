@@ -52,6 +52,19 @@ pub fn color_field(ui: &mut egui::Ui, palette: Palette, value: &mut String, auto
     });
 }
 
+/// The menu of the layers a potential draws its connections as.
+fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, layer: &mut String, names: &[String]) {
+    let shown = if layer.is_empty() { tr("(none)").to_string() } else { layer.clone() };
+    egui::ComboBox::from_id_salt(id).selected_text(shown).width(ui.available_width().max(40.0)).show_ui(ui, |ui| {
+        ui.selectable_value(layer, String::new(), tr("(none)"));
+        for n in names.iter().filter(|n| !n.is_empty()) {
+            ui.selectable_value(layer, n.clone(), n);
+        }
+    })
+    .response
+    .on_hover_text(tr("The connections are drawn with the line type and line weight of the layer, and with its colour where they show no wire colour; hiding the layer does not hide them"));
+}
+
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
 pub fn class_values(c: &ConnectionClass) -> String {
     [&c.color, &c.cross_section, &c.wire_type, &c.part].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
@@ -107,12 +120,23 @@ pub enum Step {
 /// The colour of a new colour code: light blue.
 pub const NEW_CODE_RGB: [u8; 3] = [90, 170, 230];
 
-/// Draws the pane; true when the potential overview report is asked for. The fields edit a copy that
+/// What the window is to do for the pane.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Asked {
+    /// Show the potential overview report.
+    pub overview: bool,
+    /// Show the symbol with this id (page index, id).
+    pub jump: Option<(usize, u64)>,
+    /// Track the potential from this wire over the pages.
+    pub track: Option<u64>,
+}
+
+/// Draws the pane and gives what is asked of the window. The fields edit a copy that
 /// becomes an edit of the session while it is typed (one undo step when the typing ends); the clicks that
 /// change the list are steps of their own, a refused one shows its reason on top of the pane. `sections`: what working
 /// sections keep off the project; the potentials are data of the whole project, read only then.
 #[allow(clippy::too_many_lines)]
-pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> bool {
+pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> Asked {
     show_refusal(ui, ERROR_KEY);
     let shut = kept(sections, |l| l.potentials());
     kept_note(ui, shut);
@@ -121,11 +145,12 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
         *wires.entry(net.name.as_str()).or_default() += net.wires.len();
     }
     let mut steps = Vec::new();
-    let mut overview = false;
+    let mut asked = Asked::default();
     let mut prj = Draft { potentials: session.prj.potentials.clone(), wire_colors: session.prj.wire_colors, wire_defaults: session.prj.wire_defaults.clone() };
     let mut renamed: Option<(String, String)> = None;
     let own = prj.wire_defaults.colors.clone();
     let palette = Palette::new(&own);
+    let layers = openecraft_core::graphics::layer_names(&session.prj);
     let uses: Vec<usize> = own.iter().map(|c| potentials::color_code_uses(&session.prj, &c.code)).collect();
     ui.scope(|ui| {
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
@@ -144,7 +169,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                     });
                 });
                 if icons::text_button(ui, Icon::Report, tr("Potential overview")).clicked() {
-                    overview = true;
+                    asked.overview = true;
                 }
                 ui.separator();
                 if shut.is_some() {
@@ -156,10 +181,10 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
             ui.weak(tr("Wires without their own colour or cross-section take them from the potential of their connection; cable cores keep the values of the cable."));
         });
         egui::ScrollArea::vertical().id_salt("potentials_pane").auto_shrink([false, false]).show(ui, |ui| {
-            if shut.is_some() {
-                ui.disable();
-            }
             openecraft_ui::ui_kit::card(ui, |ui| {
+                if shut.is_some() {
+                    ui.disable();
+                }
                 let pot_cols = [
                     Column::new("name", tr("Potential")),
                     Column::new("kind", tr("Type")),
@@ -170,6 +195,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                     Column::new("cross_section", tr("Cross-section")),
                     Column::new("wire_type", tr("Wire type")),
                     Column::new("part", tr("Part")),
+                    Column::new("layer", tr("Layer")),
                     Column::new("description", tr("Description")),
                     Column::new("wires", tr("Wires")),
                     Column::new("actions", "").fixed(32.0),
@@ -190,8 +216,9 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                             6 => prj.potentials.iter().take(500).map(|d| d.cross_section.as_str()).collect(),
                             7 => prj.potentials.iter().take(500).map(|d| d.wire_type.as_str()).collect(),
                             8 => prj.potentials.iter().take(500).map(|d| d.part.as_str()).collect(),
-                            9 => prj.potentials.iter().take(500).map(|d| d.description.as_str()).collect(),
-                            10 => pot_wires.iter().take(500).map(String::as_str).collect(),
+                            9 => prj.potentials.iter().take(500).map(|d| d.layer.as_str()).collect(),
+                            10 => prj.potentials.iter().take(500).map(|d| d.description.as_str()).collect(),
+                            11 => pot_wires.iter().take(500).map(String::as_str).collect(),
                             _ => Vec::new(),
                         }
                     });
@@ -206,8 +233,9 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         6 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.cross_section.as_str())),
                         7 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.wire_type.as_str())),
                         8 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.part.as_str())),
-                        9 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.description.as_str())),
-                        10 => pot_table.fit_content(ui, col, pot_wires.iter().map(String::as_str)),
+                        9 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.layer.as_str())),
+                        10 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.description.as_str())),
+                        11 => pot_table.fit_content(ui, col, pot_wires.iter().map(String::as_str)),
                         _ => {}
                     }
                 }
@@ -224,8 +252,9 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                             6 => prj.potentials[i].cross_section.as_str(),
                             7 => prj.potentials[i].wire_type.as_str(),
                             8 => prj.potentials[i].part.as_str(),
-                            9 => prj.potentials[i].description.as_str(),
-                            10 => pot_wires[i].as_str(),
+                            9 => prj.potentials[i].layer.as_str(),
+                            10 => prj.potentials[i].description.as_str(),
+                            11 => pot_wires[i].as_str(),
                             _ => "",
                         };
                         sort.compare(cell(a), cell(b))
@@ -290,6 +319,9 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         });
                     });
                     row.col(|ui| {
+                        line_layer_menu(ui, ("potlayer", i), &mut d.layer, &layers);
+                    });
+                    row.col(|ui| {
                         ui.push_id(i, |ui| {
                             let w = ui.available_width().max(40.0);
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, w));
@@ -307,7 +339,12 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                 });
             });
             ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| openecraft_core::frame::with_column_offsets(&session.prj, || places_card(ui, session, &mut asked)));
+            ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
+                if shut.is_some() {
+                    ui.disable();
+                }
                 openecraft_ui::ui_kit::card_header(ui, tr(if prj.wire_defaults.through_potentials { "Defaults of the project" } else { "Connections without a defined potential" }));
                 ui.horizontal_wrapped(|ui| {
                     ui.label(tr("Colour"));
@@ -325,6 +362,9 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
             });
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
+                if shut.is_some() {
+                    ui.disable();
+                }
                 openecraft_ui::ui_kit::card_header_with(ui, tr("Colour codes of the project"), |ui| {
                     if icons::text_button(ui, Icon::Plus, tr("New colour code")).clicked() {
                         steps.push(Step::AddCode);
@@ -427,7 +467,38 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
         }
     }
     keep_refusal(ui.ctx(), ERROR_KEY, error, acted);
-    overview
+    asked
+}
+
+/// Where each potential is in the drawing: its symbols by page, each to show, and the potential to track.
+fn places_card(ui: &mut egui::Ui, session: &Session, asked: &mut Asked) {
+    let prj = &session.prj;
+    openecraft_ui::ui_kit::card_header(ui, tr("Places in the drawing"));
+    let all: Vec<potentials::Places> = potentials::places(prj, &session.analysis.netlist).into_iter().filter(|p| !p.symbols.is_empty()).collect();
+    if all.is_empty() {
+        ui.weak(tr("No potential symbol is placed yet"));
+    }
+    for p in &all {
+        let title = if prj.potential(&p.name).is_some() { p.name.clone() } else { tr_fmt!("{} (not defined)", p.name) };
+        egui::CollapsingHeader::new(title).id_salt(("potential_places", &p.name)).show(ui, |ui| {
+            let pages: Vec<String> = p.pages().into_iter().filter_map(|i| prj.pages.get(i)).map(|pg| prj.page_full_name(pg)).collect();
+            ui.weak(tr_fmt!("Pages: {}", pages.join(", ")));
+            ui.horizontal_wrapped(|ui| {
+                for q in &p.symbols {
+                    let s = &prj.pages[q.page].symbols[q.sym];
+                    let at = openecraft_core::index::Loc { page: q.page, sym_id: s.id, pos: s.pos };
+                    if ui.link(at.reference(prj)).on_hover_text(tr("Show")).clicked() {
+                        asked.jump = Some((q.page, s.id));
+                    }
+                }
+            });
+            if let Some(w) = p.wires.first() {
+                if icons::text_button(ui, Icon::Potential, tr("Track potential")).clicked() {
+                    asked.track = Some(w.1);
+                }
+            }
+        });
+    }
 }
 
 /// The switch that passes the project defaults on through the potentials. Where that changes connections it says

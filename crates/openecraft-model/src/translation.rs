@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::RwLock;
 pub use crate::model::translation::{Kept, Languages};
 
+pub mod extent;
 pub mod placeholders;
 pub mod run;
 
@@ -25,7 +26,7 @@ pub use run::Scope;
 
 impl Default for Languages {
     fn default() -> Self {
-        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new(), origin: BTreeMap::new(), part_texts: Vec::new() }
+        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), skip_texts: BTreeMap::new(), skip_pages: BTreeMap::new(), display: Vec::new(), separator: String::new(), origin: BTreeMap::new(), part_texts: Vec::new() }
     }
 }
 
@@ -329,7 +330,19 @@ fn owners(prj: &Project) -> BTreeMap<u64, (&'static str, Option<u64>, String)> {
     out
 }
 
-/// Calls `f` for every translatable text of the project with its place.
+/// [`visit`] for the texts that are translated: without those that are switched off ([`extent`]).
+fn visit_extent(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
+    match extent::Extent::of(prj) {
+        None => visit(prj, f),
+        Some(extent) => visit(prj, &mut |t, at| {
+            if extent.holds(&at) {
+                f(t, at);
+            }
+        }),
+    }
+}
+
+/// Calls `f` for every translatable text of the project with its place, switched off or not.
 fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
     let keys: BTreeSet<String> = flagged(prj).map(|d| d.key.clone()).collect();
     let rows: Vec<(crate::model::properties::PropId, String)> = flagged(prj).filter(|d| !d.id.is_none()).map(|d| (d.id, d.key.clone())).collect();
@@ -389,6 +402,7 @@ fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
     }
     for c in prj.structures.page_aspects.iter_mut().flat_map(|p| &mut p.entries) {
         f(&mut c.description, place("identifier", None, &c.id, "description"));
+        f(&mut c.supplement, place("identifier", None, &c.id, "supplement"));
     }
 }
 
@@ -399,6 +413,13 @@ fn lines(text: &str) -> impl Iterator<Item = &str> {
 
 /// The lines of the project texts that are translated (with letters), sorted.
 pub fn source_lines(prj: &Project) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    visit_extent(&mut prj.clone(), &mut |t, _| out.extend(lines(t).map(String::from)));
+    out
+}
+
+/// [`source_lines`] with the texts that are switched off ([`extent`]): their entries of the dictionary are in use too.
+pub fn lines_in_use(prj: &Project) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     visit(&mut prj.clone(), &mut |t, _| out.extend(lines(t).map(String::from)));
     out
@@ -443,7 +464,7 @@ pub struct MissingWord {
 /// The lines of the project texts that are translated (with letters), each with its places.
 fn used_lines(prj: &Project) -> BTreeMap<String, Vec<Place>> {
     let mut used: BTreeMap<String, Vec<Place>> = BTreeMap::new();
-    visit(&mut prj.clone(), &mut |t, at| lines(t).for_each(|l| used.entry(l.to_string()).or_default().push(at.clone())));
+    visit_extent(&mut prj.clone(), &mut |t, at| lines(t).for_each(|l| used.entry(l.to_string()).or_default().push(at.clone())));
     used
 }
 
@@ -482,7 +503,7 @@ pub fn translated(prj: &Project, lang: &str) -> Project {
     if lang != prj.languages.source {
         let langs = prj.languages.clone();
         let mut origin = BTreeMap::new();
-        visit(&mut out, &mut |t, _| {
+        visit_extent(&mut out, &mut |t, _| {
             let made = langs.translate(t, lang);
             // shortcut: of two source lines with one translation the last counts, keep the source beside each text when that matters.
             if made.split('\n').count() == t.split('\n').count() {
@@ -784,7 +805,7 @@ pub fn collect_in(prj: &mut Project, scope: Option<&Scope>) -> usize {
 
 /// [`used_entries`] of the project with what is switched off: its texts are in use too.
 pub fn entries_in_use(prj: &Project, dict: &Dictionary) -> BTreeSet<String> {
-    used_entries(dict, &source_lines(&prj.whole_project()))
+    used_entries(dict, &lines_in_use(&prj.whole_project()))
 }
 
 /// The entries of the dictionary that fit one of `lines`, also of a line that is not translated: taken off that list it

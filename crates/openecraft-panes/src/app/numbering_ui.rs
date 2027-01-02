@@ -206,6 +206,11 @@ pub fn device_plan(ui: &mut egui::Ui, plan: &DevicePlan, opts: &mut DeviceNumber
     egui::ScrollArea::vertical().id_salt("device_plan").max_height(260.0).show_rows(ui, row, plan.rows.len(), |ui, rows| {
         for d in &plan.rows[rows] {
             ui.horizontal(|ui| {
+                if d.untagged.is_some() {
+                    ui.weak(tr("No tag"));
+                    ui.monospace(format!("› {}", d.new));
+                    return;
+                }
                 ui.monospace(format!("{} ›", d.old));
                 // As typed, with the blanks: it is edited in the row.
                 let mut text = opts.tags.get(&d.old).unwrap_or(&d.new).clone();
@@ -229,7 +234,7 @@ pub fn device_plan(ui: &mut egui::Ui, plan: &DevicePlan, opts: &mut DeviceNumber
 pub fn number_devices(session: &mut Session, plugins: &Plugins, opts: &DeviceNumbering) -> Result<usize, String> {
     let pages = page_names(session, &opts.pages)?;
     let opts = effective(opts);
-    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "rows": opts.by_rows, "only_open": opts.only_open, "group": opts.group, "structure": opts.structure });
+    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "rows": opts.by_rows, "only_open": opts.only_open, "untagged": opts.untagged, "group": opts.group, "structure": opts.structure });
     if !pages.is_empty() {
         args["pages"] = pages.join(",").into();
     }

@@ -1,5 +1,6 @@
 use super::*;
 use crate::panel_ui::View;
+use openecraft_analysis::bill::places::At;
 use openecraft_core::cross_select::{self, LayoutPick};
 use std::collections::BTreeSet;
 pub(crate) use openecraft_panes::app::cross_select_ui::*;
@@ -157,6 +158,15 @@ impl App {
         if let Some((tag, part)) = out.replace {
             self.parts_ui.replace_for(&tag, &part);
         }
+        if let Some((place, part)) = out.replace_place {
+            self.parts_ui.replace_at(place, &part);
+        }
+        if let Some(number) = out.manage {
+            self.parts_ui.show_part(&number, true);
+        }
+        if let Some(at) = out.show_place {
+            self.show_place(ctx, at);
+        }
         if let Some(e) = out.export.and_then(|name| self.plugins.exporter(name).cloned()) {
             self.run_exporter_with(ctx, &e, None, Default::default());
         }
@@ -172,6 +182,27 @@ impl App {
             self.focus_device(&tag, false);
         } else {
             self.notify(ctx, tr_fmt!("{} is on no page", tag));
+        }
+    }
+
+    /// Shows a place without a device that needs a part: an item or an enclosure in the panel layout, a cable on its page.
+    fn show_place(&mut self, ctx: &egui::Context, at: At) {
+        let prj = &self.session.prj;
+        if let At::Cable(id) = at {
+            let Some(tag) = prj.cables.iter().find(|c| c.id == id).map(|c| c.tag.clone()) else { return };
+            let pick = LayoutPick { cables: vec![tag.clone()], ..Default::default() };
+            let found = cross_select::in_schematic(prj, &self.session.analysis, &pick, self.session.page);
+            match cross_select::on_one_page(&found, self.session.page) {
+                Some((page, ids)) => self.goto_items(page, ids),
+                None => self.notify(ctx, tr_fmt!("{} is on no page", tag)),
+            }
+            return;
+        }
+        let (At::Enclosure(id) | At::Plane(id, _) | At::Item(id, _) | At::Cable(id)) = at;
+        let Some(enclosure) = prj.layout.enclosures.iter().position(|e| e.id == id) else { return };
+        match at {
+            At::Item(_, item) => self.show_layout_item(enclosure, item, false),
+            _ => self.show_layout_enclosure(enclosure),
         }
     }
 

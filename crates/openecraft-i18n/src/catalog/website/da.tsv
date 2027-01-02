@@ -260,7 +260,6 @@ News	Nyheder
 No messages. The project passes the check.	Ingen meddelelser. Projektet består kontrollen.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Ingen skærmbilleder: dette er sideeditoren i OpenECraft. Markér og flyt symboler, tegn ledninger, indsæt en kontakt, og se krydsreferencer, kontroller og rapporter følge med.
 No. There is one OpenECraft, and everything this site describes is in it.	Nej. Der findes ét OpenECraft, og alt, hvad dette websted beskriver, er med i det.
-Not imported	Ikke importeret
 Not public	Ikke offentlig
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Ikke endnu. Projekter fra EPLAN Electric P8 og AutoCAD Electrical kan ikke importeres. Artikler fra EDZ-filer og EPLAN-artikel-XML importeres med deres data, symboler og 3D-modeller, og DXF- og DWG-tegninger som grafik.
 Number the connections with Connections › Wire numbering.	Nummerér forbindelserne med Forbindelser › Ledningsnummerering.
@@ -541,7 +540,6 @@ within the limit	inden for grænsen
 {} % is within the limit of {} %.	{} % er inden for grænsen på {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} kommandoer. Skriv help og et navn for at se dens parametre, for eksempel: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektriske symboler i kategorien {}, tegnet af OpenECraft, det gratis open source-el-CAE-program: {}
-{} pages	{} sider
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} projekter, der følger med OpenECraft, fra en lampekreds til en hel bygning. Hvert har sine ark, sin PDF og et link, der åbner det i livedemoen.
 {} symbols	{} symboler
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symboler i kategorien {} med deres tegninger, kendebogstaver og tilslutningspunkter. De følger med OpenECraft og kan frit bruges i dine diagrammer.

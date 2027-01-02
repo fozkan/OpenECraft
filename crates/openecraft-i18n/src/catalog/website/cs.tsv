@@ -260,7 +260,6 @@ News	Novinky
 No messages. The project passes the check.	Žádná hlášení. Projekt prošel kontrolou.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Žádné snímky obrazovky: toto je editor stránek OpenECraft. Vybírejte a přesouvejte symboly, kreslete vodiče, vložte kontakt a sledujte, jak se přizpůsobí křížové odkazy, kontroly a výkazy.
 No. There is one OpenECraft, and everything this site describes is in it.	Ne. OpenECraft je jen jeden a je v něm vše, co tento web popisuje.
-Not imported	Neimportováno
 Not public	Neveřejný
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Zatím ne. Projekty EPLAN Electric P8 a AutoCAD Electrical importovat nelze. Artikly ze souborů EDZ a z XML artiklů EPLAN se importují s daty, symboly a 3D modely, výkresy DXF a DWG jako grafika.
 Number the connections with Connections › Wire numbering.	Očíslujte spojení přes Spojení › Číslování vodičů.
@@ -541,7 +540,6 @@ within the limit	v rámci mezní hodnoty
 {} % is within the limit of {} %.	{} % je v rámci mezní hodnoty {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	Příkazů: {}. Zadejte help a název pro jeho parametry, například: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektrických symbolů kategorie {} nakreslených programem OpenECraft, bezplatným open source elektrotechnickým CAE: {}
-{} pages	Stránek: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Projekty dodávané s OpenECraft, celkem {}: od obvodu svítidla po celou budovu. Každý má své listy, své PDF a odkaz, který jej otevře v živé ukázce.
 {} symbols	Symboly: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Celkem {} symbolů kategorie {} s výkresy, kódovými písmeny a přípojnými body. Jsou součástí OpenECraft a můžete je volně používat ve svých schématech.

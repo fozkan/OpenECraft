@@ -106,6 +106,14 @@ cada hilo, la dirección en la que sale de sus extremos y las canaletas y las ru
 tendido por las que pasa, y admite otro separador y otro juego de caracteres (`separator`,
 `encoding`).
 
+**Textos en los hilos:** una máquina que imprime en los hilos recibe un texto para el principio, el final y el centro de
+cada hilo (`text_from`, `text_to`, `text_middle` de las listas para Komax, Schleuniger y Rittal). `{wire}`, `{from}`,
+`{to}`, `{harness}`, `{color}` y `{section}` representan los valores del hilo: `{wire} {to}` imprime su número y su destino.
+La lista tiene entonces las columnas `TextFrom`, `TextTo` y `TextMiddle`; un perfil de exportación guarda los textos de una máquina.
+Un hilo suelto de un armario no tiene `{harness}`. *Guardar hilos nuevos…* y *Guardar hilos seleccionados…* escriben
+la lista sin textos: expórtela en su lugar con `scope=new` o `wires` y los textos, tras `scope=new` después
+`mark_wires_exported`.
+
 ## Planos de clavos
 
 Tableros de montaje a escala: el haz como ramas desde un nodo común hasta los conectores,

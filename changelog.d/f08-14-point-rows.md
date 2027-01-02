@@ -1,0 +1,1 @@
+- **Terminal diagram by connection point:** the new report has a row for each pair of an external and an internal connection point of a terminal, with what is connected at each point and its cable and core. Terminals with more than two connection points thus say which wire goes where.

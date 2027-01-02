@@ -69,7 +69,8 @@ fn exports(p: &Plugins, prj: &Project, page: &str, which: &[String]) -> Vec<Resu
 
 fn differ(what: &str, a: &[(String, Vec<u8>)], b: &[(String, Vec<u8>)]) -> Vec<String> {
     assert_eq!(a.len(), b.len());
-    a.iter().zip(b).filter(|(a, b)| a != b).map(|(a, _)| format!("{what}: {}", a.0)).collect()
+    // The overview of the options tells what they switch off, which a project without that content cannot.
+    a.iter().zip(b).filter(|(a, b)| a != b && a.0 != "report options_overview").map(|(a, _)| format!("{what}: {}", a.0)).collect()
 }
 
 #[test]

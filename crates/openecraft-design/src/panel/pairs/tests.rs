@@ -315,7 +315,7 @@ fn a_drill_hole_is_found_where_it_is_drilled_however_the_item_is_turned() {
         mount(&mut e, &parts, 4, Some(1), "hole1", "middle", None).unwrap();
         let it = e.item(4).unwrap().clone();
         assert_eq!(holds(&e, &it, &parts), Some(true), "{:?}", it.rotation);
-        assert!(crate::production::item_holes(&PanelItem { part: "P".into(), ..it.clone() }, &parts).iter().any(|h| near([h.pos.x, h.pos.y, 0.0], [250.0, 300.0, 0.0])), "{:?}", it.rotation);
+        assert!(crate::production::item_holes(&PanelItem { part: "P".into(), ..it.clone() }, &crate::model::Project { parts: parts.to_vec(), ..Default::default() }).iter().any(|h| near([h.pos.x, h.pos.y, 0.0], [250.0, 300.0, 0.0])), "{:?}", it.rotation);
         crate::panel::rotate_items(&mut e, &[4]);
         assert!(e.item(4).unwrap().pair.is_empty(), "a turn takes the hole off the point");
     }

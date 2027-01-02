@@ -12,7 +12,7 @@ use crate::params::{optional, param, Args, Kind, Param};
 use super::{add_ctx_commands, CtxSpec};
 use crate::{Ctx, Registry, Table};
 use crate::{Export, Info, Plugin, Text};
-use openecraft_core::manufacturing::{self as mf, bar_dxf, bars, configurator, feedback, handoff, machine_file, machines, nc_files, post, program_names, strategy, strategy::NextTool, template, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
+use openecraft_core::manufacturing::{self as mf, bar_dxf, bars, configurator, feedback, handoff, machine_file, machines, nc_files, post, program_names, strategy, strategy::{HolesFrom, NextTool, Surface}, template, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
 use openecraft_core::model::Project;
 use openecraft_core::production::{self, nc_dxf, nc_dxf::{NcDxf, ThreadCircle}};
 use openecraft_core::exporters::HARNESSES;
@@ -29,6 +29,8 @@ const FACE: &str = tr_const!("Face: plate, door, left, right, rear, roof or bott
 const SHEET: &str = tr_const!("Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes");
 const ONE_ENCLOSURE: Param = optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: the only one of the project)"));
 const NC_SHEET: Param = optional("face", Kind::Str, tr_const!("Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes"));
+const FACES: Param = optional("faces", Kind::Str, tr_const!("Only these faces, separated by commas: plate, door, left, right, rear, roof or bottom; door_left, door_right, plane1, plane2, ... for single sheets (default: all)"));
+const ITEMS: Param = optional("items", Kind::Str, tr_const!("Only the holes and cutouts of these items, separated by commas: device tags or item ids (default: all)"));
 const MACHINE: &str = tr_const!("Machine id (default: the machine of the face)");
 const DATE: &str = tr_const!("Date (YYYY-MM-DD)");
 
@@ -63,8 +65,9 @@ impl Plugin for PanelManufacturing {
             .exporter("manufacturing_package", tr_const!("Manufacturing package (CNC programs, JSON)"), "json", |prj| {
                 serde_json::to_string_pretty(&handoff::package_all(prj)?).map_err(|e| e.to_string())
             })
-            .exporter_with("cnc_programs", tr_const!("CNC programs (ZIP)"), "zip", true, vec![optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: all)"))], |prj, _, a| {
-                Ok(Export::Binary(handoff::zip(prj, a.str("enclosure"))?))
+            .exporter_with("cnc_programs", tr_const!("CNC programs (ZIP)"), "zip", true, vec![optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: all)")), FACES, ITEMS], |prj, _, a| {
+                let prj = &*nc_files::only(prj, given(a, "items"))?;
+                Ok(Export::Binary(handoff::zip(prj, a.str("enclosure"), given(a, "faces"))?))
             })
             .exporter("copper_bar_program", tr_const!("Busbar machine program (CSV)"), "csv", |prj| {
                 let m = machines::get(prj, &prj.layout.manufacturing.bar_machine)?;
@@ -96,7 +99,10 @@ impl Plugin for PanelManufacturing {
             .exporter_with("nc_zip", tr_const!("NC data of all sheets (ZIP)"), "zip", true, vec![
                 optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: all)")),
                 optional("files", Kind::Str, tr_const!("Files: dxf (default), dwg or csv")),
+                FACES,
+                ITEMS,
             ], |prj, _, a| {
+                let prj = &*nc_files::only(prj, given(a, "items"))?;
                 let ext = a.str("files").unwrap_or("dxf");
                 let write = |enc, sheet| match ext {
                     "dxf" => Ok(production::nc_dxf(prj, enc, sheet).into_bytes()),
@@ -104,7 +110,7 @@ impl Plugin for PanelManufacturing {
                     "csv" => Ok(production::nc_csv(prj, enc, sheet).into_bytes()),
                     _ => Err(tr_fmt!("Unknown format: {}", ext)),
                 };
-                Ok(Export::Binary(nc_files::zip(prj, a.str("enclosure"), ext, write)?))
+                Ok(Export::Binary(nc_files::zip(prj, a.str("enclosure"), given(a, "faces"), ext, write)?))
             });
         Ok(())
     }
@@ -175,6 +181,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("three_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets three holding tabs, mm")),
             optional("rework", Kind::Bool, tr_const!("A second program for each one that leaves holding tabs: it cuts only these tabs, once the pieces are broken out")),
             optional("rework_suffix", Kind::Str, tr_const!("What the name of that second program ends with (default: _rework)")),
+            optional("by_hand", Kind::Str, tr_const!("Surfaces whose holes and cutouts are made by hand, unless an item says otherwise, separated by commas: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; empty: none")),
+            optional("horizontal_from", Kind::Str, tr_const!("Side from which the holes of the horizontal mounting rails and cable ducts are counted: left, right or even (evenly spaced between both ends)")),
+            optional("vertical_from", Kind::Str, tr_const!("Side from which the holes of the vertical mounting rails and cable ducts are counted: top, bottom or even (evenly spaced between both ends)")),
             optional("reset", Kind::Bool, tr_const!("Back to the default strategy first")),
         ],
         run: set_strategy,
@@ -560,6 +569,9 @@ fn strategy_json(prj: &Project) -> Value {
         "three_tabs_from": s.tabs_from[2],
         "rework": s.rework,
         "rework_suffix": s.rework_suffix,
+        "by_hand": s.by_hand.iter().map(|x| x.key()).collect::<Vec<_>>(),
+        "horizontal_from": s.holes_from_x.key(false),
+        "vertical_from": s.holes_from_y.key(true),
     })
 }
 
@@ -639,8 +651,22 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = num_in(a, "nibble_overlap", 0.0, 0.9)? {
             s.nibble_overlap = v;
         }
+        if let Some(v) = a.str("by_hand") {
+            let keys = v.split(',').map(str::trim).filter(|k| !k.is_empty());
+            s.by_hand = keys.map(|k| Surface::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown surface {}", k)))).collect::<Result<_, _>>()?;
+        }
+        for (key, vertical, from) in [("horizontal_from", false, &mut s.holes_from_x), ("vertical_from", true, &mut s.holes_from_y)] {
+            if let Some(v) = a.str(key) {
+                *from = HolesFrom::from_key(v, vertical).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side {}", v)))?;
+            }
+        }
         Ok(strategy_json(prj))
     })
+}
+
+/// A text argument that is not empty.
+fn given<'a>(a: &'a Args, name: &str) -> Option<&'a str> {
+    a.str(name).map(str::trim).filter(|s| !s.is_empty())
 }
 
 /// The enclosure and the sheet of an export of the NC data.

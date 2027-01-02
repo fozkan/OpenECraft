@@ -73,6 +73,7 @@ Function type {}	기능 유형 {}
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	부품이 제공하는 기능입니다. 장치 선택, 접점 이미지(예비 접점), 프로젝트 검사 및 연결 명칭 지정에 사용됩니다. 명칭은 심볼의 연결 순서대로 공백으로 구분하여 나열됩니다.
 Generate from function template	기능 템플릿에서 생성
 Hides this form and takes a screenshot of the window as it is now	이 양식을 숨기고 지금 상태의 창을 스크린샷으로 찍습니다
+How far a conductor is stripped for the clamp (0: not known)	접속부를 위해 전선의 피복을 제거하는 길이(0: 알 수 없음)
 Identifying letter of devices using this part (K, Q, S …)	이 부품을 사용하는 장치의 식별 문자(K, Q, S …)
 Import LDT / IES…	LDT / IES 가져오기…
 Import PNG / JPG…	PNG / JPG 가져오기…
@@ -87,6 +88,7 @@ Isometric view, everything shown	등각 뷰, 모두 표시
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	사용자가 지정한 부품 서버에만 연결하며, 이 서버는 사용자의 요청, 로그인 정보 및 저장하는 부품을 받습니다. 해당 운영자는 자체 개인정보 처리방침을 두고 있습니다.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	호환되는 부품 중 하나에 장착된 경우에만 작동합니다. 해당 부품이 없는 장치에서는 프로젝트 검사가 보고합니다
 Largest conductor the clamp takes (0: not known)	단자가 받는 가장 큰 도체 (0: 알 수 없음)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	접속부 나사의 최소 및 최대 조임 토크(0: 알 수 없음)
 Light distribution (LDT, IES)	배광 (LDT, IES)
 Links of the catalog {}	카탈로그 {}의 링크
 Loaded the library {}	라이브러리 {}을(를) 불러왔습니다
@@ -173,6 +175,7 @@ Smallest conductor the clamp takes (0: not known)	단자가 받는 가장 작은
 Stands on the floor of a room	방 바닥에 설치
 Stands on the floor of a room, like pumps, tanks and compressors	펌프, 탱크, 압축기처럼 방 바닥에 설치
 Steps to reproduce (optional)	재현 단계(선택 사항)
+Stripping length	피복 제거 길이
 Successor {}	후속 제품 {}
 Symbol variants	심볼 변형
 Symbols already placed stay as they are; another import of the part does not bring the variant back	이미 배치된 심볼은 그대로 유지됩니다. 부품을 다시 가져와도 변형은 돌아오지 않습니다

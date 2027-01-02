@@ -10,6 +10,7 @@ use crate::analysis::Analysis;
 use crate::ext::{Report, Slice};
 use crate::index::{DeviceEntry, Index, Loc};
 use crate::model::forms::Forms;
+use crate::model::macros::Macro;
 use crate::model::project_template::TemplateDefinition;
 use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
@@ -41,7 +42,7 @@ pub enum Area {
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
-    /// templates, layers, subprojects, imported sources, check settings but the values a rescue copy lost) and without the counter of new
+    /// templates, the macros kept, layers, subprojects, imported sources, check settings but the values a rescue copy lost) and without the counter of new
     /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices, the rules of the path function texts and what the bill of materials has of a harness. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
@@ -74,6 +75,8 @@ pub enum Area {
     OpenWires,
     /// `Analysis::duct_fill`: the fill levels of the cable ducts.
     DuctFill,
+    /// What importers kept of their files (`Project::import_sources`), not part of [`Area::Rest`].
+    Sources,
     /// `Analysis::issues`: what the checks found, for a report. The host sets it after the analysis was built, so it
     /// is compared each time a report that declares it is asked for.
     Issues,
@@ -88,6 +91,8 @@ pub enum Area {
     PagesRead,
     /// [`Area::Index`] for such a report: which functions a device has, in their order, without where they are drawn.
     IndexRead,
+    /// The macros with parameters the project keeps (`Project::component_classes`), not part of [`Area::Rest`].
+    Macros,
 }
 
 /// The pages, the sections and the page types, one input.
@@ -231,7 +236,7 @@ impl<'a> Reader<'a> {
     }
 
     /// A project that has only the project `areas` ([`Area::Layout`], [`Area::Parts`], [`Area::Pages`] or [`Area::PagesRead`],
-    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`], [`Area::Info`] and [`Area::Printing`]): a report or check cannot read more than it
+    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`], [`Area::Info`], [`Area::Macros`] and [`Area::Printing`]): a report or check cannot read more than it
     /// declared, the rest is empty. [`Area::Rest`] has of the forms only the plot frames and the default frame:
     /// one that reads the title blocks, the report forms or the parameters of the template declares
     /// [`Area::Forms`] or [`Area::Template`], one that reads the project information [`Area::Info`], one that
@@ -254,6 +259,8 @@ impl<'a> Reader<'a> {
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
                 Area::Info => view.info = self.prj.info.clone(),
+                Area::Macros => view.component_classes = self.prj.component_classes.clone(),
+                Area::Sources => view.import_sources = self.prj.import_sources.clone(),
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
@@ -492,6 +499,8 @@ struct Copies {
     forms: Option<Arc<(Forms, Standards)>>,
     template: Option<Arc<TemplateDefinition>>,
     info: Option<Arc<ProjectInfo>>,
+    macros: Option<Arc<Vec<crate::parts::Shared<Macro>>>>,
+    sources: Option<Arc<Sources>>,
     printing: Option<Arc<Printing>>,
     routing: Option<Arc<crate::routing3d::Routing>>,
     field: Option<Arc<crate::field::Plan>>,
@@ -504,6 +513,9 @@ struct Copies {
     pages_read: Option<Arc<Pages>>,
     index_read: Option<Arc<Index>>,
 }
+
+/// What [`Area::Sources`] holds.
+type Sources = BTreeMap<String, crate::parts::Shared<serde_json::Value>>;
 
 /// What [`Area::Printing`] holds: the layers, the default layers, the revisions and their marking.
 type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking, Standards);
@@ -622,6 +634,8 @@ impl Areas {
                 Area::Index => keep(&mut c.index, |v| *v == an.index, || an.index.clone()),
                 Area::Ends => keep_shared(&mut c.ends, &an.ends),
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
+                Area::Macros => keep(&mut c.macros, |v| *v == prj.component_classes, || prj.component_classes.clone()),
+                Area::Sources => keep(&mut c.sources, |v| *v == prj.import_sources, || prj.import_sources.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
                     |(l, d, r, m, s)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking && *s == prj.standards,

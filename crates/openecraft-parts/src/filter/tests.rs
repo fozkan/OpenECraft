@@ -257,7 +257,7 @@ fn the_filters_know_the_manufacturers_of_the_database() {
     let of = |f: PartFilter| numbers(&parts, &PartFilter { makers: makers.clone(), ..f });
     assert_eq!(of(PartFilter { manufacturer: Some("Holt".into()), ..Default::default() }), ["X.1", "X.2"]);
     assert_eq!(of(PartFilter { supplier: Some("Siemens AG".into()), ..Default::default() }), ["X.1", "X.2"]);
-    for text in ["holt", "acme"] {
+    for text in ["holt", "acme", "ho?t", "ac*e"] {
         assert_eq!(of(PartFilter { text: text.into(), ..Default::default() }), ["X.1", "X.2"], "{text}");
     }
     let mut f = PartFilter { text: "x".into(), makers: makers.clone(), ..Default::default() };
@@ -274,4 +274,18 @@ fn the_filters_know_the_manufacturers_of_the_database() {
     assert_eq!(f.apply(&parts).len(), 2);
     f.reset();
     assert!(!f.is_active() && f.makers == makers);
+}
+
+#[test]
+fn the_text_of_the_filter_takes_words_operators_and_placeholders() {
+    let part = |number: &str, manufacturer: &str, description: &str| Part { number: number.into(), manufacturer: manufacturer.into(), description: description.into(), ..Default::default() };
+    let parts = [part("SIE.3RT2015", "SIE", "Contactor 24 V DC"), part("SIE.3RT2016", "SIE", "Contactor 230 V AC"), part("ABB.AF09", "ABB", "Contactor 24 V DC")];
+    let found = |text: &str| {
+        let f = PartFilter { text: text.into(), ..Default::default() };
+        parts.iter().filter(|p| f.matches(p)).map(|p| p.number.as_str()).collect::<Vec<_>>()
+    };
+    assert_eq!(found("dc siemens"), ["SIE.3RT2015"], "words of several fields, in any order");
+    assert_eq!(found("contactor NOT 230"), ["SIE.3RT2015", "ABB.AF09"]);
+    assert_eq!(found("af09 OR 3rt*16"), ["SIE.3RT2016", "ABB.AF09"]);
+    assert_eq!(found("\"24 V DC\""), ["SIE.3RT2015", "ABB.AF09"]);
 }

@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Boven {} V: geen SELV of PELV
 Access token	Toegangstoken
 Accessories	Toebehoren
 Accessory	Toebehoren
+Active	Actief
 Actuated	Bediend
 Add	Toevoegen
 Add a PDF of all pages	Een PDF van alle pagina's toevoegen
@@ -33,6 +34,7 @@ Add link	Link toevoegen
 Add to favorites	Toevoegen aan favorieten
 Address	Adres
 Administrator	Beheerder
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Alle woorden moeten voorkomen; AND, OR en NOT in hoofdletters, teksten tussen aanhalingstekens, * en ? als jokertekens
 Aluminium	Aluminium
 Ambient temperature	Omgevingstemperatuur
 Angle	Hoek
@@ -59,11 +61,13 @@ Bold	Vet
 Bottom	Bodem
 Bottom with removable gland plate	Bodem met afneembare wartelplaat
 Brake	Rem
+Break point	Breekpunt
 Breaking capacity	Uitschakelvermogen
 Breaking capacity of {} below the fault current at the origin	Uitschakelvermogen van {} lager dan de foutstroom bij de oorsprong
 Bridge	Brug
 Building	Gebouw
 Buildings	Gebouwen
+Built-in	Ingebouwd
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
 Bus coupler	Buskoppelaar
@@ -125,6 +129,8 @@ Coil voltage	Spoelspanning
 Collision class	Botsingsklasse
 Colour	Kleur
 Column	Kolom
+Column numbering	Kolomnummering
+Columns	Kolommen
 Comment	Commentaar
 Commercial data	Commerciële gegevens
 Compacting the database…	Database wordt gecomprimeerd…
@@ -142,6 +148,7 @@ Connected to	Verbonden met
 Connecting…	Verbinden…
 Connection class	Verbindingsklasse
 Connection class {} already exists	Verbindingsklasse {} bestaat al
+Connection definition point	Verbindingsdefinitiepunt
 Connection point	Aansluitpunt
 Connection point {}	Aansluitpunt {}
 Connection points	Aansluitpunten
@@ -160,6 +167,7 @@ Controller	Controller
 Cooling	Koeling
 Copper	Koper
 Copper bars	Koperrails
+Copy	Kopiëren
 Core	Ader
 Cores	Aders
 Corner	Hoek
@@ -202,6 +210,7 @@ Depth	Diepte
 Descending	Aflopend
 Description	Beschrijving
 Description (for a whole page: default the page description)	Beschrijving (voor een hele pagina: standaard de paginabeschrijving)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Omschrijving van de gegenereerde pagina's; {report}, {group}, {from}, {to}, {page}, {pages} en kolomnamen tussen accolades worden vervangen; leeg: de titel van het rapport met de groep
 Designation	Benaming
 Device	Apparaat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Apparaat (PV-generator) waartoe de modules behoren; zijn artikelen tellen ze dan in de stuklijst
@@ -297,6 +306,7 @@ Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Fluid power	Fluïdtechniek
 Format	Indeling
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formaat van het project dat zegt of het blok geldt, bijv. project.name = \"Line 1\"; een blok dat niet geldt heeft geen pagina's; leeg: het geldt
 Forms and frames	Formulieren en kaders
 Frame	Kader
 Frequency	Frequentie
@@ -310,6 +320,7 @@ Function definitions	Functiedefinities
 Function template	Functiesjabloon
 Function test	Functietest
 Function text	Functietekst
+Function texts	Functieteksten
 Functional safety	Functionele veiligheid
 Functions	Functies
 Fuse	Zekering
@@ -355,6 +366,7 @@ Inch	Inch
 Incomplete	Onvolledig
 Info	Info
 Input	Ingang
+Input bytes	Ingangsbytes
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
 Inspection and test report	Inspectie- en testrapport
 Inspector	Inspecteur
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Lengte vanaf waa
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
+Library	Bibliotheek
 Library items	Bibliotheekitems
 Lifecycle	Levenscyclus
 Light	Licht
@@ -591,6 +604,7 @@ Not a title block file: {}	Geen titelblokbestand: {}
 Not a valid part: {}	Geen geldig artikel: {}
 Not a valid rule set file: {}	Geen geldig regelsetbestand: {}
 Not applicable	Niet van toepassing
+Not imported	Niet geïmporteerd
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
 Not placed	Niet geplaatst
@@ -602,6 +616,7 @@ Note	Opmerking
 Notes	Notities
 Number	Nummer
 Number of cables	Aantal kabels
+Number of devices	Aantal apparaten
 Number of down conductors (0: as many as the class needs for the walls)	Aantal afleidingen (0: zoveel als de klasse voor de muren nodig heeft)
 Number the sections 1, 2, 3 … on every level first	Eerst de secties op elk niveau nummeren met 1, 2, 3 …
 Numbering schemes of the revision index	Nummeringsschema's van de revisie-index
@@ -611,6 +626,7 @@ Object	Object
 Off	Uit
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Oudere versies van OpenECraft, ook die van collega's, kunnen het geconverteerde project niet openen.
 On	Aan
+Only cables with a question mark in their tag get a number	Alleen kabels met een vraagteken in hun aanduiding krijgen een nummer
 Only rows containing this text	Alleen rijen die deze tekst bevatten
 Only the boxes this update scheme takes	Alleen de kaders die dit updateschema neemt
 Only web and e-mail addresses (http, https, mailto) are links	Alleen web- en e-mailadressen (http, https, mailto) zijn links
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Opening
 Operating pressure	Werkdruk
 Operations	Bewerkingen
+Option	Optie
 Option {}: {} is not one of its choices	Optie {}: {} is geen van de keuzes
 Order number	Bestelnummer
 Orientation	Oriëntatie
@@ -632,6 +649,7 @@ Other aspect	Ander aspect
 Outer diameter	Buitendiameter
 Outline	Contour
 Output	Uitgang
+Output bytes	Uitgangsbytes
 Output file; without it the content is returned	Uitvoerbestand; zonder dit bestand wordt de inhoud geretourneerd
 Output voltage (V)	Uitgangsspanning (V)
 Overlap of nibbling hits (0 … 0.9)	Overlapping van de nibbelslagen (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Artikelnummers
 Part numbers that differ only in case	Artikelnummers die alleen in hoofdletters verschillen
 Part picture	Artikelafbeelding
 Part {}	Artikel {}
+Part {} exists already	Artikel {} bestaat al
 Partition	Scheidingswand
 Parts	Artikelen
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Artikelen (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Goedgekeurd
 Password	Wachtwoord
+Paste	Plakken
 Phase sequence	Fasevolgorde
 Phases	Fasen
 Phone	Telefoon
@@ -699,6 +719,7 @@ Place	Plaats
 Placed	Geplaatst
 Placement	Plaatsing
 Placement scheme	Plaatsingsschema
+Placement schemes	Plaatsingsschema's
 Plate on stand-offs	Plaat op afstandsbouten
 Plate standoff	Afstandsbout voor plaat
 Plinth	Sokkel
@@ -846,6 +867,7 @@ Route	Routeren
 Routing	Routering
 Routing rules	Routeringsregels
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Rij voor rij (van links naar rechts, dan omlaag) in plaats van kolom voor kolom (van boven naar beneden, dan naar rechts)
+Rows	Rijen
 Rows of modules (east-west: rows of pairs)	Rijen modules (oost-west: rijen van paren)
 Rule	Regel
 Rule set	Regelset
@@ -912,6 +934,7 @@ Site	Terrein
 Site plan	Situatietekening
 Size	Grootte
 Slot	Sleuf
+Slot number	Slotnummer
 Smallest illuminance	Kleinste verlichtingssterkte
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
@@ -944,6 +967,7 @@ Supplier	Leverancier
 Supply	Voorziening
 Supply system	Voedingsnet
 Swing frame	Zwenkframe
+Switched off	Uitgeschakeld
 Symbol	Symbool
 Symbol key	Symboolsleutel
 Symbol: {}	Symbool: {}
@@ -991,6 +1015,7 @@ The macro needs a name	De macro heeft een naam nodig
 The month is 1 to 12 and the day one of that month	De maand is 1 tot 12 en de dag een dag van die maand
 The numbering scheme needs a name	Het nummeringsschema heeft een naam nodig
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	De totale breedte en hoogte bemaat (de diepte in een bovenaanzicht; niet in een isometrisch aanzicht)
+The pages of a group take the function and location of its device tag instead of those of the block	De pagina's van een groep krijgen de functie en locatie van hun apparaatcodering in plaats van die van het blok
 The part number must not be empty	Het artikelnummer mag niet leeg zijn
 The plugin Project management is switched off	De plugin Projectbeheer is uitgeschakeld
 The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
@@ -1019,9 +1044,11 @@ Thermal	Thermisch
 Thickest sheet or bar, mm	Dikste plaat of rail, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Schroefdraden of buitendiameters van de poorten van een fluïdumartikel, bijv. G1/4 of 8 mm: één voor alle aansluitpunten, of één voor elk in hun volgorde, gescheiden door puntkomma's
+Tightening torque	Aanhaalmoment
 Time	Tijd
 Time per drilling, punching or bending operation, s	Tijd per boor-, pons- of buigbewerking, s
 Time per tool change, s	Tijd per gereedschapswissel, s
+Title	Titel
 Title block	Titelblok
 Title blocks	Titelblokken
 To	Naar
@@ -1029,6 +1056,7 @@ To check	Te controleren
 Tools	Gereedschappen
 Top	Boven
 Total	Totaal
+Total quantity	Totaal aantal
 Total weight	Totaal gewicht
 Transformer	Transformator
 Tutorial	Tutorial
@@ -1046,6 +1074,7 @@ Unknown command: {}	Onbekende opdracht: {}
 Unknown connector: {}	Onbekende connector: {}
 Unknown device: {}	Onbekend apparaat: {}
 Unknown enclosure system: {}	Onbekend behuizingssysteem: {}
+Unknown face {}	Onbekend vlak {}
 Unknown face: {}	Onbekend vlak: {}
 Unknown field: {}	Onbekend veld: {}
 Unknown format: {}	Onbekende indeling: {}
@@ -1080,11 +1109,14 @@ Upload	Uploaden
 Uploading {}…	{} uploaden…
 Use	Gebruik
 Used	Gebruikt
+Used for	Gebruikt voor
 User	Gebruiker
 User name	Gebruikersnaam
 Users	Gebruikers
 VAT ID	Btw-nummer
 Value	Waarde
+Value set	Waardenset
+Values	Waarden
 Variant	Variant
 Variant of the macro (default: its first)	Variant van de macro (standaard: de eerste)
 Version	Versie
@@ -1167,6 +1199,7 @@ yes	ja
 {} exists already: pass overwrite to replace it	{} bestaat al: geef overwrite op om het te vervangen
 {} is missing at this revision	{} ontbreekt in deze revisie
 {} is not a PNG or JPEG image	{} is geen PNG- of JPEG-afbeelding
+{} is not a language of the project	{} is geen taal van het project
 {} is not a number	{} is geen getal
 {} is not defined	{} is niet gedefinieerd
 {} is used by: {}	{} wordt gebruikt door: {}
@@ -1175,6 +1208,7 @@ yes	ja
 {} mm	{} mm
 {} must not be negative	{} mag niet negatief zijn
 {} on page {}	{} op pagina {}
+{} pages	{} pagina's
 {} parts	{} artikelen
 {} projects	{} projecten
 {} users	{} gebruikers

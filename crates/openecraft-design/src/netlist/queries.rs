@@ -50,7 +50,8 @@
 //! - `page_conns(page)`: [`net_connections`] of these nets, by their place; reads the pages they run over, the
 //!   places of their connection points and the queries above only, so that an edit computes again the pages
 //!   owning a net it reached and no other. The pages are read undrawn with `page_ends`, and as drawn only for the nets
-//!   whose connections need that ([`page_ends::chain`]). A net that needs more ([`Nets::whole`]) reads the whole project.
+//!   whose connections need that ([`page_ends::chain`]), those on a page with a device a conductor runs through
+//!   ([`feedthroughs`]) among them. A net that needs more ([`Nets::whole`]) reads the whole project.
 //! - `connections`: those of every page in the order of the nets with the made up names, then the pre-planned ones ([`planned`]);
 //!   the cable and core of each from the core row that carries it ([`by_core_rows`]), as [`connections`] does.
 //!
@@ -180,7 +181,7 @@ fn page_scan(db: &Db, (key, bridge): (u64, u64)) -> Result<PageScan, Error> {
     let host = db.get(&HOST, ())?;
     // Only a page with terminals on the block of another reads their bottom terminals.
     let bases: Arc<BlockBases> = if page.symbols.iter().any(on_block) { db.input("block_bases", &key)? } else { Arc::default() };
-    Ok(PageScan::new(&host.0, &page, bridge == 1, &bases))
+    Ok(PageScan::new(&host.0, &page, if bridge == 1 { Sides::Joined } else { Sides::Apart }, &bases))
 }
 
 /// The scans of the schematic pages (page index, scan), equal while a netlist joins them alike: one kept for an equal one
@@ -265,7 +266,8 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
         let (nl, open) = (db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
         let (scan, scan_open) = (db.get(&SCAN, (key, 1))?, db.get(&SCAN, (key, 0))?);
         let (bridged, apart) = (inert(&scan, &nl, pi), inert(&scan_open, &open, pi));
-        for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id)) {
+        // Where a conductor runs through a device is read by the wires it runs over ([`feedthroughs`]).
+        for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id) && !s.may_let_through()) {
             (s.pos, s.rot, s.mirror, s.size) = (crate::geom::p(0.0, 0.0), 0, false, None);
             s.outline.clear();
         }
@@ -673,9 +675,11 @@ fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Erro
     let ends = nets.pages.iter().map(|&pi| Ok((pi, db.get(&PAGE_ENDS, list[pi].0)?))).collect::<Result<BTreeMap<usize, Arc<PageEnds>>, Error>>()?;
     // The nets whose connections need no more of the drawing than the order of their connection points, with it, and the others.
     let per_wire = rest.wire_numbering.per == crate::model::NumberPer::Wire;
+    // The pages with a device a conductor runs through: which wires run through it, and its tag.
+    let through: HashSet<usize> = nets.pages.iter().copied().filter(|&pi| prj.pages[pi].symbols.iter().any(SymbolInst::may_let_through)).collect();
     let (mut plain, mut chains, mut drawn) = (Vec::new(), Vec::new(), Vec::new());
     for (at, net) in nets.open.nets.iter().enumerate() {
-        match page_ends::chain(&prj, net, &ends).filter(|_| !per_wire && !paths.traced(at)) {
+        match page_ends::chain(&prj, net, &ends).filter(|_| !per_wire && !paths.traced(at) && !net.wires.iter().any(|w| through.contains(&w.0))) {
             Some(chain) => {
                 plain.push(at);
                 chains.push(chain);
@@ -705,7 +709,7 @@ fn connections_on(prj: &Project, nl: &Netlist, open: &Netlist, nets: &[usize], c
     let (tees, points) = (junctions::Tees::of_pages(prj, &runs), crate::model::connection::Index::new(prj, runs.iter().copied()));
     let place = |p: PinRef| places[&(p.page, p.sym)];
     let orders = runs.iter().any(|&pi| prj.pages[pi].conn_defs.iter().any(|c| !c.order.is_empty()));
-    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, released, place: &place, rows: &paths.rows };
+    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, orders, released, place: &place, rows: &paths.rows, passed: &passed_on(prj, runs.iter().copied()) };
     let mut out = Vec::new();
     for (at, &ni) in nets.iter().enumerate() {
         let mut conns = Vec::new();

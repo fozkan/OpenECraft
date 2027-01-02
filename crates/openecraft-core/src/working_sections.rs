@@ -155,8 +155,8 @@ pub(crate) fn cables_of(p: &Page) -> impl Iterator<Item = (u64, &str)> {
 
 /// The table of report `id` limited to a section. Each row belongs to the page, device or cable it is about
 /// and is that of the whole project; the total rows are left out. A connection belongs to the sections of both
-/// its ends. The bill of materials and the cable totals add up only the devices and cables of the section. A
-/// report whose rows cannot be told apart is refused.
+/// its ends. The bill of materials, the assembly overview and the cable totals add up only the devices and cables
+/// of the section. A report whose rows cannot be told apart is refused.
 pub fn limited_report(prj: &Project, an: &Analysis, reports: &[Report], id: ReportId, def: &ViewDef) -> Result<Table, String> {
     let members = members(prj, def)?;
     let refused = || tr_fmt!("This report cannot be limited to the working section {}: its rows are not each about one object of the kind it selects", def.name);
@@ -164,7 +164,7 @@ pub fn limited_report(prj: &Project, an: &Analysis, reports: &[Report], id: Repo
         return Err(refused());
     }
     let kind = id.builtin();
-    if matches!(kind, Some(ReportKind::BillOfMaterials | ReportKind::CableTotals)) {
+    if matches!(kind, Some(ReportKind::BillOfMaterials | ReportKind::AssemblyOverview | ReportKind::CableTotals)) {
         let prj = material_of(prj, &members);
         let mut an = Analysis::build(&prj);
         an.set_reports(reports.to_vec());

@@ -1135,6 +1135,11 @@ impl Structures {
         self.page_aspect(key)?.entries.iter().find(|c| c.id == id)
     }
 
+    /// A defined code to change its texts.
+    pub fn code_mut(&mut self, key: &str, id: &str) -> Option<&mut Code> {
+        self.page_aspects.iter_mut().find(|p| p.key == key)?.entries.iter_mut().find(|c| c.id == id)
+    }
+
     /// Defines a code of a page aspect or changes its description. A new code goes
     /// before the defined code `before`, otherwise to the end: the order of the codes
     /// is the order of the pages.
@@ -1144,7 +1149,7 @@ impl Structures {
             Some(c) => c.description = description.to_string(),
             None => {
                 let at = before.and_then(|b| codes.iter().position(|c| c.id == b)).unwrap_or(codes.len());
-                codes.insert(at, Code { id: id.to_string(), description: description.to_string() });
+                codes.insert(at, Code { id: id.to_string(), description: description.to_string(), ..Default::default() });
             }
         }
     }
@@ -1434,7 +1439,7 @@ pub fn apply_template(s: &mut Structures, t: &Template) -> usize {
     for (key, id, d) in t.codes {
         let p = other.page_aspect_mut(key);
         p.scheme = t.scheme.to_string();
-        p.entries.push(Code { id: id.to_string(), description: tr(d).to_string() });
+        p.entries.push(Code { id: id.to_string(), description: tr(d).to_string(), ..Default::default() });
     }
     s.merge(&other)
 }
@@ -1445,6 +1450,8 @@ pub struct CodeUsage {
     pub kind: &'static PageAspectKind,
     pub id: String,
     pub description: String,
+    /// Free text beside the description.
+    pub supplement: String,
     pub defined: bool,
     /// Pages with this code.
     pub pages: usize,
@@ -1455,7 +1462,7 @@ pub struct CodeUsage {
 pub fn code_overview(prj: &Project) -> Vec<CodeUsage> {
     let mut rows = Vec::new();
     for kind in PAGE_ASPECTS {
-        let mut own: Vec<CodeUsage> = prj.structures.page_aspect(kind.key).map_or(&[][..], |p| &p.entries).iter().map(|c| CodeUsage { kind, id: c.id.clone(), description: c.description.clone(), defined: true, pages: 0 }).collect();
+        let mut own: Vec<CodeUsage> = prj.structures.page_aspect(kind.key).map_or(&[][..], |p| &p.entries).iter().map(|c| CodeUsage { kind, id: c.id.clone(), description: c.description.clone(), supplement: c.supplement.clone(), defined: true, pages: 0 }).collect();
         let mut used: Vec<CodeUsage> = Vec::new();
         for pg in &prj.pages {
             let id = kind.of(pg);
@@ -1464,7 +1471,7 @@ pub fn code_overview(prj: &Project) -> Vec<CodeUsage> {
             }
             match own.iter_mut().chain(used.iter_mut()).find(|u| u.id == id) {
                 Some(u) => u.pages += 1,
-                None => used.push(CodeUsage { kind, id: id.to_string(), description: String::new(), defined: false, pages: 1 }),
+                None => used.push(CodeUsage { kind, id: id.to_string(), description: String::new(), supplement: String::new(), defined: false, pages: 1 }),
             }
         }
         used.sort_by(|a, b| natural_cmp(&a.id, &b.id));

@@ -17,7 +17,7 @@ Also return the facets: values of groups, manufacturers, catalogs, lifecycle and
 Also save the project in this local file	Также сохранить проект в этот локальный файл
 Also take over values changed on both sides since the last export	Также принимать значения, изменённые с обеих сторон после последнего экспорта
 Also verify each project (slower)	Также проверять каждый проект (медленнее)
-Applies a CSV or Excel file (.xlsx) exported with table_get (and changed in a spreadsheet): the changed cells are set	Применяет файл CSV или Excel (.xlsx), экспортированный с помощью table_get (и изменённый в электронной таблице): изменённые ячейки записываются
+Applies a CSV or Excel file (.xlsx) exported with table_get (and changed in a spreadsheet): the changed cells are set, and a row without a key, or a copied row with a new designation, makes a new device, cable, page or part	Применяет файл CSV или Excel (.xlsx), экспортированный через table_get (и изменённый в табличном редакторе): изменённые ячейки записываются, а строка без ключа или скопированная строка с новым обозначением создаёт новое устройство, кабель, страницу или изделие
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Применяет шаблон структуры: аспекты листов, его идентификаторы и коды его аспектов листа (виды документов)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Одобряет пользователя, зарегистрировавшегося на сервере изделий, чтобы он мог войти (только администраторы)
 Archive file (.oecz)	Файл архива (.oecz)

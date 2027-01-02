@@ -1,0 +1,1 @@
+- **Insertion handle of a macro** (#3143, F12.1): *Set by a click* in the dialog *Save as macro* sets the point a macro hangs on the cursor by when it is inserted; it stays when a macro box is saved back. The dialog also takes the version, the source project and the source of the macro. Commands: `handle_x` and `handle_y` of `make_macro` and `save_macro`.

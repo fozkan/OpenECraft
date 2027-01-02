@@ -93,6 +93,7 @@ Further prices	Muut hinnat
 Generate from function template	Luo toimintomallista
 Hides this form and takes a screenshot of the window as it is now	Piilottaa tämän lomakkeen ja ottaa kuvakaappauksen ikkunasta sellaisena kuin se nyt on
 How deep the opening for the conductor is from the connection point: a longer ferrule looks out of it (0: not known, taken as 8 mm)	Kuinka syvä johtimen aukko on liitäntäpisteestä: pidempi pääteholkki jää siitä ulos (0: ei tiedossa, oletetaan 8 mm)
+How far a conductor is stripped for the clamp (0: not known)	Kuinka pitkältä johdin kuoritaan liitoskohtaa varten (0: ei tiedossa)
 How far the wire is tilted to the front (one to the front: to the side it is turned to); negative: to the mounting surface	Kuinka paljon johtoa on kallistettu eteenpäin (eteenpäin suuntautuvalla: siihen suuntaan, johon se on käännetty); negatiivinen: kohti asennuspintaa
 Identifying letter of devices using this part (K, Q, S …)	Tätä osaa käyttävien laitteiden tunnuskirjain (K, Q, S …)
 Import LDT / IES…	Tuo LDT / IES…
@@ -110,6 +111,7 @@ Isometric view, everything shown	Isometrinen näkymä, kaikki näkyvissä
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Se muodostaa yhteyden vain nimeämääsi osapalvelimeen, joka saa pyyntösi, kirjautumisesi ja tallentamasi osat. Sen ylläpitäjällä on oma tietosuojaselosteensa.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Se toimii vain kiinnitettynä johonkin osaan, johon se sopii; projektin tarkistus ilmoittaa siitä laitteessa, jossa tällaista osaa ei ole
 Largest conductor the clamp takes (0: not known)	Suurin johdin, jonka liitin ottaa (0: ei tiedossa)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Liitoskohdan ruuvin pienin ja suurin kiristysmomentti (0: ei tiedossa)
 Leave blank to use the saved token automatically. Saving a replacement requires Remember token.	Jätä tyhjäksi käyttääksesi tallennettua tunnistetta automaattisesti. Korvaavan tunnisteen tallennus edellyttää Muista tunniste -valintaa.
 Light distribution (LDT, IES)	Valonjako (LDT, IES)
 Links of the catalog {}	Luettelon {} linkit
@@ -212,6 +214,7 @@ Stands on the floor of a room	Seisoo huoneen lattialla
 Stands on the floor of a room, like pumps, tanks and compressors	Seisoo huoneen lattialla, kuten pumput, säiliöt ja kompressorit
 Steps to reproduce (optional)	Toistamisen vaiheet (valinnainen)
 Strict	Tiukka
+Stripping length	Kuorintapituus
 Successor {}	Seuraaja {}
 Symbol of the part on installation plans (IEC 60617-11); by its kind: socket outlet, switch, light … from its subgroup	Osan piirrosmerkki asennustasopiirustuksissa (IEC 60617-11); lajin mukaan: pistorasia, kytkin, valaisin … sen alaryhmästä
 Symbol variants	Symbolivariantit

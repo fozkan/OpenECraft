@@ -21,6 +21,8 @@ pub const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as 
 pub const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
 pub const WORKING_SECTION: Param = optional("working_section", Kind::Str, tr_const!("Only the pages of this working section (list_working_sections): its pages, or those its devices or cables are drawn on"));
 pub const OUTPUT: Param = optional("output", Kind::Str, tr_const!("Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies"));
+/// For an exporter that translates by itself ([`crate::ext::Registry::own_languages`]); read by [`languages`].
+pub const LANGUAGES: Param = optional(crate::ext::LANGUAGES, Kind::Str, tr_const!("Languages of the project in the file, in this order, e.g. de, en: all pages once per language, each language with its bookmarks (default: the language of the export)"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
 const SYSTEM: Param = optional("system", Kind::Str, tr_const!("System whose IDs the file gets, e.g. erp (default: openecraft, the IDs of this project, to import the file again after it was edited elsewhere)"));
 pub const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
@@ -83,6 +85,19 @@ pub fn fix_section(prj: &Project, args: &mut serde_json::Map<String, serde_json:
         args.insert("working_section".into(), ids.into());
     }
     Ok(())
+}
+
+/// The languages of the argument [`LANGUAGES`], each once, in their order; none without it.
+pub fn languages(prj: &Project, a: &Args) -> Result<Vec<String>, String> {
+    let known = prj.languages.all();
+    let mut out = Vec::new();
+    for l in a.str(crate::ext::LANGUAGES).unwrap_or_default().split([',', ';', ' ']).filter(|l| !l.trim().is_empty()) {
+        let code = crate::translation::normalize_code(l).filter(|c| known.contains(c)).ok_or_else(|| tr_fmt!("{} is not a language of the project", l))?;
+        if !out.contains(&code) {
+            out.push(code);
+        }
+    }
+    Ok(out)
 }
 
 /// Runs the drawing export `f` with the revision marking of its arguments `style` and `since` ([`REVISION_STYLE`],
@@ -175,7 +190,7 @@ pub fn builtin() -> Vec<Exporter> {
         if let Some(p) = plugs.first().filter(|p| !crate::plugs::plug_tags(prj).contains(p)) {
             return Err(tr_fmt!("No plug {}", p));
         }
-        Ok(crate::pinout::svg(prj, &an.netlist, &an.open, &plugs))
+        Ok(crate::pinout::svg(prj, an.drawn(prj), &an.open, &plugs))
     }))
     .exporter_with("lighting_report", tr_const!("Lighting report: a sheet per room with the map of its illuminance (SVG)"), "svg", false, vec![ROOM], text(|prj, _, a| {
         let sheets = lighting_report::sheets_of(prj, a.str("room"))?;

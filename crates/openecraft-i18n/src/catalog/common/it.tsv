@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Oltre {} V: né SELV né PELV
 Access token	Token di accesso
 Accessories	Accessori
 Accessory	Accessorio
+Active	Attiva
 Actuated	Azionato
 Add	Aggiungi
 Add a PDF of all pages	Aggiungi un PDF di tutte le pagine
@@ -33,6 +34,7 @@ Add link	Aggiungi link
 Add to favorites	Aggiungi ai preferiti
 Address	Indirizzo
 Administrator	Amministratore
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Tutte le parole devono essere trovate; AND, OR e NOT in maiuscolo, testi tra virgolette, * e ? come caratteri jolly
 Aluminium	Alluminio
 Ambient temperature	Temperatura ambiente
 Angle	Angolo
@@ -59,11 +61,13 @@ Bold	Grassetto
 Bottom	Fondo
 Bottom with removable gland plate	Fondo con piastra passacavi rimovibile
 Brake	Freno
+Break point	Punto di taglio
 Breaking capacity	Potere di interruzione
 Breaking capacity of {} below the fault current at the origin	Potere di interruzione di {} inferiore alla corrente di guasto all'origine
 Bridge	Ponte
 Building	Edificio
 Buildings	Edifici
+Built-in	Predefinito
 Built-in scheme: copy it to change it.	Schema predefinito: copialo per modificarlo.
 Bundles	Fasci
 Bus coupler	Accoppiatore bus
@@ -125,6 +129,8 @@ Coil voltage	Tensione della bobina
 Collision class	Classe di collisione
 Colour	Colore
 Column	Colonna
+Column numbering	Numerazione delle colonne
+Columns	Colonne
 Comment	Commento
 Commercial data	Dati commerciali
 Compacting the database…	Compattazione del database…
@@ -142,6 +148,7 @@ Connected to	Collegato a
 Connecting…	Connessione in corso…
 Connection class	Classe di collegamento
 Connection class {} already exists	La classe di collegamento {} esiste già
+Connection definition point	Punto di definizione collegamento
 Connection point	Punto di connessione
 Connection point {}	Punto di connessione {}
 Connection points	Punti di connessione
@@ -160,6 +167,7 @@ Controller	Controllore
 Cooling	Raffreddamento
 Copper	Rame
 Copper bars	Barre di rame
+Copy	Copia
 Core	Anima
 Cores	Anime
 Corner	Angolo
@@ -202,6 +210,7 @@ Depth	Profondità
 Descending	Decrescente
 Description	Descrizione
 Description (for a whole page: default the page description)	Descrizione (per una pagina intera: predefinita la descrizione della pagina)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrizione delle pagine generate; {report}, {group}, {from}, {to}, {page}, {pages} e i nomi di colonna tra parentesi graffe vengono sostituiti; vuoto: il titolo del report con il gruppo
 Designation	Designazione
 Device	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispositivo (generatore fotovoltaico) a cui appartengono i moduli; i suoi articoli li contano allora nella distinta base
@@ -297,6 +306,7 @@ Fluid device groups	Gruppi di dispositivi fluidici
 Fluid netlist	Netlist fluidica
 Fluid power	Fluidica
 Format	Formato
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formato del progetto che dice se il blocco vale, ad es. project.name = \"Line 1\"; un blocco che non vale non ha pagine; vuoto: vale
 Forms and frames	Moduli e cornici
 Frame	Cornice
 Frequency	Frequenza
@@ -310,6 +320,7 @@ Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
+Function texts	Testi di funzione
 Functional safety	Sicurezza funzionale
 Functions	Funzioni
 Fuse	Fusibile
@@ -355,6 +366,7 @@ Inch	Pollice
 Incomplete	Incompleto
 Info	Informazione
 Input	Ingresso
+Input bytes	Byte di ingresso
 Insert after this page (default: at the end)	Inserisci dopo questa pagina (predefinito: alla fine)
 Inspection and test report	Rapporto di verifica
 Inspector	Verificatore
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Lunghezza a part
 Letter-code class	Classe del codice letterale
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Lettere dalla A alla Z, altri codici ammessi dopo | (QA|FC); vuoto: le lettere dei simboli
 Level	Livello
+Library	Libreria
 Library items	Elementi di libreria
 Lifecycle	Ciclo di vita
 Light	Chiaro
@@ -591,6 +604,7 @@ Not a title block file: {}	Non è un file di cartigli: {}
 Not a valid part: {}	Articolo non valido: {}
 Not a valid rule set file: {}	Non è un file di set di regole valido: {}
 Not applicable	Non applicabile
+Not imported	Non importato
 Not in the schematic	Non nello schema
 Not passed	Non superato
 Not placed	Non posizionato
@@ -602,6 +616,7 @@ Note	Nota
 Notes	Note
 Number	Numero
 Number of cables	Numero di cavi
+Number of devices	Numero di dispositivi
 Number of down conductors (0: as many as the class needs for the walls)	Numero di calate (0: quante ne richiede la classe per i muri)
 Number the sections 1, 2, 3 … on every level first	Numerare prima le sezioni 1, 2, 3 … a ogni livello
 Numbering schemes of the revision index	Schemi di numerazione dell'indice di revisione
@@ -611,6 +626,7 @@ Object	Oggetto
 Off	Disattivato
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Le versioni precedenti di OpenECraft, anche quelle dei colleghi, non possono aprire il progetto convertito.
 On	Attivato
+Only cables with a question mark in their tag get a number	Ricevono un numero solo i cavi con un punto interrogativo nella sigla
 Only rows containing this text	Solo righe che contengono questo testo
 Only the boxes this update scheme takes	Solo i riquadri presi da questo schema di aggiornamento
 Only web and e-mail addresses (http, https, mailto) are links	Solo gli indirizzi web ed e-mail (http, https, mailto) sono link
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Apertura
 Operating pressure	Pressione di esercizio
 Operations	Operazioni
+Option	Opzione
 Option {}: {} is not one of its choices	Opzione {}: {} non è una delle sue scelte
 Order number	Codice d'ordine
 Orientation	Orientamento
@@ -632,6 +649,7 @@ Other aspect	Altro aspetto
 Outer diameter	Diametro esterno
 Outline	Contorno
 Output	Uscita
+Output bytes	Byte di uscita
 Output file; without it the content is returned	File di output; se omesso, viene restituito il contenuto
 Output voltage (V)	Tensione di uscita (V)
 Overlap of nibbling hits (0 … 0.9)	Sovrapposizione dei colpi di roditura (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Codici articolo
 Part numbers that differ only in case	Codici articolo che differiscono solo per maiuscole e minuscole
 Part picture	Immagine dell'articolo
 Part {}	Articolo {}
+Part {} exists already	L'articolo {} esiste già
 Partition	Parete divisoria
 Parts	Articoli
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Articoli (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Superato
 Password	Password
+Paste	Incolla
 Phase sequence	Senso ciclico delle fasi
 Phases	Fasi
 Phone	Telefono
@@ -699,6 +719,7 @@ Place	Posto
 Placed	Posizionato
 Placement	Posizionamento
 Placement scheme	Schema di posizionamento
+Placement schemes	Schemi di posizionamento
 Plate on stand-offs	Piastra su distanziali
 Plate standoff	Distanziale per piastra
 Plinth	Zoccolo
@@ -846,6 +867,7 @@ Route	Instrada
 Routing	Instradamento
 Routing rules	Regole di instradamento
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Riga per riga (da sinistra a destra, poi verso il basso) anziché colonna per colonna (dall'alto verso il basso, poi a destra)
+Rows	File
 Rows of modules (east-west: rows of pairs)	File di moduli (est-ovest: file di coppie)
 Rule	Regola
 Rule set	Set di regole
@@ -912,6 +934,7 @@ Site	Lotto
 Site plan	Planimetria
 Size	Dimensione
 Slot	Asola
+Slot number	Numero slot
 Smallest illuminance	Illuminamento minimo
 Solenoid not linked	Bobina non collegata
 Sort by	Ordina per
@@ -944,6 +967,7 @@ Supplier	Fornitore
 Supply	Approvvigionamento
 Supply system	Sistema di alimentazione
 Swing frame	Telaio girevole
+Switched off	Disattivate
 Symbol	Simbolo
 Symbol key	Chiave del simbolo
 Symbol: {}	Simbolo: {}
@@ -991,6 +1015,7 @@ The macro needs a name	La macro necessita di un nome
 The month is 1 to 12 and the day one of that month	Il mese va da 1 a 12 e il giorno è uno di quel mese
 The numbering scheme needs a name	Lo schema di numerazione richiede un nome
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Larghezza e altezza d'ingombro quotate (la profondità in una vista dall'alto; non in una vista isometrica)
+The pages of a group take the function and location of its device tag instead of those of the block	Le pagine di un gruppo prendono la funzione e l'ubicazione della sua sigla invece di quelle del blocco
 The part number must not be empty	Il codice articolo non può essere vuoto
 The plugin Project management is switched off	Il plugin Gestione progetti è disattivato
 The plugin Sheets is switched off	Il plugin Fogli è disattivato
@@ -1020,9 +1045,11 @@ Thickest sheet or bar, mm	Lamiera o barra più spessa, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Questa pagina non imposta cookie, non usa tracciamento e non carica nulla da altri server.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Filettature o diametri esterni degli attacchi di un articolo per fluidi, ad es. G1/4 o 8 mm: uno per tutti i punti di connessione, oppure uno per ciascuno nel loro ordine, separati da punto e virgola
 Thyristor, triac, transistor	Tiristore, triac, transistor
+Tightening torque	Coppia di serraggio
 Time	Tempo
 Time per drilling, punching or bending operation, s	Tempo per operazione di foratura, punzonatura o piegatura, s
 Time per tool change, s	Tempo per cambio utensile, s
+Title	Titolo
 Title block	Cartiglio
 Title blocks	Cartigli
 To	A
@@ -1030,6 +1057,7 @@ To check	Da controllare
 Tools	Utensili
 Top	In alto
 Total	Totale
+Total quantity	Quantità totale
 Total weight	Peso totale
 Transformer	Trasformatore
 Tutorial	Tutorial
@@ -1047,6 +1075,7 @@ Unknown command: {}	Comando sconosciuto: {}
 Unknown connector: {}	Connettore sconosciuto: {}
 Unknown device: {}	Dispositivo sconosciuto: {}
 Unknown enclosure system: {}	Sistema di armadi sconosciuto: {}
+Unknown face {}	Faccia sconosciuta {}
 Unknown face: {}	Faccia sconosciuta: {}
 Unknown field: {}	Campo sconosciuto: {}
 Unknown format: {}	Formato sconosciuto: {}
@@ -1081,11 +1110,14 @@ Upload	Carica
 Uploading {}…	Caricamento di {}…
 Use	Uso
 Used	Utilizzato
+Used for	Usato per
 User	Utente
 User name	Nome utente
 Users	Utenti
 VAT ID	Partita IVA
 Value	Valore
+Value set	Set di valori
+Values	Valori
 Variant	Variante
 Variant of the macro (default: its first)	Variante della macro (predefinito: la prima)
 Version	Versione
@@ -1168,6 +1200,7 @@ yes	sì
 {} exists already: pass overwrite to replace it	{} esiste già: passare overwrite per sostituirlo
 {} is missing at this revision	{} manca in questa revisione
 {} is not a PNG or JPEG image	{} non è un'immagine PNG o JPEG
+{} is not a language of the project	{} non è una lingua del progetto
 {} is not a number	{} non è un numero
 {} is not defined	{} non è definito
 {} is used by: {}	{} è usato da: {}
@@ -1176,6 +1209,7 @@ yes	sì
 {} mm	{} mm
 {} must not be negative	{} non deve essere negativo
 {} on page {}	{} nella pagina {}
+{} pages	{} pagine
 {} parts	{} articoli
 {} projects	{} progetti
 {} users	{} utenti

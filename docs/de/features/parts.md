@@ -236,8 +236,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Variante platziert wurde; die Änderung zeigt sich an jeder Platzierung im Projekt, der Artikel selbst behält die
   importierte Zeichnung. Vorgabe und Entfernungen bleiben, wenn der Artikel erneut importiert oder vom Artikelserver
   aktualisiert wird. Um eine entfernte Variante zurückzubekommen, den Artikel aus der Artikeldatenbank löschen und neu
-  importieren, dann die Projektartikel aus der Datenbank synchronisieren (Menü *Extras*); das ersetzt die Kopien aller
-  Artikel im Projekt durch die der Datenbank. Befehle: `list_part_variants`, `set_part_variant_default`,
+  importieren, dann die Projektartikel mit der Datenbank vergleichen (Menü *Extras*) und übernehmen, was bei diesem
+  Artikel abweicht. Befehle: `list_part_variants`, `set_part_variant_default`,
   `remove_part_variant`.
 - **Anschlusspunkte** je Artikel (Bezeichnung, Position in der Frontansicht, die
   Richtung, in der der Draht abgeht); Artikel ohne eigene erhalten sie aus den
@@ -255,6 +255,10 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   *Öffnung* ist, wie tief der Leiter hineingeht: Danach richtet sich die Länge der
   Aderendhülsen. In der CSV-Spalte stehen sie hinter den Grenzen der Drähte:
   `L:44/23/33/up/0.75/2.5/2/9/-30/0`.
+  Die *Abisolierlänge* ist, wie weit ein Leiter für die Klemmstelle abisoliert wird: Ein blankes Ende
+  wird so abisoliert, und wo die Öffnung nicht bekannt ist, ist eine Aderendhülse höchstens so lang. Das
+  kleinste und größte *Anzugsdrehmoment* der Schraube, in Nm, zeigt der Verdrahtungsassistent. In der
+  CSV-Spalte stehen sie zuletzt: `1:5/0/40/up/0/0/0/0/0/0/9/0.5/0.6`.
 
 ## Grafik und 3D-Modelle
 
@@ -319,9 +323,11 @@ importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodens
 
 ## Artikel im Projekt
 
-- **Projektartikel**: Artikel werden beim Zuweisen in das Projekt kopiert; Projekt ←
-  Datenbank synchronisieren, Projekt → Datenbank übernehmen, nicht verwendete
-  Projektartikel entfernen.
+- **Projektartikel**: Artikel werden beim Zuweisen in das Projekt kopiert;
+  *Extras › Projektartikel mit der Datenbank vergleichen…* listet die Unterschiede Feld für
+  Feld und übernimmt die angehakten Felder (Befehle `list_project_part_differences`,
+  `sync_project_parts`); Projekt → Datenbank übernehmen, nicht verwendete Projektartikel
+  entfernen.
 - Dialog **Artikelauswahl** mit *Gerätewahl* (nur Artikel, die die Hauptfunktion des
   Betriebsmittels bereitstellen); mehrere Artikel je Betriebsmittel mit Menge (Schütz +
   Hilfsschalterblock). *Artikel vergleichen* stellt die in seinem Baum angehakten Artikel
@@ -381,10 +387,15 @@ nicht gruppiert oder nach Hersteller, Produktgruppe, Struktur oder Ort der Betri
 Klick auf einen Spaltentitel sortiert sie. Ein Klick auf eine Artikelnummer zeigt ihre
 Betriebsmittel unter der Liste: Dort wird die Menge geändert, der Artikel ersetzt, und ein
 Klick auf das Kennzeichen geht zum Betriebsmittel auf seiner Seite oder im Schaltschrankaufbau.
-Kabel, Gehäuse, Verdrahtungs- und Beschriftungsmaterial sind dort ohne eigene änderbare Menge
-genannt; ein Kabel nach Metern ohne Länge zählt als `?`. Artikelnummern, die sich nur in
-Groß- und Kleinschreibung oder Leerzeichen unterscheiden, nennen einander. Befehl:
-`list_bill_of_materials`.
+Die Gehäuse, Montageebenen, Zubehörteile, Schienen, Kanäle und Sammelschienen des
+Schaltschrankaufbaus und die Kabel, die den Artikel brauchen, haben dort auch Zeilen: Ein Klick
+geht zu der Stelle, und der Artikel wird dort ersetzt. Ihre Menge folgt aus dem Projekt und wird
+nicht geändert; zeigt man auf sie, steht da, woraus. Artikel, die aus System und Größe eines
+Gehäuses folgen, etwa Seitenwände, werden am Gehäuse geändert. Kabelbäume, Verdrahtungs- und
+Beschriftungsmaterial sind nur genannt; ein Kabel nach Metern ohne Länge zählt als `?`.
+Artikelnummern, die sich nur in Groß- und Kleinschreibung oder Leerzeichen unterscheiden, nennen
+einander. Befehle: `list_bill_of_materials` und für die Stellen `set_panel_item`,
+`set_enclosure`, `set_mounting_plane` und `apply_cable_part`.
 
 *Gruppieren nach* in diesem Bereich macht aus der Liste einen Baum: Wählen Sie Hersteller,
 Produktgruppe, Struktur oder Ort, mit *Dann nach…* weitere Ebenen (Ort, dann Hersteller) oder mit
@@ -418,7 +429,9 @@ zählt das Programm, etwa Kabel, Gehäuse und Verdrahtung. Exporte: `bill_quanti
 *Artikel ohne Betriebsmittel* in diesem Bereich zeigt statt der Stückliste die Artikel des
 Projekts, die kein Betriebsmittel, kein Kabel, kein Kabelbaum, kein geplantes Betriebsmittel und
 nichts im Schaltschrankaufbau verwendet. An seiner Nummer auf eine Schaltplanseite gezogen wird
-ein Artikel dort zum Betriebsmittel. Befehle: `list_parts_without_device`, `place_part`.
+ein Artikel dort zum Betriebsmittel. Das Menü eines Artikels (Rechtsklick) zeigt ihn in der
+Artikelverwaltung oder entfernt ihn aus dem Projekt. Befehle: `list_parts_without_device`,
+`place_part`, `delete_project_part`.
 
 **Überwachte Artikel** (Register *Betriebsmittel*, ein Bereich): die Artikel, die das Projekt verwenden soll, eingetragen
 bevor oder während der Schaltplan entsteht, jeder mit erlaubter Anzahl, Anlagenteil und Beschreibung. Ein Artikel kann

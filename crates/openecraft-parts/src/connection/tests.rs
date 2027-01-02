@@ -164,6 +164,15 @@ fn text_form_keeps_wire_limits() {
     let text = points_to_text(&slanted);
     assert_eq!(text, "L:44/23/33/up/0/0/0/4.5/-30/0|N:44/23/43/up/0/0/0/0/0/15");
     assert_eq!(points_from_text(&text), slanted);
+    // A stripping length and a tightening torque stand behind all others.
+    let screw = vec![
+        ConnectionPoint { pin: "1".into(), pos: [5.0, 0.0, 40.0], exit: Exit::Up, strip: 9.0, min_torque: 0.5, max_torque: 0.6, ..Default::default() },
+        ConnectionPoint { pin: "2".into(), pos: [5.0, 9.0, 40.0], exit: Exit::Down, max_wires: 2, max_torque: 1.2, ..Default::default() },
+    ];
+    let text = points_to_text(&screw);
+    assert_eq!(text, "1:5/0/40/up/0/0/0/0/0/0/9/0.5/0.6|2:5/9/40/down/0/0/2/0/0/0/0/0/1.2");
+    assert_eq!(points_from_text(&text), screw);
+    assert!(screw.iter().all(ConnectionPoint::has_clamp_data) && points_from_text("1:5/0/40/up/0/0/0/0/0/0/9").is_empty());
     // Five or six fields are broken.
     assert!(points_from_text("1:5/0/40/up/0.2|2:5/0/40/up/0.2/1.5").is_empty());
 }

@@ -1,13 +1,12 @@
 //! Configurator tools: options, rules, macro library files (saving, listing and removing
 //! macros) and generating pages from them.
 
-use super::{common, edit_copy, optional, param, Args, Kind, Tool};
+use super::{edit_copy, optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_core::config::{self};
 use openecraft_core::preplanning;
-use openecraft_core::macros::{self, Macro, MacroExt, MacroKind, MacroLibrary, FIRST_VARIANT};
+use openecraft_core::macros::{self, MacroExt, MacroLibrary, FIRST_VARIANT};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 pub static TOOLS: &[Tool] = &[
@@ -82,6 +81,7 @@ pub static TOOLS: &[Tool] = &[
             param("macros", Kind::Str, tr_const!("Macro library file (JSON; created if missing)")),
             param("page", Kind::Str, tr_const!("Page name as shown by list_pages")),
             optional("ids", Kind::Ids, tr_const!("Item ids (default: the whole page)")),
+            optional("pages", Kind::Str, openecraft_api::builtin::drawing::MACRO_PAGES_HELP),
             param("name", Kind::Str, tr_const!("Macro name")),
             optional("variant", Kind::Str, tr_const!("Variant (default A): another variant of a macro of this name")),
             optional("category", Kind::Str, tr_const!("Category; \" / \" separates its levels, e.g. Motors / Star-delta")),
@@ -89,6 +89,8 @@ pub static TOOLS: &[Tool] = &[
             optional("version", Kind::Str, tr_const!("Version of the macro, e.g. 1.2")),
             optional("source_project", Kind::Str, tr_const!("Project the macro was made in")),
             optional("reference", Kind::Str, tr_const!("Source of the macro, e.g. a drawing number")),
+            optional("handle_x", Kind::Num, openecraft_api::builtin::drawing::HANDLE_X_HELP),
+            optional("handle_y", Kind::Num, openecraft_api::builtin::drawing::HANDLE_Y_HELP),
         ],
         needs_project: true,
         run: save_macro,
@@ -279,10 +281,6 @@ fn write_library(path: &str, lib: &MacroLibrary) -> Result<(), String> {
     super::write_output(path, json)
 }
 
-fn kind_name(m: &Macro) -> &'static str {
-    if m.kind == MacroKind::Page { "page" } else { "window" }
-}
-
 fn save_macro(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("macros");
     let mut lib = if std::path::Path::new(path).exists() { read_library(path)? } else { MacroLibrary::default() };
@@ -291,18 +289,17 @@ fn save_macro(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr("The macro needs a name").into());
     }
     let prj = s.project()?;
-    let i = common::page_index(prj, a.req("page"))?;
-    let ids: BTreeSet<u64> = a.ids("ids").into_iter().collect();
-    let mut m = macros::capture(prj, i, (!ids.is_empty()).then_some(&ids), name)?;
+    let mut m = openecraft_api::builtin::drawing::captured_macro(prj, a, name)?;
     m.category = a.str("category").unwrap_or_default().trim().to_string();
     if let Some(d) = a.str("description") {
         m.description = d.to_string();
     }
-    if let Some(old) = lib.get(name).filter(|old| old.kind != m.kind) {
-        return Err(if old.kind == MacroKind::Page { tr_fmt!("Macro {} holds a whole page", name) } else { tr_fmt!("Macro {} holds items of a page", name) });
+    openecraft_api::builtin::drawing::given_handle(a, &mut m)?;
+    if let Some(old) = lib.get(name).filter(|old| old.is_page() != m.is_page()) {
+        return Err(if old.is_page() { tr_fmt!("Macro {} holds a whole page", name) } else { tr_fmt!("Macro {} holds items of a page", name) });
     }
     let variant = a.str("variant").unwrap_or_default().trim().to_string();
-    let (kind, placeholders) = (kind_name(&m), m.placeholders());
+    let (kind, placeholders) = (m.kind_key(), m.placeholders());
     let existed = lib.get(name).is_some();
     let replaced = lib.upsert_variant(m, &variant);
     // They are of the macro, not of the variant: what is not given stays.
@@ -330,14 +327,15 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
                 "version": m.data.version,
                 "source_project": m.data.source_project,
                 "reference": m.data.reference,
-                "kind": kind_name(m),
+                "kind": m.kind_key(),
+                "pages": m.is_page().then(|| m.pages.len() + 1),
                 "variants": m.variant_names(),
                 "representations": m.representation_keys(),
                 "placeholders": m.placeholders(),
                 "parameters": m.parameters,
                 "value_sets": m.value_sets.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(),
-                "symbols": m.clip.symbols.len(),
-                "wires": m.clip.wires.len(),
+                "symbols": m.clip.symbols.len() + m.pages.iter().map(|p| p.clip.symbols.len()).sum::<usize>(),
+                "wires": m.clip.wires.len() + m.pages.iter().map(|p| p.clip.wires.len()).sum::<usize>(),
             })
         })
         .collect();

@@ -1,0 +1,1 @@
+- **Distributing a terminal:** after a piece of a terminal is drawn, the tool stays for the next one until all connection points of the part are on the pages. The command `distribute_terminal` draws all of them in a row.

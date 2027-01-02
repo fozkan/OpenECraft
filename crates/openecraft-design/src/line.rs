@@ -5,12 +5,33 @@
 //! ([`settle`], PR 3b-2), so that the rows are what the core of a connection is read from.
 
 use crate::model::connection::ConnectionKey;
-use crate::model::{Page, PageList, Project, Wire};
+use crate::model::{Cable, Page, PageList, Project, Wire};
 use crate::netlist::{Connection, Netlist};
 use crate::potentials::WireProps;
 use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
+
+/// The cores of a cable beside those its part states ([`against_part`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AgainstPart {
+    /// For each core of the cable in its order, whether the part has it.
+    pub in_part: Vec<bool>,
+    /// The cores of the part the cable does not have.
+    pub missing: Vec<String>,
+}
+
+/// The cores of `c` beside those of its part, a designation the part has twice counted twice. `None`: there is no
+/// part or it states no cores, so that nothing can be said about them.
+pub fn against_part(prj: &Project, c: &Cable) -> Option<AgainstPart> {
+    let part = crate::parts::find_part(prj, None, &c.part).filter(|_| !c.part.is_empty())?;
+    let mut left: Vec<String> = part.tech_value("Cores")?.split_whitespace().map(String::from).collect();
+    if left.is_empty() {
+        return None;
+    }
+    let in_part = c.core_list().iter().map(|core| left.iter().position(|l| l == core).map(|i| left.remove(i)).is_some()).collect();
+    Some(AgainstPart { in_part, missing: left })
+}
 
 /// Writes the key of every connection whose wires name a cable and a core into the row of
 /// that core, made where it is missing; a row that carried the key before for another core

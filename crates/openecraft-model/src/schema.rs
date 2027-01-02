@@ -274,6 +274,9 @@ fn rename_in_texts_and_rules(prj: &mut Project, names: NewKey) {
     rename_lines(&mut languages.dictionary, names);
     rename_lines(&mut languages.machine, names);
     rename_lines(&mut languages.keep, names);
+    // The kinds of texts that are not translated: the kind of the object before the key.
+    let renamed = |k: &str| k.split_once('.').and_then(|(holder, key)| Some(format!("{holder}.{}", names.moved(key)?)));
+    languages.skip_texts = std::mem::take(&mut languages.skip_texts).into_iter().map(|(k, v)| (renamed(&k).unwrap_or(k), v)).collect();
     for text in languages.dictionary.values_mut().flat_map(|entry| entry.values_mut()) {
         if let Some(t) = names.filled(text) {
             *text = t;

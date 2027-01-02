@@ -5,6 +5,7 @@ use openecraft_core::geom::P;
 use openecraft_core::transfer::{self, Copied};
 use crate::projects::{PageDrop, Projects};
 use openecraft_panes::app::adapt_ui::{self, AdaptPages};
+use openecraft_panes::app::copy_between_ui::{self, CopyBetween, FileSource, OpenProject, Source};
 
 impl App {
     /// The other open projects a page or the selection can be copied into, with their names:
@@ -89,8 +90,8 @@ impl App {
     /// The state of the page list the marks hold for: the project of the window in front,
     /// its file and the order of its pages.
     pub(super) fn page_stamp(&self) -> u64 {
-        // A mark on a page the filter hides would be copied or moved unseen.
-        navigator::PageMarks::stamp((self.current, self.session.file_name.as_deref(), self.page_filter.kept()), &self.session.prj)
+        // A mark on a page the filter or the list hides would be copied or moved unseen.
+        navigator::PageMarks::stamp((self.current, self.session.file_name.as_deref(), self.page_filter.kept(), self.page_list.only()), &self.session.prj)
     }
 
     /// Copies the chosen pages as they are now (Ctrl+C in the page list); their names go
@@ -156,14 +157,19 @@ impl App {
 
     /// The dialog of [`App::open_adapt_pages`].
     pub(super) fn adapt_pages_window(&mut self, ctx: &egui::Context) {
-        // With the window of another project in front it waits.
-        let Some((project, mut state)) = self.adapt_pages.take_if(|(project, _)| *project == self.current) else { return };
+        // Asked in the main window for every project: a click into it puts the main project in front.
+        let Some(project) = self.adapt_pages.as_ref().map(|(project, _)| *project).filter(|n| self.session_of(*n).is_some()) else { return };
+        let Some((_, mut state)) = self.adapt_pages.take() else { return };
+        let name = self.name_among_others(project);
         let (window, esc) = self.dialogs.window(ctx, tr("Paste pages adapted"), "adapt_pages", None);
         let (mut open, mut action) = (!esc, None);
-        let target = self.adapt_target();
-        window.open(&mut open).resizable(true).default_width(760.0).show(ctx, |ui| action = state.ui(ui, target, || project_folder(&self.session)));
+        let Some(session) = self.session_of(project) else { return };
+        window.open(&mut open).resizable(true).default_width(760.0).show(ctx, |ui| {
+            super::windows::name_line(ui, name.as_deref());
+            action = state.ui(ui, target_in(session), || project_folder(session));
+        });
         let keep = match action {
-            Some(adapt_ui::Action::Insert) => !self.insert_adapted(ctx, &state),
+            Some(adapt_ui::Action::Insert) => !self.with_project(project, |app| app.insert_adapted(ctx, &state)),
             Some(adapt_ui::Action::Cancel) => false,
             None => open,
         };
@@ -174,8 +180,72 @@ impl App {
 
     /// Where the pages of the dialog go: after the current page.
     pub(super) fn adapt_target(&self) -> adapt_ui::Target<'_> {
-        let prj = &self.session.prj;
-        adapt_ui::Target { prj, generation: prj.generation(), at: (self.session.page + 1).min(prj.pages.len()) }
+        target_in(&self.session)
+    }
+
+    /// Opens the window that copies pages between two projects: into the project in front, from another open one.
+    pub(super) fn open_copy_between(&mut self) {
+        let source = self.copy_targets().first().map(|(n, _)| *n);
+        self.copy_between = Some(Box::new(CopyBetween::new(source, self.current)));
+    }
+
+    /// The window of [`App::open_copy_between`].
+    pub(super) fn copy_between_window(&mut self, ctx: &egui::Context) {
+        let Some(mut state) = self.copy_between.take() else { return };
+        let (window, esc) = self.dialogs.window(ctx, tr("Copy pages between projects"), "copy_between", None);
+        let (mut open, mut action) = (!esc, None);
+        let projects = self.open_projects();
+        window.open(&mut open).resizable(true).default_width(760.0).show(ctx, |ui| action = state.ui(ui, &projects));
+        match action {
+            Some(copy_between_ui::Action::File) => self.io.open(ctx, io::Purpose::CopyPages),
+            Some(copy_between_ui::Action::Copy) => self.adapt_copies(ctx, &state),
+            Some(copy_between_ui::Action::Close) => open = false,
+            None => {}
+        }
+        if open {
+            self.copy_between = Some(state);
+        }
+    }
+
+    /// The open projects pages can be copied from and to: not the main window's while its project is closed.
+    fn open_projects(&self) -> Vec<OpenProject<'_>> {
+        let open = self.projects.ids().iter().filter(|n| **n != crate::projects::MAIN || !self.closed);
+        open.filter_map(|&id| {
+            let s = self.session_of(id)?;
+            Some(OpenProject { id, name: self.project_label(id), prj: &s.prj, generation: s.prj.generation(), page: s.page })
+        })
+        .collect()
+    }
+
+    /// The project file chosen as the source of the window of [`App::open_copy_between`].
+    pub(super) fn copy_source_loaded(&mut self, ctx: &egui::Context, loaded: &io::Loaded) {
+        let prj = match self.read_beside(ctx, loaded) {
+            Ok(prj) => prj,
+            Err(e) => return self.notify_error(ctx, e),
+        };
+        let folder = openecraft_core::ref_drawing::base_folder(std::path::Path::new(&loaded.name));
+        if let Some(state) = &mut self.copy_between {
+            state.set_file(FileSource { name: io::short_name(&loaded.name).to_string(), folder, prj });
+        }
+    }
+
+    /// Hands the pages chosen in the window to the dialog that adapts them, which inserts them into the target.
+    pub(super) fn adapt_copies(&mut self, ctx: &egui::Context, state: &CopyBetween) {
+        if let Some(e) = self.copy_refused(state.target(), None) {
+            return self.notify_error(ctx, e);
+        }
+        let source: Option<(&Project, _)> = match state.source() {
+            Some(Source::Open(n)) => self.session_of(n).map(|s| (&*s.prj, project_folder(s))),
+            Some(Source::File) => state.file().map(|f| (&f.prj, f.folder.clone())),
+            None => None,
+        };
+        let (Some((prj, folder)), Some(target)) = (source, self.session_of(state.target())) else { return };
+        let chosen = state.chosen(prj);
+        if chosen.is_empty() {
+            return;
+        }
+        let dialog = AdaptPages::new(prj.clone(), chosen, folder, &target.prj).of_another_project();
+        self.adapt_pages = Some((state.target(), Box::new(dialog)));
     }
 
     /// Inserts the pages of the dialog as one step; true when that is done. Refused when the preview is not that of the
@@ -469,6 +539,11 @@ pub(super) struct PageClip {
     source: Project,
     pages: Vec<usize>,
     folder: Option<std::path::PathBuf>,
+}
+
+/// Where adapted pages go in the project of `s`: after its current page.
+fn target_in(s: &Session) -> adapt_ui::Target<'_> {
+    adapt_ui::Target { prj: &s.prj, generation: s.prj.generation(), at: (s.page + 1).min(s.prj.pages.len()) }
 }
 
 /// The folder the reference drawings of the project of `s` are relative to.

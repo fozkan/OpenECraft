@@ -16,9 +16,9 @@ fn has_bars(prj: &Project, enc: usize) -> bool {
     bars::pieces(prj).iter().any(|p| p.enclosure == prj.layout.enclosures[enc].name)
 }
 
-/// The enclosure has [`programs`].
+/// The enclosure has [`programs`]; where only some items are made any may have, so that its programs are named apart.
 pub(super) fn is_machined(prj: &Project, enc: usize) -> bool {
-    !prj.layout.enclosures[enc].is_room() && (!nc_files::drilled_sheets(prj, enc).is_empty() || has_bars(prj, enc))
+    !prj.layout.enclosures[enc].is_room() && (prj.layout.manufacturing.only.is_some() || !nc_files::drilled_sheets(prj, enc).is_empty() || has_bars(prj, enc))
 }
 
 /// The programs of an enclosure: one per sheet with machining (a face, each leaf of a
@@ -126,9 +126,14 @@ pub fn package_all(prj: &Project) -> Result<Value, String> {
     Ok(package(prj, None, &all_programs(prj)?))
 }
 
-/// The programs of one enclosure, or of all, as they are handed off, in a ZIP file.
-pub fn zip(prj: &Project, enclosure: Option<&str>) -> Result<Vec<u8>, String> {
+/// The programs of one enclosure, or of all, as they are handed off, in a ZIP file. Those of a selection, of the sheets of
+/// `faces` ([`nc_files::chosen`]) or of some items ([`nc_files::only`]), are without the copper bars.
+pub fn zip(prj: &Project, enclosure: Option<&str>, faces: Option<&str>) -> Result<Vec<u8>, String> {
     let list = match enclosure {
+        _ if faces.is_some() || prj.layout.manufacturing.only.is_some() => {
+            let each = nc_files::chosen(prj, enclosure, faces)?.into_iter().map(|(enc, sheet)| sheet_programs(prj, enc, sheet));
+            each.collect::<Result<Vec<_>, _>>()?.into_iter().flatten().collect()
+        }
         Some(_) => programs(prj, nc_files::enclosure(prj, enclosure)?)?,
         None => all_programs(prj)?,
     };

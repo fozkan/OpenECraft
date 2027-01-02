@@ -448,6 +448,26 @@ fn a_pdf_takes_the_zoom_of_links_and_the_order_of_bookmarks() {
     assert!(run(json!({ "bookmarks": "colour" })).is_err());
     assert!(run(json!({ "bookmark_text": "Sheet {sheet}" })).unwrap().contains("/Title (Sheet 2)"));
     assert!(run(json!({ "bookmark_text": "{nothing}" })).unwrap_err().contains("{nothing}"));
+    // The filter chooses among the pages of the devices; alone it makes none.
+    let count = |a: Value| run(a).unwrap().matches("/Type /Page ").count();
+    let (all, chosen) = (count(json!({ "device_pages": true })), count(json!({ "device_pages": true, "device_filter": "-K1, -M*" })));
+    assert!(prj.pages.len() < chosen && chosen < all);
+    assert_eq!(count(json!({ "device_filter": "-K1" })), prj.pages.len());
+    assert!(run(json!({ "device_pages": true, "device_filter": "-NONE*" })).unwrap_err().contains("-NONE*"));
+    // Each of the other options of the pages of the devices reaches them, and only with them.
+    let page = |more: Value| {
+        let mut a = json!({ "device_pages": true, "device_filter": "-K1" });
+        a.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        run(a)
+    };
+    let plain = page(json!({})).unwrap();
+    for more in [json!({ "device_areas": "placements" }), json!({ "device_properties": "device.width" }), json!({ "part_properties": "part.number" })] {
+        assert_ne!(page(more.clone()).unwrap(), plain, "{more}");
+        assert_eq!(run(more).unwrap(), run(json!({})).unwrap());
+    }
+    assert!(page(json!({ "part_properties": "part.nothing" })).unwrap_err().contains("part.nothing"));
+    let links = |a: Value| run(a).unwrap().matches("/Subtype /Link").count();
+    assert!(links(json!({ "jump_chain": true })) > links(json!({})));
 }
 
 #[test]
@@ -505,6 +525,50 @@ fn the_linked_documents_lie_beside_the_pdf_and_its_links_lead_to_them() {
 }
 
 #[test]
+fn a_pdf_holds_the_pages_once_per_language_with_bookmarks_for_each() {
+    let mut prj = demo_project();
+    prj.languages.source = "en".into();
+    prj.languages.targets = vec!["de".into(), "fr".into()];
+    prj.pages[0].description = "Pump station".into();
+    prj.languages.set("Pump station", "de", "Pumpwerk");
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let e = builtin().into_iter().find(|e| e.name == "pdf").unwrap();
+    assert!(e.own_languages);
+    let run = |a: Value| {
+        let a = args(a);
+        openecraft_core::params::check(&e.params, &a)?;
+        (e.run)(&prj, &an, &Args(&a)).map(|x| x.text().unwrap())
+    };
+    let pages = |pdf: &str| pdf.matches("/Type /Page ").count();
+    let top = |pdf: &str| pdf.matches("/Parent 4 0 R").count();
+    let links = |pdf: &str| pdf.matches("/Subtype /Link").count();
+    let plain = run(json!({})).unwrap();
+    let both = run(json!({ "languages": "de, en; de" })).unwrap();
+    assert_eq!((pages(&both), top(&both), links(&both)), (2 * pages(&plain), 2, 2 * links(&plain)));
+    let at = |text: &str| both.find(text).unwrap_or_else(|| panic!("no {text}"));
+    assert!(at("(Deutsch \\(de\\))") < at("(English \\(en\\))"), "in the order given");
+    assert!(both.contains("Pumpwerk)") && both.contains("Pump station)"), "bookmarks of both languages");
+    // The links of a language stay among its pages: a page is the object 6 + 3 * its place.
+    let first_en = 6 + 3 * pages(&plain);
+    let targets: Vec<usize> = both.split("/Subtype /Link").skip(1).filter_map(|s| s.split_once("/Dest [")?.1.split(' ').next()?.parse().ok()).collect();
+    let (de, en) = targets.split_at(targets.len() / 2);
+    assert!(!de.is_empty() && de.iter().all(|t| *t < first_en) && en.iter().all(|t| *t >= first_en));
+    // One language is the export in it.
+    let german = with_language(&prj, "de", |prj| {
+        let an = openecraft_analysis::builtin_analysis(prj);
+        (e.run)(prj, &an, &Args(&args(json!({})))).unwrap().text().unwrap()
+    });
+    assert_eq!(run(json!({ "languages": "de" })).unwrap(), german);
+    let texts = run(json!({ "languages": "de, en", "bookmark_text": "No. {sheet} {page.description}" })).unwrap();
+    assert!(texts.contains("/Title (No. 1 Pumpwerk)") && texts.contains("/Title (No. 1 Pump station)"), "the text in both languages");
+    assert_eq!(run(json!({ "languages": "" })).unwrap(), plain);
+    assert_eq!(run(json!({ "languages": "de, es" })).unwrap_err(), "es is not a language of the project");
+    // Together with other options.
+    let two = run(json!({ "languages": "de, fr", "pages": "1", "bookmarks": "page_type", "since": "", "pdfa": true })).unwrap();
+    assert_eq!((pages(&two), top(&two)), (2, 2));
+}
+
+#[test]
 fn the_processing_list_takes_named_wires_a_separator_and_a_character_set() {
     let prj = openecraft_core::sample::demo_project();
     let mut an = Analysis::build(&prj);
@@ -534,4 +598,33 @@ fn the_processing_list_takes_named_wires_a_separator_and_a_character_set() {
     assert!(bytes.windows(4).any(|b| b == b";\xdc1;") && std::str::from_utf8(&bytes).is_err());
     an.wiring.iter_mut().for_each(|w| w.number = "\u{3a9}1".into());
     assert!(encoded(&an).unwrap_err().starts_with("Windows-1252 has no character \u{3a9} (\u{3a9}1)"));
+}
+
+#[test]
+fn the_wire_machine_lists_take_the_texts_to_print() {
+    let mut prj = demo_project();
+    // By it the new wires are recognised.
+    prj.info.id = "0198c0de-0000-7000-8000-000000000003".into();
+    let an = Analysis::build(&prj);
+    for name in ["wire_komax", "wire_schleuniger", "wire_rittal"] {
+        let e = builtin().into_iter().find(|e| e.name == name).unwrap();
+        let run = |a: Value| {
+            let a = args(a);
+            openecraft_core::params::check(&e.params, &a)?;
+            (e.run)(&prj, &an, &Args(&a)).map(|x| x.text().unwrap())
+        };
+        let plain = run(json!({})).unwrap();
+        assert!(!plain.contains("TextFrom") && run(json!({ "text_from": " " })).unwrap() == plain, "{name}");
+        let printed = run(json!({ "text_from": "to {to}", "text_middle": "{wire}" })).unwrap();
+        assert!(printed.contains("TextFrom") && printed.contains("to -"), "{name}: {printed}");
+        let cabinet = run(json!({ "source": "panel", "text_to": "at {harness}{from}" })).unwrap();
+        assert!(cabinet.contains("TextTo") && cabinet.contains("at -"), "{name}: {cabinet}");
+        // Only the new wires, and only those named.
+        let all = run(json!({ "source": "all", "text_to": "{to}" })).unwrap();
+        assert_eq!(run(json!({ "source": "all", "scope": "new", "text_to": "{to}" })).unwrap(), all, "{name}: nothing was exported yet");
+        let w = openecraft_harness_formats::wire_record::rows(&prj, &an, openecraft_harness_formats::harness_export::Source::Panel(None).into()).unwrap().remove(0);
+        let one = run(json!({ "wires": format!("{}|{}", w[8], w[12]), "text_to": "goes to {to}" })).unwrap();
+        assert!(one.len() < all.len() && one.contains("TextTo") && one.contains(&format!("goes to {}", w[12])), "{name}: {one}");
+        assert!(run(json!({ "text_to": "{device}" })).unwrap_err().contains("{device}"), "{name}");
+    }
 }

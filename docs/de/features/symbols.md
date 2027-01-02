@@ -16,7 +16,7 @@ Leistungsschalter, Fehlerstromschutzschalter, Motorschutzschalter, Überlastrela
 DC- / EC-Motoren und Lüfter, Meldeleuchten, Leuchten (L, N, PE), Signalleuchten, Sirenen,
 anzeigende, schreibende und zählende Messgeräte, Stromwandler,
 1- und 3-phasige Transformatoren (Schaltgruppen) und Spartransformatoren, Gleichrichter
-und Umrichter, Klemmen, SPS-Ein-/Ausgänge, Potenziale, Unterbrechungspunkte sowie
+und Umrichter, Klemmen, Spleiße und Leitungsverbinder, SPS-Ein-/Ausgänge, Potenziale, Unterbrechungspunkte sowie
 Elektronik: Widerstände, Kondensatoren (auch gepolt), Dioden, Z- und Fotodioden, LEDs,
 NPN- / PNP-Transistoren, N-Kanal-MOSFET, Thyristor, Triac, NTC-Thermistor,
 Fotowiderstand, Optokoppler und Brückengleichrichter.
@@ -257,6 +257,13 @@ in einer Zeile, die sich zu ihren Einträgen öffnet, und **Alle platzieren** un
 neben das Symbol. Die Registerkarte **Galerie** der **Eigenschaftsdatenbank** hat vorgefertigte Formate, etwa eine
 SPS-E/A-Tabelle, eine SPS-E/A-Liste oder die Verdrahtung eines Betriebsmittels, mit einer Vorschau; eines gehört erst
 nach **Zum Projekt hinzufügen** zum Projekt.
+
+Die Registerkarte **Eigenschaftsdefinitionen** zählt, wo jede Benutzereigenschaft verwendet wird, und filtert die Liste
+nach verwendeten, unbenutzten oder veralteten. **Verwendung suchen** listet die Objekte mit einem Wert und die Formate,
+Bibliothekselemente, Einstellungen und Revisionen, die die Eigenschaft nennen; **Anzeigen** geht zu einem Objekt auf
+seiner Seite. **Unbenutzte entfernen** entfernt genau die Eigenschaften, die nichts verwendet, in einem
+Rückgängig-Schritt; eine verwendete kann nicht gelöscht werden. Eine als **Veraltet** markierte Eigenschaft behält und
+zeigt ihre Werte, wird aber nicht mehr zur neuen Verwendung angeboten.
 
 Der Funktionstext enthält nur, was eingegeben wurde. **Automatischer Funktionstext** zeigt diesen Text und, wo keiner
 eingegeben wurde, was ein Format ergibt; ohne Format ist es der Pfadfunktionstext der Spalte. **Format des automatischen

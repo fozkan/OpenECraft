@@ -247,14 +247,19 @@ fn relabel(prj: &mut Project, changes: &[Change]) {
 /// jumpers stay on their terminals, and so does the order unless the rule sorts it.
 pub fn number_terminals(prj: &mut Project, nl: &Netlist, conns: &[Connection], strip: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     let changes = plan_terminals(prj, nl, conns, strip, only, rule)?;
+    put_terminals(prj, strip, &changes, rule.sort);
+    Ok(changes)
+}
+
+/// Gives the terminals of `strip` their new designations, in the order of these with `sort`, else in the order they had.
+pub(crate) fn put_terminals(prj: &mut Project, strip: &str, changes: &[Change], sort: bool) {
     let before = strips::terminals(prj, strip);
-    relabel(prj, &changes);
-    if rule.sort {
+    relabel(prj, changes);
+    if sort {
         strips::set_order(prj, strip, &[]);
     } else if strips::terminals(prj, strip).iter().map(|t| t.id).ne(before.iter().map(|t| t.id)) {
         strips::keep_order(prj, &before);
     }
-    Ok(changes)
 }
 
 /// The pins of `plug` that get another designation by `rule`, in plug order, as

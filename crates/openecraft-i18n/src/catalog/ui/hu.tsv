@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	További árak
 Generate from function template	Generálás funkciósablonból
 Hides this form and takes a screenshot of the window as it is now	Elrejti ezt az űrlapot, és képernyőképet készít az ablak mostani állapotáról
+How far a conductor is stripped for the clamp (0: not known)	Milyen hosszan kell a vezetőt a szorítási helyhez csupaszítani (0: nem ismert)
 Identifying letter of devices using this part (K, Q, S …)	Az ezt az alkatrészt használó készülékek kódbetűje (K, Q, S …)
 Import LDT / IES…	LDT / IES importálása…
 Import PNG / JPG…	PNG / JPG importálása…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Izometrikus nézet, minden látható
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Csak az Ön által megadott alkatrészszerverhez csatlakozik, amely megkapja az Ön kéréseit, bejelentkezését és az Ön által mentett alkatrészeket. Üzemeltetőjének saját adatvédelmi tájékoztatója van.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Csak az egyik illeszkedő cikkre szerelve működik; a projektellenőrzés jelzi az ilyen cikk nélküli készüléknél
 Largest conductor the clamp takes (0: not known)	A kapocs által befogadott legnagyobb vezető (0: ismeretlen)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	A szorítási hely csavarjának legkisebb és legnagyobb meghúzási nyomatéka (0: nem ismert)
 Light distribution (LDT, IES)	Fényeloszlás (LDT, IES)
 Links of the catalog {}	A(z) {} katalógus hivatkozásai
 Loaded the library {}	{} könyvtár betöltve
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	A kapocs által befogadott leg
 Stands on the floor of a room	Egy helyiség padlóján áll
 Stands on the floor of a room, like pumps, tanks and compressors	Egy helyiség padlóján áll, mint a szivattyúk, tartályok és kompresszorok
 Steps to reproduce (optional)	Az előidézés lépései (nem kötelező)
+Stripping length	Csupaszítási hossz
 Successor {}	Utód: {}
 Symbol variants	Szimbólumváltozatok
 Symbols already placed stay as they are; another import of the part does not bring the variant back	A már elhelyezett szimbólumok változatlanok maradnak; az alkatrész újbóli importálása nem hozza vissza a változatot

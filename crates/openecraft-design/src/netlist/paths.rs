@@ -164,7 +164,7 @@ impl Paths {
                     let Some(&id)=open.connection_point_net.get(&(s.id,pin)).filter(|id|nets.contains_key(id)) else {continue;};
                     let bridges=if !def.directed_junction && !def.func.has_tag() {
                         def.bridges.iter().filter(|(a,_)|*a==pin).map(|(_,b)|*b).collect()
-                    } else {Vec::new()};
+                    } else {s.passages(&def).into_iter().filter_map(|(a,b)|if a==pin {Some(b)} else {(b==pin).then_some(a)}).collect()};
                     attachments.entry(id).or_default().push(Attachment {page,point:def.pin_world(pin,s.pos,s.rot,s.mirror),symbol:s.id,pin,mask:def.pin_connection_directions(pin,s.rot,s.mirror),side_contact:def.pins[pin].internal || !def.func.has_tag(),name:name.clone().or_else(||super::shown_name(&shown,s,pin)),bridges});
                 }
             }

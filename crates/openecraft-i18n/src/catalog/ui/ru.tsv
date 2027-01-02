@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Другие цены
 Generate from function template	Создать из шаблона функций
 Hides this form and takes a screenshot of the window as it is now	Скрывает эту форму и делает снимок окна в его текущем виде
+How far a conductor is stripped for the clamp (0: not known)	На какую длину зачищается проводник для точки зажима (0: неизвестно)
 Identifying letter of devices using this part (K, Q, S …)	Буквенный код устройств с этим изделием (K, Q, S …)
 Import LDT / IES…	Импорт LDT / IES…
 Import PNG / JPG…	Импортировать PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Изометрический вид, всё в�
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Подключение выполняется только к серверу изделий, который вы указываете; он получает ваши запросы, ваши данные для входа и изделия, которые вы сохраняете. У его оператора есть собственное уведомление о конфиденциальности.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Работает только на одном из изделий, к которым подходит; проверка проекта сообщает о нём в устройстве без такого изделия
 Largest conductor the clamp takes (0: not known)	Наибольший проводник, который принимает клемма (0: неизвестно)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Наименьший и наибольший момент затяжки винта точки зажима (0: неизвестно)
 Light distribution (LDT, IES)	Светораспределение (LDT, IES)
 Links of the catalog {}	Ссылки каталога {}
 Loaded the library {}	Библиотека {} загружена
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Наименьший пров�
 Stands on the floor of a room	Стоит на полу помещения
 Stands on the floor of a room, like pumps, tanks and compressors	Стоит на полу помещения, как насосы, баки и компрессоры
 Steps to reproduce (optional)	Шаги для воспроизведения (необязательно)
+Stripping length	Длина зачистки
 Successor {}	Преемник {}
 Symbol variants	Варианты символа
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Уже размещённые символы остаются как есть; повторный импорт изделия не возвращает вариант

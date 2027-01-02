@@ -6,14 +6,14 @@ use crate::{Ctx, Info, Plugin, Registry};
 use super::common::page_index;
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::collab::held;
-use openecraft_core::model::Project;
+use openecraft_core::model::{Cable, Project};
 use openecraft_core::netlist::shorts::{self, Joint};
 use openecraft_core::netlist::Netlist;
 use openecraft_core::search::{self, Query};
 use openecraft_core::tables::{self, TableKind};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 pub struct Tables;
 
@@ -55,6 +55,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("potential", Kind::Str, tr_const!("Only the nets of this potential, e.g. L1")),
         ],
         run: |c, a| list_nets(c.project(), a),
+    },
+    CtxSpec {
+        name: "track_connection",
+        help: tr_const!("Follows the connection of a wire over all pages: its net up to the next connection points, its signal on through terminals and protective devices, or its potential on through switching devices too"),
+        params: &[
+            param("wire", Kind::Int, tr_const!("Id of the wire")),
+            optional("extent", Kind::Str, tr_const!("net, signal or potential (default)")),
+        ],
+        run: |c, a| track_connection(c.project(), a),
     },
     CtxSpec {
         name: "find_shorts",
@@ -122,9 +131,10 @@ fn list_connections(prj: &Project, _: &Args) -> Result<Value, String> {
     let endpoint = |pin: openecraft_core::netlist::PinRef| {
         json!({"symbol":prj.pages[pin.page].symbols[pin.sym].id,"pin":pin.pin})
     };
-    Ok(Value::Array(openecraft_core::netlist::connections(prj, &potentials, &open).iter().map(|c| {
+    let cables: HashMap<&str, &Cable> = prj.cables.iter().rev().map(|c| (c.tag.as_str(), c)).collect();
+    Ok(Value::Array(openecraft_core::netlist::connections_as_drawn(prj, &openecraft_core::netlist::connections(prj, &potentials, &open)).iter().map(|c| {
         json!({"key":c.key.to_string(),"from":endpoint(c.a),"to":endpoint(c.b),"potential":c.potential,"number":c.number,
-               "color":c.color,"color_name":openecraft_core::potentials::Palette::of(prj).name(&c.color),"cross_section":c.cross_section,"wire_type":c.wire_type,"part":c.part,"length":c.length,"description":c.description,"cable":c.cable,"core":c.core,"route_traced":c.route_traced,"kind":c.kind(),"administration":c.administration(),"wires":c.wires.iter().map(|(page,id)|json!({"page":prj.pages[*page].id,"id":id})).collect::<Vec<_>>()})
+               "color":c.color,"color_name":openecraft_core::potentials::Palette::of(prj).name(&c.color),"cross_section":c.cross_section,"wire_type":c.wire_type,"feedthroughs":c.feedthroughs,"part":c.part,"length":c.length,"description":c.description,"cable":c.cable,"core":c.core,"pair":cables.get(c.cable.as_str()).map_or("", |cable| cable.pair_of(&c.core)),"route_traced":c.route_traced,"kind":c.kind(),"administration":c.administration(),"wires":c.wires.iter().map(|(page,id)|json!({"page":prj.pages[*page].id,"id":id})).collect::<Vec<_>>()})
     }).collect()))
 }
 
@@ -149,8 +159,28 @@ fn trace_wire_routes(prj:&Project,a:&Args)->Result<Value,String> {
     }).collect::<Result<Vec<_>,_>>().map(Value::Array)
 }
 
+fn track_connection(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::potentials::{track, Extent};
+    let extent = match a.str("extent") {
+        None => Extent::Potential,
+        Some(s) => Extent::from_code(s).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown extent {}: net, signal or potential", s)))?,
+    };
+    let id = a.int("wire").unwrap_or_default() as u64;
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let found = track(prj, &nl, &open, id, extent).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)))?;
+    let pages: Vec<Value> = found.wires.chunk_by(|x, y| x.0 == y.0)
+        .map(|w| json!({ "page": openecraft_core::structure::page_full_name(&prj.pages[w[0].0]), "wires": w.iter().map(|w| w.1).collect::<Vec<_>>() }))
+        .collect();
+    let mut points: Vec<String> = found.pins.iter().map(|&q| openecraft_core::netlist::pin_designation(prj, q)).collect();
+    points.sort_by(|x, y| openecraft_core::model::natural_cmp(x, y));
+    points.dedup();
+    Ok(json!({ "extent": extent.code(), "potential": found.potential, "pages": pages, "points": points }))
+}
+
 fn list_nets(prj: &Project, a: &Args) -> Result<Value, String> {
-    let netlist = Netlist::build(prj, a.value("bridge_terminals").and_then(Value::as_bool).unwrap_or(true));
+    let bridged = a.value("bridge_terminals").and_then(Value::as_bool).unwrap_or(true);
+    let netlist = Netlist::build(prj, bridged);
+    let netlist = if bridged { openecraft_core::netlist::as_drawn(prj, &netlist) } else { std::borrow::Cow::Borrowed(&netlist) };
     let on_page: Option<BTreeSet<usize>> = match a.str("page") {
         Some(name) => {
             let ids: BTreeSet<u64> = prj.pages[page_index(prj, name)?].symbols.iter().map(|s| s.id).collect();

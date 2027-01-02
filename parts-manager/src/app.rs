@@ -1,6 +1,7 @@
 //! Main window of the parts manager: connection, part tree, part editor.
 
 use openecraft_i18n::{tr, tr_args, tr_const, tr_fmt};
+use crate::bulk::Bulk;
 use crate::check::Check;
 use crate::session::{FollowUp, Session};
 use egui::{Key, KeyboardShortcut, Modifiers, RichText};
@@ -84,6 +85,7 @@ pub struct ManagerApp {
     view: View,
     makers: openecraft_ui::manufacturers::State,
     check: Check,
+    bulk: Bulk,
     /// Kind of the next uploaded file (`None`: by file name).
     attach_kind: Option<AttachmentKind>,
     user_name: String,
@@ -135,6 +137,7 @@ impl ManagerApp {
             require_encryption,
             view: View::Parts,
             makers: Default::default(),
+            bulk: Bulk::default(),
             check: Check::new(cc.storage.and_then(|s| eframe::get_value(s, WITHOUT_KEY)).unwrap_or_default()),
             attach_kind: None,
             user_name: String::new(),
@@ -404,9 +407,12 @@ impl ManagerApp {
                 .on_hover_text(tr("New part based on the open one"))
                 .on_disabled_hover_text(no_right)
                 .clicked()
+                && !self.bulk.ask_copy(&self.session)
             {
                 self.session.copy_part();
             }
+            let idle = !self.client.busy();
+            self.bulk.buttons(ui, &self.session, self.client.info.as_ref(), idle);
             let save = ui
                 .add_enabled(writable && dirty && self.session.save_problem().is_none(), egui::Button::new(tr("✔ Save")))
                 .on_hover_text(tr("Create / update the part on the server (Ctrl+S)"));
@@ -464,7 +470,9 @@ impl ManagerApp {
             let refs: Vec<_> = self.session.parts.iter().collect();
             let before = self.session.selected().map(String::from);
             let mut selected = before.clone();
-            pe::part_tree_checked(ui, "parts", &refs, &self.filter, &Default::default(), &mut selected, false, None, self.check.marks());
+            let mut checked = self.session.checked.clone();
+            pe::part_tree_checked(ui, "parts", &refs, &self.filter, &Default::default(), &mut selected, false, Some(&mut checked), self.check.marks());
+            self.session.checked = checked;
             if selected != before {
                 self.open(selected);
             }
@@ -482,6 +490,15 @@ impl ManagerApp {
                 ui.weak(tr("Start a server with:  openecraft-parts-server --token <secret>"));
             });
             return;
+        }
+        let idle = !self.client.busy();
+        if let Some(upload) = self.bulk.card(ui, &self.session, self.client.info.as_ref(), idle) {
+            if upload.parts.is_empty() {
+                self.client.status = tr_fmt!("{} parts changed", 0);
+            } else {
+                let first = self.session.start_upload(upload.parts, upload.open);
+                self.client.upload(ui.ctx(), &first);
+            }
         }
         let numbers = pe::KnownParts::of(&self.session.parts);
         let problem = self.session.save_problem();

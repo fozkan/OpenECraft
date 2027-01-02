@@ -1,0 +1,1 @@
+- **Places of the potentials:** the *Potentials* pane lists where each potential is in the drawing, also those without a definition: its symbols with their cross references, each shown with a click, its pages, and a button that tracks it over the pages. Command `list_potential_places`.

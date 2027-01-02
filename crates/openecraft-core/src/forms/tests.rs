@@ -972,13 +972,19 @@ fn the_descriptions_of_the_structure_are_in_the_display_languages() {
     prj.pages[0].designation.insert("document".into(), "EFS".into());
     prj.structures.define(crate::structure::Aspect::Function, "A1", "Pump");
     prj.structures.define_code("document", "EFS", "Diagram", None);
+    prj.structures.set_supplement(crate::structure::Aspect::Function, "A1", "Hall");
+    prj.structures.code_mut("document", "EFS").unwrap().supplement = "Diagram".into();
     prj.languages.targets = vec!["de".into()];
     prj.languages.set("Pump", "de", "Pumpe");
     prj.languages.set("Diagram", "de", "Plan");
+    prj.languages.set("Hall", "de", "Halle");
     let text = "{page.function.description}, {page.document.description}";
+    let supplements = "{page.function.supplement}, {page.document.supplement}, {page.location.supplement}";
     assert_eq!(fill(text, &prj, 0), "Pump, Diagram");
+    assert_eq!(fill(supplements, &prj, 0), "Hall, Diagram, ");
     prj.languages.display = vec!["de".into()];
     assert_eq!(fill(text, &prj, 0), "Pumpe, Plan");
+    assert_eq!(fill(supplements, &prj, 0), "Halle, Plan, ");
 }
 
 #[test]

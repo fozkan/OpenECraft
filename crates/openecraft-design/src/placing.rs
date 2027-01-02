@@ -50,7 +50,7 @@ pub fn next_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, first: &str
         Func::Connection if !given => device_boxes::tag_at(prj, page, pos).is_some(),
         _ => false,
     };
-    let adopts = || !given && ops::adopted_tag(prj, page, def, pos).flatten().is_some();
+    let adopts = || !given && ops::adopted_tag(prj, page, def, pos, ops::SearchMode::of(prj, &ops::symbol_preview(prj, def))).flatten().is_some();
     (!first.is_empty() && !own && !adopts()).then(|| first.to_string())
 }
 

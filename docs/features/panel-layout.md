@@ -74,8 +74,10 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   its rail or face: a device along its rail, a row as a whole, a rail or duct along its length. What
   does not fit in between goes as without the option. *Count* (accessories, rails, ducts, busbars)
   repeats it in a direction with a gap, as often as there is room. *Length* (rails, ducts, busbars)
-  takes that of the free space, or that of the nearest rail or duct that runs the same way: both ends
-  of one beside it, the length of one in line with it. The options stay set until *Reset*. The
+  takes that of the free space, that of the whole face or mounting plate, or that of the nearest rail
+  or duct that runs the same way: both ends of one beside it, the length of one in line with it.
+  *Drilling pattern* (devices and accessories whose part has further ones) fits it with one of them,
+  in a row every device whose part has it. The options stay set until *Reset*. The
   commands `place_cabinet_device`, `place_devices_in_row`, `place_accessory` and `place_profile` take
   the same options.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
@@ -362,7 +364,8 @@ in the door, not in front of it on the plate.
 
 A device whose part has further drilling patterns (an EPLAN part's patterns for rear
 connection or turned by 90°) is fitted with one of them under *Drilling pattern* in its
-properties (`pattern` of `set_panel_item`; the item lists the `patterns` of its part):
+properties or when it is placed (`pattern` of `set_panel_item` and of the commands that
+place items; the item lists the `patterns` of its part). Placed again it keeps the pattern:
 its holes and cutouts replace the part's own in the face, with the part's hole size
 where the pattern has none; a device in the door keeps its door cutout when the pattern
 has no cutouts. A pattern its part does not have (anymore) is drilled with the part's
@@ -432,6 +435,14 @@ off (`set_panel_item machining=false`), leaves its holes and cutouts out of the 
 pattern and the programs, for what is made by hand or is there already (`left_out` lists
 the item). Its screws stay in the bill of materials, the mounting layout still shows its
 holes and cutouts, and the checks still count their distances.
+
+The surface presets the switch: *Made by machine* under *Machining strategy* of the *Machining*
+pane (`machining_strategy by_hand=side_panel,bottom`) has the mounting plate, door, side panel,
+rear wall, roof, bottom, partition, swing frame and barrier, all made by machine at first. The
+item's own switch wins over it, and *As its surface* (`machining_preset=true`) takes the item's
+setting off. The holes of mounting rails and cable ducts are spaced evenly between both ends.
+Counted from one side of the project instead (`horizontal_from=left` or `right`,
+`vertical_from=top` or `bottom`), they keep the full spacing from that end.
 
 A mounting rail is always screwed or riveted (*Fastening* in its properties: tapped
 hole, through hole with nut, rivet nut, blind rivet or weld stud;
@@ -509,6 +520,10 @@ then on the layer of the threads (`thread_circle`). `file_name` takes `{project}
 `csv`), which writes every sheet with a hole or a cutout into one ZIP file. Rounded corners of
 cutouts and the ends of slots are arcs in the DXF and DWG.
 
+`nc_zip` and the programs (`cnc_programs`) also take a selection: `faces=door,left` for some
+sheets and `items=-K1,-K2` (tags or ids) for the holes and cutouts of some items only, from one
+enclosure or the whole project. The copper bars are no part of a selection.
+
 A hole without a drill or punch of its size is milled or nibbled, or left to the hand. The
 strategy can take the next smaller or the next bigger tool instead
 (`machining_strategy next_tool=bigger next_limit=0.3`), but not for the tap drill of a thread and
@@ -571,7 +586,9 @@ not made as drawn, with the reason. The machine of a face is chosen in the table
 has the settings of `machining_strategy`, and *Machines and tools* the machines with their tools,
 exceptions, program format and names; a changed machine is stored with *Apply*, as one undo step. The
 icon of a row saves its program, *Save programs…* all of them in one ZIP file (the export
-`cnc_programs`), and *Hand off as a job* records them as a job of the production.
+`cnc_programs`), *Save ticked faces…* those of the rows that are ticked, *Save selected items…*
+programs with only the items selected in the panel layout, and *Hand off as a job* records all of them
+as a job of the production.
 
 ## Virtual wiring and duct fill levels
 

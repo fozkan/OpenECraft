@@ -3,10 +3,12 @@
 //! users) are unit testable.
 
 use openecraft_parts::api::{ServerInfo, UserUpdate};
-use openecraft_parts::portal::{catalog_id, Catalog, HistoryEntry, Role, User};
-use openecraft_parts::{natural_cmp, unique_number, Manufacturers, Part, PartsDb};
+use openecraft_parts::portal::{catalog_id, Catalog, HistoryEntry, PartsRight, Role, User};
+use openecraft_parts::areas::{paste, Area};
+use openecraft_parts::{natural_cmp, unique_number, variant, Manufacturers, Part, PartsDb};
 use openecraft_edz::EdzFile;
 use openecraft_ui::client::Reply;
+use std::collections::BTreeSet;
 
 /// The part in the editor.
 #[derive(Clone, Debug, PartialEq)]
@@ -83,6 +85,10 @@ pub struct Session {
     pub pending_parts: Vec<Vec<Part>>,
     /// Files of the last imported file left out: larger than the server takes.
     pub skipped_files: Vec<String>,
+    /// The parts checked in the tree.
+    pub checked: BTreeSet<String>,
+    /// The part to open once the parts being uploaded are loaded again.
+    pub open_next: Option<String>,
 }
 
 impl Session {
@@ -176,10 +182,75 @@ impl Session {
     /// Starts a new part as a copy of the draft.
     pub fn copy_part(&mut self) {
         if let Some(d) = &self.draft {
-            let mut part = d.part.clone();
-            part.number = if part.is_accessory_list() { openecraft_core::parts::new_list_key() } else { unique_number(&self.parts, &format!("{}_COPY", part.number)) };
-            self.draft = Some(Draft { original: None, part });
+            let to = self.copy_number(&d.part.number);
+            let copy = variant::copies(&d.part.number, &to, &[], &|_| Some(d.part.clone()), &|n| self.has_number(n));
+            self.draft = copy.and_then(|parts| parts.into_iter().next()).map(|part| Draft { original: None, part });
         }
+    }
+
+    /// Whether the server has a part `number`; like there, numbers that differ only in case are the same.
+    pub fn has_number(&self, number: &str) -> bool {
+        self.parts.iter().any(|p| p.number.to_lowercase() == number.to_lowercase())
+    }
+
+    /// The number a copy of part `number` is offered.
+    pub fn copy_number(&self, number: &str) -> String {
+        match self.draft.as_ref().is_some_and(|d| d.part.number == number && d.part.is_accessory_list()) {
+            true => openecraft_core::parts::new_list_key(),
+            false => unique_number(&self.parts, &format!("{number}_COPY")),
+        }
+    }
+
+    /// The open part as the server has it, for what is done with its data: not a new one and none with changes.
+    pub fn copy_source(&self) -> Option<&String> {
+        self.saved().filter(|_| !self.dirty()).map(|p| &p.number)
+    }
+
+    /// The variants of part `number`.
+    pub fn variants<'a>(&'a self, number: &'a str) -> impl Iterator<Item = &'a Part> {
+        self.parts.iter().filter(move |p| p.variant_of == number)
+    }
+
+    /// Part `number` as new parts: the copy `to` and copies of the chosen `variants`.
+    pub fn copied(&self, number: &str, to: &str, variants: &BTreeSet<String>) -> Option<Vec<Part>> {
+        let along: Vec<String> = self.variants(number).map(|p| p.number.clone()).filter(|n| variants.contains(n)).collect();
+        variant::copies(number, to, &along, &|n| self.get(n).cloned(), &|n| self.has_number(n))
+    }
+
+    /// The checked parts the data of the open part can be put on, and how many more the caller (`info`) may not change.
+    /// None where no data can be taken: no part is open, it has changes, or it is an accessory list.
+    pub fn paste_targets(&self, info: Option<&ServerInfo>) -> (Vec<&Part>, usize) {
+        let Some(from) = self.copy_source().filter(|n| self.get(n).is_some_and(|p| !p.is_accessory_list())) else { return (Vec::new(), 0) };
+        let checked = self.checked.iter().filter(|n| *n != from).filter_map(|n| self.get(n)).filter(|p| !p.is_accessory_list());
+        let (may, held): (Vec<&Part>, Vec<&Part>) = checked.partition(|p| info.is_some_and(|i| i.may_on_part(PartsRight::EditParts, p)));
+        (may, held.len())
+    }
+
+    /// The checked parts with the `areas` of the open part, without those that had the same data already.
+    pub fn pasted(&self, info: Option<&ServerInfo>, areas: &BTreeSet<Area>) -> Vec<Part> {
+        let Some(from) = self.copy_source().and_then(|n| self.whole(n)) else { return Vec::new() };
+        let areas: Vec<Area> = areas.iter().copied().collect();
+        let (targets, _) = self.paste_targets(info);
+        targets.into_iter().cloned().filter_map(|mut p| (!paste(&from, &mut p, &areas).is_empty()).then_some(p)).collect()
+    }
+
+    /// The first `most` checked parts.
+    pub fn compared(&self, most: usize) -> Vec<Part> {
+        self.checked.iter().take(most).filter_map(|n| self.whole(n)).collect()
+    }
+
+    /// Part `number` with the fields of its bases.
+    fn whole(&self, number: &str) -> Option<Part> {
+        self.get(number).map(|p| variant::resolve(p, &|n| self.get(n)).into_owned())
+    }
+
+    /// Puts `parts` up for an upload in batches, after which `open` is opened, and gives the first batch.
+    pub fn start_upload(&mut self, parts: Vec<Part>, open: Option<String>) -> Vec<Part> {
+        let mut batches = openecraft_parts::api::import_batches(parts).into_iter();
+        let first = batches.next().unwrap_or_default();
+        self.pending_parts = batches.rev().collect();
+        self.open_next = open;
+        first
     }
 
     /// All parts as a parts database (export).
@@ -287,10 +358,7 @@ impl Session {
         // Variants after the parts they belong to: the server lets a stored variant follow a part that comes in a later batch.
         let mut parts = merged.parts;
         parts.sort_by_key(Part::is_variant);
-        let mut batches = openecraft_parts::api::import_batches(parts).into_iter();
-        let first = batches.next().unwrap_or_default();
-        self.pending_parts = batches.rev().collect();
-        Ok(first)
+        Ok(self.start_upload(parts, None))
     }
 
     pub fn apply(&mut self, reply: &Reply) -> Option<FollowUp> {
@@ -302,7 +370,13 @@ impl Session {
                 self.parts.sort_by(|a, b| natural_cmp(&a.number, &b.number));
                 self.revision = list.revision;
                 self.loaded = true;
+                let parts = &self.parts;
+                self.checked.retain(|n| parts.iter().any(|p| p.number == *n));
+                let next = self.open_next.take();
                 if !keep {
+                    if let Some(n) = next.filter(|n| self.get(n).is_some()) {
+                        self.select(&n);
+                    }
                     // Show the current server state of the selected part.
                     match self.draft.as_ref().and_then(|d| d.original.clone()) {
                         Some(n) => self.select(&n),
@@ -330,6 +404,7 @@ impl Session {
             }
             Reply::Deleted(number, Ok(())) => {
                 self.parts.retain(|p| &p.number != number);
+                self.checked.remove(number);
                 if self.draft.as_ref().is_some_and(|d| d.original.as_ref() == Some(number)) {
                     self.draft = None;
                 }
@@ -341,6 +416,7 @@ impl Session {
             Reply::Imported(Err(_)) => {
                 self.pending_files.clear();
                 self.pending_parts.clear();
+                self.open_next = None;
                 None
             }
             Reply::History(number, Ok(h)) => {

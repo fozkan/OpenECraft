@@ -309,6 +309,50 @@ fn conductors_in_parallel_count_together_where_they_are_alike() {
     assert!(["-W1", "-W2"].iter().all(|w| two.contains(&format!("{w}: not verified, the drawing does not tell which connections it has"))), "{two:?}");
 }
 
+/// -F1 over splice -X1 to heater -E1 (10 A), with heater -E2 (12 A) over -W2 at the third point of the splice; -W1 is the
+/// wire before the splice or the one behind it. `through`: the conductor to -E1 runs through the splice in one piece.
+fn tapped(before: bool, through: bool) -> Kit {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let f1 = k.sym("cb1", 100.0, 50.0, "-F1", "");
+    let x1 = k.sym("splice", 100.0, 120.0, "-X1", "");
+    let e1 = k.sym("heater", 100.0, 220.0, "-E1", "");
+    let e2 = k.sym("heater", 104.0, 220.0, "-E2", "");
+    k.wire((l1, ""), (f1, "1"));
+    if before {
+        k.core((f1, "2"), (x1, "1"), "-W1", "1");
+        k.wire((x1, "2"), (e1, "1"));
+    } else {
+        k.wire((f1, "2"), (x1, "1"));
+        k.core((x1, "2"), (e1, "1"), "-W1", "1");
+    }
+    k.core((x1, "3"), (e2, "1"), "-W2", "1");
+    for (tag, current) in [("-E1", "10 A"), ("-E2", "12 A")] {
+        k.part(tag, FnKind::Heater, "1 2", |p| (p.current, p.voltage) = (current.into(), "230 V AC".into()));
+    }
+    k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "32 A".into());
+    ["-W1", "-W2"].into_iter().for_each(|tag| k.cable(tag, "1 2 GNYE", "2.5 mm²", 40.0));
+    if through {
+        k.prj.pages[0].symbols.iter_mut().find(|s| s.id == x1).unwrap().values.insert("function.continuous_points".into(), "1:2".into());
+    }
+    k
+}
+
+/// A cable whose conductor runs through a splice feeds what is tapped there too: 22 A, not the 10 A at its end.
+#[test]
+fn a_load_tapped_at_a_splice_counts_for_the_cable_that_runs_through_it() {
+    let currents = |before: bool, through: bool| {
+        let k = tapped(before, through);
+        let drops = cable_drops(&k.prj, &openecraft_core::analysis::Analysis::build(&k.prj).connections);
+        drops.iter().map(|d| (d.cable.clone(), d.current, d.carries)).collect::<Vec<_>>()
+    };
+    let of = |first: f32, carries: bool| vec![("-W1".to_string(), Some(first), Some(carries)), ("-W2".to_string(), Some(12.0), Some(true))];
+    for through in [false, true] {
+        assert_eq!(currents(true, through), of(22.0, false), "the cable before the splice, through: {through}");
+        assert_eq!(currents(false, through), of(10.0, true), "the cable behind the splice, through: {through}");
+    }
+}
+
 #[test]
 fn a_load_without_a_rated_current_is_named_with_its_cable() {
     let mut k = parallel(&[("-W1", "35 mm²", 10.0)]);

@@ -259,7 +259,6 @@ News	Nieuws
 No messages. The project passes the check.	Geen meldingen. Het project doorstaat de controle.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Geen screenshots: dit is de pagina-editor van OpenECraft. Selecteer en verplaats symbolen, teken draden, plaats een contact en zie hoe kruisverwijzingen, controles en rapporten volgen.
 No. There is one OpenECraft, and everything this site describes is in it.	Nee. Er is één OpenECraft, en alles wat deze site beschrijft zit erin.
-Not imported	Niet geïmporteerd
 Not public	Niet openbaar
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Nog niet. Projecten van EPLAN Electric P8 en AutoCAD Electrical kunnen niet worden geïmporteerd. Artikelen uit EDZ-bestanden en EPLAN-artikel-XML worden geïmporteerd met hun gegevens, symbolen en 3D-modellen, en DXF- en DWG-tekeningen als grafische elementen.
 Number the connections with Connections › Wire numbering.	Nummer de verbindingen met Verbindingen › Draadnummering.
@@ -540,7 +539,6 @@ within the limit	binnen de grenswaarde
 {} % is within the limit of {} %.	{} % ligt binnen de grenswaarde van {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} opdrachten. Typ help en een naam voor de parameters ervan, bijvoorbeeld: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektrische symbolen van de categorie {}, getekend door OpenECraft, de gratis open-source elektrotechnische CAE: {}
-{} pages	{} pagina's
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} projecten die met OpenECraft worden meegeleverd, van een lampschakeling tot een heel gebouw. Elk heeft zijn bladen, zijn PDF en een link die het in de livedemo opent.
 {} symbols	{} symbolen
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symbolen van de categorie {} met hun tekeningen, kenletters en aansluitpunten. Ze worden met OpenECraft meegeleverd en zijn vrij te gebruiken in uw schema's.

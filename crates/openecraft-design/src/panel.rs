@@ -81,7 +81,7 @@ pub use crossings::Crosser;
 pub use network::{Carried, Drawn, Network, Networks, PREFERRED};
 pub use route_rules::{Ruled, RuledWire, WireRules};
 pub use planes::{base_at, drag_plane, plane_over, plane_at, plane_grips, PlaneGrip, swing_blockers, add_plane, default_plane, find_plane, normalize_plane, plane, plane_face_from_key, plane_face_key, plane_face_title, plane_faces, plane_normal, plane_of, remove_plane, sheet_box, standoff_boxes, standoff_part, standoff_points, MountingPlane, PlaneKind, PLANE_BASES};
-pub use points::{device_points, has_openings, nearest_exit, nozzles, opening_depths, point_of, PlacedPoint};
+pub use points::{clamps, device_points, has_clamps, nearest_exit, nozzles, point_of, Clamp, PlacedPoint};
 pub use rack::{is_rack, mount_in_rack, mount_in_rack_on, rack_units, RACK_FACES, RACK_SYSTEM, RACK_UNIT, RACK_WIDTH};
 pub use rooms::{
     add_inner_wall, add_opening, add_pipe_run, add_wall_profile, pipe_run_offset, pipe_run_on_face, PIPE_RUN_WIDTH, inner_sides, moved_corner, moved_inner_end, moved_inner_wall, remove_inner_wall, side, INNER_WALL, door_zone, opening_sill, set_opening, SLIDE_DEPTH, entries, entry_direction, entry_point, ENTRY_SILL, ENTRY_SIZE, DOOR_SIZE, WINDOW_SILL, WINDOW_SIZE, bounds, cabinet_problems, cabinets_in, check_outline, floor_cells, floor_footprint, floor_problems, footprint, inside_outline, mount_ok, mount_on_wall, moved_wall, new_room, normalize_outline, outline, room_face_from_key, room_face_key, room_face_title, room_faces,
@@ -90,7 +90,7 @@ pub use rooms::{
 };
 pub use rooms::inner_footprint;
 pub use weight::{enclosure_weight, pieces, Weight};
-pub use system::{apply_system, components, maker_model, outward, sync_part, system_of_part, unused_model_size, wall_box, Build, Component, Role, System, SYSTEMS};
+pub use system::{apply_system, body_follows, components, maker_model, outward, sync_part, system_of_part, unused_model_size, wall_box, Build, Component, Role, System, SYSTEMS};
 pub use crate::model::panel::{AirRod, Building, DoorHinge, DoorLeaf, Sheet, Electrode, ElectrodeKind, FloorPlan, Lightning, Material, RodBase, Enclosure, EnclosureKind, Face, GeoReference, InnerWall, ItemKind, ItemLabel, Layout, LayoutDimension, LayoutUnits, Level, LinkKind, Opening, PanelItem, PanelRotation, Plot, PvArray, PvDesign, PvMounting, PvString, Roof, RoofShape, RoofWindow, Shaft, SiteLink, Stair, StairKind, Swing, Turn};
 
 /// Distance between enclosure wall and mounting plate edge.
@@ -804,7 +804,7 @@ pub fn rail_mesh(prj: &Project, it: &PanelItem) -> Vec<(Tri, Option<[u8; 3]>)> {
     let r = (4.75f32).min((c1 - c0) / 2.0 - 0.2).max(1.0);
     let room = (it.d - t - 0.3).max(0.5);
     let c = (c0 + c1) / 2.0;
-    for a in crate::production::rail_fixings(it, &prj.parts) {
+    for a in crate::production::rail_fixings(it, prj) {
         match fastening {
             Fastening::Rivet => {
                 // The dome head with the broken mandrel in its middle.
@@ -1287,8 +1287,11 @@ pub fn device_preview(prj: &Project, e: &Enclosure, tag: &str, at: P, face: Face
         from_part: false,
     });
     let rail_mount = part_by_number(prj, &size.part).map(|p| p.effective_rail_mount()).unwrap_or_default();
+    // Placed again it keeps the drilling pattern chosen for it.
+    let was = prj.layout.find_device(tag).map(|(_, was)| was).filter(|was| !tag.is_empty() && was.part == size.part);
     let mut item = PanelItem {
         rail_mount,
+        pattern: was.map(|was| was.pattern.clone()).unwrap_or_default(),
         kind: ItemKind::Device,
         tag: tag.into(),
         part: size.part,
@@ -3011,7 +3014,7 @@ pub fn layout_material(prj: &Project) -> Vec<(String, f32, Vec<String>)> {
             .iter()
             .filter(|i| i.kind == ItemKind::Rail && i.face == Face::Plate && mounting_height(e,i).is_some_and(|h|h>0.01))
             .filter(|i| prj.layout.hardware || !(i.mounting_explicit || i.mounted_on != 0))
-            .map(|i| crate::production::item_holes(i, &prj.parts).len())
+            .map(|i| crate::production::item_holes(i, prj).len())
             .sum();
         if standoffs > 0 {
             add(&mut out, crate::parts::mechanics::RAIL_STANDOFF, standoffs as f32, e.name.clone());

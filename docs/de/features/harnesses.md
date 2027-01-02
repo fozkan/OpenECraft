@@ -111,6 +111,14 @@ Die allgemeine Liste nennt außerdem das Bündel jeder Leitung, die Richtung, in
 Enden verlässt, und die Kabelkanäle und Verlegewege, durch die sie läuft, und nimmt ein
 anderes Trennzeichen und einen anderen Zeichensatz (`separator`, `encoding`).
 
+**Texte auf den Leitungen:** Ein Automat, der auf die Leitungen druckt, bekommt je einen Text für Anfang, Ende und Mitte
+jeder Leitung (`text_from`, `text_to`, `text_middle` der Listen für Komax, Schleuniger und Rittal). `{wire}`, `{from}`,
+`{to}`, `{harness}`, `{color}` und `{section}` stehen für die Werte der Leitung: `{wire} {to}` druckt ihre Nummer und ihr
+Ziel. Die Liste hat dann die Spalten `TextFrom`, `TextTo` und `TextMiddle`; ein Exportprofil behält die Texte je Automat.
+Eine Einzelleitung eines Schaltschranks hat kein `{harness}`. *Neue Leitungen speichern…* und *Ausgewählte
+Leitungen speichern…* schreiben die Liste ohne Texte: stattdessen mit `scope=new` oder `wires` und den Texten
+exportieren, nach `scope=new` dann `mark_wires_exported`.
+
 ## Nagelbrettzeichnungen
 
 Maßstäbliche Nagelbretter: das Bündel als Äste von einem gemeinsamen Knoten zu den

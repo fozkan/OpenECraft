@@ -243,8 +243,8 @@ rápido.
   colocar la variante; el cambio se ve en cada colocación del proyecto, el propio artículo conserva el dibujo
   importado. La predeterminada y las retiradas se mantienen al importar de nuevo el artículo o al actualizarlo desde el
   servidor de artículos. Para recuperar una variante retirada, eliminar el artículo de la base de datos de artículos e
-  importarlo de nuevo, y después sincronizar los artículos del proyecto desde la base de datos (menú *Extras*), lo que
-  sustituye las copias de todos los artículos del proyecto por las de la base. Comandos: `list_part_variants`,
+  importarlo de nuevo, y después comparar los artículos del proyecto con la base de datos (menú *Extras*) y adoptar lo
+  que difiera en este artículo. Comandos: `list_part_variants`,
   `set_part_variant_default`, `remove_part_variant`.
 - **Puntos de conexión** por artículo (designación, posición en la vista frontal, la
   dirección por la que sale el hilo); los artículos que no tienen propios los reciben de
@@ -263,6 +263,10 @@ rápido.
   la puerta. *Abertura* es la profundidad a la que entra el conductor: la longitud de las
   punteras la sigue. En la columna CSV están detrás de los límites de los hilos:
   `L:44/23/33/up/0.75/2.5/2/9/-30/0`.
+  La *Longitud de pelado* es la del conductor para el borne: un extremo desnudo se pela así, y donde
+  no se conoce la abertura una puntera es como mucho igual de larga. El *Par de apriete* mínimo y máximo de su
+  tornillo, en Nm, se muestra en el asistente de cableado. En la columna CSV
+  están al final: `1:5/0/40/up/0/0/0/0/0/0/9/0.5/0.6`.
 
 ## Gráficos y modelos 3D
 
@@ -326,7 +330,9 @@ una sala.
 ## Artículos en el proyecto
 
 - **Artículos del proyecto**: los artículos se copian al proyecto cuando se asignan;
-  sincronizar proyecto ← base de datos, transferir proyecto → base de datos, quitar los
+  *Extras › Comparar los artículos del proyecto con la base de datos…* lista las diferencias
+  campo por campo y adopta los campos marcados (comandos `list_project_part_differences`,
+  `sync_project_parts`); transferir proyecto → base de datos, quitar los
   artículos del proyecto no usados.
 - Diálogo de **Selección de artículo** con *selección de dispositivo* (solo artículos
   que proporcionan la función principal del dispositivo); varios artículos por
@@ -391,10 +397,15 @@ informe, sin agrupar o por fabricante, grupo de productos, estructura o ubicaci�
 dispositivos. Un clic en el título de una columna la ordena. Un clic en un número de artículo
 muestra sus dispositivos debajo de la lista: allí se cambia la cantidad, se reemplaza el
 artículo y un clic en el identificador lleva al dispositivo en su página o en la disposición
-del armario. Los cables, las envolventes y el material de cableado y de marcado se nombran allí
-sin cantidad propia que editar; un cable por metros sin longitud cuenta como `?`. Los números
-de artículo que solo difieren en mayúsculas o espacios se nombran entre sí. Comando:
-`list_bill_of_materials`.
+del armario. Las envolventes, los planos de montaje, los accesorios, los carriles, las canaletas
+y los embarrados de la disposición del armario y los cables que necesitan el artículo también
+tienen filas allí: un clic lleva al lugar y el artículo se reemplaza allí. Su cantidad se deriva
+del proyecto y no se edita; al señalarla se ve de qué. Los artículos que se derivan del sistema y
+del tamaño de una envolvente, como los paneles laterales, se cambian en la envolvente. Los mazos y
+el material de cableado y de marcado solo se nombran; un cable por metros sin longitud cuenta como
+`?`. Los números de artículo que solo difieren en mayúsculas o espacios se nombran entre sí.
+Comandos: `list_bill_of_materials` y, para los lugares, `set_panel_item`, `set_enclosure`,
+`set_mounting_plane` y `apply_cable_part`.
 
 *Agrupar por* en ese panel convierte la lista en un árbol: elija fabricante, grupo de productos,
 estructura o ubicación, añada niveles con *Luego por…* (ubicación, luego fabricante) o tome con
@@ -427,7 +438,9 @@ en `editable` las cuenta el programa, como cables, armarios y cableado. Exportac
 *Artículos sin dispositivo* en ese panel muestra, en lugar de la lista de materiales, los
 artículos del proyecto que no usa ningún dispositivo, cable, mazo ni dispositivo planificado ni
 nada en la disposición del armario. Arrastrado por su número a una página de esquema, un artículo
-se convierte allí en un dispositivo. Comandos: `list_parts_without_device`, `place_part`.
+se convierte allí en un dispositivo. El menú de un artículo (clic derecho) lo muestra en la gestión
+de artículos o lo quita del proyecto. Comandos: `list_parts_without_device`, `place_part`,
+`delete_project_part`.
 
 **Artículos supervisados** (pestaña *Dispositivos*, un panel): los artículos que el proyecto debe usar, introducidos antes
 o durante el dibujo del esquema, cada uno con la cantidad permitida, la parte de la instalación y una descripción. Un

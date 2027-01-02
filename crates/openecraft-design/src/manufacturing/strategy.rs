@@ -13,7 +13,7 @@ use crate::production::{sheet_holes, sheet_openings, CutoutShape, Opening};
 use super::contour;
 use super::template::{self, Template};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-pub use crate::model::manufacturing::{Method, NextTool, OpKind, Operation, Strategy};
+pub use crate::model::manufacturing::{HolesFrom, Method, NextTool, OpKind, Operation, Strategy, Surface};
 
 /// Machining of one sheet (a face or a leaf of the door) on one machine.
 #[derive(Clone, Debug, PartialEq)]
@@ -45,7 +45,7 @@ pub struct Plan {
     pub other_size: Vec<String>,
     /// The items without drilling data: what is made for them is assumed.
     pub assumed: Vec<String>,
-    /// The items that are not machined, by their own switch.
+    /// The items that are not machined, by their own switch or as their surface.
     pub left_out: Vec<String>,
 }
 
@@ -398,9 +398,9 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
     if t > m.max_thickness + 1e-4 {
         b.problems.push(tr_fmt!("{}: the {} is {} mm thick, {} takes at most {} mm", e.name, title, super::num(t), m.name, super::num(m.max_thickness)));
     }
-    let unsure = crate::production::unsure(e, &prj.parts, sheet);
+    let unsure = crate::production::unsure(e, prj, sheet);
     let named = |ids: &[u64]| ids.iter().map(|id| crate::panel::item_name(e, *id)).collect::<Vec<_>>();
-    let holes = sheet_holes(e, &prj.parts, sheet);
+    let holes = sheet_holes(e, prj, sheet);
     let mut taps = Vec::new();
     for h in &holes {
         let n = name(h.item);
@@ -432,7 +432,7 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
     if untapped > 0 {
         b.problems.push(tr_fmt!("{}: {} threads on the {} are cut by hand", e.name, untapped, title));
     }
-    for o in sheet_openings(e, &prj.parts, sheet) {
+    for o in sheet_openings(e, prj, sheet) {
         let n = name(o.item);
         if crate::production::over_edge(&o, fw) {
             // Over the joint between two leaves of the door: the machine would leave the sheet.

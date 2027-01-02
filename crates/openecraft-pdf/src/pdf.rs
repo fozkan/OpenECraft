@@ -22,6 +22,7 @@ use openecraft_core::geom::{p, P};
 use openecraft_core::model::{PageKind, Project};
 use openecraft_core::plotstyle::{OutputMode, PlotDraw};
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, TextStyle, VAnchor};
+use openecraft_core::render::device_pages;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::symbols::Anchor;
 use openecraft_core::ttf::Font;
@@ -154,6 +155,10 @@ pub struct Options<'a> {
     pub bookmarks: Bookmarks,
     /// The text of the bookmark of a page, with the placeholders of title blocks; empty: its full name and description.
     pub bookmark_text: &'a str,
+    /// A page per device after the pages of the project ([`device_pages`]) for those and with the data chosen; none: no such pages.
+    pub devices: Option<&'a device_pages::Choice>,
+    /// Every symbol leads to the other places of its device too ([`device_pages::links`]).
+    pub jump_chain: bool,
     /// The collected files that lie beside the document: name and path from it, `/` between folders. A link to another
     /// one is left out.
     pub documents: &'a [(String, String)],
@@ -259,8 +264,8 @@ impl Fit {
 
 /// Entry of a page scaled to a paper: scale, left and bottom of the drawing and its height, in points.
 pub(crate) const FIT_KEY: &str = "OEC_Fit";
-/// The id of the project page a page shows, as text: comments made on it find the page in whatever selection or order
-/// it was exported ([`crate::pdf_comments`]). Only in a project whose pages have an id each.
+/// The id of the project page a page shows, as text: comments made on it find the page in whatever selection, order
+/// or language it was exported ([`crate::pdf_comments`]). Only in a project whose pages have an id each.
 pub(crate) const PAGE_KEY: &str = "OEC_Page";
 
 /// Points per millimetre.
@@ -911,6 +916,16 @@ enum Outline {
     Group(String, Vec<Outline>),
 }
 
+impl Outline {
+    /// The bookmark with the pages `by` places further on.
+    fn moved(self, by: usize) -> Outline {
+        match self {
+            Outline::Page(k) => Outline::Page(k + by),
+            Outline::Group(title, nodes) => Outline::Group(title, nodes.into_iter().map(|o| o.moved(by)).collect()),
+        }
+    }
+}
+
 /// The bookmarks of the pages `sel`: one per page, grouped by the page tree when the
 /// project chooses its levels (`openecraft_core::page_tree`).
 fn outline_nodes(prj: &Project, sel: &[usize]) -> Vec<Outline> {
@@ -1009,12 +1024,11 @@ fn write_layers<'a>(w: &mut Writer, next: &mut usize, pages: &'a [PdfDraw]) -> (
     (first, names)
 }
 
-/// Writes a file attached to a document page: file, specification and the annotation
-/// of its icon; returns the annotation, the name and the specification object.
-fn write_attachment(w: &mut Writer, next: &mut usize, (file_name, mime): (&str, &str), bytes: &[u8], frame: &openecraft_core::frame::PlotFrame, fit: &Fit, pdfa: bool) -> (usize, String, usize) {
-    let (min, max) = openecraft_core::document::icon_area(frame);
-    let (file, spec, annot) = (*next, *next + 1, *next + 2);
-    *next += 3;
+/// Writes a file attached to a document page and its specification; returns its name
+/// and the specification object.
+fn write_file(w: &mut Writer, next: &mut usize, (file_name, mime): (&str, &str), bytes: &[u8], pdfa: bool) -> (String, usize) {
+    let (file, spec) = (*next, *next + 1);
+    *next += 2;
     let data = ascii85(bytes);
     w.obj(
         file,
@@ -1026,6 +1040,16 @@ endstream", pdf_name(mime), data.len(), bytes.len()),
     let name = text_string(file_name);
     let relationship = if pdfa { " /AFRelationship /Data" } else { "" };
     w.obj(spec, &format!("<< /Type /Filespec /F ({}) /UF {name} /EF << /F {file} 0 R >>{relationship} >>", pdf_string(file_name)));
+    (name, spec)
+}
+
+/// Writes the annotation of the icon of an attached file, of its specification `spec`;
+/// returns its object.
+fn write_attachment(w: &mut Writer, next: &mut usize, file_name: &str, spec: usize, frame: &openecraft_core::frame::PlotFrame, fit: &Fit, pdfa: bool) -> usize {
+    let (min, max) = openecraft_core::document::icon_area(frame);
+    let name = text_string(file_name);
+    let annot = *next;
+    *next += 1;
     // PDF/A wants an appearance (a frame around the icon) and prints annotations.
     let (flags, appearance) = if pdfa {
         let (iw, ih) = ((max.x - min.x) * K, (max.y - min.y) * K);
@@ -1047,7 +1071,7 @@ endstream", ops.len()));
             rect[0], rect[1], rect[2], rect[3]
         ),
     );
-    (annot, name, spec)
+    annot
 }
 
 /// The catalog, the cross reference table and the trailer; for PDF/A also the output
@@ -1105,19 +1129,31 @@ pub fn document_pages_drawn(prj: &Project, an: &Analysis, sel: &[usize], opts: &
     document_pages_in(prj, an, sel, Options::default(), opts, over)
 }
 
-/// The ids of the pages `sel`; none when pages of the project share one or lack it (old files).
-fn page_ids(prj: &Project, sel: &[usize]) -> Vec<u64> {
-    let all: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
-    if all.len() < prj.pages.len() || all.contains(&0) {
-        return Vec::new();
-    }
-    sel.iter().map(|&i| prj.pages[i].id).collect()
+/// The pages of a project drawn in one language, for a document of several ([`document_of_parts`]).
+pub struct Part {
+    /// The bookmark above those of the pages.
+    title: String,
+    pages: Vec<PdfDraw>,
+    /// Width and height of the pages, mm.
+    sizes: Vec<(f32, f32)>,
+    /// The bookmark of each page.
+    titles: Vec<String>,
+    nodes: Vec<Outline>,
+    /// The page of the project each shows; none: a page of a device.
+    shows: Vec<Option<usize>>,
 }
 
-fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> String {
-    let Options { pdfa, layers, output, paper, zoom, bookmarks, bookmark_text, documents } = options;
+/// The pages `sel` of `prj`, which is in the language of the part, under the bookmark `title`.
+pub fn part(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title: String) -> Part {
+    part_in(prj, an, sel, options, title, &|_| Opts::default(), &|_, _| {})
+}
+
+fn part_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, title: String, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> Part {
+    let Options { pdfa, layers, output, bookmarks, .. } = options;
     let idx = &an.index;
-    let pages: Vec<PdfDraw> = sel
+    let devices = options.devices.map(|choice| device_pages::pages(prj, an, sel, choice)).unwrap_or_default();
+    let areas = device_pages::links(prj, an, sel, &devices, options.jump_chain);
+    let mut pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
             let mut d = PdfDraw { h: openecraft_core::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
@@ -1130,40 +1166,107 @@ fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Optio
                 over(&mut d, i);
             }
             d.leave();
+            // Below the links of the drawing, which a large symbol (a card) surrounds.
+            let drawn = std::mem::take(&mut d.links);
+            for (r, to) in areas.get(&i).into_iter().flatten() {
+                match to {
+                    device_pages::Target::Device(k) => d.link(r.min, r.max, prj.pages.len() + k),
+                    device_pages::Target::Place(page, at) => d.link_at(r.min, r.max, *page, *at),
+                }
+            }
+            d.links.extend(drawn);
             d
         })
         .collect();
-    let frames: Vec<openecraft_core::frame::PlotFrame> = sel.iter().map(|&i| openecraft_core::frame::of_page(prj, i)).collect();
+    for page in &devices {
+        let mut d = PdfDraw { h: device_pages::SHEET.1, pdfa, layers, ..Default::default() };
+        if PlotDraw::needed(prj, output) {
+            device_pages::draw(&mut PlotDraw::new(&mut d, prj, output), prj, page);
+        } else {
+            device_pages::draw(&mut d, prj, page);
+        }
+        d.leave();
+        pages.push(d);
+    }
+    // The links to pages of the project and, numbered after them, of devices lead to places in the part.
+    let place: BTreeMap<usize, usize> = sel.iter().enumerate().rev().map(|(k, &i)| (i, k)).chain((0..devices.len()).map(|k| (prj.pages.len() + k, sel.len() + k))).collect();
+    for d in &mut pages {
+        d.links.retain_mut(|link| place.get(&link.1).map(|k| link.1 = *k).is_some());
+    }
+    let mut sizes: Vec<(f32, f32)> = sel.iter().map(|&i| openecraft_core::frame::of_page(prj, i)).map(|f| (f.width(), f.height())).collect();
+    sizes.extend(devices.iter().map(|_| device_pages::SHEET));
+    // A pattern can name the columns of the pages: counted once.
+    let mut titles: Vec<String> = openecraft_core::frame::with_column_offsets(prj, || sel.iter().map(|&i| page_title(prj, i, options.bookmark_text)).collect());
+    titles.extend(devices.iter().map(|d| d.title()));
+    let mut nodes = match bookmarks {
+        Bookmarks::Structure => outline_nodes(prj, sel),
+        Bookmarks::PageType => outline_by_type(prj, sel),
+    };
+    if !devices.is_empty() {
+        nodes.push(Outline::Group(tr("Devices").into(), (0..devices.len()).map(|k| Outline::Page(sel.len() + k)).collect()));
+    }
+    let shows = sel.iter().map(|&i| Some(i)).chain(devices.iter().map(|_| None)).collect();
+    Part { title, pages, sizes, titles, nodes, shows }
+}
+
+fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> String {
+    document_of_parts(prj, vec![part_in(prj, an, sel, options, String::new(), opts, over)], options)
+}
+
+/// The ids of the pages of the project the pages show; none when pages of the project share one or lack it (old files).
+fn page_ids(prj: &Project, shows: &[Option<usize>]) -> Vec<Option<u64>> {
+    let all: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
+    if all.len() < prj.pages.len() || all.contains(&0) {
+        return vec![None; shows.len()];
+    }
+    shows.iter().map(|i| i.map(|i| prj.pages[i].id)).collect()
+}
+
+/// The document of `parts`, the same pages of `prj` in a language each: one after the other, the links of a part
+/// within it, several each with their bookmarks below their title. A file a page carries is in the document once.
+pub fn document_of_parts(prj: &Project, parts: Vec<Part>, options: Options) -> String {
+    let several = parts.len() > 1;
+    let (mut pages, mut sizes, mut titles, mut nodes, mut shows) = (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for mut part in parts {
+        part.pages.iter_mut().flat_map(|d| &mut d.links).for_each(|link| link.1 += pages.len());
+        shows.extend(part.shows);
+        let own: Vec<Outline> = part.nodes.into_iter().map(|o| o.moved(pages.len())).collect();
+        if several && !own.is_empty() {
+            nodes.push(Outline::Group(part.title, own));
+        } else {
+            nodes.extend(own);
+        }
+        pages.extend(part.pages);
+        sizes.extend(part.sizes);
+        titles.extend(part.titles);
+    }
     let sheets = Sheets {
         name: &prj.info.name,
-        sizes: frames.iter().map(|f| (f.width(), f.height())).collect(),
-        ids: page_ids(prj, sel),
-        paper,
-        // A pattern can name the columns of the pages: counted once.
-        titles: openecraft_core::frame::with_column_offsets(prj, || sel.iter().map(|&i| page_title(prj, i, bookmark_text)).collect()),
-        nodes: match bookmarks {
-            Bookmarks::Structure => outline_nodes(prj, sel),
-            Bookmarks::PageType => outline_by_type(prj, sel),
-        },
-        zoom,
-        documents,
-        place: &|target| sel.iter().position(|x| *x == target),
+        sizes,
+        ids: page_ids(prj, &shows),
+        paper: options.paper,
+        titles,
+        nodes,
+        zoom: options.zoom,
+        documents: options.documents,
+        shows: &shows,
         // The document through `with_graphics`: an export of the whole project. Only document
         // pages carry one, so no other page loads its drawn fields for it.
         attached: &|k, put| {
-            let pg = &prj.pages[sel[k]];
+            let Some(i) = shows[k] else { return };
+            let pg = &prj.pages[i];
             if pg.kind == PageKind::Document {
                 pg.with_graphics(|g| {
                     if let Some(doc) = g.document() {
                         if let Ok(bytes) = doc.bytes() {
-                            put((&doc.name, doc.mime()), &bytes, &frames[k]);
+                            put((&doc.name, doc.mime()), &bytes, &openecraft_core::frame::of_page(prj, i));
                         }
                     }
                 });
             }
         },
     };
-    assemble(pages, sheets, pdfa, layers)
+    assemble(pages, sheets, options.pdfa, options.layers)
 }
 
 /// A page of a PDF that is no page of a project.
@@ -1189,13 +1292,13 @@ pub fn drawings(name: &str, pages: &[Drawing]) -> String {
     let sheets = Sheets {
         name,
         sizes: pages.iter().map(|p| p.size).collect(),
-        ids: Vec::new(),
+        ids: vec![None; pages.len()],
         paper: None,
         titles: pages.iter().map(|p| p.title.clone()).collect(),
         nodes: (0..pages.len()).map(Outline::Page).collect(),
         zoom: LinkZoom::Keep,
         documents: &[],
-        place: &|_| None,
+        shows: &vec![None; pages.len()],
         attached: &|_, _| {},
     };
     assemble(drawn, sheets, false, false)
@@ -1210,8 +1313,8 @@ struct Sheets<'a> {
     name: &'a str,
     /// Width and height of the pages, mm.
     sizes: Vec<(f32, f32)>,
-    /// The ids of the pages ([`PAGE_KEY`]); none without them.
-    ids: Vec<u64>,
+    /// The id of the page of the project each shows ([`PAGE_KEY`]).
+    ids: Vec<Option<u64>>,
     /// The paper the pages are scaled to.
     paper: Option<OnPaper>,
     /// The bookmark of each page.
@@ -1220,15 +1323,15 @@ struct Sheets<'a> {
     zoom: LinkZoom,
     /// The collected files beside the document ([`Options::documents`]).
     documents: &'a [(String, String)],
-    /// The page of the document a link to page `i` of the project leads to.
-    place: &'a dyn Fn(usize) -> Option<usize>,
-    /// Hands over the file page `k` of the document carries.
+    /// The page of the project each page shows: a file it carries is written once.
+    shows: &'a [Option<usize>],
+    /// Hands over the file page `k` carries.
     attached: &'a dyn Fn(usize, Attach),
 }
 
 /// The document of the drawn `pages`.
 fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> String {
-    let Sheets { name, sizes, ids, paper, titles, nodes, zoom, documents, place, attached } = sheets;
+    let Sheets { name, sizes, ids, paper, titles, nodes, zoom, documents, shows, attached } = sheets;
     let fits: Vec<Fit> = sizes.iter().map(|&(w, h)| paper.map_or(Fit { size: (w * K, h * K), scale: 1.0, left: 0.0, bottom: 0.0 }, |paper| paper.fit((w, h)))).collect();
     // Object numbers: 1 catalog, 2 page tree, 3 font (PDF/A: the metadata), 4 outline root, 5 info, then
     // per page: page, content, bookmark; then the link annotations.
@@ -1286,6 +1389,8 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
     w.obj(5, &format!("<< /Title {} /Producer (OpenECraft) >>", text_string(name)));
     let mut attachments = Vec::new();
     let mut files = Vec::new();
+    // The specifications of the files already written, by the page of the project.
+    let mut specs: BTreeMap<Option<usize>, usize> = BTreeMap::new();
     // Annotations of PDF/A are printed.
     let flags = if pdfa { " /F 4" } else { "" };
     // The image objects already written, so that a logo of the title block is written once.
@@ -1296,13 +1401,18 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
         let (width, height) = fit.size;
         let mut annots = Vec::new();
         attached(k, &mut |file, bytes, frame| {
-            let (annot, name, spec) = write_attachment(&mut w, &mut next, file, bytes, frame, fit, pdfa);
+            let spec = *specs.entry(shows[k]).or_insert_with(|| {
+                let (name, spec) = write_file(&mut w, &mut next, file, bytes, pdfa);
+                attachments.push(format!("{name} {spec} 0 R"));
+                files.push(format!("{spec} 0 R"));
+                spec
+            });
+            let annot = write_attachment(&mut w, &mut next, file.0, spec, frame, fit, pdfa);
             annots.push(format!("{annot} 0 R"));
-            attachments.push(format!("{name} {spec} 0 R"));
-            files.push(format!("{spec} 0 R"));
         });
         for (rect, target, at) in &d.links {
-            let Some(target) = place(*target).filter(|t| *t != k) else { continue };
+            // On the page itself only to another place there.
+            let Some(target) = Some(*target).filter(|t| (*t != k || at.is_some()) && *t < n) else { continue };
             let Some(rect) = link_area(k, rect) else { continue };
             // A point of the page in the upper left corner of the window, some room around it.
             let view = match at {
@@ -1384,7 +1494,7 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
         };
         let (dw, dh) = (sizes[k].0 * K, sizes[k].1 * K);
         let fitted = if paper.is_some() { format!(" /{FIT_KEY} [{:.6} {:.2} {:.2} {dh:.2}]", fit.scale, fit.left, fit.bottom) } else { String::new() };
-        let shown = if ids.is_empty() { String::new() } else { format!(" /{PAGE_KEY} ({})", ids[k]) };
+        let shown = ids[k].map(|id| format!(" /{PAGE_KEY} ({id})")).unwrap_or_default();
         w.obj(
             po,
             &format!(

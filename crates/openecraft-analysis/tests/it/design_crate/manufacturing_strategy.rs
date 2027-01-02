@@ -29,7 +29,7 @@ fn drilling_and_tapping_on_a_machining_centre() {
     let prj = project();
     let m = machine("drill_mill_iso");
     let p = plan(&prj, 0, Face::Plate, &m, &Strategy::default());
-    let holes = openecraft_core::production::holes_on(&prj.layout.enclosures[0], &prj.parts, Face::Plate).len();
+    let holes = openecraft_core::production::holes_on(&prj.layout.enclosures[0], &prj, Face::Plate).len();
     assert_eq!(p.count("drill"), holes);
     assert_eq!(p.count("tap"), holes);
     assert!(p.problems.is_empty(), "{:?}", p.problems);

@@ -217,11 +217,11 @@ pub fn part_filter(ui: &mut egui::Ui, id: &str, parts: &[&Part], f: &mut PartFil
     filter_count(ui, f, parts.iter().filter(|p| f.matches(p)).count(), parts.len());
 }
 
-/// [`part_filter`] whose shown parts are counted among `narrow(text)` of the filter text (the
+/// [`part_filter`] whose shown parts are counted among `narrow(text)` of a text of the filter (the
 /// parts of `parts` that may hold it, as a search index tells), which it returns for the tree.
 pub fn part_filter_narrowed<'a>(ui: &mut egui::Ui, id: &str, parts: &[&'a Part], f: &mut PartFilter, narrow: impl FnOnce(&str) -> Vec<&'a Part>) -> Vec<&'a Part> {
     filter_controls(ui, id, parts, f);
-    let candidates = narrow(&f.text);
+    let candidates = narrow(openecraft_parts::search::Query::parse(&f.text).common());
     filter_count(ui, f, candidates.iter().filter(|p| f.matches(p)).count(), parts.len());
     candidates
 }
@@ -237,7 +237,7 @@ fn filter_controls(ui: &mut egui::Ui, id: &str, parts: &[&Part], f: &mut PartFil
         if reset.clicked() {
             f.reset();
         }
-        ui.add(egui::TextEdit::singleline(&mut f.text).hint_text(tr("Filter (number, type, manufacturer, text …)")).desired_width(f32::INFINITY));
+        ui.add(egui::TextEdit::singleline(&mut f.text).hint_text(tr("Filter (number, type, manufacturer, text …)")).desired_width(f32::INFINITY)).on_hover_text(tr("All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders"));
     });
     egui::CollapsingHeader::new(tr("Filter criteria")).id_salt((id, "criteria")).show(ui, |ui| {
         egui::Grid::new((id, "filter")).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
@@ -1721,10 +1721,12 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
             Column::new("max_cs", tr("Max. mm²")),
             Column::new("wires", tr("Wires")),
             Column::new("depth", tr("Opening")),
+            Column::new("strip", tr("Stripping length")),
+            Column::new("torque", tr("Tightening torque")),
             Column::new("actions", "").fixed(32.0),
         ];
         let mut table = Table::new(ui, "pcp", &cols).max_height(260.0);
-        let nums: Vec<[String; 9]> = part.connection_points.iter().map(|c| [
+        let nums: Vec<[String; 11]> = part.connection_points.iter().map(|c| [
             format!("{:.1}", c.pos[0]),
             format!("{:.1}", c.pos[1]),
             format!("{:.1}", c.pos[2]),
@@ -1734,6 +1736,8 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
             format!("{:.2}", c.max_cross_section),
             c.max_wires.to_string(),
             format!("{:.1}", c.depth),
+            format!("{:.1}", c.strip),
+            format!("{:.2} Nm {:.2} Nm", c.min_torque, c.max_torque),
         ]).collect();
         if table.fit_all_requested() {
             table.fit_all_content(ui, |col| -> Vec<&str> {
@@ -1749,6 +1753,8 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
                     9 => nums.iter().take(500).map(|n| n[6].as_str()).collect(),
                     10 => nums.iter().take(500).map(|n| n[7].as_str()).collect(),
                     11 => nums.iter().take(500).map(|n| n[8].as_str()).collect(),
+                    12 => nums.iter().take(500).map(|n| n[9].as_str()).collect(),
+                    13 => nums.iter().take(500).map(|n| n[10].as_str()).collect(),
                     _ => Vec::new(),
                 }
             });
@@ -1765,6 +1771,8 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
                 9 => table.fit_content(ui, col, nums.iter().map(|n| n[6].as_str())),
                 10 => table.fit_content(ui, col, nums.iter().map(|n| n[7].as_str())),
                 11 => table.fit_content(ui, col, nums.iter().map(|n| n[8].as_str())),
+                12 => table.fit_content(ui, col, nums.iter().map(|n| n[9].as_str())),
+                13 => table.fit_content(ui, col, nums.iter().map(|n| n[10].as_str())),
                 _ => {}
             }
         }
@@ -1783,6 +1791,8 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
                     9 => nums[i][6].as_str(),
                     10 => nums[i][7].as_str(),
                     11 => nums[i][8].as_str(),
+                    12 => nums[i][9].as_str(),
+                    13 => nums[i][10].as_str(),
                     _ => "",
                 };
                 sort.compare(cell(a), cell(b))
@@ -1854,6 +1864,22 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
                 ui.push_id(i, |ui| {
                     ui.add(egui::DragValue::new(&mut c.depth).speed(0.1).range(0.0..=200.0).clamp_existing_to_range(false).max_decimals(1).suffix(" mm"))
                         .on_hover_text(tr("How deep the opening for the conductor is from the connection point: a longer ferrule looks out of it (0: not known, taken as 8 mm)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.strip).speed(0.1).range(0.0..=200.0).clamp_existing_to_range(false).max_decimals(1).suffix(" mm"))
+                        .on_hover_text(tr("How far a conductor is stripped for the clamp (0: not known)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.horizontal(|ui| {
+                        for torque in [&mut c.min_torque, &mut c.max_torque] {
+                            ui.add(egui::DragValue::new(torque).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2).suffix(" Nm"))
+                                .on_hover_text(tr("Least and greatest tightening torque of the screw of the clamp (0: not known)"));
+                        }
+                    });
                 });
             });
             row.col(|ui| {

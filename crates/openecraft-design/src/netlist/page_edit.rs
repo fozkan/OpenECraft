@@ -77,7 +77,7 @@ fn groups<'a>(prj: &Project, page: &'a Page) -> Option<HashMap<GroupKey, Group<'
         return None;
     }
     // The blocks give the keys of terminals, which join nothing while the sides are apart.
-    let scan = PageScan::new(prj, page, false, &BlockBases::new());
+    let scan = PageScan::new(prj, page, Sides::Apart, &BlockBases::new());
     let mut all: Vec<Group> = (0..scan.nodes).map(|_| Group::default()).collect();
     let mut at: HashMap<End, P> = HashMap::new();
     for &(id, pin, node) in &scan.connection_points {
@@ -304,7 +304,7 @@ fn cores_on_names(prj: &Project, table: &crate::symlib::Symbols, page: &Page, en
     let symbols: Vec<(u64, Vec<P>, bool, bool)> = page.symbols.iter().filter_map(|s| {
         let def = table.get(&s.sym)?;
         let at = (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect();
-        Some((s.id, at, named(def.func), !def.bridges.is_empty() && !def.func.is_feedthrough()))
+        Some((s.id, at, named(def.func), !def.bridges.is_empty() && !def.func.is_feedthrough() || !s.passages(&def).is_empty()))
     }).collect();
     if !symbols.iter().any(|s| s.2) {
         return false;

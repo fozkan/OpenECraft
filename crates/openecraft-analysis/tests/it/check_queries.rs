@@ -258,10 +258,10 @@ fn the_cache_of_the_analysis_keeps_the_declared_checks_through_the_host() {
     let ran = cache.checks_mut().recomputed();
     prj.info.name.push('x');
     assert_eq!(run(&mut cache, &prj), first);
-    // Only four read the project information: texts print it through their placeholders, so a
+    // Only five read the project information: texts print it through their placeholders, so a
     // new name can move a text onto another (readability), rules of the scope Project check it
-    // (rule sets, grid operator), and it holds the settings of the project (pre-planning).
-    assert_eq!(cache.checks_mut().recomputed(), ran + 4, "only the checks that read the information ran again");
+    // (rule sets, grid operator), and it holds the settings of the project (pre-planning, the adoption of tags).
+    assert_eq!(cache.checks_mut().recomputed(), ran + 5, "only the checks that read the information ran again");
     prj.pages[0].description.push('x');
     run(&mut cache, &prj);
     assert!(cache.checks_mut().recomputed() > ran, "the checks that read the pages ran again");

@@ -27,7 +27,7 @@ impl Grouping {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PartFilter {
-    /// Searched in number, type, order number, manufacturer, description and groups.
+    /// Searched in number, type, order number, manufacturer, description and groups ([`Part::matches_query`]).
     pub text: String,
     pub manufacturer: Option<String>,
     pub supplier: Option<String>,
@@ -46,7 +46,7 @@ impl PartFilter {
     pub fn matches(&self, p: &Part) -> bool {
         let eq = |want: &Option<String>, have: &str| want.as_deref().is_none_or(|w| w == have);
         let maker = |want: &Option<String>, have: &str| want.as_deref().is_none_or(|w| self.makers.shown(w) == self.makers.shown(have));
-        p.matches_text_with(&self.text, &self.makers)
+        p.matches_query(&crate::search::Query::parse(&self.text), &self.makers)
             && maker(&self.manufacturer, &p.manufacturer)
             && maker(&self.supplier, &p.supplier)
             && self.top_group.is_none_or(|t| t == p.top_group)

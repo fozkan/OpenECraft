@@ -2,6 +2,8 @@
 (any)	（任意）
 (missing main function)	(缺失主功能)
 (no part)	（无部件）
+(open)	（断开）
+(part not in project – synchronize parts)	（部件不在项目中 – 请同步部件）
 - - closes a loop, not to scale	- - 闭合回路，不按比例
 // branch not to scale	// 分支未按比例
 1 · First circuit: push buttons and lamps	1 · 第一个电路：按钮和指示灯
@@ -31,9 +33,11 @@ A column of a view has only a header, a format and a width	视图的列只有标
 A corner of the region is no finite number	区域的一个角点不是有限数
 A corner of the region lies more than {} mm from the origin	区域的一个角点距原点超过 {} mm
 A daylight factor lies between 0 and 100 %; 0 takes that of the use	采光系数介于 0 和 100 % 之间；0 采用用途的值
+A device or a cable has a tag with a question mark, or a device has no tag: it was placed or pasted to be numbered later, and no report lists a device without a tag. Fix: run the device numbering or the cable numbering for them, or give it a tag by hand.	设备或电缆的标识符带有问号，或者设备没有标识符：它在放置或粘贴时被留待稍后编号，而没有标识符的设备不会列入任何报表。解决方法：为其运行设备编号或电缆编号，或手动指定标识符。
 A device or accessory is screwed onto a sheet, but its part states no mounting holes, or a device sits in the door and its part states no cutout. The drilling pattern and the programs of the machines then assume two holes in opposite corners, or a cutout of its outline (Ø 22.5 mm for command and signal devices), which may not fit. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.	设备或附件用螺钉固定在板上，但其部件没有给出安装孔，或者设备在门上而其部件没有给出开孔。此时钻孔图和机器程序假定对角的两个孔，或按其外形的开孔（控制和信号设备为 Ø 22.5 mm），这可能不合适。解决方法：按制造商图纸输入部件的安装孔或开孔，或者关闭该项目的加工并手工制作。
 A device tag must not be empty	设备标识不能为空
 A fabric lets 0 to 1 of the light through, and its openings are at most that	织物透过 0 到 1 的光，其开孔至多为该值
+A function takes its tag from its neighbour in the search direction, but none lies there, or the neighbour has another tag now. The function keeps the tag it had. Fix: move it beside its device, use Adopt tag in its properties, or type its tag so that it is its own.	功能从搜索方向上的相邻功能获取标识符，但那里没有相邻功能，或相邻功能现在使用其他标识符。该功能保留原有标识符。解决方法：将其移到所属设备旁，在其属性中获取标识符，或输入标识符使其成为自己的标识符。
 A harness goes with the source harness, an enclosure with the source panel	线束与来源 harness 一起使用，机柜与来源 panel 一起使用
 A harness or a cable accessory shows a tag other than the name of its device	线束或电缆附件显示的标识符与其设备名称不同
 A let line is a variable, not an element	let 行是变量，不是元素
@@ -45,6 +49,7 @@ A list of devices outside the pages shows a tag other than the name of its devic
 A luminaire turns in steps of 90°	灯具以 90° 为步长旋转
 A name expected at the end of the program	程序末尾应有一个名称
 A name expected instead of {}	此处应为名称，而不是 {}
+A new row needs a value in the column {}	新行在列 {} 中需要一个值
 A number for every level	每层一个编号
 A page named {} already exists	名为 {} 的页已存在
 A page needs a name	页面需要名称
@@ -95,6 +100,7 @@ Accessory {} refers to the unknown cable {}	附件 {} 引用了未知电缆 {}
 Accumulator	蓄能器
 Accuracy	精度
 Accuracy class	精度等级
+Across	横向
 Activate option {} first: it hides content of these pages	请先激活选项 {}：它会隐藏这些页的内容
 Activate option {} in the target project first	请先在目标项目中激活选项 {}
 Active representation types	启用的表示类型
@@ -108,6 +114,7 @@ Address {} is used by {} and {}	地址 {} 被 {} 和 {} 使用
 Adhesive	粘接
 Adjustable output voltage	可调输出电压
 Administer the server	管理服务器
+Adopted tags	获取的标识符
 Alarm limit H	报警限值 H
 Alarm limit HH	报警限值 HH
 Alarm limit L	报警限值 L
@@ -149,9 +156,13 @@ Approvals	认证
 Approved by	批准人
 Areas filled with a colour of their own are filled in the colour of their line.	以自身颜色填充的区域将以其线条颜色填充。
 Arms {} and {}	分支{}和{}
+Assembly overview	组件概览
+Assembly part	组件部件
 Asset number	资产编号
 Assumed	假定
+At most {} pieces can be drawn at once	一次最多可以绘制 {} 个部分
 Author of the last revision	最新修订的作者
+Automatic connections do not run across it	自动连接不会穿过它
 Autotransformer 1-phase	单相自耦变压器
 Autotransformer 1-phase, adjustable	单相自耦变压器，可调
 Autotransformer 3-phase	三相自耦变压器
@@ -200,12 +211,14 @@ Bonding {}	等电位联结 {}
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	书签按页面树（structure，默认）或按页面类型分组（page_type）
 Both ends	两端
 Bounce time	弹跳时间
+Boxes only	仅设备框
 Brake (electromagnetic)	制动器（电磁）
 Brake torque	制动转矩
 Brake voltage	制动电压
 Braking chopper	制动斩波器
 Braking resistor	制动电阻
 Branches	分支
+Break point on page {} lies on a wire: the connection is not interrupted	页 {} 上的断开点位于导线上：连接未断开
 Breaking capacity (kA)	分断能力 (kA)
 Bridge on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	第 {} 页上的桥接与其连接线不匹配：需要四个方向都有连接线，且该处不能有连接点
 Bridge rectifier	桥式整流器
@@ -268,7 +281,10 @@ Cable {} has several shields: give the id of one	电缆 {} 有多个屏蔽: 请�
 Cable {} is a {} cable on a {} connection	电缆 {} 是 {} 电缆，但用于 {} 连接
 Cable {} is used for {} bus connections	电缆 {} 用于 {} 个总线连接
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	电缆 {} 需要 {} mm 的弯曲半径，拖链 {} 为 {} mm
+Cable {}: its length is marked as known, but none is entered	电缆 {}：长度标记为已知，但未输入
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	电缆 {}：已知长度 {} m 小于其规划路径的 {} m
 Cables and wire numbers	电缆和线号
+Calculated with these opened terminals closed: {}	计算时将这些断开的端子视为闭合：{}
 Cam profile switch NC	曲线凸轮开关，常闭
 Cam profile switch NO	曲线凸轮开关，常开
 Cam switch NC	凸轮开关，常闭
@@ -594,6 +610,7 @@ Downward shift of the connection point designations	连接点标识向下偏移
 Downwards	向下
 Drag chain	拖链
 Drawing number	图号
+Drawn	绘制
 Drill	钻头
 Drilling	钻孔
 Drilling and milling centre	钻铣加工中心
@@ -616,6 +633,7 @@ EPLAN symbol library (.esl, .epj)	EPLAN 符号库 (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 物料主数据和物料清单 (CSV)
 ETIM class	ETIM 类别
+Each one in the project counts once	项目中每个计数一次
 Earth electrode	接地极
 Earth rod	垂直接地极
 East-west on a flat roof	平屋顶上东西向
@@ -693,6 +711,7 @@ Escape route {}: {} lx at the darkest point of its centre line in emergency oper
 Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	疏散路线 {}：应急运行时其中间带最暗点为 {} lx，要求 {} lx
 Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	疏散路线 {}：其中 {} m 位于所在楼层的房间之外或家具内，未计算
 Estimated	估算
+Evenly spaced	均匀分布
 Every page and all data of the project	项目的所有页和所有数据
 Every page but the report pages; the report blocks stay to generate them again	除报表页之外的所有页；保留报表块以便重新生成报表页
 Every wire of the list was exported already and has not changed since	列表中的每根导线都已导出，此后没有更改
@@ -769,12 +788,16 @@ Fluid power and process	流体动力和过程工程
 Fluid power settings	流体技术设置
 Flush-mounted in the floor	地面暗装
 Flush-mounted in the wall	墙内暗装
+Follows from the length of the cable	由电缆长度得出
+Follows from the length of the rail, duct or busbar in the panel layout	由安装板布局中导轨、线槽或母线的长度得出
+Follows from the system, the size and the build of the enclosure	由箱体的系统、尺寸和结构得出
 Foot switch NC	脚踏开关，常闭
 Foot switch NO	脚踏开关，常开
 Foot switch NO (NFPA)	脚踏开关，常开 (NFPA)
 Force	力
 Fork terminal	叉形端子
 Format (placeholders)	格式（占位符）
+Forms documentation	表单文档
 Foundation earth electrode	基础接地极
 Frame size	机座号
 Free	自由
@@ -981,6 +1004,7 @@ Inner wall {}, side {}	内墙 {}，{} 面
 Input delay	输入延迟
 Input voltage	输入电压
 Inputs from	输入来自
+Inputs used	已用输入
 Inrush current	浪涌电流
 Inside (°C)	内部 (°C)
 Inside a square: a QR code with this content	在正方形内：包含此内容的二维码
@@ -1134,6 +1158,7 @@ Machine number	机器编号
 Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标准 {}，在列表中位于 {} 之后
 Macro {} has no variant {}	宏 {} 没有变体 {}
 Macro {} has version {} and version {} (page {})	宏 {} 有版本 {} 和版本 {}（页 {}）
+Macro {}: a macro of several pages cannot have parameters or components	宏 {}：多页宏不能有参数或组件
 Macro {}: the macro changed since this box was placed. Update the box first	宏 {}：放置此边框后宏已更改。请先更新边框
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	宏 {}：项目中已没有放置此宏框时所用的宏。请先更新该宏框
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	宏 {}：项目中已没有放置此宏框时所用的宏。更新该宏框会改为绘制标准 {} 中的宏
@@ -1173,6 +1198,7 @@ Manual switch NC, latching	手动开关，常闭，自锁
 Manual switch NO	手动开关，常开
 Manual switch NO, latching	手动开关，常开，自锁
 Manufacturer's table	制造商表
+Manufacturers and suppliers	制造商和供应商
 Manufacturing line (stations as levels)	生产线（工位作为层级）
 Mark at least two terminals to join	请至少标记两个要合并的端子
 Mark at least {} terminals for {} levels	请至少标记 {} 个端子用于 {} 层
@@ -1313,6 +1339,7 @@ Names structure identifier row {}, which the files do not have	引用了文件�
 Names {}, which the files do not have	引用了文件中不存在的 {}
 Needs the right {}	需要权限 {}
 Neither an Excel workbook (.xlsx) nor a CSV file in UTF-8	既不是 Excel 工作簿 (.xlsx)，也不是 UTF-8 的 CSV 文件
+Nesting level	嵌套层级
 Net {}	网络 {}
 Nets	网络
 Network (m)	网络 (m)
@@ -1407,7 +1434,6 @@ Number of auxiliary functions	辅助功能数
 Number of changeover contacts	转换触点数
 Number of columns of the plot frame	图框的列数
 Number of cores	芯线数
-Number of devices	设备数
 Number of functions	功能数
 Number of motor poles	电机极数
 Number of pages	页数
@@ -1428,6 +1454,7 @@ Observer {}	观察者 {}
 Octagon	8边形
 Of the free space	按空闲空间
 Of the nearest rail or duct	按最近的导轨或线槽
+Of the whole face	按整个面
 Office	办公室
 Ohm	欧姆
 Ohmmeter	欧姆表
@@ -1483,6 +1510,7 @@ Output power	输出功率
 Output signal	输出信号
 Output voltage	输出电压
 Outputs to	输出至
+Outputs used	已用输出
 Outside	超出范围
 Outside the folder that may be used	在允许使用的文件夹之外
 Outside the project folder	在项目文件夹之外
@@ -1527,6 +1555,7 @@ PLC assignment list	PLC 分配列表
 PLC card 8 digital inputs	PLC 卡件 8 路数字量输入
 PLC card 8 digital outputs	PLC 卡件 8 路数字量输出
 PLC card data of {} without PLC points	{} 的 PLC 卡件数据没有 PLC 连接点
+PLC card overview	PLC 卡件概览
 PLC card {} is not assigned to a station	PLC 卡件 {} 未分配给站
 PLC card {}: station {} does not exist	PLC 卡件 {}：站 {} 不存在
 PLC channel {}	PLC 通道 {}
@@ -1564,6 +1593,7 @@ Page order	页顺序
 Page property of the property database (by key)	属性数据库中的页属性（按键）
 Page structure (=A1+CAB1)	页结构 (=A1+CAB1)
 Page types	页类型
+Page {} already exists	页面 {} 已存在
 Page {} has no single-line symbols	页 {} 没有单线符号
 Page {} is locked	页 {} 已锁定
 Page {} is no schematic, overview or graphics page: it takes no objects	页 {} 不是原理图页、概览页或图形页：不能放置对象
@@ -1600,9 +1630,12 @@ Part differs	部件不同
 Part note	部件备注
 Part {} has no position number in the bill of materials	部件 {} 在物料清单中没有位置编号
 Part {} is {} in the PLM system (used by {})	部件 {} 在 PLM 系统中为 {}（被 {} 使用）
+Part {} names no connection points of a single terminal	部件 {} 没有给出单个端子的连接点
+Part {} names the designation of its terminal; all terminals that get it would be one	部件 {} 给出了其端子的标识；所有获得该部件的端子将成为同一个端子
 Partial	部分
 Partition {}	隔板 {}
 Partly cloudy sky	多云天空
+Parts list (per device)	部件列表（按设备）
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	部件需要功率损耗数据以进行温升验证 (IEC 61439-1, 10.10)
 Passing NO contact, both directions	瞬时常开触点，双向
 Passing NO contact, on actuation	瞬时常开触点，动作时
@@ -1633,9 +1666,11 @@ Pin side	插针侧
 Pin side (male)	插针侧（公）
 Pin terminal	针形端子
 Pin {} of plug {} has only the other side	插头 {1} 的插针 {0} 只有另一侧
+Pins	引脚
 Pipe	管道
 Piston diameter	活塞直径
 Piston rod diameter	活塞杆直径
+Placed macros	已放置的宏
 Planned	已计划
 Plant	工厂
 Plant number	工厂编号
@@ -1644,12 +1679,14 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	塑料
 Plastic enclosure	塑料机柜
 Plate {}	板 {}
+Plot frame documentation	图框文档
 Plot frame of the page	页面的图框
 Plot frame {} comes from standard {}, further down the list than {}	图框 {} 来自标准 {}，在列表中位于 {} 之后
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	带部件的插接连接器：M12 上的传感器和 M8 上的阀，GX16 和 GX12 航空插头上的风扇及其温控器，D-sub 9 上的蜂鸣器，以及两个 IDC 插座之间排线上的操作面板；插头窗口在插合面上显示每个插头的引脚分配及导线和芯线颜色。
 Plug data of {} without pins	{} 的插头数据没有插针
 Plug female socket	插头插孔
 Plug male pin	插头插针
+Plug overview	插头概览
 Plug pin and socket	插头插针和插孔
 Plug pin {}	插头插针 {}
 Plug pins	插头插针
@@ -1742,12 +1779,15 @@ Program default	程序默认值
 Project description	项目描述
 Project description on one line	单行项目描述
 Project number	项目编号
+Project options overview	项目选项概览
 Project properties, settings, forms, symbols and parts; one empty page, no devices or cables	项目属性、设置、表单、符号和部件；一个空白页，无设备或电缆
 Project property of the property database (by key)	属性数据库中的项目属性（按键）
 Project revision	项目修订
 Project symbols	项目符号
 Proof test interval	检验测试间隔
+Properties of a device on its page in their order, separated by ;, by name or property key, each with a name of its own after =, e.g. device.description=Purpose (default: those set at the device)	设备在其页面上的属性，按顺序排列，以 ; 分隔，按名称或属性键，每项可在 = 后给出自己的名称，例如 device.description=用途（默认：在设备上设置的属性）
 Properties of an IFC file (.ifc)	IFC 文件的属性 (.ifc)
+Properties of every part on the page of a device (as device_properties), e.g. part.manufacturer; part.price (default: the technical data, without prices and suppliers)	设备页上每个部件的属性（同 device_properties），例如 part.manufacturer; part.price（默认：技术数据，不含价格和供应商）
 Prospective short-circuit current	预期短路电流
 Protection against electric shock: the measures and their components	电击防护：措施及其组成部分
 Protection class	保护类别
@@ -1795,6 +1835,7 @@ Pushbutton NO	按钮 常开触点
 Pyramid roof	攒尖屋顶
 QR code	二维码
 Qty	数量
+Qty per assembly	每个组件的数量
 RCD {} mA	RCD {} mA
 Radian	弧度
 Radiation	辐射
@@ -1861,11 +1902,13 @@ Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Replacement tables	替换表
 Report block {} stays out of date: {}	报表块 {} 仍为过期状态：{}
+Report definition	报表定义
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report definitions	报表定义
 Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
+Report scheme	报表方案
 Report scheme {} comes from standard {}, further down the list than {}	报表方案 {} 来自标准 {}，在列表中位于 {} 之后
 Report schemes	报表方案
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
@@ -1983,9 +2026,11 @@ Scenario step	场景步骤
 Schematic (multi-line)	原理图（多线）
 Schematic A4 portrait	原理图 A4 纵向
 Screen fabric, 5 % open	织物遮阳帘，5 % 开孔
+Search direction of tag adoption	获取标识符的搜索方向
 Second	秒
 Second end only	仅第二端
 Secondary voltage	二次电压
+Sections of the pages of the devices in their order, separated by commas: properties, parts, placements (default: all)	按顺序排列的设备页的部分，以逗号分隔：properties, parts, placements（默认：全部）
 Segment definitions	段定义
 Segregation: {} run together with power conductors over {} mm	隔离：{} 与动力导体并行敷设超过 {} mm
 Selective up to (A)	选择性上限 (A)
@@ -2057,6 +2102,7 @@ Short circuit between {} and {}	{} 与 {} 之间短路
 Short circuit between {} and {} through {}	{} 与 {} 之间经 {} 短路
 Shut-off valve	截止阀
 Side of the connection point designations	连接点标识的位置侧
+Side panel	侧板
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	信号
 Signal and operating devices	信号和操作设备
@@ -2192,6 +2238,9 @@ Suitable for drag chains	适用于拖链
 Sum	总和
 Sun {} h a year, {} h where it shines longest	全年日照 {} h，最长处 {} h
 Supplementary bonding	辅助等电位联结
+Supplementary field of the page's document kind (structure management)	页的文档类型附加字段（结构标识符管理）
+Supplementary field of the page's function (structure management)	页的功能附加字段（结构标识符管理）
+Supplementary field of the page's location (structure management)	页的位置附加字段（结构标识符管理）
 Supplementary fields	附加字段
 Suppliers	供应商
 Supply and metering	供电与计量
@@ -2227,6 +2276,7 @@ Switches, pushbuttons	开关、按钮
 Switchgear assembly {}	成套开关设备 {}
 Switching frequency	开关频率
 Switching output	开关输出
+Symbol overview	符号概览
 Symbol {} belongs to no device: it is no placement of a function	符号 {} 不属于任何设备：它不是功能的放置
 Symbol {} is no cable shield	符号 {} 不是电缆屏蔽
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）的功能与它所替换的自带符号不同：其所在页面的网络可能不同
@@ -2238,6 +2288,7 @@ T fitting	T 型接头
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	第 {} 页上的T型节点与其连接线不匹配：需要一条沿其方向的连接线、两条横向连接线，且该处不能有连接点
 Tabloid landscape	Tabloid 横向
 Tachometer	转速表
+Tags still to be numbered	尚未编号的标识符
 Tank	油箱
 Tanks	储罐
 Tap	丝锥
@@ -2272,6 +2323,7 @@ Terminal strip {}	端子排 {}
 Terminal strips and PLC addresses	端子排和 PLC 地址
 Terminal {}	端子 {}
 Terminal {} is drawn with {} connection points, its template has {}	端子 {} 绘制了 {} 个连接点，其功能模板有 {} 个
+Terminal {} is open: its sides are separate nets; protection, cable sizing, loads and short circuit are calculated with it closed	端子 {} 已断开：其两侧是独立的网络；保护、电缆选型、负载和短路按端子闭合计算
 Terminal {} of strip {} has the part {} of its area: change the part of the area at its main terminal	端子排 {1} 的端子 {0} 使用其区域的部件 {2}：请在其主端子处更改该区域的部件
 Terminal, square (CH)	方形端子 (CH)
 Termination (from)	端接（起点）
@@ -2279,6 +2331,9 @@ Termination (to)	端接（终点）
 Text file	文本文件
 Text of the bookmark of every page with the placeholders of title blocks, e.g. {sheet} {page.description}; {prop:…} for any property of the page or the project (default: the full page name and the description)	每页书签的文本，使用标题栏的占位符，例如 {sheet} {page.description}；{prop:…} 用于页面或项目的任何属性（默认：完整页名和描述）
 Text sizes are heights of the capitals (ISO 3098)	文本尺寸为大写字母高度 (ISO 3098)
+Text the machine prints at the end of every wire (as text_from)	机器在每根导线末端打印的文本（同 text_from）
+Text the machine prints at the start of every wire, e.g. {wire} {to}; {wire}, {from}, {to}, {harness}, {color} and {section} stand for the values of the wire	机器在每根导线始端打印的文本，例如 {wire} {to}；{wire}, {from}, {to}, {harness}, {color} 和 {section} 代表导线的值
+Text the machine prints between the ends of every wire (as text_from)	机器在每根导线两端之间打印的文本（同 text_from）
 Texts of further placements dropped, as their functions have others: {}	附加放置的文本已丢弃, 因为其功能有其他文本: {}
 Texts of symbols that show a parameter of the placed symbol	显示所放置符号的参数的符号文本
 The 3D macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	3D 宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
@@ -2304,6 +2359,7 @@ The codes set class by class for this project; a project template passes them on
 The comment does not end	注释没有结束
 The comparison scheme {} has more than one rule for the kind {}	比较方案 {} 对类型 {} 有多条规则
 The comparison scheme {} has no usable matching key for the kind {}	比较方案 {} 对类型 {} 没有可用的匹配键
+The condition of the report block {} fails: {}	报表块 {} 的条件失败：{}
 The conditions of the options {} and {} both hold, but only one option of the group {} can be active	选项 {} 和 {} 的条件同时成立，但组 {} 中只能激活一个选项
 The configuration is not a JSON object	配置不是 JSON 对象
 The connection point at {} has no name.	位于 {} 的连接点没有名称。
@@ -2314,6 +2370,7 @@ The corner radius is at most half the short side: {} mm	圆角半径最大为短
 The corners of the plot boundary must be numbers	场地边界的角点必须是数字
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	场地的日光设定为某一时刻，但其参考点没有纬度和经度：无法确定太阳的位置
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	演示项目：PLC 输入和输出、带导轨、线槽和柜门设备的机柜布置、柜门线束和电机电缆。
+The device pages have the property {} twice	设备页中属性 {} 出现两次
 The drawing has more than {} points	图纸超过 {} 个点
 The drawing has no closed outline	图纸中没有封闭的轮廓
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 页的图大于页的绘图区域：适合选项可将其缩小
@@ -2369,6 +2426,7 @@ The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板�
 The machine cannot be read: {}	无法读取机器：{}
 The macro box has no items left	宏边框中已没有元素
 The macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	宏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The macro {} holds several pages: it can only be inserted as pages	宏 {} 包含多个页：只能作为页插入
 The macro {} of the part has the name of another one in the standard {}: updating the macro boxes would replace its drawing	部件的宏 {} 与标准 {} 中的另一个宏同名：更新宏框会替换其图形
 The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
 The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计算：{}
@@ -2382,6 +2440,7 @@ The mounting plate of {} does not fit into {}	{} 的安装板放不进 {}
 The next free id is already in use	下一个空闲 ID 已被占用
 The node {} does not lie between two segments	节点{}不在两个分段之间
 The node {} has connectors: its segments end there	节点{}有连接器：其分段在此结束
+The number of devices must be between 1 and {}	设备数必须在 1 到 {} 之间
 The number of the simulation step is too large: {}	仿真步骤中的数值过大：{}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	为修订索引选择的编号方案已不在项目的任何标准中，不再适用：请选择其他方案或恢复其文件
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
@@ -2469,6 +2528,7 @@ The section [mill_lift] has to lift the tool in a line before {x} and {y} and to
 The section [{}] needs the placeholders {}	段 [{}] 需要占位符 {}
 The section needs a name	分节需要名称
 The segment {} has no length to split there	分段{}在该处没有可拆分的长度
+The selection has no hole or cutout to make	所选内容没有要制作的孔或开孔
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The sides of the outline cross or touch each other	轮廓的边相交或接触
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	仿真在 {} s 时停在步骤 {}：电路和 PLC 程序的计算量过大。请缩短等待时间或加长 PLC 的周期
@@ -2523,6 +2583,7 @@ This program cuts the holding tabs: a piece that is still in the sheet comes loo
 This project is not a subproject	此项目不是子项目
 This quantity is counted by the program: change what it counts	此数量由程序计算：请更改被计算的内容
 Threads	螺纹
+Three links on every symbol: left to the next place of its device, right to the one before, in the middle to the main function, from there to the page of the device (with device_pages)	每个符号上有三个链接：左侧到其设备的下一个位置，右侧到上一个位置，中间到主功能，再从主功能到设备页（使用 device_pages 时）
 Through hole	通孔
 Through hole with nut	带螺母的通孔
 Through-beam receiver, 3-wire	对射式接收器，3 线制
@@ -2531,7 +2592,6 @@ Through-beam sensor, 3-wire	对射式传感器，3 线制
 Through-beam sensor, 4-wire	对射式传感器，4 线制
 Through-beam transmitter	对射式发射器
 Thyristor	晶闸管
-Tightening torque	拧紧力矩
 Tilted on a flat roof	平屋顶上倾斜安装
 Time a key point stays marked after the pointer left it	指针离开后关键点保持标记的时间
 Time function	时间功能
@@ -2552,6 +2612,7 @@ Timer relay coil, off-delay	时间继电器线圈，断电延时
 Timer relay coil, on-delay	时间继电器线圈，通电延时
 Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
+Title page	标题页
 To order	待订购
 To the left	向左
 To the right	向右
@@ -2642,9 +2703,11 @@ Unknown object: {}	未知对象：{}
 Unknown order of the bookmarks: {}	未知的书签排列：{}
 Unknown page aspect: {}	未知的页方面：{}
 Unknown placeholder {} in the file name	文件名中有未知的占位符 {}
+Unknown placeholder {} in the text of a wire, use {}	导线文本中有未知的占位符 {}，请使用 {}
 Unknown placeholder {} in the text of the bookmarks	书签文本中有未知的占位符 {}
 Unknown revision	未知修订
 Unknown scope {}, use all or new	未知范围 {}，请使用 all 或 new
+Unknown section of the device pages: {}, use properties, parts or placements	设备页的未知部分：{}，请使用 properties、parts 或 placements
 Unknown separator {}, use semicolon, comma or tab	未知分隔符 {}，请使用 semicolon、comma 或 tab
 Unknown settings level: {}	未知的设置级别：{}
 Unknown source {}, use panel, harness or all	未知来源 {}，请使用 panel、harness 或 all
@@ -2663,6 +2726,7 @@ User symbols	用户符号
 Utilisation (%)	利用率 (%)
 Utilization category	使用类别
 Vacuum	真空
+Values set for the whole project	为整个项目设置的值
 Valve function	阀门功能
 Valve terminal	阀岛
 Valve, solenoid valve	阀、电磁阀
@@ -2838,6 +2902,12 @@ is none of	不属于
 is not	不等于
 is not empty	不为空
 is one of	属于
+it has the part of its area	它使用其区域的部件
+it is a level of a multi-level terminal	它是多层端子的一层
+it is open	它是开放的
+it is placed by itself in the panel layout	它在安装板布局中单独放置
+its page is not evaluated	它所在的页不被评估
+its part names no connection points; give a part or their number	它的部件没有给出连接点；请指定部件或连接点数量
 leakage	泄漏
 low	低
 measuring	测量
@@ -2856,6 +2926,7 @@ on page {}	在页 {} 上
 on the door	在柜门上
 on the left	左侧
 on the right	右侧
+one drawing has {} connected connection points, the part has {}	一个图形有 {} 个已连接的连接点，部件有 {} 个
 orange	橙色
 over the door hinge, direct	经过门铰链，直接
 over the door hinge, via cable ducts	经过门铰链，经由线槽
@@ -2873,6 +2944,7 @@ rerouted (frozen route no longer possible)	已重新布线（冻结布线已不�
 resolved	已解决
 return	回流
 routed	已布线
+routed, known length of {} m stays	已布线，保留已知长度 {} m
 section {}	分节 {}
 shield clamp ({} mm away)	屏蔽夹（距离 {} mm）
 silver	银色
@@ -2912,6 +2984,7 @@ yellow	黄色
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} 和 {} 都是端子排、插头或 PLC 卡，不能合并
 {} and {} are not selective	{} 和 {} 不具有选择性
 {} and {} both have results in the inspection and test report; clear those of one of them first	{} 和 {} 在检验和测试报告中都有结果；请先删除其中一个的结果
+{} and {} have no different values of {}	{} 和 {} 的 {} 没有不同的值
 {} and {} join more than one connection	{} 和 {} 连接了多个连接
 {} cannot be changed	{} 无法更改
 {} cannot be removed	{} 无法删除
@@ -2919,6 +2992,8 @@ yellow	黄色
 {} cannot be sent: another item of the master library has its file {}	无法发送 {}：主库的另一个条目占用了其文件 {}
 {} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	无法发送 {}：主库的另一个条目具有此键（请同时发送该条目，或重命名此条目）
 {} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	无法发送 {}：项目没有将其保存在单独的文件中（其键或文件名重复）
+{} cannot exchange its tag with itself	{} 不能与自身交换标识符
+{} connection points are connected, the part has {}; it is only taken apart when the designations are given anew	已连接 {} 个连接点，部件有 {} 个；只有重新分配标识时才会拆分它
 {} differences taken over	已采用 {} 处差异
 {} does not take these values	{} 不接受这些值
 {} does not take {} and {}	{} 不接受 {} 和 {}
@@ -2942,9 +3017,12 @@ yellow	黄色
 {} has neither a light distribution nor a luminous flux	{} 既没有配光也没有光通量
 {} has no MTTFd, B10d, PL or PFHd	{} 没有 MTTFd、B10d、PL 或 PFHd
 {} has no copper bars	{} 没有铜排
+{} has no device tag	{} 没有设备标识符
 {} has no door or window {}	{0} 没有门或窗 {1}
 {} has no input or output {}	{} 没有输入或输出 {}
 {} has no input {}	{} 没有输入 {}
+{} has no number at its end to count on	{} 末尾没有可继续计数的编号
+{} has no symbol for a function text	{} 没有用于功能文本的符号
 {} has nothing to manufacture	{} 没有要制造的内容
 {} has three phases: it needs a three-phase protective device	{} 为三相：需要三相保护设备
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} 包含合并冲突的两个版本：请在 git 中解决冲突，然后重新打开项目
@@ -2954,6 +3032,7 @@ yellow	黄色
 {} is a built-in scheme	{} 是内置方案
 {} is a busbar machine and makes no sheets	{} 是母线加工机，不加工板材
 {} is a cable or a harness and cannot be merged with a device	{} 是电缆或线束，不能与设备合并
+{} is a cable or a harness and cannot exchange its tag with a device	{} 是电缆或线束，不能与设备交换标识符
 {} is a colour code of IEC 60757	{} 是 IEC 60757 的颜色代码
 {} is a further placement of a function with another device tag	{} 是具有其他设备标识的功能的附加放置
 {} is a further placement of a placement, not of a function	{} 是放置的附加放置, 而不是功能的附加放置
@@ -2974,8 +3053,10 @@ yellow	黄色
 {} is no ID: an ID is a whole number of a client and a counter	{} 不是 ID：ID 是由客户端和计数器组成的整数
 {} is no assignment of the form Set.Name=property	{} 不是 Set.Name=属性 形式的分配
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
+{} is no function of {}	{} 不是 {} 的功能
 {} is no luminaire for the ceiling	{} 不是天花板灯具
 {} is no structure: enter it as =A1+CAB1	{} 不是结构：请按 =A1+CAB1 的形式输入
+{} is no terminal: only a terminal can be drawn in pieces	{} 不是端子：只有端子可以分成多个部分绘制
 {} is no valid name: letters, digits and _, not starting with a digit	{} 不是有效名称：只能使用字母、数字和 _，且不能以数字开头
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
@@ -2997,6 +3078,7 @@ yellow	黄色
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} 对 {} 的选择性仅达到 {} A（短路电流 {} A）
 {} is short-circuited	{} 短路
 {} is short-circuited through {}	{} 经 {} 短路
+{} is still to be numbered	{} 尚未编号
 {} is the archive of a project folder and is only read: import it as a project folder to change the project	{} 是项目文件夹的归档，只能读取：要更改项目，请将其导入为项目文件夹
 {} is used already	{} 已被使用
 {} is used before it is defined	{} 在定义之前被使用
@@ -3074,14 +3156,18 @@ yellow	黄色
 {}: PV arrays {} and {} lie over each other	{}：光伏阵列 {} 与 {} 相互重叠
 {}: \"{}\" is not one of {}	{}：\"{}\" 不是 {} 之一
 {}: a TT system needs a residual current device	{}：TT 系统需要剩余电流保护装置
+{}: a cable has 1 to {} cores	{}：电缆有 1 到 {} 根芯线
 {}: a layer name has at most {} characters	{}：图层名称最多 {} 个字符
 {}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}：图层名称只能包含字母 A 到 Z、数字和字符 _ - $ .
+{}: a new row cannot make a page of the type {}	{}：新行无法创建类型为 {} 的页面
 {}: a shield is drawn, but the cable is set to have none	{}: 已绘制屏蔽, 但电缆设置为无屏蔽
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}：带层的端子号由 set_terminal、端子表或编辑器的属性设置
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}：{} mm² 的导线比连接点可接的粗（最多 {} mm²）
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}：{} mm² 的导线比连接点可接的细（至少 {} mm²）
 {}: accessory {} fits none of the device's parts	{}：附件 {} 不适配设备的任何部件
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}：操作元件 {} 离地 {} mm，建议 {} … {} mm
+{}: adopts its tag, but no function lies in its search direction; it keeps the tag it had	{}：获取标识符，但其搜索方向上没有功能；保留原有标识符
+{}: adopts its tag, but the function in its search direction is {} now	{}：获取标识符，但其搜索方向上的功能现在是 {}
 {}: air-termination rod {} stands off the roofs	{}：接闪杆 {} 不在屋顶上
 {}: auxiliary function(s) without main function	{}：辅助功能没有主功能
 {}: block {} has no terminal on level {}	{}：端子块 {} 的第 {} 层没有端子
@@ -3096,6 +3182,8 @@ yellow	黄色
 {}: characters of this name that could end a comment or a line are written as _ in the program	{}：此名称中可能结束注释或行的字符在程序中写为 _
 {}: column {} holds a formula without a value: {}	{}：列 {} 包含没有值的公式：{}
 {}: compression method not supported	{}：不支持该压缩方法
+{}: conductors of different cross-sections are entered as a list of cores	{}：不同截面的导线以芯线列表输入
+{}: connection point {} of terminal {} is drawn {} times	{0}：端子 {2} 的连接点 {1} 被绘制了 {3} 次
 {}: connection points {} of the symbol are wired; only a drawing without wires can be a pair cross-reference	{}：符号的连接点 {} 已接线；只有无导线的图形才能作为成对交叉引用
 {}: connection points {} used by {} functions (pages {})	{}：连接点 {} 被 {} 个功能使用（页面 {}）
 {}: core {} is not a core of the cable ({})	{}：芯线 {} 不是电缆的芯线（{}）
@@ -3143,6 +3231,7 @@ yellow	黄色
 {}: mounting planes {} and {} run into each other	{}：安装平面 {} 与 {} 相互穿过
 {}: mounting problem {}: {}	{}：安装问题 {}：{}
 {}: no consumption data for {}	{}：没有 {} 的消耗数据
+{}: no cross-section, e.g. 4x1.5 or 4G1.5	{}：没有截面，例如 4x1.5 或 4G1.5
 {}: no drilling data, holes or cutouts on the {} are assumed: {}	{}：无钻孔数据，{} 上的孔或开孔为假定值：{}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}：跳线 {} 没有跳线部件（端子部件的技术数据 Jumper）
 {}: no light	{}：无光
@@ -3152,6 +3241,8 @@ yellow	黄色
 {}: no service space of {} mm in front of {} (the door is too close)	{0}：{2} 前方没有 {1} mm 的维护空间（柜门太近）
 {}: none for this cross-section	{}：无此截面规格
 {}: not in the single-line diagram	{}：不在单线图中
+{}: not optimized, nothing is changed: a potential would be parted	{}：未优化，未作任何更改：一个电位会被断开
+{}: not optimized, nothing is changed: two potentials would be connected	{}：未优化，未作任何更改：两个电位会被连接
 {}: not placed in the panel layout	{}：未在安装板布局中放置
 {}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}：未验证，其后母线 {} 的部件数据缺少额定电流或母线尺寸
 {}: only a single-line or overview symbol can be a further placement	{}: 只有单线符号或概览符号可以作为附加放置
@@ -3192,9 +3283,11 @@ yellow	黄色
 {}: symbol {} has not as many connection points as the terminal	{}：符号 {} 的连接点数量少于端子的连接点数量
 {}: symbol {} has {} connection points, the symbol drawn has {}	{}：符号 {} 有 {} 个连接点，已绘制的符号有 {} 个
 {}: symbol {} is no function of this device	{}: 符号 {} 不是此设备的功能
+{}: terminal {} cannot be opened, its type is {}; disconnect, switching and fuse terminals can	{}：端子 {} 无法断开，其类型为 {}；只有隔离端子、开关端子和熔断器端子可以
 {}: terminal {} does not stand next to its block {}	{}：端子 {} 不在其端子块 {} 旁边
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}：端子 {} 已存在；该层上的第二个符号将是同一个端子
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}：端子 {} 在项目文件中的层不在 1 到 9 之间；按无层处理
+{}: terminal {} shows connection points {}, which part {} does not have	{}：端子 {} 显示了连接点 {}，而部件 {} 没有这些连接点
 {}: terminal {} stands on one block with terminal {} before it, only the first terminal of a block can be a main terminal	{}：端子 {} 与其前面的端子 {} 位于同一个块上，只有块的第一个端子可以作为主端子
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}：端子 {} 位于不在端子排上的端子的端子块上
 {}: terminal {} stands on the block of terminal {}, but in another area	{}：端子 {} 位于端子 {} 的块上，但处于另一个区域
@@ -3229,6 +3322,7 @@ yellow	黄色
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：防雷没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: the module {} of PV array {} has no electrical data	{0}：光伏阵列 {2} 的组件 {1} 没有电气数据
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 电流通过的连接点对与功能定义的连接点不符，计算在此停止
+{}: the part of terminal {} names no connection point that is not drawn yet; give the number of pieces	{}：端子 {} 的部件没有给出尚未绘制的连接点；请指定部分的数量
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}：项目已返回到其状态 ({})，或历史未显示源的状态是由它生成的。仅在您选择该条目时才会替换
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定电流 \"{}\" 不是大于 0 的数值，计算使用其部件的值
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定功率 \"{}\" 不是大于 0 的数值，计算使用其部件的值

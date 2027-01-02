@@ -22,6 +22,12 @@ pub enum PageAction {
     CopyTo(usize, u32),
     /// Asks how the page, with those marked beside it, goes to another structure.
     Structure(usize, page_move_ui::Target),
+    /// Renames the identifier or code a group of the page tree stands for, in the structure management.
+    Rename(openecraft_core::page_tree::Level, String),
+    /// Lists only these pages.
+    ListOnly(Vec<usize>),
+    /// Shows these pages as small pictures.
+    Preview(Vec<usize>),
     /// Ctrl+click (`false`) or Shift+click (`true`) on a page: marks it with others.
     Mark(usize, bool),
 }
@@ -104,6 +110,21 @@ impl PageMarks {
         self.marked.contains(&i)
     }
 
+    /// Marks page `i` alone in the state `stamp`.
+    pub fn mark_only(&mut self, i: usize, stamp: u64) {
+        *self = PageMarks { marked: [i].into(), stamp };
+    }
+
+    /// The pages marked.
+    pub fn marked(&self) -> impl Iterator<Item = usize> + '_ {
+        self.marked.iter().copied()
+    }
+
+    /// The pages the menu of page `i` is about: those marked when it is one of them, else it alone.
+    fn with(&self, i: usize) -> Vec<usize> {
+        if self.is_marked(i) { self.marked().collect() } else { vec![i] }
+    }
+
     /// The pages chosen in the state `stamp` of `count` pages: those marked, else the page
     /// `current`.
     pub fn chosen(&self, current: usize, count: usize, stamp: u64) -> Vec<usize> {
@@ -168,6 +189,16 @@ impl PageView {
         g.rows.iter().map(|&r| self.pages[r]).chain(g.children.iter().filter_map(|c| self.first(c))).min()
     }
 
+    /// The pages of a group, here and below.
+    fn under(&self, g: &openecraft_view::TreeNode) -> Vec<usize> {
+        g.rows.iter().map(|&r| self.pages[r]).chain(g.children.iter().flat_map(|c| self.under(c))).collect()
+    }
+
+    /// The entries of the menu of a group that show its pages apart.
+    pub(super) fn group_menu(&self, ui: &mut egui::Ui, g: &openecraft_view::TreeNode) -> PageAction {
+        apart_menu(ui, || self.under(g))
+    }
+
     /// Whether the page `page` is in a group, here or below.
     fn holds(&self, g: &openecraft_view::TreeNode, page: usize) -> bool {
         g.rows.iter().any(|&r| self.pages[r] == page) || g.children.iter().any(|c| self.holds(c, page))
@@ -210,6 +241,7 @@ pub struct PagesOut {
 /// The rows of the Pages pane.
 pub(super) struct PageTree<'a> {
     pub(super) prj: &'a Project,
+    plugins: &'a Plugins,
     /// The page shown.
     page: usize,
     marks: &'a PageMarks,
@@ -225,7 +257,7 @@ pub fn pages_pane(session: &mut Session, plugins: &Plugins, def: openecraft_core
     let view = page_view(session, plugins, def, env);
     let prj = &session.prj;
     off.follow(prj, prj.generation(), list.by_tree);
-    let tree = PageTree { prj, page: session.page, marks, off, env, shown: Default::default() };
+    let tree = PageTree { prj, plugins, page: session.page, marks, off, env, shown: Default::default() };
     let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         let mut action = PageAction::None;
         // Rows are dragged to move pages and sections; in the list by structure pages onto its groups.
@@ -324,21 +356,36 @@ impl PageTree<'_> {
                         let enclosure: u64 = panel.id().parse().unwrap_or_default();
                         let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(&panel.title).default_open(true).open(here(panel).then_some(true)), ("panel_pages", first, enclosure), |ui| self.page_node(ui, view, panel, probe));
                         probe.over(header.header_response.rect);
+                        header.header_response.context_menu(|ui| action = std::mem::replace(&mut action, PageAction::None).or(view.group_menu(ui, panel)));
                         action = action.or(header.body_returned.unwrap_or(PageAction::None));
                     }
                     action
                 });
                 probe.over(group.header_response.rect);
-                group.body_returned.unwrap_or(PageAction::None)
+                let mut action = group.body_returned.unwrap_or(PageAction::None);
+                group.header_response.context_menu(|ui| action = std::mem::replace(&mut action, PageAction::None).or(view.group_menu(ui, g)));
+                action
             }
-            _ => {
+            by => {
                 let mut action = PageAction::None;
                 let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(&g.title).default_open(true), ("ptree", g.id()), |ui| {
                     action = self.page_node(ui, view, g, probe);
                 });
-                if let Some(like) = view.first(g) {
+                let like = view.first(g);
+                if let Some(like) = like {
                     probe.group(prj, header.header_response.rect, like, g.id());
                 }
+                header.header_response.context_menu(|ui| {
+                    action = std::mem::replace(&mut action, PageAction::None).or(view.group_menu(ui, g));
+                    let named = like.filter(|_| matches!(by, Some(LevelKey::PageTree)));
+                    let Some((level, id)) = named.and_then(|like| page_dnd::group_identifier(prj, like, g.id())) else { return };
+                    let why = structure_bulk_ui::refusal(self.plugins, "rename_structure", self.env.view_only);
+                    let button = ui.add_enabled(why.is_none(), egui::Button::new(tr("Rename in the whole project")));
+                    if button.on_disabled_hover_text(why.unwrap_or_default()).clicked() {
+                        action = PageAction::Rename(level, id);
+                        ui.close();
+                    }
+                });
                 action
             }
         }
@@ -390,7 +437,7 @@ impl PageTree<'_> {
             let m = ui.input(|input| input.modifiers);
             action = if m.shift || m.command { PageAction::Mark(i, m.shift) } else { PageAction::Goto(i) };
         }
-        r.context_menu(|ui| action = std::mem::replace(&mut action, PageAction::None).or(page_menu(ui, self.prj, self.env, i)));
+        r.context_menu(|ui| action = std::mem::replace(&mut action, PageAction::None).or(page_menu(ui, self.prj, self.env, self.marks, i)));
         if r.double_clicked() {
             action = PageAction::Properties(i);
         }
@@ -398,8 +445,22 @@ impl PageTree<'_> {
     }
 }
 
-/// The menu of the page `i` in the page list; what was chosen.
-pub(super) fn page_menu(ui: &mut egui::Ui, prj: &Project, env: &PagesEnv<'_>, i: usize) -> PageAction {
+/// The entries of a menu that show `pages` apart: as the only rows of the list, or as small pictures.
+fn apart_menu(ui: &mut egui::Ui, pages: impl Fn() -> Vec<usize>) -> PageAction {
+    let mut action = PageAction::None;
+    if ui.button(tr("List only these pages")).clicked() {
+        action = PageAction::ListOnly(pages());
+        ui.close();
+    }
+    if ui.button(tr("Preview these pages")).clicked() {
+        action = PageAction::Preview(pages());
+        ui.close();
+    }
+    action
+}
+
+/// The menu of the page `i` in the page list, with `marks`; what was chosen.
+pub(super) fn page_menu(ui: &mut egui::Ui, prj: &Project, env: &PagesEnv<'_>, marks: &PageMarks, i: usize) -> PageAction {
     let pg = &prj.pages[i];
     let mut action = PageAction::None;
     if ui.button(tr("Page properties…")).clicked() {
@@ -414,6 +475,7 @@ pub(super) fn page_menu(ui: &mut egui::Ui, prj: &Project, env: &PagesEnv<'_>, i:
         action = PageAction::Table;
         ui.close();
     }
+    action = action.or(apart_menu(ui, || marks.with(i)));
     ui.separator();
     use crate::commands::{def, Cmd};
     let copies = openecraft_core::transfer::copies(pg.kind);

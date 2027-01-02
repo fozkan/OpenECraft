@@ -620,3 +620,10 @@ sie aus (wird gemerkt).
 den Artikel. Die gefundenen Artikel sind auch im Baum gekennzeichnet, und die Liste folgt
 jeder gespeicherten Änderung, solange sie offen ist. *Prüfungen* schaltet einzelne Prüfungen
 ab (wird gemerkt).
+
+Die Kästchen im Artikelbaum wählen mehrere Artikel aus. *Daten übertragen…* überträgt gewählte
+Daten des geöffneten Artikels (technische Daten, Montagedaten, Zubehör und so weiter) auf jeden
+angehakten Artikel; *Artikel vergleichen* stellt 2 bis 10 angehakte Artikel nebeneinander, mit
+allen Werten oder nur denen, die sich unterscheiden. *Kopieren* eines Artikels mit Varianten
+fragt nach der Nummer der Kopie und den Varianten, die mitkopiert werden, und speichert sie
+gleich auf dem Server.

@@ -81,7 +81,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             ASPECT,
             param("id", Kind::Str, tr_const!("Identifier, e.g. A1 or CAB1")),
             optional("description", Kind::Str, tr_const!("Description")),
-            optional("supplement", Kind::Str, tr_const!("Supplementary field: a second text beside the description; not for a code of a page aspect")),
+            optional("supplement", Kind::Str, tr_const!("Supplementary field: a second text beside the description")),
             optional("before", Kind::Str, tr_const!("Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end")),
             optional("scheme", Kind::Str, tr_const!("Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)")),
         ],
@@ -296,10 +296,10 @@ fn work_area_json(w: &WorkArea) -> Value {
 }
 
 /// The description and the supplementary field in the target languages of the project, as far as they are translated.
-fn translations(prj: &Project, u: &structure::Usage) -> Value {
+fn translations(prj: &Project, description: &str, supplement: &str) -> Value {
     let langs = &prj.languages;
     let in_language = |lang: &String| {
-        let texts = [("description", &u.description), ("supplement", &u.supplement)].into_iter().map(|(field, t)| (field, t, langs.translate(t, lang)));
+        let texts = [("description", description), ("supplement", supplement)].into_iter().filter(|(field, _)| !langs.skip_texts.contains_key(&format!("identifier.{field}"))).map(|(field, t)| (field, t, langs.translate(t, lang)));
         let made: serde_json::Map<String, Value> = texts.filter(|(_, t, made)| made != *t).map(|(field, _, made)| (field.to_string(), made.into())).collect();
         (!made.is_empty()).then(|| (lang.clone(), Value::Object(made)))
     };
@@ -323,14 +323,20 @@ fn list_structure(prj: &Project, _: &Args) -> Result<Value, String> {
                 "devices": u.devices,
             });
             if !prj.languages.targets.is_empty() {
-                row["translations"] = translations(prj, &u);
+                row["translations"] = translations(prj, &u.description, &u.supplement);
             }
             row
         })
         .collect();
     let codes: Vec<Value> = structure::code_overview(prj)
         .into_iter()
-        .map(|u| json!({ "aspect": u.kind.key, "id": u.id, "identifier": u.kind.format(&u.id), "description": u.description, "defined": u.defined, "pages": u.pages }))
+        .map(|u| {
+            let mut row = json!({ "aspect": u.kind.key, "id": u.id, "identifier": u.kind.format(&u.id), "description": u.description, "supplement": u.supplement, "defined": u.defined, "pages": u.pages });
+            if !prj.languages.targets.is_empty() {
+                row["translations"] = translations(prj, &u.description, &u.supplement);
+            }
+            row
+        })
         .collect();
     let schemes: serde_json::Map<String, Value> = prj.structures.page_aspects.iter().filter(|p| !p.scheme.is_empty()).map(|p| (p.key.clone(), p.scheme.clone().into())).collect();
     let mut v = json!({
@@ -399,9 +405,6 @@ fn define_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             if id.is_empty() {
                 return Err(tr("The identifier must not be empty").into());
             }
-            if a.str("supplement").is_some() {
-                return Err(tr("Only the identifiers of an aspect have a supplementary field, not the codes of a page aspect").into());
-            }
             let before = a.str("before").map(|b| structure::existing_code(kind, b)).transpose()?;
             if let Some(b) = before.as_deref().filter(|b| prj.structures.code(kind.key, b).is_none()) {
                 return Err(tr_fmt!("{} is not defined", kind.format(b)));
@@ -409,6 +412,9 @@ fn define_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let description = a.str("description").map(String::from).unwrap_or_else(|| prj.structures.code_description(kind.key, &id).to_string());
             let known = prj.structures.code(kind.key, &id).is_some();
             prj.structures.define_code(kind.key, &id, &description, before.as_deref());
+            if let Some((text, c)) = a.str("supplement").zip(prj.structures.code_mut(kind.key, &id)) {
+                c.supplement = text.to_string();
+            }
             if known && before.is_some() {
                 prj.structures.move_code(kind.key, &id, before.as_deref());
             }

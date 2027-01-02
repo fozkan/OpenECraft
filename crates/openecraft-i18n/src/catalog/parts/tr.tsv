@@ -59,7 +59,6 @@ Block ball valves	Blok küresel vanalar
 Body	Gövde
 Brake motor	Frenli motor
 Built into the part	Parçaya yerleşik
-Built-in	Yerleşik
 Bundled catalogs	Birlikte gelen kataloglar
 Bunker	Bunker
 Busbar cover	Bara kapağı
@@ -363,7 +362,6 @@ PV rail connector	PV ray bağlantısı
 Part (source)	Parça (kaynak)
 Part (target)	Parça (hedef)
 Part files (documents, images, models, macros)	Parça dosyaları (belgeler, görüntüler, modeller, makrolar)
-Part {} exists already	{} parçası zaten var
 Part {} not found	{} parçası bulunamadı
 Parts import failed: {}	Parça içe aktarma başarısız oldu: {}
 Parts per catalog	Kataloğa göre parçalar
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Parçaların grafikleriyle panoyu g�
 Shut-off accumulators	Kapatmalı akümülatörler
 Shut-off control valve	Kapatma vanası
 Shut-off flap	Kapatma klapesi
-Side panel	Yan panel
 Sifter	Eleme makinesi
 Sight glass	Gözetleme camı
 Sign in as an administrator to manage the server	Sunucuyu yönetmek için yönetici olarak oturum açın

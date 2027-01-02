@@ -22,6 +22,8 @@ use egui::RichText;
 use openecraft_ui::ui_kit::{card, card_header, row_from_right, segmented_tabs, toolbar};
 use openecraft_ui::row_menu::{self, Offered};
 
+pub mod uses;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
     #[default]
@@ -86,6 +88,8 @@ pub struct PropertiesUi {
     pub gallery_filter: String,
     /// The entry of the gallery selected, with the object it is shown at and what it gives there.
     pub gallery: Option<(String, Option<(String, String)>)>,
+    /// Where the user defined properties are used.
+    pub uses: uses::UsesUi,
 }
 
 impl PropertiesUi {
@@ -147,6 +151,8 @@ pub enum Action {
     EditFormat(String),
     /// Open the format dialog for the definition being edited.
     FormatDraft,
+    /// Show the object on its page.
+    Show(Object),
 }
 
 /// A click of the pane: one undo step each. Entries are addressed by their key or name, with the row or the id
@@ -154,8 +160,10 @@ pub enum Action {
 pub enum Step {
     /// Saves the draft as a user defined property.
     Define(Box<Draft>),
-    /// Removes the user defined property of the key and the id, with its values.
+    /// Removes the user defined property of the key and the id; one in use is refused.
     Undefine(String, properties::PropId),
+    /// Removes the user defined properties nothing uses.
+    RemoveUnused,
     /// A project function definition based on the one of the key, which is selected.
     DeriveFunction(String),
     /// Removes the project function definition of the key.
@@ -231,9 +239,20 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                     ui.selectable_value(&mut st.group, Some(g), g.title());
                 }
             });
+            egui::ComboBox::from_id_salt("pdb_usage").selected_text(st.uses.filter.map_or(tr("Used and unused"), |u| u.title())).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.uses.filter, None, tr("Used and unused"));
+                for u in uses::Usage::ALL {
+                    ui.selectable_value(&mut st.uses.filter, Some(u), u.title());
+                }
+            });
             if icons::text_button(ui, Icon::Plus, tr("User defined property")).clicked() {
                 let class = st.class.filter(|c| *c != ObjectClass::Part).unwrap_or_default();
                 st.set_draft(Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, kinds: vec![class], ..Default::default() }, ..Default::default() }));
+            }
+            let unused = st.uses.unused();
+            let remove = ui.add_enabled_ui(commands && !unused.is_empty(), |ui| icons::text_button(ui, Icon::Delete, tr("Remove unused"))).inner;
+            if remove.on_hover_text(tr_fmt!("Removes the user properties nothing in the project uses, in one undo step: {}", unused.join(", "))).clicked() {
+                out.steps.push(Step::RemoveUnused);
             }
         });
     });
@@ -258,15 +277,18 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
             }
         });
     }
+    uses::places_card(ui, st, out);
     ui.add_space(6.0);
     let f = st.filter.to_lowercase();
     let rows: Vec<PropDef> = properties::all_defs(prj)
+        .filter(|d| st.uses.shows(d))
         .filter(|d| st.class.is_none_or(|c| d.class == c) && st.group.is_none_or(|g| d.group == g))
         .filter(|d| f.is_empty() || d.title().to_lowercase().contains(&f) || d.key.contains(&f) || d.unit.to_lowercase() == f)
         .cloned()
         .collect();
     let mut edit = None;
     let mut remove = None;
+    let mut find = None;
     card(ui, |ui| {
         let cols = [
             Column::new("name", tr("Name")),
@@ -275,10 +297,13 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
             Column::new("group", tr("Group")),
             Column::new("type", tr("Type")),
             Column::new("unit", tr("Unit")),
-            Column::new("actions", "").fixed(140.0),
+            Column::new("uses", tr("Number of uses")),
+            Column::new("actions", "").fixed(170.0),
         ];
         let mut table = Table::new(ui, "pdb_defs", &cols);
-        let names: Vec<String> = rows.iter().map(|d| if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() }).collect();
+        let name = |d: &PropDef| if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() };
+        let names: Vec<String> = rows.iter().map(|d| if d.deprecated { tr_fmt!("{} (deprecated)", name(d)) } else { name(d) }).collect();
+        let counts: Vec<String> = rows.iter().map(|d| st.uses.count(&d.key).map(|n| n.to_string()).unwrap_or_default()).collect();
         let types: Vec<String> = rows.iter().map(|d| if d.ty == DataType::Choice && !d.choices.is_empty() { format!("{}: {}", d.ty.title(), d.choices.join(", ")) } else { d.ty.title().into() }).collect();
         if table.fit_all_requested() {
             table.fit_all_content(ui, |col| -> Vec<&str> {
@@ -289,6 +314,7 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                     3 => rows.iter().take(500).map(|d| d.group.title()).collect(),
                     4 => types.iter().take(500).map(String::as_str).collect(),
                     5 => rows.iter().take(500).map(|d| d.unit.as_str()).collect(),
+                    6 => counts.iter().take(500).map(String::as_str).collect(),
                     _ => Vec::new(),
                 }
             });
@@ -300,6 +326,7 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                 3 => table.fit_content(ui, col, rows.iter().map(|d| d.group.title())),
                 4 => table.fit_content(ui, col, types.iter().map(String::as_str)),
                 5 => table.fit_content(ui, col, rows.iter().map(|d| d.unit.as_str())),
+                6 => table.fit_content(ui, col, counts.iter().map(String::as_str)),
                 _ => {}
             }
         }
@@ -313,6 +340,7 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                     3 => rows[i].group.title(),
                     4 => types[i].as_str(),
                     5 => rows[i].unit.as_str(),
+                    6 => counts[i].as_str(),
                     _ => "",
                 };
                 sort.compare(cell(a), cell(b))
@@ -343,6 +371,7 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
             row.col(|ui| cell_label(ui, RichText::new(d.group.title()), d.group.title()));
             row.col(|ui| cell_label(ui, RichText::new(&types[i]), &types[i]));
             row.col(|ui| cell_label(ui, RichText::new(&d.unit), &d.unit));
+            row.col(|ui| cell_label(ui, RichText::new(&counts[i]), tr("The objects with a value of it, and the formats, library items, settings and revisions that name it")));
             row.col(|ui| {
                 ui.horizontal(|ui| {
                     if d.builtin {
@@ -355,7 +384,12 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                         if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).offered(tr("Format…")).clicked() {
                             out.action = Some(Action::EditFormat(d.key.clone()));
                         }
-                        if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.refused(tr("The plugin of properties is switched off")).clicked() {
+                        if icons::button(ui, Icon::Find, tr("Find where used")).clicked() {
+                            find = Some(d.key.clone());
+                        }
+                        let used = st.uses.count(&d.key).is_some_and(|n| n > 0);
+                        let why = if commands { tr("The property is in use; Find where used lists the places") } else { tr("The plugin of properties is switched off") };
+                        if ui.add_enabled_ui(commands && !used, |ui| icons::button(ui, Icon::Delete, tr("Delete the property"))).inner.refused(why).clicked() {
                             remove = Some((d.key.clone(), d.id));
                         }
                     }
@@ -369,6 +403,9 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
     }
     if let Some((key, id)) = remove {
         out.steps.push(Step::Undefine(key, id));
+    }
+    if find.is_some() {
+        st.uses.shown = find;
     }
 }
 
@@ -420,6 +457,15 @@ fn protection_picker(ui: &mut egui::Ui, protection: &mut Protection) {
     })
     .response
     .on_hover_text(tr("Read only: only imports, scripts and plugins change the values; locked: nothing changes them"));
+}
+
+fn description_rows(ui: &mut egui::Ui, d: &mut PropDef) {
+    ui.label(tr("Description"));
+    ui.text_edit_singleline(&mut d.description);
+    ui.end_row();
+    ui.label(tr("Deprecated"));
+    ui.checkbox(&mut d.deprecated, tr("Not for new use")).on_hover_text(tr("The values stay and show; the property is no longer offered where it has none"));
+    ui.end_row();
 }
 
 /// Shows a draft; gives whether its format is to be edited.
@@ -523,9 +569,7 @@ pub fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) -> bool
             ui.checkbox(&mut d.translate, tr("Translate the values")).on_hover_text(tr("The values are texts in the source language: the dictionary translates them and the missing words list them"));
             ui.end_row();
         }
-        ui.label(tr("Description"));
-        ui.text_edit_singleline(&mut d.description);
-        ui.end_row();
+        description_rows(ui, d);
         ui.label(tr("Values may be set for")).on_hover_text(tr("The levels at which a value may be set: for the project, in a function definition, for a single object"));
         ui.horizontal(|ui| {
             let mut levels: Vec<OverrideLevel> = OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).collect();
@@ -1432,9 +1476,10 @@ fn key_menu(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], (editable
     picked
 }
 
-/// Whether a picker offers `d` under the class `c`: its own, and with `device_lists` those of the device at its functions.
+/// Whether a picker offers `d` under the class `c`: its own, and with `device_lists` those of the device at its functions;
+/// a deprecated one nowhere.
 fn offered(d: &PropDef, c: ObjectClass, device_lists: bool) -> bool {
-    d.class == c || (device_lists && c == ObjectClass::Function && d.class == ObjectClass::Device && d.is_list())
+    !d.deprecated && (d.class == c || (device_lists && c == ObjectClass::Function && d.class == ObjectClass::Device && d.is_list()))
 }
 
 /// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
@@ -1551,8 +1596,13 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
             if !session.prj.property_db.properties.iter().any(|d| d.key == key && d.id == id) {
                 return Err(stale());
             }
-            let answer = super::plugins_ui::run_named(session, plugins, "remove_property_definition", serde_json::json!({ "key": key }))?;
-            return Ok(Some(tr_fmt!("Property removed with {} values", answer["values_removed"].as_u64().unwrap_or(0))));
+            super::plugins_ui::run_named(session, plugins, "remove_property_definition", serde_json::json!({ "key": key }))?;
+            return Ok(Some(tr_fmt!("{} removed", key)));
+        }
+        Step::RemoveUnused => {
+            let answer = super::plugins_ui::run_named(session, plugins, "remove_unused_properties", serde_json::json!({ "dry_run": false }))?;
+            let keys: Vec<&str> = answer["removed"].as_array().into_iter().flatten().filter_map(|k| k.as_str()).collect();
+            return Ok(Some(if keys.is_empty() { tr("Every user property is in use").to_string() } else { tr_fmt!("{} removed", keys.join(", ")) }));
         }
         Step::DeriveFunction(key) => {
             let mut made = String::new();
@@ -1776,6 +1826,10 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
             });
         });
         ui.add_space(6.0);
+        if st.tab == Tab::Definitions {
+            let now = ui.input(|i| i.time);
+            st.uses.update(session, st.project, ui.ctx(), now);
+        }
         let prj = &session.prj;
         match st.tab {
             Tab::Definitions => definitions_tab(ui, prj, st, &mut out, commands),

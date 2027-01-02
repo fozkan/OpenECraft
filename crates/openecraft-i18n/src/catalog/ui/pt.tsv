@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Outros preços
 Generate from function template	Gerar a partir do modelo de função
 Hides this form and takes a screenshot of the window as it is now	Oculta este formulário e faz uma captura de tela da janela como está agora
+How far a conductor is stripped for the clamp (0: not known)	Quanto um condutor é decapado para o ponto de aperto (0: desconhecido)
 Identifying letter of devices using this part (K, Q, S …)	Letra de identificação dos dispositivos que usam esta peça (K, Q, S …)
 Import LDT / IES…	Importar LDT / IES…
 Import PNG / JPG…	Importar PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Vista isométrica, tudo visível
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Ele se conecta apenas ao servidor de peças que você indica, que recebe suas solicitações, seu login e as peças que você salva. O operador desse servidor tem um aviso de privacidade próprio.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Só funciona montado em uma das peças em que serve; a verificação do projeto o indica em um dispositivo sem tal peça
 Largest conductor the clamp takes (0: not known)	Maior condutor que o borne aceita (0: desconhecido)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Torque de aperto mínimo e máximo do parafuso do ponto de aperto (0: desconhecido)
 Light distribution (LDT, IES)	Distribuição luminosa (LDT, IES)
 Links of the catalog {}	Links do catálogo {}
 Loaded the library {}	Biblioteca {} carregada
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Menor condutor que o borne ace
 Stands on the floor of a room	Fica no piso de uma sala
 Stands on the floor of a room, like pumps, tanks and compressors	Fica no piso de uma sala, como bombas, tanques e compressores
 Steps to reproduce (optional)	Passos para reproduzir (opcional)
+Stripping length	Comprimento de decapagem
 Successor {}	Sucessora {}
 Symbol variants	Variantes de símbolo
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Os símbolos já colocados ficam como estão; outra importação da peça não traz a variante de volta

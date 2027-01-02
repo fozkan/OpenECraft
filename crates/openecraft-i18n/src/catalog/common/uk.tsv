@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Понад {} В: не БННН і не ЗННН
 Access token	Токен доступу
 Accessories	Аксесуари
 Accessory	Аксесуар
+Active	Активна
 Actuated	Задіяно
 Add	Додати
 Add a PDF of all pages	Додати PDF усіх сторінок
@@ -33,6 +34,7 @@ Add link	Додати посилання
 Add to favorites	Додати до вибраного
 Address	Адреса
 Administrator	Адміністратор
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Мають знайтися всі слова; AND, OR і NOT великими літерами, тексти в лапках, * і ? як символи підстановки
 Aluminium	Алюміній
 Ambient temperature	Температура навколишнього середовища
 Angle	Кут
@@ -59,11 +61,13 @@ Bold	Жирний
 Bottom	Дно
 Bottom with removable gland plate	Дно зі знімною фланцевою панеллю
 Brake	Гальмо
+Break point	Точка розділення
 Breaking capacity	Відключальна здатність
 Breaking capacity of {} below the fault current at the origin	Комутаційна здатність {} нижча за струм КЗ на вводі
 Bridge	Міст
 Building	Будівля
 Buildings	Будівлі
+Built-in	Вбудована
 Built-in scheme: copy it to change it.	Вбудована схема: скопіюйте її, щоб змінити.
 Bundles	Пучки
 Bus coupler	Шинний з’єднувач
@@ -125,6 +129,8 @@ Coil voltage	Напруга котушки
 Collision class	Клас колізій
 Colour	Колір
 Column	Стовпець
+Column numbering	Нумерація стовпців
+Columns	Стовпці
 Comment	Коментар
 Commercial data	Комерційні дані
 Compacting the database…	Стискання бази даних…
@@ -142,6 +148,7 @@ Connected to	Підключено до
 Connecting…	Підключення…
 Connection class	Клас з’єднання
 Connection class {} already exists	Клас з’єднання {} уже існує
+Connection definition point	Точка визначення з’єднання
 Connection point	Точка підключення
 Connection point {}	Точка підключення {}
 Connection points	Точки підключення
@@ -160,6 +167,7 @@ Controller	Контролер
 Cooling	Охолодження
 Copper	Мідь
 Copper bars	Мідні шини
+Copy	Копіювати
 Core	Жила
 Cores	Жили
 Corner	Кут
@@ -202,6 +210,7 @@ Depth	Глибина
 Descending	За спаданням
 Description	Опис
 Description (for a whole page: default the page description)	Опис (для всієї сторінки: за замовчуванням опис сторінки)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Опис створених сторінок; {report}, {group}, {from}, {to}, {page}, {pages} та назви стовпців у фігурних дужках замінюються; порожньо: заголовок звіту з групою
 Designation	Позначення
 Device	Пристрій
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Пристрій (фотоелектричний генератор), до якого належать модулі; його вироби тоді враховують їх у специфікації
@@ -297,6 +306,7 @@ Fluid device groups	Групи гідропневматичних пристро
 Fluid netlist	Список гідропневматичних мереж
 Fluid power	Гідропневматика
 Format	Формат
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Формат проєкту, який каже, чи діє блок, наприклад project.name = \"Line 1\"; блок, що не діє, не має сторінок; порожньо: діє
 Forms and frames	Форми та рамки
 Frame	Рамка
 Frequency	Частота
@@ -310,6 +320,7 @@ Function definitions	Визначення функцій
 Function template	Шаблон функцій
 Function test	Перевірка функціонування
 Function text	Текст функції
+Function texts	Тексти функцій
 Functional safety	Функціональна безпека
 Functions	Функції
 Fuse	Запобіжник
@@ -355,6 +366,7 @@ Inch	Дюйм
 Incomplete	Не завершено
 Info	Інформація
 Input	Вхід
+Input bytes	Байти входів
 Insert after this page (default: at the end)	Вставити після цієї сторінки (за замовчуванням: у кінці)
 Inspection and test report	Протокол огляду та випробувань
 Inspector	Перевіряючий
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Довжина, 
 Letter-code class	Клас літерного коду
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Літери від A до Z, інші допустимі коди після | (QA|FC); порожньо: літери символів
 Level	Рівень
+Library	Бібліотека
 Library items	Елементи бібліотеки
 Lifecycle	Життєвий цикл
 Light	Світла
@@ -591,6 +604,7 @@ Not a title block file: {}	Не файл основних написів: {}
 Not a valid part: {}	Недійсний виріб: {}
 Not a valid rule set file: {}	Недійсний файл набору правил: {}
 Not applicable	Не застосовується
+Not imported	Не імпортовано
 Not in the schematic	Немає на схемі
 Not passed	Не пройдено
 Not placed	Не розміщено
@@ -602,6 +616,7 @@ Note	Примітка
 Notes	Примітки
 Number	Номер
 Number of cables	Кількість кабелів
+Number of devices	Кількість пристроїв
 Number of down conductors (0: as many as the class needs for the walls)	Кількість струмовідводів (0: стільки, скільки потребує клас для стін)
 Number the sections 1, 2, 3 … on every level first	Спочатку пронумерувати розділи 1, 2, 3 … на кожному рівні
 Numbering schemes of the revision index	Схеми нумерації індексу ревізії
@@ -611,6 +626,7 @@ Object	Об’єкт
 Off	Вимк.
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Старіші версії OpenECraft, зокрема й у колег, не можуть відкрити перетворений проєкт.
 On	Увімк.
+Only cables with a question mark in their tag get a number	Номер отримують лише кабелі зі знаком питання в позначенні
 Only rows containing this text	Лише рядки з цим текстом
 Only the boxes this update scheme takes	Лише рамки, які бере ця схема оновлення
 Only web and e-mail addresses (http, https, mailto) are links	Посиланнями можуть бути лише веб- і поштові адреси (http, https, mailto)
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Проріз
 Operating pressure	Робочий тиск
 Operations	Операції
+Option	Параметр
 Option {}: {} is not one of its choices	Параметр {}: {} не є одним із його варіантів вибору
 Order number	Номер для замовлення
 Orientation	Орієнтація
@@ -632,6 +649,7 @@ Other aspect	Інший аспект
 Outer diameter	Зовнішній діаметр
 Outline	Контур
 Output	Вихід
+Output bytes	Байти виходів
 Output file; without it the content is returned	Вихідний файл; без нього повертається вміст
 Output voltage (V)	Вихідна напруга (В)
 Overlap of nibbling hits (0 … 0.9)	Перекриття ударів висічки (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Номери виробів
 Part numbers that differ only in case	Номери виробів, що відрізняються лише регістром
 Part picture	Зображення виробу
 Part {}	Виріб {}
+Part {} exists already	Виріб {} вже існує
 Partition	Розділювальна пластина
 Parts	Вироби
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Вироби (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Пройдено
 Password	Пароль
+Paste	Вставити з буфера
 Phase sequence	Чергування фаз
 Phases	Фази
 Phone	Телефон
@@ -699,6 +719,7 @@ Place	Місце
 Placed	Розміщено
 Placement	Розміщення
 Placement scheme	Схема розміщення
+Placement schemes	Схеми розміщення
 Plate on stand-offs	Панель на стійках
 Plate standoff	Стійка панелі
 Plinth	Цоколь
@@ -846,6 +867,7 @@ Route	Обхід
 Routing	Прокладання
 Routing rules	Правила прокладання
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	По рядках (зліва направо, потім униз), а не по стовпцях (згори вниз, потім праворуч)
+Rows	Ряди
 Rows of modules (east-west: rows of pairs)	Ряди модулів (схід-захід: ряди пар)
 Rule	Правило
 Rule set	Набір правил
@@ -912,6 +934,7 @@ Site	Ділянка
 Site plan	Генплан
 Size	Розмір
 Slot	Паз
+Slot number	Номер слота
 Smallest illuminance	Найменша освітленість
 Solenoid not linked	Котушку не пов’язано
 Sort by	Сортувати за
@@ -944,6 +967,7 @@ Supplier	Постачальник
 Supply	Постачання
 Supply system	Мережа живлення
 Swing frame	Поворотна рама
+Switched off	Вимкнені
 Symbol	Символ
 Symbol key	Ключ символу
 Symbol: {}	Символ: {}
@@ -991,6 +1015,7 @@ The macro needs a name	Макросу потрібна назва
 The month is 1 to 12 and the day one of that month	Місяць від 1 до 12, а день — один із днів цього місяця
 The numbering scheme needs a name	Схемі нумерації потрібна назва
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Габаритні ширина й висота з розмірами (глибина на вигляді згори; не на ізометричному вигляді)
+The pages of a group take the function and location of its device tag instead of those of the block	Сторінки групи отримують функцію та місце її позначення замість заданих у блоці
 The part number must not be empty	Номер виробу не може бути порожнім
 The plugin Project management is switched off	Плагін «Керування проєктами» вимкнено
 The plugin Sheets is switched off	Плагін «Аркуші» вимкнено
@@ -1020,9 +1045,11 @@ Thickest sheet or bar, mm	Найбільша товщина листа або ш
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ця сторінка не встановлює файли cookie, не використовує відстеження й нічого не завантажує з інших серверів.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Різьби або зовнішні діаметри портів гідравлічного чи пневматичного виробу, наприклад G1/4 або 8 mm: один для всіх точок підключення або по одному для кожної в їхньому порядку, через крапку з комою
 Thyristor, triac, transistor	Тиристор, симістор, транзистор
+Tightening torque	Момент затягування
 Time	Час
 Time per drilling, punching or bending operation, s	Час на одну операцію свердління, пробивання чи згинання, с
 Time per tool change, s	Час на зміну інструмента, с
+Title	Заголовок
 Title block	Основний напис
 Title blocks	Основні написи
 To	До
@@ -1030,6 +1057,7 @@ To check	Перевірити
 Tools	Інструменти
 Top	Угорі
 Total	Усього
+Total quantity	Загальна кількість
 Total weight	Загальна маса
 Transformer	Трансформатор
 Tutorial	Навчальний посібник
@@ -1047,6 +1075,7 @@ Unknown command: {}	Невідома команда: {}
 Unknown connector: {}	Невідомий конектор: {}
 Unknown device: {}	Невідомий пристрій: {}
 Unknown enclosure system: {}	Невідома система корпусів: {}
+Unknown face {}	Невідома грань {}
 Unknown face: {}	Невідома грань: {}
 Unknown field: {}	Невідоме поле: {}
 Unknown format: {}	Невідомий формат: {}
@@ -1081,11 +1110,14 @@ Upload	Вивантажити
 Uploading {}…	Вивантаження {}…
 Use	Призначення
 Used	Використовується
+Used for	Використовується для
 User	Користувач
 User name	Ім’я користувача
 Users	Користувачі
 VAT ID	Номер платника ПДВ
 Value	Значення
+Value set	Набір значень
+Values	Значення
 Variant	Варіант
 Variant of the macro (default: its first)	Варіант макросу (за замовчуванням: перший)
 Version	Версія
@@ -1168,6 +1200,7 @@ yes	так
 {} exists already: pass overwrite to replace it	{} вже існує: вкажіть overwrite, щоб замінити
 {} is missing at this revision	{} відсутній у цій ревізії
 {} is not a PNG or JPEG image	{} не є зображенням PNG або JPEG
+{} is not a language of the project	{} не є мовою проєкту
 {} is not a number	{} не є числом
 {} is not defined	{} не визначено
 {} is used by: {}	{} використовується для: {}
@@ -1176,6 +1209,7 @@ yes	так
 {} mm	{} мм
 {} must not be negative	{} не може бути від'ємним
 {} on page {}	{} на сторінці {}
+{} pages	Сторінок: {}
 {} parts	Виробів: {}
 {} projects	Проєктів: {}
 {} users	Користувачів: {}

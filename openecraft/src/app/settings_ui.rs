@@ -1231,7 +1231,7 @@ impl App {
     /// objects, the axis triad of the 3D view; kept in the user's settings file and
     /// applied to every view at once. The browser has none.
     fn environment_settings(&mut self, ui: &mut egui::Ui) {
-        use openecraft_core::settings::{self, SettingLevel, COLORS, HANDLE_SIZE, HIDE_AXIS_TRIAD, KEY_POINT_RADIUS, KEY_POINT_TIME};
+        use openecraft_core::settings::{self, SettingLevel, COLORS, HANDLE_SIZE, HIDE_AXIS_TRIAD, JUNCTIONS_AS_DOTS, KEY_POINT_RADIUS, KEY_POINT_TIME};
         let can = openecraft_ui::io::has_file_system();
         ui.weak(tr("Kept in the settings file of the user and used by every project."));
         if !can {
@@ -1291,17 +1291,18 @@ impl App {
                 }
                 ui.end_row();
             }
-            ui.label(name(HIDE_AXIS_TRIAD));
-            let mut hide = !settings::axis_triad();
-            if ui.add_enabled(can, egui::Checkbox::without_text(&mut hide)).changed() {
-                write.push((HIDE_AXIS_TRIAD, hide.to_string()));
+            for (key, mut on) in [(HIDE_AXIS_TRIAD, !settings::axis_triad()), (JUNCTIONS_AS_DOTS, settings::junctions_as_dots())] {
+                ui.label(name(key));
+                if ui.add_enabled(can, egui::Checkbox::without_text(&mut on)).changed() {
+                    write.push((key, on.to_string()));
+                }
+                let level = outer_level(key);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    write.push((key, String::new()));
+                }
+                ui.end_row();
             }
-            let level = outer_level(HIDE_AXIS_TRIAD);
-            ui.weak(origin_text(level));
-            if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
-                write.push((HIDE_AXIS_TRIAD, String::new()));
-            }
-            ui.end_row();
         });
         ui.add_space(4.0);
         ui.weak(tr("The grips are those of a selected item in the flat views and the control points of the 3D view; a key point is a point the object snap pulls the pointer onto. The colours paint the page editor, the panel layout and the 3D view; a new object is the preview of what is placed."));

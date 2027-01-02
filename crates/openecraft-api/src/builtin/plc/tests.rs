@@ -728,3 +728,45 @@ fn a_point_takes_a_user_defined_data_type() {
     run(&mut s, "set_plc_point", json!({ "symbol": 31, "udt_name": "" })).unwrap();
     assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 31)["symbolic_full"], "Start");
 }
+
+/// E-10-040: a free symbolic address has no channel or point, is exported and imported, and its name is unique.
+#[test]
+fn a_free_symbolic_address_is_exported_imported_and_checked() {
+    use openecraft_core::{netlist, plc};
+    let mut s = with_boxes();
+    run(&mut s, "set_plc_free_address", json!({ "card": "-A1", "symbolic": "Ready", "address": "M10.0", "comment": "CPU ready" })).unwrap();
+    run(&mut s, "set_plc_free_address", json!({ "card": "-A1", "symbolic": "Fault", "address": "%MW20", "data_type": "WORD" })).unwrap();
+    for bad in ["X1", "M10", "M10.8", "MW20.1", "DB1"] {
+        assert!(run(&mut s, "set_plc_free_address", json!({ "card": "-A1", "symbolic": "Bad", "address": bad })).is_err(), "{bad}");
+    }
+    assert!(run(&mut s, "set_plc_free_address", json!({ "card": "-A1", "symbolic": "New" })).is_err(), "no address");
+    assert!(run(&mut s, "set_plc_free_address", json!({ "card": "-K1", "symbolic": "New", "address": "M1.0" })).is_err(), "no PLC device");
+
+    let mut prj = s.project().unwrap().clone();
+    let nl = netlist::Netlist::build(&prj, true);
+    let table = plc::symbol_table(&prj, &nl);
+    assert!(table.contains("Ready;Bool;%M10.0;-A1 CPU ready\n") && table.contains("Fault;WORD;%MW20;-A1\n"), "{table}");
+    let st = plc::global_variables(&prj, &nl);
+    assert!(st.contains("Ready AT %MX10.0 : BOOL;") && st.contains("Fault AT %MW20 : WORD;"), "{st}");
+    assert!(plc::tia_tags(&prj, &nl).iter().any(|r| r[0] == "Ready" && r[2] == "Bool" && r[3] == "%M10.0"));
+    assert!(plc::step7_sdf(&prj, &nl).contains("\"M     10.0  \""), "{}", plc::step7_sdf(&prj, &nl));
+    assert!(plc::plcnext_xml(&prj, &nl).contains("name=\"Fault\" address=\"%MW20\""));
+    assert!(!plc::rockwell_tags(&prj, &nl).contains("Ready"), "channels only");
+
+    assert_eq!(plc::import_symbol_table(&mut prj, "Name;Data Type;Logical Address;Comment\nRun;Bool;%M10.0;Running\n").unwrap(), 1);
+    let f = &prj.plc_cards["-A1"].free_addresses[0];
+    assert_eq!((f.symbolic.as_str(), f.comment.as_str()), ("Run", "Running"));
+    // The card an export writes before the comment is dropped, and a row of another card is not taken.
+    let rows = "Name;Data Type;Logical Address;Comment\nOther;Bool;%M10.0;-A2 Other PLC\nRun;Bool;%M10.0;-A1 Running\n";
+    prj.plc_cards.entry("-A2".into()).or_default();
+    assert_eq!(plc::import_symbol_table(&mut prj, rows).unwrap(), 0);
+    let f = &prj.plc_cards["-A1"].free_addresses[0];
+    assert_eq!((f.symbolic.as_str(), f.comment.as_str()), ("Run", "Running"));
+
+    assert!(plc::duplicate_free_symbols(&prj, &nl).is_empty());
+    run(&mut s, "set_plc_free_address", json!({ "card": "-A2", "symbolic": "ready", "address": "M11.0" })).unwrap();
+    let twice = plc::duplicate_free_symbols(s.project().unwrap(), &nl);
+    assert_eq!((twice.len(), twice[0].1.len()), (1, 2));
+    run(&mut s, "set_plc_free_address", json!({ "card": "-A2", "symbolic": "ready", "remove": true })).unwrap();
+    assert!(run(&mut s, "set_plc_free_address", json!({ "card": "-A2", "symbolic": "ready", "remove": true })).is_err());
+}

@@ -259,7 +259,6 @@ News	Novità
 No messages. The project passes the check.	Nessun messaggio. Il progetto supera la verifica.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Niente screenshot: questo è l'editor di pagine di OpenECraft. Selezionate e spostate simboli, disegnate conduttori, inserite un contatto e osservate come riferimenti incrociati, verifiche e report seguono.
 No. There is one OpenECraft, and everything this site describes is in it.	No. Esiste un solo OpenECraft, e tutto ciò che questo sito descrive è al suo interno.
-Not imported	Non importato
 Not public	Non pubblico
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Non ancora. I progetti di EPLAN Electric P8 e di AutoCAD Electrical non possono essere importati. Gli articoli dei file EDZ e dell'XML degli articoli EPLAN vengono importati con i loro dati, simboli e modelli 3D, e i disegni DXF e DWG come grafica.
 Number the connections with Connections › Wire numbering.	Numerate i collegamenti con Collegamenti › Numerazione conduttori.
@@ -540,7 +539,6 @@ within the limit	entro il limite
 {} % is within the limit of {} %.	{} % rientra nel limite del {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} comandi. Digitate help e un nome per i relativi parametri, ad esempio: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} simboli elettrici della categoria {}, disegnati da OpenECraft, il CAE elettrico libero e open source: {}
-{} pages	{} pagine
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} progetti forniti con OpenECraft, da un circuito lampada a un intero edificio. Ognuno ha i suoi fogli, il suo PDF e un link che lo apre nella demo dal vivo.
 {} symbols	{} simboli
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} simboli della categoria {} con i loro disegni, lettere identificative e punti di connessione. Sono forniti con OpenECraft e si possono usare liberamente nei vostri schemi.

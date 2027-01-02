@@ -9,9 +9,11 @@ use crate::geom::{p, P};
 use crate::model::standards::scheme_key;
 use crate::model::{PageKind, Project, ReportId};
 use crate::params::Text;
+use crate::properties::{self, Object};
 use crate::render::{Draw, Ink, VAnchor};
 use crate::table::{header_matches, Table};
 use crate::symbols::Anchor;
+use crate::translation::extent;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -155,6 +157,29 @@ fn scheme_refs(prj: &mut Project, kind: ReportId) -> impl Iterator<Item = &mut S
     prj.report_blocks.iter_mut().filter(move |b| b.kind == kind).map(|b| &mut b.scheme).chain(pages)
 }
 
+/// The report scheme a device or cable has of its own (`device.report_scheme`, `cable.report_scheme`); empty: none.
+pub fn own_scheme(prj: &Project, tag: &str) -> String {
+    match prj.cables.iter().any(|c| c.tag == tag) {
+        true => properties::get(prj, &Object::Cable(tag.into()), "cable.report_scheme"),
+        false => properties::get(prj, &Object::Device(tag.into()), "device.report_scheme"),
+    }
+}
+
+/// The devices and cables that name the scheme `old` take `new`, unless another report still has a scheme of that
+/// name: one name can stand for the schemes of several reports.
+fn follow_own_schemes(prj: &mut Project, old: &str, new: &str) {
+    if schemes(prj).iter().any(|s| s.name == old) {
+        return;
+    }
+    let device = |tag: &&str| properties::own_device_keys(prj, tag).iter().any(|k| k == "device.report_scheme") && own_scheme(prj, tag) == old;
+    let devices = prj.names.keys().map(|t| -> &str { t }).filter(device).map(|tag| (Object::Device(tag.to_string()), "device.report_scheme"));
+    let cables = prj.cables.iter().filter(|c| c.own(prj, "cable.report_scheme").is_some_and(|v| v == old)).map(|c| (Object::Cable(c.tag.clone()), "cable.report_scheme"));
+    let named: Vec<_> = devices.chain(cables).collect();
+    for (object, key) in named {
+        properties::put(prj, &object, key, new);
+    }
+}
+
 /// Renames a scheme of the project together with the report blocks and pages that use it and its pin to General.
 /// Refuses, saying why, empty names, names the report already has and a scheme a standard shadows
 /// ([`Project::refuse_shadowed`]).
@@ -172,6 +197,7 @@ pub fn rename_scheme(prj: &mut Project, kind: impl Into<ReportId>, old: &str, ne
     s.name = new.to_string();
     prj.move_pin("report_scheme", &scheme_key(kind, old), &scheme_key(kind, new));
     scheme_refs(prj, kind).filter(|r| *r == old).for_each(|r| *r = new.to_string());
+    follow_own_schemes(prj, old, new);
     Ok(())
 }
 
@@ -190,6 +216,7 @@ pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -
     prj.drop_general_pin("report_scheme", &key);
     if prj.shadowed("report_scheme", &key).is_none() {
         scheme_refs(prj, kind).filter(|r| *r == name).for_each(String::clear);
+        follow_own_schemes(prj, name, "");
     }
     Ok(())
 }
@@ -392,7 +419,11 @@ pub fn height(form: &Form) -> f32 {
 }
 
 fn structure_description(prj: &Project, aspect: crate::structure::Aspect, id: &str) -> String {
-    prj.structures.entry(aspect, id).map(|e| prj.languages.shown(&e.description)).unwrap_or_default()
+    prj.structures.entry(aspect, id).map(|e| extent::shown(prj, extent::IDENTIFIER_DESCRIPTION, None, &e.description)).unwrap_or_default()
+}
+
+fn structure_supplement(prj: &Project, aspect: crate::structure::Aspect, id: &str) -> String {
+    prj.structures.entry(aspect, id).map(|e| extent::shown(prj, extent::IDENTIFIER_SUPPLEMENT, None, &e.supplement)).unwrap_or_default()
 }
 
 /// Value of one placeholder (without braces); `None` for unknown names.
@@ -403,8 +434,8 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let langs = &prj.languages;
     let v = match name {
         "project" => info.name.clone(),
-        "project.description" => langs.shown(&info.description),
-        "project.description.line" => langs.one_line(&|l| langs.translate(&info.description, l).lines().collect::<Vec<_>>().join(" ")),
+        "project.description" => extent::shown(prj, extent::PROJECT_DESCRIPTION, None, &info.description),
+        "project.description.line" => langs.one_line(&|l| extent::translate(prj, extent::PROJECT_DESCRIPTION, None, &info.description, l).lines().collect::<Vec<_>>().join(" ")),
         "company" => info.company.clone(),
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),
@@ -412,7 +443,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "software" => "OpenECraft".into(),
         "page" => prj.page_full_name(page),
         "page.name" => page.name.clone(),
-        "page.description" => langs.shown(&page.description),
+        "page.description" => extent::shown(prj, extent::PAGE_DESCRIPTION, Some(page), &page.description),
         "page.structure" => crate::structure::page_structure(page),
         "page.function" => page.function.clone(),
         "page.location" => page.location.clone(),
@@ -420,6 +451,8 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "page.product" => page.product.clone(),
         "page.function.description" => structure_description(prj, crate::structure::Aspect::Function, &page.function),
         "page.location.description" => structure_description(prj, crate::structure::Aspect::Location, &page.location),
+        "page.function.supplement" => structure_supplement(prj, crate::structure::Aspect::Function, &page.function),
+        "page.location.supplement" => structure_supplement(prj, crate::structure::Aspect::Location, &page.location),
         "page.designation" => prj.page_designation(page),
         "page.type" => match page.kind {
             PageKind::Schematic => tr("Schematic"),
@@ -448,14 +481,15 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "rev.name" => rev.map(|r| r.name.clone()).unwrap_or_default(),
         "rev.date" => rev.map(|r| r.date.clone()).unwrap_or_default(),
         "rev.author" => rev.map(|r| r.author.clone()).unwrap_or_default(),
-        "rev.description" => rev.map(|r| langs.shown(&r.description)).unwrap_or_default(),
+        "rev.description" => rev.map(|r| extent::shown(prj, extent::REVISION_DESCRIPTION, None, &r.description)).unwrap_or_default(),
         "rev.status" => revision_status(prj),
         "rev.approved_by" | "rev.approved_date" => revision_placeholder(prj, &format!("1.{}", &name[4..]))?,
         _ => match name.strip_prefix("prop:") {
             Some(key) => prop_placeholder(prj, page, key),
             None => match name.strip_prefix("page.").map(|k| k.split_once('.').unwrap_or((k, ""))).and_then(|(k, rest)| Some((crate::structure::page_aspect(k).filter(|p| p.key == k)?, rest))) {
                 Some((kind, "")) => kind.of(page).to_string(),
-                Some((kind, "description")) => langs.shown(prj.structures.code_description(kind.key, kind.of(page))),
+                Some((kind, "description")) => extent::shown(prj, extent::IDENTIFIER_DESCRIPTION, None, prj.structures.code_description(kind.key, kind.of(page))),
+                Some((kind, "supplement")) => prj.structures.code(kind.key, kind.of(page)).map(|c| extent::shown(prj, extent::IDENTIFIER_SUPPLEMENT, None, &c.supplement)).unwrap_or_default(),
                 Some(_) => return None,
                 None => revision_placeholder(prj, name.strip_prefix("rev.")?)?,
             },
@@ -477,7 +511,7 @@ fn revision_placeholder(prj: &Project, name: &str) -> Option<String> {
         "name" => v(|r| &r.name),
         "date" => v(|r| &r.date),
         "author" => v(|r| &r.author),
-        "description" => prj.languages.shown(&v(|r| &r.description)),
+        "description" => extent::shown(prj, extent::REVISION_DESCRIPTION, None, &v(|r| &r.description)),
         "approved_by" => i.map(|i| approvals(prj, i).0).unwrap_or_default(),
         "approved_date" => i.map(|i| approvals(prj, i).1).unwrap_or_default(),
         _ => return None,
@@ -549,8 +583,7 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
     let by_short = |class| if prj.info.properties.contains_key(key) { None } else { Schema::of(prj).by_short_name(class, key).ok().flatten() };
     let def = properties::valid_key(prj, key).or_else(|| by_short(ObjectClass::Project)).or_else(|| by_short(ObjectClass::Page));
     let shown = |d: &properties::PropDef, object: &Object| {
-        let value = properties::display(prj, object, &d.key);
-        if d.is_project_text() { prj.languages.shown(&value) } else { value }
+        crate::props::in_languages(prj, object, &d.key, properties::display(prj, object, &d.key))
     };
     match def {
         Some(d) if applies(d, ObjectClass::Project) => shown(d, &Object::Project),

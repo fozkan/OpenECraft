@@ -22,9 +22,13 @@ use openecraft_ui::icons::{self, Icon};
 struct Asked {
     /// The cable of the definition (a tag).
     picked: Option<String>,
+    /// The cores typed for the cable.
+    cores: Option<String>,
     number_cores: bool,
     assign: bool,
     part: Option<Box<Part>>,
+    /// The name typed for the drawn shield.
+    shield: Option<String>,
     /// Values of the cable typed into the rows of its properties.
     values: Vec<Open>,
     /// The definition was changed by a click: a step of its own.
@@ -41,6 +45,7 @@ impl PropertiesState<'_> {
         let row = self.session.prj.cables.iter().position(|c| c.tag == def.cable);
         let was = row.map(|row| self.session.prj.cables[row].clone());
         let mut cable = was.clone();
+        let cable_tag = def.cable.clone();
         self.cable_def_data(ui, &def, cable.as_mut(), cables, &mut asked);
         self.cable_def_assignment(ui, &def, &mut asked);
         if let Some(c) = &mut cable {
@@ -67,6 +72,12 @@ impl PropertiesState<'_> {
                     self.asked.error(e);
                 }
             }
+        }
+        if let Some(name) = asked.shield {
+            edits.push(Step::NameShield(pi, id, name));
+        }
+        if let Some(text) = asked.cores {
+            edits.push(Step::Cores(cable_tag, text));
         }
         if let Some(tag) = asked.picked {
             edits.push(Step::PickCable(pi, id, tag));
@@ -133,7 +144,8 @@ impl PropertiesState<'_> {
             ui.text_edit_singleline(&mut c.cable_type);
             ui.end_row();
             ui.label(tr("Cores"));
-            ui.text_edit_singleline(&mut c.cores).on_hover_text(tr("Core designations separated by blanks"));
+            let width = ui.spacing().text_edit_width;
+            asked.cores = cables_ui::cable_cores_input(ui, c, width);
             ui.end_row();
             ui.label(tr("Cross-section"));
             ui.text_edit_singleline(&mut c.cross_section);
@@ -221,7 +233,12 @@ impl PropertiesState<'_> {
     fn cable_def_display(&mut self, ui: &mut egui::Ui, def: &mut CableDef, asked: &mut Asked) {
         let prj = &self.session.prj;
         ui.label(tr("Display"));
-        ui.checkbox(&mut def.shield, tr("Shield"));
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut def.shield, tr("Shield"));
+            if def.shield {
+                asked.shield = cables_ui::shield_name_input(ui, def, self.plugins.command("show_shield").is_some());
+            }
+        });
         let object = properties::Object::Cable(def.cable.clone());
         let mut keys: Vec<String> = def.shown_keys().into_iter().map(String::from).collect();
         let (n, mut moved, mut removed) = (keys.len(), None, None);

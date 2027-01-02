@@ -195,14 +195,28 @@ fn a_part_of_the_project_updated_from_the_database_keeps_the_symbol_it_has_there
     // The one it names by the user's choice, edited since.
     let mut prj = with_symbol(5.0);
     prj.parts.push(Part { symbols: Vec::new(), ..part.clone() });
-    crate::parts::sync_project_from_db(&mut prj, &db);
+    crate::parts::sync_with_db(&mut prj, &db, |_, _| true);
     assert_eq!((prj.symbols.len(), &prj.parts[0]), (1, &part));
     // The one it came with under a new key, edited since.
     let mut prj = with_symbol(5.0);
     add_part(&mut prj, part);
     prj.symbols[1].prims = drawn("", 7.0).prims;
-    assert_eq!(crate::parts::sync_project_from_db(&mut prj, &db), 0);
+    assert_eq!(crate::parts::sync_with_db(&mut prj, &db, |_, _| true).len(), 0);
     assert_eq!((prj.symbols.len(), prj.parts[0].functions[0].symbol.as_str()), (2, "user:valve_import_1"));
+}
+
+#[test]
+fn a_part_that_takes_another_field_only_brings_no_symbol() {
+    let (_, part) = source(3.0);
+    let db = PartsDb::new(vec![Part { description: "New".into(), ..part.clone() }]);
+    let mut prj = Project { parts: vec![Part { number: part.number.clone(), ..Default::default() }], ..Default::default() };
+    let fields = |prj: &Project| crate::parts::compare_with_db(prj, &db).changes.into_iter().flat_map(|c| c.fields).map(|f| f.field).collect::<Vec<_>>();
+    assert!(["description", "functions", "symbols"].iter().all(|f| fields(&prj).iter().any(|g| g == f)), "{:?}", fields(&prj));
+    assert!(prj.symbols.is_empty(), "comparing brings none");
+    crate::parts::sync_with_db(&mut prj, &db, |_, field| field == "description");
+    assert_eq!((prj.symbols.len(), prj.parts[0].description.as_str()), (0, "New"));
+    crate::parts::sync_with_db(&mut prj, &db, |_, _| true);
+    assert_eq!((prj.symbols.len(), fields(&prj)), (1, Vec::new()));
 }
 
 #[test]

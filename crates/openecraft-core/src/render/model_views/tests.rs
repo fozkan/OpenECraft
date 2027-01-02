@@ -107,3 +107,26 @@ fn door_inside_2d_mounting_view_renders_title_and_mirrors() {
     assert!(inside.contains("Door (inside)"), "2D mounting layout renders Door (inside) heading");
     assert_ne!(front, inside, "mirrored door inside differs from front door");
 }
+
+#[test]
+fn a_kept_view_is_made_again_when_its_model_changes() {
+    let (mut prj, kind, mut views) = page();
+    let first = |prj: &Project, v: &ViewPlace| cached_view(prj, view_enclosure(prj, kind, v).unwrap(), v);
+    let before = first(&prj, &views[0]);
+    // Another place and scale on the page are the same picture.
+    (views[0].at, views[0].scale) = (Some([10.0, 10.0]), Some(5.0));
+    assert!(Arc::ptr_eq(&before, &first(&prj, &views[0])));
+    let e = &mut prj.layout.enclosures[0];
+    e.no_implicit_plate = !e.no_implicit_plate;
+    let plate = first(&prj, &views[0]);
+    assert!(!Arc::ptr_eq(&before, &plate));
+    let item = prj.layout.enclosures[0].items.iter().position(|i| i.kind == ItemKind::Device).unwrap();
+    let it = &mut prj.layout.enclosures[0].items[item];
+    it.single_part = !it.single_part;
+    let single = first(&prj, &views[0]);
+    assert!(!Arc::ptr_eq(&plate, &single));
+    prj.parts.push(crate::parts::Part { number: "NEW.1".into(), ..Default::default() });
+    let part = first(&prj, &views[0]);
+    assert!(!Arc::ptr_eq(&single, &part));
+    assert!(Arc::ptr_eq(&part, &first(&prj, &views[0])));
+}

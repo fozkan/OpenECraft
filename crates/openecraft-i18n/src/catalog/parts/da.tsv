@@ -59,7 +59,6 @@ Block ball valves	Blokkugleventiler
 Body	Korpus
 Brake motor	Bremsemotor
 Built into the part	Indbygget i artiklen
-Built-in	Indbygget
 Bundled catalogs	Medfølgende kataloger
 Bunker	Bunker
 Busbar cover	Afdækning til samleskinner
@@ -363,7 +362,6 @@ PV rail connector	Skinnesamler til solceller
 Part (source)	Artikel (kilde)
 Part (target)	Artikel (mål)
 Part files (documents, images, models, macros)	Artikelfiler (dokumenter, billeder, modeller, makroer)
-Part {} exists already	Artiklen {} findes allerede
 Part {} not found	Varen {} blev ikke fundet
 Parts import failed: {}	Artikelimporten mislykkedes: {}
 Parts per catalog	Artikler pr. katalog
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Vis oversigten med grafer over artik
 Shut-off accumulators	Afspærringsakkumulatorer
 Shut-off control valve	Afspærringsventil
 Shut-off flap	Afspærringsspjæld
-Side panel	Sidevæg
 Sifter	Sigter
 Sight glass	Skueglas
 Sign in as an administrator to manage the server	Log på som administrator for at administrere serveren

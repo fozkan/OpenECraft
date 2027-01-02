@@ -287,10 +287,8 @@ pub fn rename_line_type(prj: &mut Project, old: &str, new: &str) -> Result<(), S
     let libraries = &mut prj.standards.libraries;
     prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).for_each(|t| in_clip(&mut t.content));
     for m in prj.component_classes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.component_class.iter_mut())) {
-        let clips = std::iter::once(&m.clip).chain(m.variants.iter().map(|v| &v.clip)).chain(m.representations.iter().map(|r| &r.clip));
-        if clips.into_iter().any(|c| uses(&c.shapes)) {
-            let m = m.make_mut();
-            std::iter::once(&mut m.clip).chain(m.variants.iter_mut().map(|v| &mut v.clip)).chain(m.representations.iter_mut().map(|r| &mut r.clip)).for_each(&mut in_clip);
+        if m.clips().any(|c| uses(&c.shapes)) {
+            m.make_mut().clips_mut().for_each(&mut in_clip);
         }
     }
     for style in prj.revision_marking.styles.iter_mut().chain(libraries.values_mut().flat_map(|l| l.revision_style.iter_mut())) {
@@ -359,6 +357,12 @@ impl<'a> Look<'a> {
             None if s.dashed => find_line_type(&[], "dashed").unwrap_or_else(|| self.line_type()),
             None => self.line_type(),
         }
+    }
+
+    /// The colour of the layer, else that of its line type.
+    pub fn color(&self) -> Option<[u8; 3]> {
+        let lt = self.line_type();
+        self.0.and_then(|l| l.color).or_else(|| (lt.color_index > 0).then(|| aci_rgb(lt.color_index)))
     }
 
     /// Line weight for an item with the weight `own` (0 = none of its own).
@@ -452,12 +456,18 @@ pub fn layer_names(prj: &Project) -> Vec<String> {
             .iter()
             .map(|(l, _)| l)
             .chain(pg.texts.iter().map(|t| &t.layer))
+            .chain(pg.conn_defs.iter().map(|c| &c.layer))
             .chain(dimensions.iter().map(|(l, _)| l))
             .chain(images.iter().map(|(l, _)| l));
         for l in used {
             if !l.is_empty() && !v.contains(l) {
                 v.push(l.clone());
             }
+        }
+    }
+    for d in &prj.potentials {
+        if !d.layer.is_empty() && !v.contains(&d.layer) {
+            v.push(d.layer.clone());
         }
     }
     v
@@ -486,6 +496,7 @@ fn wire_layer_fields(w: &mut Wire, f: &mut dyn FnMut(&mut String)) {
 }
 
 fn page_layer_fields(pg: &mut Page, f: &mut dyn FnMut(&mut String)) {
+    pg.conn_defs.iter_mut().for_each(|c| f(&mut c.layer));
     pg.texts.iter_mut().for_each(|t| f(&mut t.layer));
     pg.symbols.iter_mut().for_each(|s| symbol_layer_fields(s, f));
     pg.wires.iter_mut().for_each(|w| wire_layer_fields(w, f));
@@ -505,10 +516,11 @@ fn page_layer_fields(pg: &mut Page, f: &mut dyn FnMut(&mut String)) {
     pg.graphics_mut().images_mut().iter_mut().for_each(|i| f(&mut i.layer));
 }
 
-/// Every layer an item or a text of the project names: of the pages, of what switched-off options hold, of the page
+/// Every layer an item or a text of the project names: of the pages, of the potentials, of what switched-off options hold, of the page
 /// templates and of the property arrangements.
 fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
     prj.pages.update(|pg| page_layer_fields(pg, &mut f));
+    prj.potentials.iter_mut().for_each(|d| f(&mut d.layer));
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => page_layer_fields(pg, &mut f),
         Item::Symbol(s) => symbol_layer_fields(s, &mut f),
@@ -517,7 +529,8 @@ fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
         Item::Shape(s) => f(&mut s.layer),
         Item::Dimension(d) => f(&mut d.layer),
         Item::Image(i) => f(&mut i.layer),
-        Item::ConnDef(_) | Item::CableDef(_) | Item::Junction(_) | Item::StructureBox(_) | Item::MacroBox(_) | Item::RefDrawing(_) => {}
+        Item::ConnDef(c) => f(&mut c.layer),
+        Item::CableDef(_) | Item::Junction(_) | Item::StructureBox(_) | Item::MacroBox(_) | Item::RefDrawing(_) => {}
     });
     let libraries = &mut prj.standards.libraries;
     for clip in prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).map(|t| &mut t.content) {
@@ -527,6 +540,7 @@ fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
         clip.images.iter_mut().for_each(|i| f(&mut i.layer));
         clip.symbols.iter_mut().for_each(|s| symbol_layer_fields(s, &mut f));
         clip.wires.iter_mut().for_each(|w| wire_layer_fields(w, &mut f));
+        clip.conn_defs.iter_mut().for_each(|c| f(&mut c.layer));
     }
     for s in prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut())) {
         s.entries.iter_mut().for_each(|p| f(&mut p.text.layer));
@@ -607,12 +621,14 @@ pub fn remove_layer(prj: &mut Project, name: &str) {
     });
 }
 
-/// Number of items on a layer (all pages), without loading drawings.
+/// Number of items on a layer (all pages) with the potentials and definition points that draw their connections as
+/// it, without loading drawings.
 pub fn layer_count(prj: &Project, name: &str) -> usize {
     prj.pages
         .iter()
-        .map(|pg| pg.texts.iter().filter(|t| t.layer == name).count() + pg.drawn_layers().iter().flatten().filter(|(l, _)| l == name).map(|(_, n)| n).sum::<usize>())
-        .sum()
+        .map(|pg| pg.texts.iter().filter(|t| t.layer == name).count() + pg.drawn_layers().iter().flatten().filter(|(l, _)| l == name).map(|(_, n)| n).sum::<usize>() + pg.conn_defs.iter().filter(|c| c.layer == name).count())
+        .sum::<usize>()
+        + prj.potentials.iter().filter(|d| !name.is_empty() && d.layer == name).count()
 }
 
 // ---------------------------------------------------------------- shapes

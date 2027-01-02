@@ -55,7 +55,7 @@ fn cable_endpoints_resolve_individually_placed_terminal_numbers() {
     assert_eq!(first.item,Some(ids[0]));assert_eq!(second.item,Some(ids[1]));
     assert!(second.point.unwrap()[0]-first.point.unwrap()[0]>100.);
     let connection=openecraft_core::netlist::Connection {key:openecraft_core::netlist::connection_key(&prj,pins[0],pins[1]),net:"terminal jumper".into(),potential:String::new(),a:pins[0],b:pins[1],color:String::new(),cross_section:String::new(),
-        wire_type:String::new(),part:String::new(),length:0.0,description:String::new(),number:String::new(),cable:String::new(),core:String::new(),harness:String::new(),joint:"",wires:Default::default(),route_traced:false,planned:false};
+        wire_type:String::new(),feedthroughs:Vec::new(),part:String::new(),length:0.0,description:String::new(),number:String::new(),cable:String::new(),core:String::new(),harness:String::new(),joint:"",wires:Default::default(),route_traced:false,planned:false};
     let (wires,open)=panel::virtual_wiring(&prj,&[connection]);
     assert!(open.is_empty());assert_eq!(wires.len(),1);assert!(wires[0].length>100.);assert!(!wires[0].links_one_device());
     let combined=device_end(&prj,&pos,"-X1",&pins);

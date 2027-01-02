@@ -18,27 +18,59 @@ use std::sync::Arc;
 /// Example format of the wire numbering (a format, not a text to translate).
 pub const FORMAT_HINT: &str = "{page}.{column}.{n}";
 
-pub fn cable_tag_input(ui:&mut egui::Ui,cable:&Cable)->Option<String> {
-    let key=ui.make_persistent_id(("cable_tag",cable.id,cable.tag.as_str()));
-    let mut text=ui.data(|data|data.get_temp::<String>(key)).unwrap_or_else(||cable.tag.clone());
-    let w = ui.available_width().max(60.0);
-    let response=ui.add_sized([w,ui.spacing().interact_size.y],egui::TextEdit::singleline(&mut text).id(key).font(egui::TextStyle::Monospace))
-        .on_hover_text(tr("Cable tag, e.g. -W20"));
-    if (response.has_focus() || response.lost_focus()) && ui.input(|input|input.key_pressed(egui::Key::Escape)) {
-        ui.data_mut(|data|data.remove_temp::<String>(key));response.surrender_focus();return None
+/// A field that keeps what is typed until it is left or Enter is pressed: then the text, if it is another one than
+/// `now`. Escape takes it back.
+fn typed(ui: &mut egui::Ui, key: egui::Id, now: &str, edit: impl FnOnce(&mut egui::Ui, &mut String) -> egui::Response) -> Option<String> {
+    let kept = ui.data(|data| data.get_temp::<String>(key));
+    let was_typed = kept.is_some();
+    let mut text = kept.unwrap_or_else(|| now.to_string());
+    let response = edit(ui, &mut text);
+    let pressed = |key| ui.input(|input| input.key_pressed(key));
+    if (response.has_focus() || response.lost_focus()) && pressed(egui::Key::Escape) {
+        ui.data_mut(|data| data.remove_temp::<String>(key));
+        response.surrender_focus();
+        return None;
     }
-    if response.lost_focus() || response.has_focus() && ui.input(|input|input.key_pressed(egui::Key::Enter)) {
-        ui.data_mut(|data|data.remove_temp::<String>(key));response.surrender_focus();
-        return (text.trim()!=cable.tag).then(||text.trim().to_string())
+    let entered = response.lost_focus() || response.has_focus() && pressed(egui::Key::Enter);
+    if response.has_focus() && !entered {
+        ui.data_mut(|data| data.insert_temp(key, text));
+        return None;
     }
-    if response.has_focus() {
-        ui.data_mut(|data|data.insert_temp(key,text));
-    } else if ui.data(|data|data.get_temp::<String>(key)).is_some() {
-        // The row was scrolled out of the table while its tag was typed, and the field lost the focus unseen.
-        ui.data_mut(|data|data.remove_temp::<String>(key));
-        return (text.trim()!=cable.tag).then(||text.trim().to_string())
+    // Typed, and the focus lost unseen: the row was scrolled out of the table.
+    if entered || was_typed {
+        ui.data_mut(|data| data.remove_temp::<String>(key));
+        response.surrender_focus();
+        return (text.trim() != now).then(|| text.trim().to_string());
     }
     None
+}
+
+pub fn cable_tag_input(ui: &mut egui::Ui, cable: &Cable) -> Option<String> {
+    let key = ui.make_persistent_id(("cable_tag", cable.id, cable.tag.as_str()));
+    typed(ui, key, &cable.tag, |ui, text| {
+        let size = [ui.available_width().max(60.0), ui.spacing().interact_size.y];
+        ui.add_sized(size, egui::TextEdit::singleline(text).id(key).font(egui::TextStyle::Monospace)).on_hover_text(tr("Cable tag, e.g. -W20"))
+    })
+}
+
+/// The cores of the cable, as designations or a notation such as 4G1.5 (`cabledef::core_notation`), in a field of `width`.
+pub fn cable_cores_input(ui: &mut egui::Ui, cable: &Cable, width: f32) -> Option<String> {
+    let key = ui.make_persistent_id(("cable_cores", cable.id, cable.tag.as_str()));
+    typed(ui, key, &cable.cores, |ui, text| {
+        ui.add(egui::TextEdit::singleline(text).id(key).desired_width(width))
+            .on_hover_text(tr("Core designations separated by blanks"))
+            .on_hover_text(tr("Or cores and cross-section: 4x1.5, 4G1.5 (with a protective conductor), 2x2x0.5 (pairs)"))
+    })
+}
+
+/// The name of the shield drawn at the line `def`, given when it was typed; `on`: its command is there.
+pub fn shield_name_input(ui: &mut egui::Ui, def: &CableDef, on: bool) -> Option<String> {
+    let key = ui.make_persistent_id(("shield_name", def.id));
+    typed(ui, key, &def.shield_name, |ui, text| {
+        ui.add_enabled(on, egui::TextEdit::singleline(text).id(key).hint_text(tr("Name of the shield")))
+            .on_hover_text(tr("Lines of the cable with the same name show the same shield, on other pages too. It covers the cores these lines cross."))
+            .on_disabled_hover_text(tr("The plugin of this command is switched off"))
+    })
 }
 
 /// What the pane asks of the app after drawing.
@@ -58,6 +90,8 @@ pub enum Step {
     Remove(usize, u64),
     /// Gives the cable of the id the tag.
     Rename(u64, String),
+    /// Gives the cable of the row and the id the cores typed.
+    Cores(usize, u64, String),
     /// Gives the cable of the row and the id the part (and its type, cores and cross-section).
     Pick(usize, u64, Box<Part>),
 }
@@ -229,7 +263,9 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                     row.col(|ui| {
                         ui.push_id(c.id, |ui| {
                             let w = ui.available_width().max(40.0);
-                            ui.add(egui::TextEdit::singleline(&mut c.cores).desired_width(w)).on_hover_text(tr("Core designations separated by blanks"));
+                            if let Some(text) = cable_cores_input(ui, c, w) {
+                                steps.push(Step::Cores(i, c.id, text));
+                            }
                         });
                     });
                     row.col(|ui| {
@@ -333,6 +369,10 @@ pub fn cables_step(session: &mut Session, parts_db: &PartsDb, step: Step) -> Res
             Ok(())
         }),
         Step::Rename(id, tag) => edit_copy(session, "rename_cable", |prj| ops::rename_project_cable(prj, id, &tag).map(|_| ())),
+        Step::Cores(i, id, text) => edit_copy(session, "set_cable", |prj| match row(prj, i, id) {
+            Some(i) => openecraft_core::cabledef::set_cores(prj, i, &text).map(|_| ()),
+            None => Ok(()),
+        }),
         Step::Pick(i, id, part) => edit_copy(session, "apply_cable_part", |prj| {
             if let Some(i) = row(prj, i, id) {
                 ops::apply_project_cable_part(prj, i, &part);

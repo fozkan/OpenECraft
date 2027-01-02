@@ -200,11 +200,14 @@ En la gestión de la estructura, *Editar varios identificadores* hace lo mismo: 
 antes lo que cambia y solo une identificadores si *Unir los identificadores que reciben el
 mismo texto* está activado. Un cambio de nombre tiene allí la opción *Con los niveles
 inferiores*.
+En el panel *Páginas* agrupado por estructura, un clic derecho en un grupo (`=F1`, `+L1`, `&EFS`) ofrece *Renombrar en todo el
+proyecto*: se abre la gestión de identificadores de estructura y se puede escribir enseguida el nuevo nombre del identificador.
 
-**Textos y orden de los identificadores.** Un identificador tiene una descripción y un *Campo adicional*, un segundo
+**Textos y orden de los identificadores.** Un identificador o un código de un aspecto de página tiene una descripción y un *Campo adicional*, un segundo
 texto (`define_structure --supplement`). Ambos se traducen como los demás textos del proyecto: en un proyecto con
 idiomas de destino, *Idioma* sobre la tabla los muestra y los edita en uno de ellos (comando `set_translation`), y las
-palabras que faltan los incluyen. *Designación original* es cómo se llamaba un identificador antes de su primer cambio
+palabras que faltan los incluyen. Los cajetines muestran el campo adicional con `{page.function.supplement}`,
+`{page.location.supplement}` y `{page.document.supplement}`. *Designación original* es cómo se llamaba un identificador antes de su primer cambio
 de nombre; los niveles inferiores, que solo lo siguen, conservan la suya. *Ordenación* pone los identificadores de un
 aspecto, nivel por nivel, o los códigos de un aspecto de página en el orden de su texto o de su descripción (comando
 `sort_structure`). Ordena una vez: después se pueden volver a mover a mano.
@@ -581,6 +584,12 @@ se unen al dispositivo del mismo identificador, una función principal más como
 auxiliar; los cables reciben en ambos casos identificadores propios. Comando: `copy_items` con
 `tags` y `to_page`.
 
+*Pegar y numerar después* da a los dispositivos pegados identificadores con un signo de
+interrogación (`-K1?`) y no gasta ningún número. La numeración de dispositivos con *Solo
+identificadores con signo de interrogación* los numera de una vez y deja todos los demás. Hasta
+entonces los nombra la comprobación `open_tags`, igual que los cables con un identificador así.
+Comandos: `copy_items` con `tags` `later`, `renumber_devices` con `only_open`.
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una
@@ -609,6 +618,15 @@ giran con una selección girada; la importación DXF / DWG conserva el giro, la
 alineación y el factor de anchura de los textos. Los textos de un símbolo también tienen
 un factor de anchura, que se ajusta en las propiedades del editor de símbolos. Línea de comandos /
 MCP: `add_text`, `update_text`.
+
+*Renombrar dispositivo…* hacia un identificador ya usado ofrece combinar los dos dispositivos y muestra lo que no encaja: los
+valores distintos, con la elección del que se mantiene, dos artículos principales o funciones principales y los puntos de
+conexión que ambos tienen. Línea de comandos / MCP: `list_merge_conflicts`, `rename_device` con `merge` y `take`.
+
+*Textos de función del dispositivo…* (*Dispositivos*, o el menú de un símbolo seleccionado) muestra todas las funciones de un
+dispositivo en las páginas con sus textos de función. *Usar para todas* traslada un texto a las demás, traducciones
+incluidas; *Aplicar* introduce lo editado en un paso. Una función de una página liberada conserva su texto. Línea de
+comandos / MCP: `list_function_texts`, `set_function_texts`.
 
 ## Gráficos del esquema
 
@@ -903,7 +921,7 @@ armario, en la vista 2D y en la 3D. Un clic lleva allí. Comando: `list_placemen
 
 Páginas (opcionalmente agrupadas por estructura con las descripciones de la
 gestión de identificadores de estructura), dispositivos (seleccionar en la página,
-colocar más funciones, renombrar), conexiones (filtrar, mostrar, seleccionar, añadir una
+colocar más funciones, renombrar, seleccionar un artículo), conexiones (filtrar, mostrar, seleccionar, añadir una
 definición de conexión), cables (conductores en su orden con sus hilos, *Subir* / *Bajar*, definiciones de cable,
 dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
@@ -914,6 +932,19 @@ definidos en el proyecto que ningún punto de conexión de potencial lleva todav
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:
 `list_unplaced`.
+
+La pestaña *Dispositivos* lista también los dispositivos sin símbolo, marcados con *(sin símbolo)*: los
+previstos de antemano y aquellos cuyos símbolos se eliminaron mientras sus datos quedaron.
+*Nuevo dispositivo…* (el botón de la pestaña y *Dispositivos › Dispositivos* de la cinta) los crea con identificador,
+artículo y descripción, uno o una serie cuyo último número se sigue contando (`-K08`, `-K09`, `-K10`). Su menú contextual
+coloca el dispositivo con la función conservada con sus datos o, si no la hay, con el símbolo de su artículo, selecciona un artículo o elimina el dispositivo con
+sus datos. Comandos: `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Colocar todas las funciones abiertas en secuencia* (menú contextual de un dispositivo) y *Colocar todos en
+secuencia* (en un dispositivo de la pestaña *No colocados*, también para los canales libres de una tarjeta
+de PLC) colocan una función con cada clic, primero las conservadas con sus datos, con su identificador y sus designaciones; Esc lo termina y el
+resto queda sin colocar. Con *Colocar todas las funciones de un dispositivo* en el menú del Centro de
+inserción, un dispositivo colocado desde allí continúa con sus demás funciones.
 
 *Quitar de la página* (menú contextual de un símbolo) conserva una función de un dispositivo en la
 pestaña *No colocados*, en *Conservadas con sus datos*: identificador, texto de función, puntos de
@@ -980,6 +1011,12 @@ Los nombres de productos, las referencias y similares que quedan tal cual van a 
 y *No traducir*); `OEC-%0` representa cada número de una serie. Un texto de la lista queda sin
 cambios en todos los idiomas, aunque el diccionario tenga una traducción, no se señala como
 pendiente y no se envía a una traducción automática.
+
+*Qué se traduce*, en la misma ventana, activa y desactiva clases enteras de textos, como los
+textos de función, los textos libres o una propiedad que se traduce, y los textos en páginas de
+un tipo, como las páginas de gráficos. Lo que no está marcado queda en el idioma de origen en las
+páginas y en la salida de todos los idiomas, y no se señala como pendiente. Sus traducciones se
+conservan en el diccionario.
 
 Una parte del proyecto se traduce por sus páginas (o una sección de trabajo) en la misma ventana:
 *Vista previa de la traducción* busca los textos pendientes en el diccionario del sistema, pide el

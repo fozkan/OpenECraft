@@ -72,6 +72,19 @@ them, and saving the box back gives what was entered to its macro. An update rep
 one macro with different versions are refused when macros are generated. Commands: `set_macro_box_data` (`macro_box`, `version`,
 `source_project`, `reference`, `description`), and the same parameters of `define_macro_box`, `make_macro`, `define_macro` and `save_macro`.
 
+**Insertion handle**: when a selection is saved as a macro, *Set by a click* in the dialog *Save as macro* takes the next click into the
+page as the point the macro hangs on the cursor by when it is inserted; without one it is the top left corner of the items. The handle
+belongs to the variant, stays when a macro box is saved back, and is the point `x` / `y` of `insert_macro` names. Commands: `handle_x` and
+`handle_y` (mm on the page) of `make_macro` and `save_macro`. The dialog also takes the version, the source project (filled in with the
+open project) and the source.
+
+**Macros of several pages**: with several pages marked in the page list, *Save page as macro…* saves them as one macro, and
+*➕ Insert as new pages* inserts all of them after the open page in one undo step. Each page keeps its structure, its description and
+whether it is an overview page; a device, cable, terminal strip or plug drawn on several of them stays one and gets one new tag where the
+project has its tag already. Such a macro is for drawing pages, has no parameters or components and leaves no macro box, so an update
+does not reach its pages. Configurations, pre-planning and representation types take macros of one page and say so. A version of
+OpenECraft that does not know these macros refuses a library file with one. Commands: `pages` of `make_macro` and `save_macro`.
+
 **3D macros** of the panel layout: an assembly inserted from a 3D macro remembers it.
 Saving a 3D macro again under its name (*Save as 3D macro…*)
 or a *Synchronize library* that changes it (*Update placed 3D macros*) gives every
@@ -362,13 +375,17 @@ results, one row per circuit; its data and visual inspection, one row per value)
 rows; filter, edit cells in place (with the
 editors plugins have for the property of a column, see [Property editors](../plugins.md#property-editors)), fill a
 column or find and replace in the filtered rows; CSV export / import for changes in a
-spreadsheet (rows by key, only changed cells are applied; rows added without a key are not taken
-and are named); rows on released pages
+spreadsheet (rows by key, only changed cells are applied; rows added without a key make
+new objects, see below; a table that can make none names them and does not take them); rows on released pages
 stay unchanged. Renaming a device moves its strip, plug and PLC card data along.
 The project parts are a table of their own: texts, numbers, price, electrical values, size and weight.
 The round trip also works with **Excel** files (`.xlsx`: export, change, import), and
 without the editor: `table_get --table devices --path devices.xlsx` writes a table,
 `table_import` applies the changed file (CSV or Excel, told apart by its content);
+A **new row** makes a new object: a row without a key, or a copied row with a new tag, name
+or number, becomes a device without a symbol (it stays in the table and can be placed
+later), a cable, a page after the page of the row before it, or a part, with the values of
+its cells; a row whose object was deleted meanwhile is reported and not applied. All of it is one undo step.
 report tables export as Excel workbooks from the Reports window and with `report
 --format xlsx --path …` (bold, frozen header row with filter, numbers as numbers,
 codes such as `007` kept as text).

@@ -101,7 +101,8 @@ pasos siguientes se pueden probar en él.
 - El *Centro de inserción*, a la derecha (*Insertar › Centro de inserción*, Ins),
   encuentra símbolos de todas las bibliotecas (IEC 60617, NFPA, técnica de fluidos,
   P&ID, plano de instalación, …), macros, dispositivos a partir de artículos y funciones
-  no colocadas; `*` y `?` son comodines. Haga clic en una entrada y después en la página
+  no colocadas; `*` y `?` son comodines, y `AND`, `OR`, `NOT` y los textos entre
+  comillas acotan la búsqueda (`contact NOT nc`). Haga clic en una entrada y después en la página
   para colocarla. La colocación continúa hasta Esc o un clic derecho. La estrella guarda
   una entrada entre los favoritos; las usadas por última vez aparecen primero. *Subir* y
   *Bajar* en el menú contextual de un favorito cambian su orden.

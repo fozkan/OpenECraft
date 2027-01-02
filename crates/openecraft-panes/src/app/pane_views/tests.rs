@@ -250,7 +250,7 @@ fn a_pane_shows_why_a_format_of_its_view_failed() {
             texts.push(out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect::<Vec<_>>().join("\n"));
             out.drop_without_applying_deltas();
         };
-        draw(&mut |ui| drop(devices.ui(ui, &s, &s.index, "", None, None, false, &[])));
+        draw(&mut |ui| drop(devices.ui(ui, &s, &s.index, "", None, None, false, &[], true)));
         draw(&mut |ui| drop(connections.ui(ui, &s, true)));
         draw(&mut |ui| drop(cables.ui(ui, &s, &cables_pane::CablesCan { add: true, rename: true, cores: true, target: "", sections: &[] })));
         draw(&mut |ui| drop(plc.ui(ui, &s, &[])));

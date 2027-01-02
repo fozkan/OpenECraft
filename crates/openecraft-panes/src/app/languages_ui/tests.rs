@@ -161,3 +161,21 @@ fn the_menu_of_a_language_deletes_that_one_at_any_width_of_the_pane() {
         }
     }
 }
+
+#[test]
+fn a_kind_of_text_and_a_page_type_are_switched_off_in_one_step_each() {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.languages.targets = vec!["de".into()];
+    let mut session = Session::new(prj, None);
+    let mut st = LanguagesUi::default();
+    assert!(drawn(&mut session, &mut st).iter().any(|t| t == "What is translated"));
+    let rev = session.history.rev;
+    languages_step(&mut session, &mut st, Step::TextKind("text.text".into(), false)).unwrap();
+    languages_step(&mut session, &mut st, Step::PageType("cover".into(), false)).unwrap();
+    assert_eq!(session.history.rev, rev + 2);
+    assert!(drawn(&mut session, &mut st).iter().any(|t| t == "What is translated (2 switched off)"));
+    session.undo();
+    assert!(session.prj.languages.skip_pages.is_empty() && session.prj.languages.skip_texts.contains_key("text.text"));
+    languages_step(&mut session, &mut st, Step::TextKind("text.text".into(), true)).unwrap();
+    assert!(session.prj.languages.skip_texts.is_empty());
+}

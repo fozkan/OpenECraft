@@ -147,12 +147,20 @@ fn macros_are_saved_listed_inserted_and_deleted_in_a_library_file() {
     let motor = page.symbols.iter().find(|x| x.tag == "-M1").unwrap().id;
     let saved = run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "ids": [motor], "name": "Motor", "category": "Motors", "version": "1.0", "reference": "D-17" })).unwrap();
     assert_eq!((saved["kind"].as_str(), saved["variant"].as_str(), saved["new_macro"].as_bool()), (Some("window"), Some("A"), Some(true)));
-    let b = run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "ids": [motor, page.symbols[0].id], "name": "Motor", "variant": "B", "version": "1.1" })).unwrap();
+    let b = run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "ids": [motor, page.symbols[0].id], "name": "Motor", "variant": "B", "version": "1.1", "handle_x": 24, "handle_y": 32 })).unwrap();
+    let held = MacroLibrary::from_json(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    assert_eq!((held.macros[0].clip.anchor, held.macros[0].variants[0].clip.anchor), (None, Some(openecraft_core::geom::p(24.0, 32.0))));
     // They are of the whole macro: what is not given stays.
     let listed = run(&mut s, "list_macros", json!({ "macros": path })).unwrap();
     assert!(listed.to_string().contains(r#""reference":"D-17""#) && listed.to_string().contains(r#""version":"1.1""#), "{listed}");
     assert_eq!((b["new_macro"].as_bool(), b["replaced"].as_bool()), (Some(false), Some(false)));
     run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "name": "Feeder" })).unwrap();
+    let further = s.project().unwrap().pages[2].name.clone();
+    let both = run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "pages": further, "name": "Both" })).unwrap();
+    assert_eq!(both["kind"], "pages");
+    let listed = run(&mut s, "list_macros", json!({ "macros": path })).unwrap();
+    assert!(listed["macros"].as_array().unwrap().iter().any(|m| m["name"] == "Both" && m["pages"] == 2), "{listed}");
+    run(&mut s, "delete_macro", json!({ "macros": path, "name": "Both" })).unwrap();
     assert!(run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "name": "Motor" })).unwrap_err().contains("Motor"));
     assert!(run(&mut s, "save_macro", json!({ "macros": path, "page": "nope", "name": "X" })).is_err());
 

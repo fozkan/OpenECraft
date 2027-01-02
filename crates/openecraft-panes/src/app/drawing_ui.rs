@@ -4,7 +4,7 @@
 
 use super::plugins_ui::{move_args, run_named};
 use super::properties_panel::PropertiesState;
-use super::Message;
+use super::{edit_step, Message};
 use crate::editor::Editor;
 use crate::session::Session;
 use crate::style::Level;
@@ -17,6 +17,8 @@ use openecraft_core::model::*;
 use openecraft_core::symbols::Anchor;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::netlist::{junctions, pin_designation, PinRef};
+use openecraft_core::parts::PartsDb;
+use openecraft_core::unplaced::{self, NewDevices};
 use openecraft_core::{conndef, forms, potentials, properties, props, references, structure, translation};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
@@ -620,31 +622,149 @@ fn rung_rows(ui: &mut egui::Ui, r: &mut frame::Rungs) {
 pub enum DeviceAction {
     Select,
     Place,
+    /// Its open functions, one click each.
+    PlaceAll,
     StopPlacing,
     Rename,
+    SelectPart,
+    /// Of a device without a symbol: the device goes with its data.
+    Delete,
 }
 
-/// Context menu of a device in the device navigator. `placed` and `named`: why none of its functions may be placed and
-/// why it may not be renamed.
-pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: Option<&str>, named: Option<&str>) -> Option<DeviceAction> {
+/// Why working sections keep a device as it is: what none of its functions may be placed for, its name and its data.
+#[derive(Default)]
+pub struct MenuKeeps<'a> {
+    pub place: Option<&'a str>,
+    pub name: Option<&'a str>,
+    pub data: Option<&'a str>,
+}
+
+/// Context menu of a device in the device navigator; `placed`: a symbol of it is on a page.
+pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool, keeps: &MenuKeeps<'_>) -> Option<DeviceAction> {
+    let item = |ui: &mut egui::Ui, text: &str, why: Option<&str>| ui.add_enabled(why.is_none(), egui::Button::new(text)).on_disabled_hover_text(why.unwrap_or_default());
     let mut a = None;
-    if ui.button(tr("Select on this page")).clicked() {
+    if placed && ui.button(tr("Select on this page")).clicked() {
         a = Some(DeviceAction::Select);
     }
-    let place = ui.add_enabled(placed.is_none(), egui::Button::new(tr("Place functions of this device"))).on_disabled_hover_text(placed.unwrap_or_default());
-    if place.on_hover_text(tr("Symbols placed next get this device tag (contacts are numbered on)")).clicked() {
+    let (place, hint) = if placed {
+        (tr("Place functions of this device"), tr("Symbols placed next get this device tag (contacts are numbered on)"))
+    } else {
+        (tr("Place this device"), tr("Click into the page to place the main function of its part; without a part choose a symbol in the Insert center, which gets this device tag"))
+    };
+    if item(ui, place, keeps.place).on_hover_text(hint).clicked() {
         a = Some(DeviceAction::Place);
+    }
+    if item(ui, tr("Place all open functions in sequence"), keeps.place).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
+        a = Some(DeviceAction::PlaceAll);
     }
     if placing && ui.button(tr("Stop placing for this device")).clicked() {
         a = Some(DeviceAction::StopPlacing);
     }
-    if ui.add_enabled(named.is_none(), egui::Button::new(tr("Rename…"))).on_disabled_hover_text(named.unwrap_or_default()).clicked() {
+    if item(ui, tr("Rename…"), keeps.name).clicked() {
         a = Some(DeviceAction::Rename);
+    }
+    if item(ui, tr("Select part…"), keeps.data).clicked() {
+        a = Some(DeviceAction::SelectPart);
+    }
+    if !placed && item(ui, tr("Delete device"), keeps.data).on_hover_text(tr("Removes the device with its data, its parts and its place in the panel layout")).clicked() {
+        a = Some(DeviceAction::Delete);
     }
     if a.is_some() {
         ui.close();
     }
     a
+}
+
+/// The dialog for new devices without a symbol.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NewDevice {
+    pub spec: NewDevices,
+    /// The structure of a tag offered.
+    structure: String,
+    /// The tag last offered: one typed is kept when a part is chosen.
+    offered: String,
+    /// The part selection is open for this dialog.
+    pub picking: bool,
+}
+
+/// What the dialog asks the window to do.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NewDeviceAsk {
+    Nothing,
+    SelectPart,
+    Create,
+    Cancel,
+}
+
+impl NewDevice {
+    pub fn new(prj: &Project, db: &PartsDb, structure: String) -> Self {
+        let offered = unplaced::next_tag(prj, Some(db), &structure, "");
+        NewDevice { spec: NewDevices { first: offered.clone(), count: 1, ..Default::default() }, structure, offered, picking: false }
+    }
+
+    /// The part `number` was chosen: a tag not typed takes the letters of the part.
+    pub fn take_part(&mut self, prj: &Project, db: &PartsDb, number: &str) {
+        self.picking = false;
+        self.spec.part = number.to_string();
+        if self.spec.first == self.offered {
+            self.offered = unplaced::next_tag(prj, Some(db), &self.structure, number);
+            self.spec.first.clone_from(&self.offered);
+        }
+    }
+
+    pub fn ui(&mut self, ui: &mut egui::Ui, prj: &Project) -> NewDeviceAsk {
+        let mut ask = NewDeviceAsk::Nothing;
+        let mut enter = false;
+        egui::Grid::new("new_device").num_columns(2).show(ui, |ui| {
+            ui.label(tr("Device tag"));
+            let tag = ui.text_edit_singleline(&mut self.spec.first);
+            enter |= tag.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            ui.end_row();
+            ui.label(tr("Number of devices"));
+            ui.add(egui::DragValue::new(&mut self.spec.count).range(1..=unplaced::MAX_NEW).clamp_existing_to_range(false)).on_hover_text(tr("The number at the end of the tag is counted on"));
+            ui.end_row();
+            ui.label(tr("Part"));
+            ui.horizontal(|ui| {
+                if !self.spec.part.is_empty() {
+                    ui.monospace(&self.spec.part);
+                    if icons::button(ui, Icon::Close, tr("Without a part")).clicked() {
+                        self.spec.part.clear();
+                    }
+                }
+                if ui.add_enabled(!self.picking, egui::Button::new(tr("Select part…"))).clicked() {
+                    ask = NewDeviceAsk::SelectPart;
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Description"));
+            ui.text_edit_singleline(&mut self.spec.description);
+            ui.end_row();
+        });
+        let tags = unplaced::new_tags(prj, &self.spec.first, self.spec.count);
+        match &tags {
+            Ok(t) if t.len() > 1 => _ = ui.weak(format!("{} … {}", t[0], t[t.len() - 1])),
+            Ok(_) => {}
+            Err(e) => _ = ui.colored_label(crate::style::error(), e),
+        }
+        ui.horizontal(|ui| {
+            if ui.add_enabled(tags.is_ok(), egui::Button::new(tr("Create"))).clicked() || (enter && tags.is_ok()) {
+                ask = NewDeviceAsk::Create;
+            }
+            if ui.button(tr("Cancel")).clicked() {
+                ask = NewDeviceAsk::Cancel;
+            }
+        });
+        ask
+    }
+}
+
+/// Creates the devices of the dialog as the step `create_devices` of the command line, with the
+/// parts of the editor's database. Gives their tags.
+pub fn create_devices(session: &mut Session, db: &PartsDb, new: &NewDevices) -> Result<Vec<String>, String> {
+    edit_step(session, "create_devices", |prj| {
+        let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
+        unplaced::create_devices(prj, db, new, required)
+    })
 }
 
 pub fn shape_title(s: &Shape) -> &'static str {
@@ -1497,6 +1617,7 @@ impl PropertiesState<'_> {
         let effective = structure::region_scope(pg, r).structure();
         let defs: Vec<(String, String, bool)> = properties::all_defs(prj)
             .filter(|d| d.inherit_from_region && properties::inherits_from_regions(d) && d.indices == 0)
+            .filter(|d| !d.deprecated || r.values.contains_key(&d.key))
             .map(|d| (d.key.clone(), d.title(), d.locked()))
             .collect();
         let before = r.clone();
@@ -1576,10 +1697,17 @@ impl PropertiesState<'_> {
     pub fn junction_tool_properties(&mut self, ui: &mut egui::Ui) {
         let mut j = self.editor.symbol_proto.clone();
         ui.label(RichText::new(junctions::kind_name(j.kind)).strong());
+        if j.is_break() {
+            ui.weak(junctions::describe(&j));
+            return;
+        }
         let mut tool = Object::Junction(Box::new(j.clone()));
-        let (chosen, _) = self.attr_cards(ui, self.session.page, std::slice::from_ref(&tool), &[Attr::Dot(false)], None);
+        let (chosen, _) = self.attr_cards(ui, self.session.page, std::slice::from_ref(&tool), &[], None);
         attrs::visit(&mut tool, &attrs::On::default(), &mut super::attrs::take_from(&chosen));
         if let Object::Junction(new) = tool {
+            if new.dot != j.dot {
+                self.editor.dots = Some(new.dot);
+            }
             j = *new;
         }
         let keys = &self.editor.shortcuts;
@@ -1615,6 +1743,13 @@ impl PropertiesState<'_> {
         let Some(before) = pg.junctions.iter().find(|j| j.id == id).cloned() else { return };
         ui.label(RichText::new(junctions::kind_name(before.kind)).strong());
         let fits = junctions::fits(&self.session.prj, pg, &before);
+        if before.is_break() {
+            ui.weak(junctions::describe(&before));
+            if !fits {
+                ui.colored_label(crate::style::warning(), tr("It lies on a wire: the connection is not interrupted."));
+            }
+            return;
+        }
         self.object_cards(ui, pi, vec![Object::Junction(Box::new(before.clone()))], &[], None);
         if !fits {
             ui.colored_label(
@@ -1622,7 +1757,7 @@ impl PropertiesState<'_> {
                 match before.kind {
                     JunctionKind::Tee => tr("Three wires must meet here: one in its direction and two across. Until then the connection is chained in schematic order."),
                     JunctionKind::Corner => tr("Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it."),
-                    JunctionKind::Crossing | JunctionKind::Bridge => tr("Wires must leave here in all four directions. Until then the connection is chained in schematic order."),
+                    JunctionKind::Crossing | JunctionKind::Bridge | JunctionKind::Break => tr("Wires must leave here in all four directions. Until then the connection is chained in schematic order."),
                 },
             );
         }

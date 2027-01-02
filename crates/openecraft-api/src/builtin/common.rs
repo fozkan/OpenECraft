@@ -1,7 +1,7 @@
 //! Helpers shared by the built-in commands and the tools of the command line: pages by
 //! name, JSON of pages and symbols, reports by name.
 
-use crate::params::{param, Args, Kind, Param};
+use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Plugins};
 use openecraft_core::geom::P;
 use openecraft_core::model::*;
@@ -12,6 +12,19 @@ use serde_json::{json, Value};
 
 pub const PAGE: Param = param("page", Kind::Str, tr_const!("Page name as shown by list_pages"));
 pub const SECTION: Param = param("section", Kind::Str, tr_const!("Section number as shown by list_sections, e.g. 2.3"));
+
+pub const LINE_LAYER: Param = optional("line_layer", Kind::Str, tr_const!("Layer whose colour, line type and line weight the connections are drawn with (empty = none)"));
+
+/// The layer the parameter `line_layer` names when given: one of the project or empty.
+pub fn line_layer_arg(prj: &Project, a: &Args) -> Result<Option<String>, String> {
+    let Some(v) = a.str("line_layer").map(str::trim) else { return Ok(None) };
+    if !v.is_empty() {
+        if let Some(e) = openecraft_core::graphics::layer_problem(prj, v) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, e));
+        }
+    }
+    Ok(Some(v.to_string()))
+}
 
 /// `DeviceList` → `device_list`.
 pub fn snake(debug: impl std::fmt::Debug) -> String {

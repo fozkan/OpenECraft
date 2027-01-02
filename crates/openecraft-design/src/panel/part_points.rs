@@ -5,7 +5,7 @@
 use super::pairs::{surface_points, MountPoint};
 use super::PanelItem;
 use crate::geom::{p, R};
-use crate::parts::{catalog, variant::resolve, Part};
+use crate::parts::Part;
 use crate::production::{part_of, turned_with};
 pub use crate::parts::PointRole;
 
@@ -30,7 +30,7 @@ pub fn named(key: &str) -> Option<(&str, Option<&str>)> {
 /// The points of the role `role` the part of the item has.
 pub fn of(item: &PanelItem, parts: &[Part], role: PointRole) -> Vec<MountPoint> {
     let Some(part) = part_of(item, parts) else { return Vec::new() };
-    let part = &*resolve(part, &|n| parts.iter().chain(catalog()).find(|p| p.number == n));
+    let part = &*part;
     let place = |[x, y, z]: [f32; 3]| {
         let q = turned_with(item, part, p(x, y));
         [q.x, q.y, item.z + z]

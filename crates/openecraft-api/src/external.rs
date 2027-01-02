@@ -659,6 +659,9 @@ struct ExporterDesc {
     /// lists what it changed under `changed` of its answer.
     #[serde(default)]
     accepts: Option<Charset>,
+    /// The plugin translates by itself into the languages of its parameter `languages`.
+    #[serde(default)]
+    own_languages: bool,
 }
 
 #[derive(Deserialize)]
@@ -1364,6 +1367,9 @@ impl Plugin for External {
             });
             if let Some(charset) = e.accepts {
                 reg.accepts(charset);
+            }
+            if e.own_languages {
+                reg.own_languages();
             }
         }
         for i in desc.importers {

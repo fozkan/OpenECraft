@@ -734,7 +734,7 @@ pub fn connection_wires(prj: &Project, page_i: usize, id: u64) -> Vec<u64> {
     let symbols = prj.symbol_table();
     let pins: Vec<P> = page.symbols.iter().filter_map(|s| symbols.get(&s.sym).map(|d| (0..d.pins.len()).map(|i| d.pin_world(i, s.pos, s.rot, s.mirror)).collect::<Vec<_>>())).flatten().collect();
     let joins = |q: P| {
-        page.wires.iter().map(|w| usize::from(w.a.same(q)) + usize::from(w.b.same(q))).sum::<usize>() == 2 && !pins.iter().any(|x| x.same(q)) && !page.junctions.iter().any(|j| j.pos.same(q))
+        page.wires.iter().map(|w| usize::from(w.a.same(q)) + usize::from(w.b.same(q))).sum::<usize>() == 2 && !pins.iter().any(|x| x.same(q)) && !page.junctions.iter().any(|j| !j.is_break() && j.pos.same(q))
     };
     let mut run = BTreeSet::from([id]);
     let mut todo = vec![id];

@@ -17,7 +17,7 @@ interrupteurs-sectionneurs, disjoncteurs, DDR, disjoncteurs-moteurs, relais de s
 moteurs et ventilateurs AC / DC / EC, voyants de signalisation, luminaires (L, N, PE),
 balises, sirènes, appareils de mesure indicateurs, enregistreurs et intégrateurs,
 transformateurs de courant, transformateurs monophasés et triphasés (couplages) et
-autotransformateurs, redresseurs et convertisseurs, bornes, entrées/sorties API,
+autotransformateurs, redresseurs et convertisseurs, bornes, épissures et raccords de fil, entrées/sorties API,
 potentiels, points d'interruption, et électronique : résistances, condensateurs (aussi
 polarisés), diodes, diodes Zener et photodiodes, LED, transistors NPN / PNP, MOSFET à
 canal N, thyristor, triac, thermistance CTN, photorésistance, optocoupleur et pont
@@ -266,6 +266,13 @@ liste en une ligne qui s'ouvre sur ses entrées, et **Tout placer** sous **Place
 du symbole. L'onglet **Galerie** de la **Base de propriétés** contient des formats prêts à l'emploi, comme un tableau des
 E/S d'automate, une liste des E/S d'automate ou le câblage d'un appareil, avec un aperçu ; un format ne fait partie du
 projet qu'après **Ajouter au projet**.
+
+L'onglet **Définitions de propriétés** compte où chaque propriété utilisateur est utilisée et filtre la liste sur les
+propriétés utilisées, inutilisées ou obsolètes. **Rechercher les utilisations** liste les objets qui ont une valeur et
+les formats, éléments de bibliothèque, paramètres et révisions qui nomment la propriété ; **Afficher** va à un objet sur
+sa page. **Supprimer les inutilisés** supprime exactement les propriétés que rien n'utilise, en une seule étape
+d'annulation ; une propriété utilisée ne peut pas être supprimée. Une propriété marquée **Obsolète** garde ses valeurs
+et les affiche, mais n'est plus proposée pour un nouvel usage.
 
 Le texte de fonction ne contient que ce qui a été saisi. **Texte de fonction automatique** montre ce texte et, là où rien
 n'a été saisi, ce que donne un format ; sans format, c'est le texte de fonction de chemin de la colonne. **Format du texte

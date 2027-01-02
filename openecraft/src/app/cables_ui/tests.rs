@@ -233,3 +233,19 @@ fn a_cable_length_that_is_not_a_number_does_not_stop_the_edits() {
     assert_eq!(cable(&session, "-W1").description, "Conveyor motor");
     assert!(cable(&session, "-W1").length.is_nan());
 }
+
+/// F09.10: cores typed as a notation are one step with the cross-section and the wires; a wrong one changes nothing.
+#[test]
+fn cores_typed_as_a_notation_are_one_step() {
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let i = session.prj.cables.iter().position(|c| c.tag == "-W1").unwrap();
+    let (id, before) = (session.prj.cables[i].id, project(&session));
+    cables_step(&mut session, &PartsDb::default(), Step::Cores(i, id, "0x1".into())).unwrap_err();
+    assert_eq!(project(&session), before);
+    one_step_of_any_name(&mut session, |s| cables_step(s, &PartsDb::default(), Step::Cores(i, id, "4G2.5".into()))).unwrap();
+    let c = cable(&session, "-W1");
+    assert_eq!((c.cores.as_str(), c.cross_section.as_str()), ("1 2 3 GNYE", "2.5 mm²"));
+    let mut carried: Vec<&str> = c.core_rows.iter().filter(|r| r.connection.is_some()).map(|r| r.name.as_str()).collect();
+    carried.sort_unstable();
+    assert!(carried.iter().all(|n| ["1", "2", "3", "GNYE"].contains(n)), "{carried:?}");
+}

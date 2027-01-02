@@ -4,7 +4,7 @@ use super::kept::{Changed, State};
 use super::{connection_cells, connection_target, pin_place, Table};
 use openecraft_core::frame;
 use openecraft_core::model::{NumberPer, Project};
-use openecraft_core::netlist::{supply_connections, Connection, Netlist, PinRef};
+use openecraft_core::netlist::{as_drawn, connections_as_drawn, opened_terminals, supply_connections, Connection, Netlist, PinRef};
 use openecraft_core::report_queries::Reader;
 use openecraft_i18n::tr_const;
 use std::collections::HashSet;
@@ -30,7 +30,8 @@ pub(super) fn connection_list_kept(rd: &Reader) -> Table {
 /// The connections, then the supply connections ([`supply_connections`]) with their
 /// potential as the source.
 pub(super) fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
-    table(prj, conns, &supply_connections(prj, nl, open, conns))
+    let (nl, conns) = (as_drawn(prj, nl), connections_as_drawn(prj, conns));
+    table(prj, &conns, &supply_connections(prj, &nl, open, &conns))
 }
 
 fn table(prj: &Project, conns: &[Connection], supplies: &[Connection]) -> Table {
@@ -77,8 +78,9 @@ impl List {
     fn new(state: State) -> List {
         let State { prj, netlist, open, connections, .. } = &state;
         let (supplies, table) = frame::with_column_offsets(prj, || {
-            let supplies = supply_connections(prj, netlist, open, connections);
-            let table = table(prj, connections, &supplies);
+            let (nl, conns) = (as_drawn(prj, netlist), connections_as_drawn(prj, connections));
+            let supplies = supply_connections(prj, &nl, open, &conns);
+            let table = table(prj, &conns, &supplies);
             (supplies, table)
         });
         List { state, supplies, table }
@@ -91,6 +93,10 @@ impl List {
             return true;
         }
         let State { prj, netlist, open, connections, .. } = &self.state;
+        // The nets of the state have every terminal closed.
+        if opened_terminals(prj).next().is_some() {
+            return false;
+        }
         let numbers = numbers_may_change(prj, open, &changed, &self.supplies);
         let (table, supplies) = (&mut self.table, &mut self.supplies);
         frame::with_column_offsets(prj, || {

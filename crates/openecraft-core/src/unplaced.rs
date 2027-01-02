@@ -2,11 +2,15 @@
 //! (in the spirit of EPLAN's navigators with unplaced functions): the channels of PLC
 //! cards with a device description that have no input / output symbol, the functions of
 //! the parts assigned to a device that no symbol uses and the pins defined on a plug. Each comes with
-//! the symbol, device tag and designation to place it with.
+//! the symbol, device tag and designation to place it with. Whole devices too:
+//! those with a row in the device table and no symbol ([`devices`]), planned before they are
+//! drawn ([`create_devices`]).
 
-use crate::model::Project;
+use crate::index::Index;
+use crate::model::{natural_cmp, Project};
 use crate::parts::{self, FnKind, PartsDb};
 pub use crate::parts::{part_symbol_as, Mismatch};
+use openecraft_i18n::tr_fmt;
 use std::collections::{HashMap, HashSet};
 
 /// Something to place: the symbol, the device tag, the label (PLC address) and the
@@ -226,19 +230,25 @@ pub fn device_functions(prj: &Project, db: Option<&PartsDb>) -> Vec<Unplaced> {
     let mut out = Vec::new();
     let mut kept = kept_pins(prj);
     for (tag, open) in parts::all_reserve_functions(prj, db) {
-        // Terminals, plug pins and PLC points have their own numbering (strips, plugs,
-        // PLC channels).
-        let own = |k: FnKind| matches!(k, FnKind::Terminal | FnKind::PlugPin | FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput);
-        for f in open.into_iter().filter(|f| !own(f.kind)) {
-            if is_kept(&mut kept, tag, &f) {
-                continue;
+        for f in open.into_iter().filter(|f| !has_own_numbering(f.kind)) {
+            if !is_kept(&mut kept, tag, &f) {
+                out.extend(of_template(prj, tag, &f));
             }
-            let Some((symbol, pins)) = template_symbol(prj, &f) else { continue };
-            let title = [f.kind.title(), &pins.join("-"), f.description.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
-            out.push(Unplaced { tag: tag.to_string(), symbol, label: String::new(), pins, title, id: 0 });
         }
     }
     out
+}
+
+/// Terminals, plug pins and PLC points have their own numbering (strips, plugs, PLC channels).
+fn has_own_numbering(k: FnKind) -> bool {
+    matches!(k, FnKind::Terminal | FnKind::PlugPin | FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput)
+}
+
+/// The function of the device `tag` from the template `f`, if a symbol draws it.
+fn of_template(prj: &Project, tag: &str, f: &parts::FunctionTemplate) -> Option<Unplaced> {
+    let (symbol, pins) = template_symbol(prj, f)?;
+    let title = [f.kind.title(), &pins.join("-"), f.description.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+    Some(Unplaced { tag: tag.to_string(), symbol, label: String::new(), pins, title, id: 0 })
 }
 
 /// The functions the project keeps unplaced with their data ([`Project::unplaced_functions`]).
@@ -305,6 +315,121 @@ pub fn potentials(prj: &Project) -> Vec<Unplaced> {
             Unplaced { tag: String::new(), symbol, label: p.name.clone(), pins: Vec::new(), title, id: 0 }
         })
         .collect()
+}
+
+/// The devices of the project no symbol stands for (`idx`: the index of `prj`), in the order of
+/// their tags: planned ones and those whose symbols were deleted or taken off their pages
+/// ([`Project::unplaced_functions`]). A device an inactive option holds has its symbols there; a cable
+/// or a harness is no device to place.
+pub fn devices<'a>(prj: &'a Project, idx: &Index) -> Vec<&'a String> {
+    let known = prj.devices.keys().chain(prj.unplaced_functions().map(|s| &s.tag));
+    let mut out: Vec<&String> = known.filter(|t| !t.trim().is_empty() && !idx.devices.contains_key(*t)).collect();
+    if out.is_empty() {
+        return out;
+    }
+    // The index leaves out the symbols of pages that are not analysed.
+    let on_pages = prj.pages.iter().flat_map(|p| &p.symbols);
+    let kept: HashSet<u64> = prj.unplaced_functions().map(|s| s.id).collect();
+    let switched_off = prj.switched_off().flat_map(|i| i.symbols()).filter(|s| !kept.contains(&s.id));
+    let drawn: HashSet<&str> = on_pages.chain(switched_off).map(|s| s.tag.as_str()).collect();
+    out.retain(|t| !drawn.contains(t.as_str()) && prj.cable(t).is_none() && !prj.harnesses.iter().any(|h| h.tag == **t));
+    out.sort_by(|a, b| natural_cmp(a, b).then_with(|| a.cmp(b)));
+    out.dedup();
+    out
+}
+
+/// The devices a list of all devices shows: those of the index and those without a symbol, in the order of their tags.
+pub fn all_devices<'a>(prj: &'a Project, idx: &'a Index) -> Vec<&'a String> {
+    let mut tags = idx.sorted_tags();
+    let unplaced = devices(prj, idx);
+    if !unplaced.is_empty() {
+        tags.extend(unplaced);
+        tags.sort_by(|a, b| natural_cmp(a, b).then_with(|| a.cmp(b)));
+    }
+    tags
+}
+
+/// The functions of the device `tag` to place: those kept with their data, then those of its parts that no symbol uses,
+/// in the order of the parts and their templates; those of a strip, a plug or a card have their own places.
+pub fn open_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<Unplaced> {
+    let kept = stored(prj).into_iter().filter(|u| u.tag == tag);
+    kept.chain(open_function_templates(prj, db, tag).into_iter().map(|(_, u)| u)).collect()
+}
+
+/// The functions of the parts in [`open_functions`] with the numbers of their templates among those of the parts.
+pub fn open_function_templates(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<(u32, Unplaced)> {
+    let mut kept = kept_pins(prj);
+    let open = parts::open_templates(prj, db, tag).into_iter().filter(|(_, t)| !has_own_numbering(t.kind) && !is_kept(&mut kept, tag, t));
+    open.filter_map(|(n, t)| of_template(prj, tag, &t).map(|u| (n, u))).collect()
+}
+
+/// Most devices one call of [`create_devices`] makes.
+pub const MAX_NEW: u32 = 1000;
+
+/// Devices to create without a symbol.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NewDevices {
+    /// The tag of the first one; the next ones count its number on.
+    pub first: String,
+    pub count: u32,
+    pub description: String,
+    /// The number of the main part of each; empty: none.
+    pub part: String,
+}
+
+/// The tags of `count` new devices from `tag` on: its last number is counted on and keeps its
+/// leading zeros (`-K08`, `-K09`, `-K10`). An error when a tag is not valid or used already.
+pub fn new_tags(prj: &Project, tag: &str, count: u32) -> Result<Vec<String>, String> {
+    let tag = tag.trim();
+    if !(1..=MAX_NEW).contains(&count) {
+        return Err(tr_fmt!("The number of devices must be between 1 and {}", MAX_NEW));
+    }
+    let digits = tag.len() - tag.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    let (name, number) = tag.split_at(tag.len() - digits);
+    let tags: Vec<String> = if count == 1 {
+        vec![tag.to_string()]
+    } else {
+        let first: u32 = number.parse().map_err(|_| tr_fmt!("{} has no number at its end to count on", tag))?;
+        let last = first.checked_add(count - 1).ok_or_else(|| tr_fmt!("{} has no number at its end to count on", tag))?;
+        (first..=last).map(|n| format!("{name}{n:0digits$}")).collect()
+    };
+    let used: HashSet<&str> = prj.tags_in_use().collect();
+    for t in &tags {
+        crate::ops::check_tag_in(&prj.structures.notation, t)?;
+        if used.contains(t.as_str()) {
+            return Err(tr_fmt!("Device {} already exists", t));
+        }
+    }
+    Ok(tags)
+}
+
+/// The tag the next new device with the part `number` gets in `structure`: by the letters of the
+/// symbol the part is placed with (`K` without one).
+pub fn next_tag(prj: &Project, db: Option<&PartsDb>, structure: &str, number: &str) -> String {
+    let part = parts::find_part(prj, db, number);
+    let symbol = part.as_deref().and_then(|p| prj.symbol(&p.symbol).or_else(|| part_symbol(p).and_then(|(key, _)| prj.symbol(key))));
+    let letter = symbol.map(|d| crate::letter_codes::letter(prj, &d)).filter(|l| !l.is_empty()).unwrap_or_else(|| "K".into());
+    prj.preview_device_tag(None, structure, &letter, &Default::default())
+}
+
+/// Creates devices without a symbol, each with its description and its main part (with `required`,
+/// the part's required accessories too), to be placed later. Gives their tags; on an error nothing
+/// is created.
+pub fn create_devices(prj: &mut Project, db: &PartsDb, new: &NewDevices, required: bool) -> Result<Vec<String>, String> {
+    let tags = new_tags(prj, &new.first, new.count)?;
+    let number = new.part.trim();
+    match parts::find_part(prj, Some(db), number) {
+        None if !number.is_empty() => return Err(tr_fmt!("Unknown part: {}", number)),
+        Some(p) if p.accessory => return Err(tr_fmt!("{} is an accessory: add it to a part of the device", number)),
+        _ => {}
+    }
+    for tag in &tags {
+        prj.devices.entry(tag.clone()).or_default().description = new.description.trim().to_string();
+        if !number.is_empty() {
+            parts::select_part(prj, db, tag, number, required)?;
+        }
+    }
+    Ok(tags)
 }
 
 #[cfg(test)]

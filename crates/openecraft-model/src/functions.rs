@@ -149,6 +149,13 @@ pub fn passes_potential_by_default(kind: FnKind) -> bool {
     )
 }
 
+/// Whether a function of the kind opens and closes the poles it passes the potential through in
+/// operation: main switches and main contacts, not protective devices and meters.
+pub fn switches(kind: FnKind) -> bool {
+    use FnKind as K;
+    matches!(kind, K::Disconnector3 | K::Disconnector4 | K::MainContacts3 | K::MainContacts4 | K::MainContact)
+}
+
 /// The pole pairs of the built-in definitions that pass the potential on
 /// ([`passes_potential_by_default`]), by the marks the poles of protective and switching
 /// devices carry: of these each symbol has those that name two of its connection points.
@@ -343,6 +350,12 @@ pub fn primary_partner(prj: &Project, s: &SymbolInst, pin: usize) -> Option<usiz
     (!secondary).then(|| 1 - pin)
 }
 
+/// Property of a function: the conductor runs through the device in one piece ([`SymbolInst::conductor_passes`]).
+pub const CONDUCTOR_PASSES: &str = "function.conductor_passes";
+
+/// Property of a splice: the pairs of its connection points a conductor runs through uncut, e.g. `1:2` or `1:2 3:4`.
+pub const CONTINUOUS_POINTS: &str = "function.continuous_points";
+
 /// The other connection point of a pair the current passes through as the function
 /// definition of the symbol declares them ([`FunctionDef::through`]:
 /// a direct energy meter 1 ↔ 2 … N ↔ N'). A pair of its own names connection points by the
@@ -404,6 +417,7 @@ pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
             Func::Interruption => "fn.interruption",
             Func::Terminal => "fn.terminal",
             Func::Plug(_) => "fn.plug_pair",
+            Func::Splice => "fn.splice",
             Func::Plc => match (def.analog_input(), def.digital_input()) {
                 (Some(true), _) => "fn.plc_ai",
                 (Some(false), _) => "fn.plc_ao",

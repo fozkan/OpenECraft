@@ -14,17 +14,17 @@ fn names(zip: &[u8]) -> Vec<String> {
 fn the_zip_holds_every_sheet_with_a_hole_under_a_name_of_its_own() {
     let mut prj = Project::default();
     let write = |enc: usize, s: Sheet| Ok(format!("{enc} {:?}", s.face).into_bytes());
-    assert!(enclosure(&prj, None).is_err() && zip(&prj, None, "dxf", write).is_err());
+    assert!(enclosure(&prj, None).is_err() && zip(&prj, None, None, "dxf", write).is_err());
     prj.layout.enclosures = vec![cabinet(10, "+A", &[Face::Plate, Face::Door]), cabinet(20, "+B", &[Face::Plate])].into();
-    assert_eq!(names(&zip(&prj, None, "dxf", write).unwrap()), ["plate_A.dxf", "door_A.dxf", "plate_B.dxf"]);
-    assert_eq!(names(&zip(&prj, Some("+B"), "csv", write).unwrap()), ["plate_B.csv"]);
-    assert!(zip(&prj, Some("+C"), "dxf", write).is_err());
+    assert_eq!(names(&zip(&prj, None, None, "dxf", write).unwrap()), ["plate_A.dxf", "door_A.dxf", "plate_B.dxf"]);
+    assert_eq!(names(&zip(&prj, Some("+B"), None, "csv", write).unwrap()), ["plate_B.csv"]);
+    assert!(zip(&prj, Some("+C"), None, "dxf", write).is_err());
     // A name without the face: numbered.
     prj.layout.manufacturing.nc_dxf.file_name = "{enclosure}".into();
-    assert_eq!(names(&zip(&prj, Some("+A"), "dxf", write).unwrap()), ["_A.dxf", "_A_2.dxf"]);
+    assert_eq!(names(&zip(&prj, Some("+A"), None, "dxf", write).unwrap()), ["_A.dxf", "_A_2.dxf"]);
     // Nothing drilled.
     prj.layout.enclosures[1].items.clear();
-    assert!(zip(&prj, Some("+B"), "dxf", write).unwrap_err().contains("+B"));
+    assert!(zip(&prj, Some("+B"), None, "dxf", write).unwrap_err().contains("+B"));
     // One enclosure needs no name, several do.
     assert!(enclosure(&prj, None).is_err());
     prj.layout.enclosures.pop();

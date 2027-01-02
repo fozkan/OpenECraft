@@ -607,3 +607,17 @@ fn the_symbol_tree_stands_in_the_order_of_the_project_and_a_move_builds_it_again
     assert_eq!(prefixes(&electrical(&after))[..3], [before[2].clone(), before[0].clone(), before[1].clone()]);
     assert_eq!(after.iter().map(|n| n.count).sum::<usize>(), first.iter().map(|n| n.count).sum::<usize>());
 }
+
+#[test]
+fn search_takes_operators_quotes_and_item_numbers_together() {
+    let found = |query: &str, texts: &[&str], number: Option<&str>| {
+        let number = number.map(|n| ItemNumber::parse(n).unwrap());
+        InsertCenter { query: query.into(), ..Default::default() }.matches_entry(texts, number.as_ref())
+    };
+    assert!(found("contact NOT nc", &["Contact NO"], None) && !found("contact NOT nc", &["Contact NC"], None));
+    assert!(found("coil OR motor", &["Motor 3-phase"], None));
+    assert!(found("\"relay coil\"", &["Relay coil, slow"], None) && !found("\"coil relay\"", &["Relay coil"], None));
+    assert!(!found("\"re*y\"", &["Relay coil"], None) && found("re*y", &["Relay coil"], None), "no placeholders in quotes");
+    assert!(found("RCD NOT 2-pole", &["Residual current device 4-pole"], None), "synonyms");
+    assert!(found("1.10 NOT nc", &["Contact NO"], Some("1.10.20")) && !found("NOT 1.10", &["Contact NO"], Some("1.10.20")));
+}

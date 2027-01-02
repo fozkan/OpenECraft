@@ -130,6 +130,13 @@ impl PropRows {
         out
     }
 
+    /// The properties `pick` takes that each object has rows of, also rows this version cannot read, in one scan.
+    pub fn by_object(&self, pick: impl Fn(PropId) -> bool) -> BTreeMap<ObjectId, std::collections::BTreeSet<PropId>> {
+        let mut out: BTreeMap<ObjectId, std::collections::BTreeSet<PropId>> = BTreeMap::new();
+        self.rows.keys().filter(|k| pick(k.1)).for_each(|k| _ = out.entry(k.0).or_default().insert(k.1));
+        out
+    }
+
     /// The first counter of a custom property of `client` after those of rows.
     pub fn next_prop_of(&self, client: u16) -> u64 {
         self.rows.keys().map(|k| k.1).filter(|p| !p.is_builtin() && !p.is_none() && p.client() == client).map(|p| p.counter() + 1).max().unwrap_or(0)

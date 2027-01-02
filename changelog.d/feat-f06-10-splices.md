@@ -1,0 +1,1 @@
+- **Splices and line connectors:** symbols `splice`, `splice_4` and `line_connector` are devices with a tag and parts at which wires end while the potential passes; chosen pairs of connection points carry a conductor through uncut as one connection (`function.continuous_points`).

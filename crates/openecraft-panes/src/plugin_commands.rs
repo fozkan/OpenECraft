@@ -48,10 +48,10 @@ impl PluginCommands {
         openecraft_core::model::move_before_by(&mut self.favorites, name, before, |v, k| v.iter().position(|f| f == k).ok_or(())).unwrap_or(false)
     }
 
-    /// Whether the texts of a command match the search (all words, `*` / `?` placeholders).
+    /// Whether the texts of a command match the search (all words, `*` / `?` placeholders, `AND`, `OR`, `NOT` and quotes).
     pub fn matches(&self, texts: &[&str]) -> bool {
         let all = texts.join(" ");
-        self.query.split_whitespace().all(|w| crate::commands::wildcard_match(w, &all))
+        openecraft_parts::search::Query::parse(&self.query).matches(|t| crate::insert_center::text_has(t, &all))
     }
 
     /// The recently used commands that are no favorites.

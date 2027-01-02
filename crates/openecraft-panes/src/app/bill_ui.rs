@@ -1,6 +1,6 @@
 //! Bill of materials pane (F13.13): every part of the project with its quantity, as a tree of groups, with the devices
-//! that need it; quantities and position numbers are changed and parts replaced from here. It also lists the parts
-//! of the project without a device, to drag onto a page.
+//! and the places in the panel layout that need it; quantities and position numbers are changed and parts replaced from
+//! here. It also lists the parts of the project without a device, to drag onto a page or to remove.
 
 use super::devices_pane::header;
 use super::properties_ui::key_picker;
@@ -10,17 +10,20 @@ use crate::session::Session;
 use egui::collapsing_header::CollapsingState;
 use egui::{Id, RichText};
 use openecraft_analysis::bill::numbers::{restart_key, restart_title, Numbering, SortBy, MAX_NUMBER, MAX_STEP, RESTARTS};
+use openecraft_analysis::bill::places::{At, Place};
 use openecraft_analysis::bill::{amount, nested, without_device, GroupBy, Line, Use};
 use openecraft_api::Plugins;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::model::Project;
+use openecraft_core::panel;
+use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::properties::ObjectClass;
 use openecraft_i18n::{lang, tr, tr_fmt, with_lang, Lang};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::drag_row;
 use openecraft_ui::row_menu::{self, Offered};
-use openecraft_ui::table::{Column, Sort, Table};
+use openecraft_ui::table::{Column, Sort, Table, TableRow};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -393,6 +396,12 @@ pub struct BillOut {
     pub show: Option<String>,
     /// Open the part selection for the device, to replace the part.
     pub replace: Option<(String, String)>,
+    /// Show the place in the panel layout, or the cable on its page.
+    pub show_place: Option<At>,
+    /// Open the part selection for the place, to replace the part.
+    pub replace_place: Option<(Place, String)>,
+    /// Show the part of the project in the parts management.
+    pub manage: Option<String>,
     /// Run this export: the table to edit.
     pub export: Option<&'static str>,
     /// Ask for the edited table, to show what it would change.
@@ -405,6 +414,11 @@ struct Can<'a> {
     /// Why no quantity may be changed, no part replaced.
     quantity: Option<String>,
     replace: Option<String>,
+    /// The same of a part in the panel layout and of that of a cable.
+    layout: Option<String>,
+    cable: Option<String>,
+    /// Why no part may be removed from the project.
+    remove: Option<String>,
     /// The same of the position numbers.
     number: Option<String>,
     /// Why no part may be placed.
@@ -423,12 +437,29 @@ impl<'a> Can<'a> {
             None => Some(tr("The plugin Devices is switched off").to_string()),
             Some(c) => plugins.missing_right(c).map(openecraft_core::collab::needs),
         };
+        let other = |name: &str| match plugins.command(name) {
+            None if !view_only => Some(tr("The plugin of this command is switched off").to_string()),
+            _ => why(name),
+        };
+        let remove = why("delete_project_part").or_else(|| kept(sections, |l| l.parts()).map(str::to_string));
         let export = plugins.exporter("bill_quantities_csv").is_none().then(|| tr("The plugin Devices is switched off").to_string());
-        Can { quantity: why("set_device_part_quantity"), replace: why("replace_device_part"), number: why("set_bill_position"), place: why("place_part"), export, import: why("import_bill_quantities"), sections }
+        Can { quantity: why("set_device_part_quantity"), replace: why("replace_device_part"), layout: other("set_panel_item"), cable: other("apply_cable_part"), remove, number: why("set_bill_position"), place: why("place_part"), export, import: why("import_bill_quantities"), sections }
     }
 
     fn device(&self, tag: &str) -> Option<&str> {
         kept(self.sections, |l| l.device(tag))
+    }
+
+    /// Why the part of the place may not be replaced.
+    fn at(&self, p: &Place) -> Option<&str> {
+        if p.command().is_none() {
+            return Some(p.why_counted());
+        }
+        if let At::Cable(_) = p.at {
+            return self.cable.as_deref().or_else(|| kept(self.sections, |l| l.cable_part(&p.owner)));
+        }
+        let owner = || if p.device.is_empty() { None } else { self.device(&p.device) };
+        self.layout.as_deref().or_else(|| kept(self.sections, |l| l.layout())).or_else(owner)
     }
 }
 
@@ -438,6 +469,57 @@ pub fn set_quantity(session: &mut Session, plugins: &Plugins, tag: &str, id: u64
     let place = session.prj.devices.get(tag).and_then(|d| d.parts.iter().position(|p| p.id == id));
     let index = place.ok_or_else(|| tr_fmt!("No part reference {} on device {}", id, tag))? + 1;
     super::plugins_ui::run_named(session, plugins, "set_device_part_quantity", json!({ "tag": tag, "index": index, "count": count })).map(|_| ())
+}
+
+/// The arguments of the command of `at` ([`At::command`]) that give it the part `number`. Commands find an enclosure or a
+/// cable by its name: one that is not the only one of it is refused.
+fn place_args(prj: &Project, at: At, number: &str) -> Result<Value, String> {
+    let gone = || tr("This place is no longer in the project").to_string();
+    let twice = |name: &str| tr_fmt!("Several are called {}: give each a name of its own first", name);
+    let (At::Enclosure(id) | At::Plane(id, _) | At::Item(id, _) | At::Cable(id)) = at;
+    if let At::Cable(_) = at {
+        let c = prj.cables.iter().find(|c| c.id == id).ok_or_else(gone)?;
+        if prj.cables.iter().filter(|o| o.tag == c.tag).count() > 1 {
+            return Err(twice(&c.tag));
+        }
+        return Ok(json!({ "cable": c.tag, "part": number }));
+    }
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).ok_or_else(gone)?;
+    if prj.layout.enclosures.iter().filter(|o| o.name == e.name).count() > 1 {
+        return Err(twice(&e.name));
+    }
+    let mut args = json!({ "enclosure": e.name, "part": number });
+    match at {
+        At::Item(_, item) => args["id"] = e.item(item).ok_or_else(gone)?.id.into(),
+        At::Plane(_, plane) => {
+            let name = &panel::plane(e, plane).ok_or_else(gone)?.name;
+            if panel::find_plane(e, name) != Some(plane) {
+                return Err(twice(name));
+            }
+            args["plane"] = name.as_str().into();
+        }
+        _ if panel::body_follows(e, number) => {
+            return Err(tr_fmt!("The body of {} follows from its system and size: choose the part of a maker, or change them in the panel layout", e.name));
+        }
+        _ => {}
+    }
+    Ok(args)
+}
+
+/// Gives the place `at` the part `number` by its command, as one undo step; a part the project lacks is saved in it
+/// before, with the parts that come with it (`parts::ensure_in_project`).
+pub fn replace_at(session: &mut Session, plugins: &Plugins, db: &PartsDb, at: At, number: &str) -> Result<(), String> {
+    let args = place_args(&session.prj, at, number)?;
+    let command = |name: &str| plugins.command(name).cloned().ok_or_else(|| tr("The plugin of this command is switched off").to_string());
+    let mut with = Project::clone(&session.prj);
+    parts::ensure_in_project(&mut with, db, number);
+    let mut batch: openecraft_api::Batch = Vec::new();
+    for part in with.parts.iter().filter(|p| !session.prj.parts.iter().any(|own| own.number == p.number)) {
+        let args = json!({ "part": serde_json::to_value(part).map_err(|e| e.to_string())? });
+        batch.push((command("save_project_part")?, args.as_object().cloned().unwrap_or_default()));
+    }
+    batch.push((command(at.command())?, args.as_object().cloned().unwrap_or_default()));
+    session.run_batch(plugins, &batch, openecraft_core::engine::Origin::Editor).map(|_| ())
 }
 
 /// What a field of the devices below the table changed.
@@ -492,6 +574,7 @@ pub fn bill_pane(session: &mut Session, plugins: &Plugins, st: &mut BillUi, proj
     match lines(ui, st, table, &cols, selected, &can, &mut out) {
         Some(Hit::Row(i)) if !st.unplaced => st.selected = Some((st.rows[i].group.clone(), st.rows[i].line.part.clone())),
         Some(Hit::Fold(all)) => st.refold(ui.ctx(), all),
+        Some(Hit::Remove(part)) => out.error = super::plugins_ui::run_named(session, plugins, "delete_project_part", json!({ "part": part })).err(),
         _ => {}
     }
     // The field shows what was set until the new rows are there.
@@ -619,6 +702,8 @@ fn numbering_menu(ui: &mut egui::Ui, st: &mut Bill) -> Option<(&'static str, Val
 /// What was clicked in the table.
 enum Hit {
     Row(usize),
+    /// The part is to be removed from the project.
+    Remove(String),
     /// A group, which is open now or folded; with its id, all groups in it are to open.
     Fold(Option<Id>),
 }
@@ -661,6 +746,12 @@ fn lines(ui: &mut egui::Ui, st: &Bill, mut table: Table<'_>, cols: &[Col], selec
                 }
                 if st.unplaced {
                     let r = drag_row(ui, can.place.is_none(), text, |ui| ui.selectable_label(false, text));
+                    if r.chosen(tr("Show in parts management")) {
+                        out.manage = Some(text.to_string());
+                    }
+                    if can.remove.is_none() && r.chosen(tr("Remove from the project")) {
+                        clicked = Some(Hit::Remove(text.to_string()));
+                    }
                     if let Some(why) = &can.place {
                         r.on_hover_text(why);
                     }
@@ -708,10 +799,18 @@ fn part_cell(r: egui::Response, line: &Line, can: &Can<'_>, out: &mut BillOut) -
             out.replace = Some((first.tag.clone(), line.part.clone()));
         }
     }
+    if let ([], [only]) = (line.uses.as_slice(), line.places.as_slice()) {
+        if r.chosen(tr("Show")) {
+            out.show_place = Some(only.at);
+        }
+        if can.at(only).is_none() && r.chosen(tr("Replace part…")) {
+            out.replace_place = Some((only.clone(), line.part.clone()));
+        }
+    }
     r.clicked()
 }
 
-/// The devices of a line, what else needs its part and its position number; what was changed.
+/// The devices and places of a line, what else needs its part and its position number; what was changed.
 fn details(ui: &mut egui::Ui, row: &Row, numbered: bool, dragged: &mut Option<(String, u64, u32)>, can: &Can<'_>, out: &mut BillOut) -> Option<Change> {
     let l = &row.line;
     let mut done = None;
@@ -733,36 +832,49 @@ fn details(ui: &mut egui::Ui, row: &Row, numbered: bool, dragged: &mut Option<(S
             let text = RichText::new(tr_fmt!("The same position number: {}", l.same_position.join(", "))).color(ui.visuals().warn_fg_color);
             ui.add(egui::Label::new(text).wrap());
         }
-        if !l.others.is_empty() {
-            ui.add(egui::Label::new(tr_fmt!("Also for: {}", listed(l.others.iter().map(String::as_str)))).wrap());
+        // Those with a row below are not named twice.
+        let others = listed(l.others.iter().map(String::as_str).filter(|o| l.places.iter().all(|p| p.owner != *o)));
+        if !others.is_empty() {
+            ui.add(egui::Label::new(tr_fmt!("Also for: {}", others)).wrap());
         }
         if !l.components.is_empty() {
             let parts = l.components.iter().map(|(part, n)| format!("{} × {part}", amount(*n))).collect::<Vec<_>>().join(", ");
             ui.add(egui::Label::new(tr_fmt!("Contains: {}", parts)).wrap());
         }
     });
-    if l.uses.is_empty() {
+    if l.uses.is_empty() && l.places.is_empty() {
         return done;
     }
     let columns = [
-        Column::new("device", tr("Device")),
+        Column::new("device", tr("Used for")),
         Column::new("quantity", tr("Quantity")).min(70.0),
         Column::new("counted", tr("Counted")).min(60.0),
         Column::new("replace", "").fixed(32.0),
     ];
     let table = Table::new(ui, "bill_uses", &columns);
-    let mut order: Vec<usize> = (0..l.uses.len()).collect();
+    // The devices, then the places.
+    let devices = l.uses.len();
+    let titles: Vec<String> = l.uses.iter().map(|u| u.tag.clone()).chain(l.places.iter().map(Place::title)).collect();
+    let mut order: Vec<usize> = (0..titles.len()).collect();
     match table.sort() {
-        Some(s) if s.column == 0 => order.sort_by(|&a, &b| s.compare(&l.uses[a].tag, &l.uses[b].tag)),
+        Some(s) if s.column == 0 => order.sort_by(|&a, &b| s.compare(&titles[a], &titles[b])),
         Some(s) => {
-            let value = |i: usize| if s.column == 1 { l.uses[i].count as f32 } else { l.uses[i].quantity };
+            let value = |i: usize| match l.uses.get(i) {
+                Some(u) if s.column == 1 => u.count as f32,
+                Some(u) => u.quantity,
+                None => l.places[i - devices].quantity,
+            };
             order.sort_by(|&a, &b| if s.descending { value(b).total_cmp(&value(a)) } else { value(a).total_cmp(&value(b)) });
         }
         None => {}
     }
     table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
-        let u = &l.uses[order[row.index()]];
+        let i = order[row.index()];
+        let Some(u) = l.uses.get(i) else {
+            place_row(row_ui, &mut row, &l.places[i - devices], &l.part, can, out);
+            return;
+        };
         let menu = row_menu::begin(row_ui, ("bill use", &u.tag, u.id));
         row.col(|ui| {
             if ui.link(RichText::new(&u.tag).monospace()).on_hover_text(&u.tag).offered(tr("Show")).clicked() {
@@ -788,6 +900,26 @@ fn details(ui: &mut egui::Ui, row: &Row, numbered: bool, dragged: &mut Option<(S
         menu.end_at(row_ui, &[row.response().rect]);
     });
     done
+}
+
+/// The row of a place that needs the part `part`: its quantity follows from the project and is changed there.
+fn place_row(row_ui: &egui::Ui, row: &mut TableRow<'_, '_>, p: &Place, part: &str, can: &Can<'_>, out: &mut BillOut) {
+    let menu = row_menu::begin(row_ui, ("bill place", p.at, &p.name));
+    row.col(|ui| {
+        let title = p.title();
+        if ui.link(RichText::new(&title).monospace()).on_hover_text(&title).offered(tr("Show")).clicked() {
+            out.show_place = Some(p.at);
+        }
+    });
+    row.col(|ui| _ = ui.label(p.quantity_text()).on_hover_text(p.why_counted()));
+    row.col(|_| {});
+    row.col(|ui| {
+        let why = can.at(p).unwrap_or_default();
+        if ui.add_enabled_ui(why.is_empty(), |ui| icons::button(ui, Icon::ReplaceSymbol, tr("Replace part…"))).inner.refused(why).clicked() {
+            out.replace_place = Some((p.clone(), part.to_string()));
+        }
+    });
+    menu.end_at(row_ui, &[row.response().rect]);
 }
 
 /// The position number of a part to change, empty when it has none; what was set, once the field is left.

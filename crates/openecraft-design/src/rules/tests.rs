@@ -100,3 +100,12 @@ fn power_loss_rule_reads_every_place() {
     set(&mut prj, &Object::Device("-A2".into()), "device.power_loss", "10").unwrap();
     assert!(missing(&prj).is_empty());
 }
+
+/// Roadmap F08.5: a part only an area of a terminal strip has is one of the project too.
+#[test]
+fn the_part_of_an_area_is_checked_with_the_others() {
+    let mut prj = Project::default();
+    prj.parts.push(crate::parts::Part { number: "ACME.AREA".into(), ..Default::default() });
+    prj.pages[0].symbols.push(crate::model::SymbolInst { id: 1, sym: "terminal".into(), tag: "-X1".into(), area_start: true, area_part: "ACME.AREA".into(), ..Default::default() });
+    assert!(items(&prj, &[], Scope::Part).iter().any(|i| i.label == "ACME.AREA"));
+}

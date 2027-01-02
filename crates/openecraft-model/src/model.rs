@@ -182,7 +182,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
 /// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports and the wiring
 /// order of a net ([`ConnDef::order`]) with the rules for it ([`wiring_rules`])
-/// and the one a release keeps ([`revision::Revision::wiring`]), which it would drop on a save, as it would the earth resistance of the supply ([`electrical::Supply::earth_resistance`]).
+/// and the one a release keeps ([`revision::Revision::wiring`]), which it would drop on a save, as it would the names of drawn shields ([`CableDef::shield_name`]) and the earth resistance of the supply ([`electrical::Supply::earth_resistance`]).
 /// A safety subsystem can be without a category and state an identical second channel ([`safety::Subsystem`]), both
 /// left out where they say nothing: 0.1.8 would read a missing category as category 3. The installation conditions
 /// can name the sizing tables and what those of the NFPA ask for ([`electrical::Conditions::nfpa`]), left out when not
@@ -852,6 +852,8 @@ pub enum ReportKind {
     TerminalLineup,
     TerminalStripOverview,
     TerminalConnections,
+    /// The terminal diagram with a row for each pair of an external and an internal connection point.
+    TerminalPoints,
     PlugDiagram,
     PinConnections,
     ConnectionList,
@@ -919,21 +921,42 @@ pub enum ReportKind {
     AssemblyRatings,
     /// The KNX devices with their individual addresses, lines and bus current.
     KnxDevices,
+    /// Every part where it is used, not summed (the bill of materials sums them).
+    DevicePartsList,
+    PlugOverview,
+    PartCompanies,
+    SymbolOverview,
+    /// Title blocks, report forms and report definitions with the pages that use them.
+    FormsOverview,
+    FrameOverview,
+    OptionsOverview,
     ConnectionTracking,
+    /// The assemblies the project uses with their components.
+    AssemblyOverview,
+    /// The PLC cards with their place, the points used and the addresses they take.
+    PlcCardOverview,
+    /// The data of the project itself, for a title page.
+    TitlePage,
+    /// The macros placed on the pages with their variant and the values of their placeholders.
+    PlacedMacros,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 59] = [
+    pub const ALL: [ReportKind; 71] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
         ReportKind::BillOfMaterials,
+        ReportKind::DevicePartsList,
+        ReportKind::PartCompanies,
         ReportKind::TerminalDiagram,
         ReportKind::TerminalLineup,
         ReportKind::TerminalStripOverview,
         ReportKind::TerminalConnections,
+        ReportKind::TerminalPoints,
         ReportKind::PlugDiagram,
         ReportKind::PinConnections,
+        ReportKind::PlugOverview,
         ReportKind::ConnectionList,
         ReportKind::DeviceConnections,
         ReportKind::PlcAssignment,
@@ -982,7 +1005,15 @@ impl ReportKind {
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
         ReportKind::KnxDevices,
+        ReportKind::SymbolOverview,
+        ReportKind::FormsOverview,
+        ReportKind::FrameOverview,
+        ReportKind::OptionsOverview,
         ReportKind::ConnectionTracking,
+        ReportKind::AssemblyOverview,
+        ReportKind::PlcCardOverview,
+        ReportKind::TitlePage,
+        ReportKind::PlacedMacros,
     ];
 
     /// English catalog key of the title.
@@ -995,6 +1026,7 @@ impl ReportKind {
             ReportKind::TerminalLineup => tr_const!("Terminal line-up"),
             ReportKind::TerminalStripOverview => tr_const!("Terminal strip overview"),
             ReportKind::TerminalConnections => tr_const!("Terminal connection diagram"),
+            ReportKind::TerminalPoints => tr_const!("Terminal diagram by connection point"),
             ReportKind::PlugDiagram => tr_const!("Plug diagram"),
             ReportKind::PinConnections => tr_const!("Pin connection diagram"),
             ReportKind::DeviceConnections => tr_const!("Device connection diagram"),
@@ -1046,7 +1078,18 @@ impl ReportKind {
             ReportKind::CopperBars => tr_const!("Copper bars"),
             ReportKind::AssemblyRatings => tr_const!("Assembly ratings (IEC 61439)"),
             ReportKind::KnxDevices => tr_const!("KNX devices (individual addresses, bus current)"),
+            ReportKind::DevicePartsList => tr_const!("Parts list (per device)"),
+            ReportKind::PlugOverview => tr_const!("Plug overview"),
+            ReportKind::PartCompanies => tr_const!("Manufacturers and suppliers"),
+            ReportKind::SymbolOverview => tr_const!("Symbol overview"),
+            ReportKind::FormsOverview => tr_const!("Forms documentation"),
+            ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
+            ReportKind::OptionsOverview => tr_const!("Project options overview"),
             ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
+            ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
+            ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
+            ReportKind::TitlePage => tr_const!("Title page"),
+            ReportKind::PlacedMacros => tr_const!("Placed macros"),
         }
     }
 
@@ -1065,6 +1108,7 @@ impl ReportKind {
             ReportKind::TerminalLineup => "terminal_lineup",
             ReportKind::TerminalStripOverview => "terminal_strip_overview",
             ReportKind::TerminalConnections => "terminal_connections",
+            ReportKind::TerminalPoints => "terminal_points",
             ReportKind::PlugDiagram => "plug_diagram",
             ReportKind::PinConnections => "pin_connections",
             ReportKind::ConnectionList => "connection_list",
@@ -1116,7 +1160,18 @@ impl ReportKind {
             ReportKind::CopperBars => "copper_bars",
             ReportKind::AssemblyRatings => "assembly_ratings",
             ReportKind::KnxDevices => "knx_devices",
+            ReportKind::DevicePartsList => "device_parts_list",
+            ReportKind::PlugOverview => "plug_overview",
+            ReportKind::PartCompanies => "part_companies",
+            ReportKind::SymbolOverview => "symbol_overview",
+            ReportKind::FormsOverview => "forms_overview",
+            ReportKind::FrameOverview => "frame_overview",
+            ReportKind::OptionsOverview => "options_overview",
             ReportKind::ConnectionTracking => "connection_tracking",
+            ReportKind::AssemblyOverview => "assembly_overview",
+            ReportKind::PlcCardOverview => "plc_card_overview",
+            ReportKind::TitlePage => "title_page",
+            ReportKind::PlacedMacros => "placed_macros",
         }
     }
 
@@ -2870,6 +2925,10 @@ pub struct SymbolInst {
     /// leaves the blocks as they are ([`terminal_blocks`], roadmap 2.21).
     #[serde(skip_serializing_if = "stored_default")]
     pub block: u64,
+    /// Terminals: drawn open, so that its sides are not connected. What
+    /// shows nets sees it open; the calculations reckon with it closed (roadmap F08.8, `netlist::as_drawn`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opened: bool,
     /// Terminals: a main terminal, which begins an area of its strip that reaches to the next one (roadmap F08.5,
     /// `strips::areas`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -3203,6 +3262,7 @@ impl Default for SymbolInst {
             level: None,
             sort_key: String::new(),
             block: 0,
+            opened: false,
             piece: false,
             area_start: false,
             area_part: String::new(),
@@ -3680,6 +3740,10 @@ pub struct Cable {
     /// Core designations separated by blanks, e.g. "BN BK GY GNYE" or "1 2 3 GNYE".
     #[serde(skip_serializing_if = "stored_default")]
     pub cores: String,
+    /// The twisted pair (or triple, or quad) of each core in the order of [`Self::cores`], separated by blanks, `-` for
+    /// a core of none, e.g. "1 1 2 2" ([`Self::pair_of`]).
+    #[serde(skip_serializing_if = "stored_default")]
+    pub core_pairs: String,
     #[serde(skip_serializing_if = "stored_default")]
     pub cross_section: String,
     /// Length in metres.
@@ -3709,15 +3773,27 @@ pub struct Cable {
     /// `shielded` and `shield_ends` of older files were (`Cable::migrate_shield`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shields: Vec<line::Shield>,
+    /// Made by the automatic cable generation, whose next run may replace it; off for a cable
+    /// made or taken over by hand.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub generated: bool,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
 }
 
 impl Cable {
+    /// Property of a cable whose length is known (measured, given or bought ready-made): no planning writes over it.
+    pub const FIXED_LENGTH: &str = "cable.fixed_length";
+
     /// The own text of a property of the cable ([`crate::properties::own`]).
     pub fn own<'a>(&'a self, prj: &'a Project, key: &str) -> Option<std::borrow::Cow<'a, str>> {
         crate::properties::own(prj, self.id, &self.values, key)
+    }
+
+    /// Whether its length is marked as known ([`Cable::FIXED_LENGTH`]).
+    pub fn length_known(&self, prj: &Project) -> bool {
+        self.own(prj, Cable::FIXED_LENGTH).is_some_and(|v| v == "true")
     }
 
     pub fn core_list(&self) -> Vec<String> {
@@ -4067,6 +4143,9 @@ pub struct PlcCard {
     /// Points of the card kept without a placed symbol (F10.2), by designation.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub points: Vec<plc_hw::CardPoint>,
+    /// The free symbolic addresses of the card (F10.6, E-10-040).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub free_addresses: Vec<plc_hw::FreeAddress>,
 }
 
 impl PlcCard {
@@ -4399,6 +4478,9 @@ pub struct WireSettings {
     /// sources) decides: the drawing overrides it (`netlist::ends`).
     #[serde(skip_serializing_if = "is_zero")]
     pub source_by: SourceBy,
+    /// The part whose cores the wires crossed by a definition line drawn by hand get (empty: numbered cores).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub standard_cable: String,
     /// How nets without drawn targets are wired when the software works out their order: the first rule for a net counts.
     #[serde(skip_serializing_if = "wiring_rules::WiringRules::is_empty")]
     pub wiring_rules: wiring_rules::WiringRules,
@@ -5100,6 +5182,9 @@ pub struct ConnDef {
     /// Length of the connection set by hand in metres (0: not set).
     #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
+    /// Layer whose colour, line type and line weight the connection is drawn with.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub layer: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "device_ref::pair::first", deserialize_with = "device_ref::pair::read_first")]
     pub cable: String,
@@ -5196,6 +5281,8 @@ pub enum JunctionKind {
     /// Four wires: a star from the side the connection comes from to the three others,
     /// the opposite side first, then the left / upper, then the right / lower.
     Bridge,
+    /// No wires: a break point, which automatic connections do not run across.
+    Break,
 }
 
 /// Connection symbol: a directed T-junction (target tracing) or a corner.
@@ -5214,6 +5301,9 @@ pub enum JunctionKind {
 /// line (`dir`) to the right / lower arm and the other end to the left / upper one,
 /// `variant` 2 the other way round. A bridge has four arms as well: `dir` is the side
 /// the connection comes from, wired to the three others.
+///
+/// A break point has no arms and connects nothing: it keeps two connection points that
+/// face each other apart.
 ///
 /// Automatic connections draw wires to connection points facing the free arms of
 /// every kind.
@@ -5249,6 +5339,7 @@ impl Junction {
             JunctionKind::Corner => (TeeDir::Down, 2),
             JunctionKind::Crossing => (TeeDir::Up, 2),
             JunctionKind::Bridge => (TeeDir::Up, 1),
+            JunctionKind::Break => (TeeDir::default(), 0),
         };
         Junction { id: 0, pos, kind, dir, variant, dot: false }
     }
@@ -5262,6 +5353,11 @@ impl Junction {
 
     pub fn is_corner(&self) -> bool {
         self.kind == JunctionKind::Corner
+    }
+
+    /// A break point: it joins no wires at its point.
+    pub fn is_break(&self) -> bool {
+        self.kind == JunctionKind::Break
     }
 
     /// Connects the wires that pass through its point (crossings and bridges).
@@ -5287,6 +5383,7 @@ impl Junction {
                 vec![vertical, if self.variant == 1 { TeeDir::Left } else { TeeDir::Right }]
             }
             JunctionKind::Crossing | JunctionKind::Bridge => TeeDir::ALL.to_vec(),
+            JunctionKind::Break => Vec::new(),
         }
     }
 
@@ -5319,6 +5416,7 @@ impl Junction {
                 let [a, b] = self.dir.arms();
                 vec![(self.dir, self.dir.opposite()), (self.dir, a), (self.dir, b)]
             }
+            JunctionKind::Break => Vec::new(),
         }
     }
 
@@ -5353,6 +5451,7 @@ impl Junction {
                 self.variant = if to_first == Some(self.dir) { 2 } else { 1 };
                 return;
             }
+            JunctionKind::Break => return,
             JunctionKind::Tee => {}
         }
         let first = map(self.dir.arms()[0]);
@@ -5400,6 +5499,9 @@ pub struct CableDef {
     /// Draw a shield (ellipse around the crossing).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shield: bool,
+    /// The shield of the cable the drawn one stands for, by its name ([`line::Shield::name`]); empty: none in particular.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub shield_name: String,
     /// How far the shield is from the middle of the line.
     #[serde(skip_serializing_if = "stored_default")]
     pub shield_offset: P,
@@ -5410,6 +5512,9 @@ pub struct CableDef {
     /// type and cores with cross-section ([`CableDef::shown_keys`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shown: Option<Vec<String>>,
+    /// Drawn by the automatic cable generation, whose next run may replace it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub generated: bool,
 }
 
 device_ref::ref_pairs!(CableDef, |w| [device_ref::pair::cable(w.cable_ref, &w.cable), 0], |w, [id, _]| if id != 0 {

@@ -655,6 +655,15 @@ impl WiringUi {
                         }
                     }
                 }
+                let torques = [&w.from, &w.to].map(|at| wire_ends.clamp(at).torque_text());
+                match &torques {
+                    [a, b] if a == b && !a.is_empty() => metric_chip(ui, &tr_fmt!("Tighten with {} Nm", a), false),
+                    _ => {
+                        for (at, torque) in [&w.from, &w.to].into_iter().zip(&torques).filter(|(_, t)| !t.is_empty()) {
+                            metric_chip(ui, &tr_fmt!("{}: tighten with {} Nm", at, torque), false);
+                        }
+                    }
+                }
                 // Wires sharing a twin ferrule are crimped together.
                 for (at, t) in [&w.from, &w.to].into_iter().zip(&twins) {
                     if let Some(t) = t {

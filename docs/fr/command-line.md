@@ -223,7 +223,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   et `project.new_object_color` (écrits `#rrggbb`) colorent ce qui est sélectionné, ce
   qui est mis en évidence et l'aperçu de ce qui est placé dans l'éditeur de pages,
   l'implantation d'armoire et la vue 3D à la place des couleurs du thème ;
-  `project.hide_axis_triad` masque le trièdre des axes de la vue 3D. Ce sont des
+  `project.hide_axis_triad` masque le trièdre des axes de la vue 3D et avec
+  `project.junctions_as_dots` les outils des symboles de liaison commencent par le point. Ce sont des
   réglages de cet ordinateur, comme `project.recent_projects` : `set_setting_level
   --level user --key handle_size --value 12` en garde un, et *Paramètres ›
   Environnement 2D et 3D* de l'éditeur écrit le même fichier.

@@ -73,6 +73,10 @@ pub struct PotentialDef {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub part: String,
     pub description: String,
+    /// Layer whose colour, line type and line weight its connections are drawn with
+    /// (`openecraft_model::graphics::Look`).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub layer: String,
 }
 
 /// A connection class (`Control 24 V`, `Safety` …): the colour, cross-section and wire type
@@ -258,7 +262,7 @@ impl Project {
         for d in preset.defs() {
             match self.potentials.iter_mut().find(|p| p.name == d.name) {
                 // It names nothing else: that stays.
-                Some(p) => *p = PotentialDef { frequency: p.frequency, counters: std::mem::take(&mut p.counters), wire_type: std::mem::take(&mut p.wire_type), part: std::mem::take(&mut p.part), ..d },
+                Some(p) => *p = PotentialDef { frequency: p.frequency, counters: std::mem::take(&mut p.counters), wire_type: std::mem::take(&mut p.wire_type), part: std::mem::take(&mut p.part), layer: std::mem::take(&mut p.layer), ..d },
                 None => self.potentials.push(d),
             }
         }

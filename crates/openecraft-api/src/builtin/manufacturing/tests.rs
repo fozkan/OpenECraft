@@ -596,6 +596,68 @@ fn all_programs_are_exported_as_they_are_handed_off() {
     assert!(zip(&Project::default(), json!({})).is_err(), "no empty file");
 }
 
+/// F26.1: a program of a selected face holds only that face, one of selected items only their holes and cutouts.
+#[test]
+fn a_selection_of_faces_or_items_is_exported() {
+    let p = Plugins::new(Vec::<String>::new());
+    let prj = demo_project();
+    let zip = |name: &str, args: Value| {
+        let out = (p.exporter(name).unwrap().run)(&prj, &Analysis::build(&prj), &Args(args.as_object().unwrap())).map(|out| out.into_bytes())?;
+        openecraft_core::zip::read_zip(&out)
+    };
+    let all: Vec<(String, Vec<u8>)> = zip("cnc_programs", json!({})).unwrap();
+    let plate = handoff::programs(&prj, 0).unwrap().into_iter().find(|x| x.name == "CAB1_plate.nc").unwrap();
+    for args in [json!({ "faces": "plate" }), json!({ "enclosure": "+CAB1", "faces": " Plate, " })] {
+        assert_eq!(zip("cnc_programs", args).unwrap(), [(plate.name.clone(), plate.content.clone().into_bytes())]);
+    }
+    assert!(all.len() > 1);
+    // One rail: its holes alone, in the program of the same name.
+    let rail = prj.layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Rail && i.face == Face::Plate).unwrap();
+    let made = zip("cnc_programs", json!({ "items": rail.id.to_string() })).unwrap();
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0].0, "CAB1_plate.nc");
+    assert!(made[0].1.len() < plate.content.len());
+    let holes = production::item_holes(rail, &prj).len();
+    let csv = zip("nc_zip", json!({ "items": rail.id.to_string(), "files": "csv" })).unwrap();
+    assert_eq!(csv.len(), 1);
+    assert_eq!(String::from_utf8(csv[0].1.clone()).unwrap().lines().count(), holes + 1);
+    assert_eq!(zip("nc_zip", json!({ "faces": "plate" })).unwrap().len(), 1);
+    // Nothing unknown is passed over, and there is no empty file.
+    for bad in [json!({ "faces": "plate,lid" }), json!({ "items": "-NONE99" }), json!({ "faces": "," }), json!({ "items": "," }), json!({ "faces": "door", "items": rail.id.to_string() })] {
+        for name in ["cnc_programs", "nc_zip"] {
+            assert!(zip(name, bad.clone()).is_err(), "{name} {bad}");
+        }
+    }
+}
+
+/// F26.1: the preset of the surfaces and the side the holes are counted from are settings of the strategy.
+#[test]
+fn surfaces_and_sides_are_settings_of_the_strategy() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let s = run(&p, &mut prj, "machining_strategy", json!({})).unwrap();
+    assert_eq!((&s["by_hand"], &s["horizontal_from"], &s["vertical_from"]), (&json!([]), &json!("even"), &json!("even")));
+    let s = run(&p, &mut prj, "machining_strategy", json!({ "by_hand": "door, mounting_plate", "horizontal_from": "right", "vertical_from": "top" })).unwrap();
+    assert_eq!((&s["by_hand"], &s["horizontal_from"], &s["vertical_from"]), (&json!(["mounting_plate", "door"]), &json!("right"), &json!("top")));
+    let kept = prj.clone();
+    for bad in [json!({ "by_hand": "door,lid" }), json!({ "horizontal_from": "top" }), json!({ "vertical_from": "left" })] {
+        assert!(run(&p, &mut prj, "machining_strategy", bad.clone()).is_err(), "{bad}");
+    }
+    assert_eq!(prj, kept);
+    // An item follows its surface until it has a switch of its own.
+    let id = prj.layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Rail && i.face == Face::Plate).unwrap().id;
+    let mut set = |args: Value| {
+        let mut all = json!({ "enclosure": "+CAB1", "id": id });
+        all.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        let v = run(&p, &mut prj, "set_panel_item", all).unwrap();
+        (v["machining"].clone(), v["machining_preset"].clone())
+    };
+    assert_eq!(set(json!({ "machining": true })), (json!(true), json!(false)));
+    assert_eq!(set(json!({ "machining_preset": true })), (json!(false), json!(true)));
+    run(&p, &mut prj, "machining_strategy", json!({ "by_hand": "" })).unwrap();
+    assert!(prj.layout.manufacturing.strategy.by_hand.is_empty());
+}
+
 /// Without its changes a built-in machine is still there, also for the faces it makes.
 #[test]
 fn a_changed_built_in_machine_in_use_goes_back() {

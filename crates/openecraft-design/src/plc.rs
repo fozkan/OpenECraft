@@ -642,6 +642,16 @@ pub fn tags(prj: &Project, nl: &Netlist) -> Vec<(String, Point)> {
 /// names it had to change. A point without a symbolic name is named after its function
 /// text, else its card and address; such a generated name is not listed.
 pub fn tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> (Vec<(String, Point)>, Vec<Changed>) {
+    let (points, _, changed) = all_tags_in(prj, nl, charset);
+    (points, changed)
+}
+
+/// A free symbolic address with its tag name and its card.
+pub type FreeTag<'a> = (String, &'a str, &'a crate::model::plc_hw::FreeAddress);
+
+/// The tags of the points ([`tags_in`]) and after them those of the free symbolic addresses (E-10-040), which the
+/// formats for memory addresses write too.
+fn all_tags_in<'a>(prj: &'a Project, nl: &Netlist, charset: &Charset) -> (Vec<(String, Point)>, Vec<FreeTag<'a>>, Vec<Changed>) {
     let mut names = Names::new(charset.clone());
     let mut v = Vec::new();
     for p in points(prj, nl) {
@@ -657,12 +667,78 @@ pub fn tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> (Vec<(String, 
         };
         v.push((name, p));
     }
-    (v, names.into_changed())
+    let free = free_addresses(prj).map(|(card, f)| (names.name(&f.symbolic, &format!("{card}_{}", f.address), true), card, f)).collect();
+    (v, free, names.into_changed())
+}
+
+/// The free symbolic addresses of all cards, by card.
+pub fn free_addresses(prj: &Project) -> impl Iterator<Item = (&str, &crate::model::plc_hw::FreeAddress)> {
+    prj.plc_cards.iter().flat_map(|(card, c)| c.free_addresses.iter().map(move |f| (card.as_str(), f)))
+}
+
+/// Area (`I`, `Q`, `M`), size (`X` for a bit) and number of a free address, from `M10.0`, `%MX10.0`, `MW20` or the
+/// German `E` / `A`; `None` for anything else.
+pub fn free_address_parts(address: &str) -> Option<(char, char, String)> {
+    let a = address.trim().trim_start_matches('%').to_ascii_uppercase();
+    let number = a.trim_start_matches(|c: char| c.is_ascii_alphabetic());
+    let (area, size) = match &a.as_bytes()[..a.len() - number.len()] {
+        [area] => (*area, b'X'),
+        [area, size @ (b'X' | b'B' | b'W' | b'D' | b'L')] => (*area, *size),
+        _ => return None,
+    };
+    let area = match area {
+        b'I' | b'E' => 'I',
+        b'Q' | b'A' => 'Q',
+        b'M' => 'M',
+        _ => return None,
+    };
+    let number = match number.split_once('.') {
+        Some((byte, bit)) if size == b'X' => format!("{}.{}", byte.parse::<u32>().ok()?, bit.parse::<u8>().ok().filter(|b| *b < 8)?),
+        None if size != b'X' => number.parse::<u32>().ok()?.to_string(),
+        _ => return None,
+    };
+    Some((area, size as char, number))
+}
+
+/// Data type and address of a free address for a tag file, the bit address as `%M10.0` or, `iec`, `%MX10.0`.
+fn free_type_address(f: &crate::model::plc_hw::FreeAddress, iec: bool) -> Option<(String, String)> {
+    let (area, size, number) = free_address_parts(&f.address)?;
+    let size = if size == 'X' && !iec { String::new() } else { size.to_string() };
+    let ty = Some(f.data_type.trim()).filter(|t| !t.is_empty()).unwrap_or("BOOL");
+    Some((ty.to_string(), format!("%{area}{size}{number}")))
+}
+
+fn free_comment(card: &str, f: &crate::model::plc_hw::FreeAddress) -> String {
+    format!("{card} {}", f.comment).trim().to_string()
+}
+
+/// `Bool` as the points have it in the Siemens tables.
+fn tia_type(ty: String) -> String {
+    if ty.eq_ignore_ascii_case("BOOL") { "Bool".into() } else { ty }
+}
+
+/// Free symbolic addresses whose name another one or a point of the address space has (E-10-040), with the addresses.
+pub fn duplicate_free_symbols(prj: &Project, nl: &Netlist) -> Vec<(String, Vec<String>)> {
+    if free_addresses(prj).next().is_none() {
+        return Vec::new();
+    }
+    let mut by: BTreeMap<(String, String), (String, Vec<String>)> = BTreeMap::new();
+    for (card, f) in free_addresses(prj) {
+        let e = by.entry((crate::plc_hw::card_domain(prj, card), f.symbolic.trim().to_lowercase())).or_default();
+        e.0 = f.symbolic.trim().to_string();
+        e.1.push(f.address.clone());
+    }
+    for p in points(prj, nl) {
+        if let Some(e) = by.get_mut(&(crate::plc_hw::card_domain(prj, &p.card), p.full_symbolic().to_lowercase())) {
+            e.1.push(p.address.clone());
+        }
+    }
+    by.into_values().filter(|(_, a)| a.len() > 1).collect()
 }
 
 /// The symbolic names an export in `charset` changes.
 pub fn changed_tags(prj: &Project, nl: &Netlist, charset: &Charset) -> Vec<Changed> {
-    tags_in(prj, nl, charset).1
+    all_tags_in(prj, nl, charset).2
 }
 
 /// Comment of a tag: card and function text.
@@ -678,12 +754,18 @@ pub fn symbol_table(prj: &Project, nl: &Netlist) -> String {
 /// [`symbol_table`] with the tag names in `charset` (an export profile).
 pub fn symbol_table_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut out = String::from("Name;Data Type;Logical Address;Comment\n");
-    for (name, p) in tags_in(prj, nl, charset).0 {
+    let (tags, free, _) = all_tags_in(prj, nl, charset);
+    for (name, p) in tags {
         let comment = tag_comment(&p).replace(';', ",");
         if let Some(ty) = &p.analog_type {
             out.push_str(&format!("{name};{ty};{};{comment}\n", iec_word(&p.address).unwrap_or_else(|| p.address.clone())));
         } else {
             out.push_str(&format!("{name};Bool;%{};{comment}\n", p.address.trim_start_matches('%')));
+        }
+    }
+    for (name, card, f) in free {
+        if let Some((ty, address)) = free_type_address(f, false) {
+            out.push_str(&format!("{name};{};{address};{}\n", tia_type(ty), free_comment(card, f).replace(';', ",")));
         }
     }
     out
@@ -698,7 +780,8 @@ pub fn global_variables(prj: &Project, nl: &Netlist) -> String {
 /// [`global_variables`] with the tag names in `charset` (an export profile).
 pub fn global_variables_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (name, p) in tags_in(prj, nl, charset).0 {
+    let (tags, free, _) = all_tags_in(prj, nl, charset);
+    for (name, p) in tags {
         if let Some(ty) = &p.analog_type {
             if !ty.is_empty() {
                 let at = iec_word(&p.address).map(|a| format!(" AT {a}")).unwrap_or_default();
@@ -711,6 +794,12 @@ pub fn global_variables_in(prj: &Project, nl: &Netlist, charset: &Charset) -> St
         let dir = if input { 'I' } else { 'Q' };
         let line = format!("    {name} AT %{dir}X{byte}.{bit} : BOOL; (* {comment} *)");
         groups.entry(crate::plc_hw::card_domain(prj, &p.card)).or_default().push(line);
+    }
+    for (name, card, f) in free {
+        if let Some((ty, address)) = free_type_address(f, true) {
+            let line = format!("    {name} AT {address} : {ty}; (* {} *)", free_comment(card, f).replace("*)", "* )"));
+            groups.entry(crate::plc_hw::card_domain(prj, card)).or_default().push(line);
+        }
     }
     let mut out = String::new();
     for (station, lines) in groups {
@@ -751,7 +840,8 @@ pub fn tia_tags(prj: &Project, nl: &Netlist) -> Vec<Vec<String>> {
 pub fn tia_tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> Vec<Vec<String>> {
     let header = ["Name", "Path", "Data Type", "Logical Address", "Comment", "Hmi Visible", "Hmi Accessible", "Hmi Writeable", "Typeobject ID", "Version ID"];
     let mut rows = vec![header.iter().map(|h| h.to_string()).collect::<Vec<_>>()];
-    for (name, p) in tags_in(prj, nl, charset).0 {
+    let (tags, free, _) = all_tags_in(prj, nl, charset);
+    for (name, p) in tags {
         let (ty, addr) = match (&p.analog_type, absolute(prj, &p)) {
             (Some(ty), _) => match iec_word(&p.address) {
                 Some(addr) => (ty.clone(), addr),
@@ -763,6 +853,13 @@ pub fn tia_tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> Vec<Vec<St
         let station = crate::plc_hw::card_domain(prj, &p.card);
         let path = if station.is_empty() { "Default tag table".to_string() } else { station };
         rows.push([name, path, ty, addr, tag_comment(&p), "True".into(), "True".into(), "True".into(), String::new(), String::new()].to_vec());
+    }
+    for (name, card, f) in free {
+        if let Some((ty, address)) = free_type_address(f, false) {
+            let station = crate::plc_hw::card_domain(prj, card);
+            let path = if station.is_empty() { "Default tag table".to_string() } else { station };
+            rows.push([name, path, tia_type(ty), address, free_comment(card, f), "True".into(), "True".into(), "True".into(), String::new(), String::new()].to_vec());
+        }
     }
     rows
 }
@@ -828,11 +925,19 @@ pub fn step7_sdf_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
         format!("\"{t:<w$}\"")
     };
     let mut out = String::new();
-    for (name, p) in tags_in(prj, nl, charset).0 {
+    let (tags, free, _) = all_tags_in(prj, nl, charset);
+    for (name, p) in tags {
         let Some((input, byte, bit)) = absolute(prj, &p) else { continue };
         let addr = format!("{:<4}{byte:>4}.{bit}", if input { "I" } else { "Q" });
         out.push_str(&[field(&name, 24), field(&addr, 12), field("BOOL", 10), field(&tag_comment(&p), 80)].join(","));
         out.push_str("\r\n");
+    }
+    for (name, card, f) in free {
+        if let (Some((ty, _)), Some((area, size, number))) = (free_type_address(f, false), free_address_parts(&f.address)) {
+            let addr = if size == 'X' { format!("{area:<4}{:>6}", number) } else { format!("{:<4}{number:>4}", format!("{area}{size}")) };
+            out.push_str(&[field(&name, 24), field(&addr, 12), field(&ty, 10), field(&free_comment(card, f), 80)].join(","));
+            out.push_str("\r\n");
+        }
     }
     out
 }
@@ -914,7 +1019,8 @@ pub fn plcnext_xml(prj: &Project, nl: &Netlist) -> String {
 /// [`plcnext_xml`] with the tag names in `charset` (an export profile).
 pub fn plcnext_xml_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut groups: BTreeMap<String, String> = BTreeMap::new();
-    for (name, p) in tags_in(prj, nl, charset).0 {
+    let (tags, free, _) = all_tags_in(prj, nl, charset);
+    for (name, p) in tags {
         let (ty, addr) = match &p.analog_type {
             Some(t) if t.is_empty() => continue,
             Some(t) => (plcopen_type(t), iec_word(&p.address)),
@@ -932,6 +1038,13 @@ pub fn plcnext_xml_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String 
             <type>{ty}</type>
 {doc}          </variable>
 ", xml_attr(&name)));
+    }
+    for (name, card, f) in free {
+        if let Some((ty, address)) = free_type_address(f, true) {
+            groups.entry(crate::plc_hw::card_domain(prj, card)).or_default().push_str(&format!(
+                "          <variable name=\"{}\" address=\"{address}\">\n            <type>{}</type>\n            <documentation><xhtml xmlns=\"http://www.w3.org/1999/xhtml\">{}</xhtml></documentation>\n          </variable>\n",
+                xml_attr(&name), plcopen_type(&ty), xml_attr(&free_comment(card, f))));
+        }
     }
     let mut out = format!("<?xml version=\"1.0\" encoding=\"utf-8\"?>
 <project xmlns=\"http://www.plcopen.org/xml/tc6_0201\">
@@ -1010,7 +1123,28 @@ pub fn import_symbol_table(prj: &mut Project, text: &str) -> Result<usize, Strin
         channel_rows.push((addr.to_string(),name_col.and_then(|i|cells.get(i)).map(|s|s.to_string()).unwrap_or_default(),comment.map(|s|s.to_string()).unwrap_or_default()));
         texts.push((addr.to_string(), text));
     }
-    Ok(channels::import_rows(prj,&channel_rows)+apply_legacy_texts(prj,None,&texts))
+    let mut free = 0;
+    // An exported comment begins with its card: it is dropped, and tells two PLCs with the same address apart.
+    let named = |comment: &str| comment.split_whitespace().next().unwrap_or_default().to_string();
+    let cards: HashSet<String> = prj.plc_cards.keys().cloned().collect();
+    for card in &cards {
+        let Some(c) = prj.plc_cards.get_mut(card) else { continue };
+        for f in &mut c.free_addresses {
+            let Some(parts) = free_address_parts(&f.address) else { continue };
+            let rows: Vec<&(String, String, String)> = channel_rows.iter().filter(|(a, ..)| free_address_parts(a).as_ref() == Some(&parts)).collect();
+            let own = rows.iter().copied().find(|(.., comment)| named(comment) == *card);
+            let Some((_, name, comment)) = own.or_else(|| rows.iter().copied().find(|(.., comment)| !cards.contains(&named(comment)))) else { continue };
+            let comment = if own.is_some() { comment.trim().strip_prefix(card.as_str()).unwrap_or(comment) } else { comment.as_str() };
+            let before = f.clone();
+            for (field, value) in [(&mut f.symbolic, name.as_str()), (&mut f.comment, comment)] {
+                if !value.trim().is_empty() {
+                    *field = value.trim().to_string();
+                }
+            }
+            free += usize::from(*f != before);
+        }
+    }
+    Ok(free+channels::import_rows(prj,&channel_rows)+apply_legacy_texts(prj,None,&texts))
 }
 
 /// Sets the function texts of the points by address (only on the cards of address

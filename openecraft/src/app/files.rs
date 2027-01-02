@@ -1857,7 +1857,7 @@ impl App {
 
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
-        if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject) {
+        if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject | Purpose::CopyPages) {
             // The file may be one of an open project folder.
             return self.after_files(ctx, Need::Read, move |app, ctx| app.take_loaded(ctx, loaded));
         }
@@ -1866,7 +1866,7 @@ impl App {
 
     /// The project of `loaded`, only read beside the open one; tells what became of the changes only the journal of a
     /// project folder held.
-    fn read_beside(&mut self, ctx: &egui::Context, loaded: &Loaded) -> Result<openecraft_core::model::Project, String> {
+    pub(super) fn read_beside(&mut self, ctx: &egui::Context, loaded: &Loaded) -> Result<openecraft_core::model::Project, String> {
         let (prj, notes) = io::read_project(&loaded.name, &loaded.bytes)?;
         if !notes.is_empty() {
             self.notify(ctx, format!("{}: {}", io::short_name(&loaded.name), notes.join("\n")));
@@ -2033,6 +2033,7 @@ impl App {
             Purpose::RuleSets => self.import_rule_sets(ctx, &loaded.text()),
             Purpose::PropertyLibrary => self.import_property_library(ctx, &loaded.text()),
             Purpose::Subproject => self.insert_subproject(ctx, &loaded),
+            Purpose::CopyPages => self.copy_source_loaded(ctx, &loaded),
             Purpose::Integration => self.integration_file_loaded(ctx, &loaded.name, &loaded.bytes),
             Purpose::Ribbon => self.import_ribbon(ctx, &loaded.text()),
             Purpose::Workspaces => self.import_layouts(ctx, &loaded.text()),

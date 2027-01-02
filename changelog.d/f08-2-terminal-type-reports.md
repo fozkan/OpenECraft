@@ -1,0 +1,1 @@
+- **Type of a terminal in reports:** the terminal diagram has the column *Terminal type*, which a report form can name, and report definitions over terminals have `type`.

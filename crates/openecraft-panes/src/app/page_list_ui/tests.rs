@@ -180,6 +180,19 @@ fn only_properties_a_page_can_change_are_edited() {
 }
 
 #[test]
+fn a_list_opened_for_some_pages_shows_only_these_until_all_are_asked_for() {
+    let mut kit = Kit::new(project());
+    kit.list.list_only(Some([2, 4].into()));
+    assert_eq!(kit.sheets(), ["Sheet 2", "Sheet 4"], "not the page open either");
+    kit.env.filter = Some(std::sync::Arc::new([1, 4].into()));
+    assert_eq!(kit.sheets(), ["Sheet 4"], "the page filter still counts");
+    kit.env.filter = None;
+    kit.press("Show all pages", 1, egui::Modifiers::NONE);
+    assert!(kit.list.only().is_none());
+    assert_eq!(kit.sheets(), ["Sheet 1", "Sheet 2", "Sheet 3", "Sheet 4"]);
+}
+
+#[test]
 fn the_page_filter_limits_the_list_to_its_pages_and_the_one_open() {
     let mut kit = Kit::new(project());
     assert_eq!(kit.sheets(), ["Sheet 1", "Sheet 2", "Sheet 3", "Sheet 4"]);

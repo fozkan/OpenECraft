@@ -29,6 +29,7 @@ fn cabinet(depth: f32) -> (Project, Vec<Connection>) {
         color: String::new(),
         cross_section: "1.5".into(),
         wire_type: String::new(),
+        feedthroughs: Vec::new(),
         number: b.to_string(),
         cable: String::new(),
         core: String::new(),

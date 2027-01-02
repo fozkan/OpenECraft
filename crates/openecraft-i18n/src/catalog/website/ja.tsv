@@ -189,7 +189,6 @@ News	ニュース
 No messages. The project passes the check.	メッセージはありません。プロジェクトはチェックに合格です。
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	スクリーンショットではありません。これは OpenECraft のページエディターです。シンボルを選択して移動し、電線を描き、接点を配置して、相互参照、チェック、レポートが追従する様子をご覧ください。
 No. There is one OpenECraft, and everything this site describes is in it.	いいえ。OpenECraft は 1 つだけで、このサイトで説明しているものはすべてそこに含まれています。
-Not imported	未インポート
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	まだできません。EPLAN Electric P8 と AutoCAD Electrical のプロジェクトはインポートできません。EDZ ファイルと EPLAN 部品 XML の部品はデータ、シンボル、3D モデルとともに、DXF と DWG の図面は図形としてインポートされます。
 Number the connections with Connections › Wire numbering.	「接続 › 電線番号付け」で接続に番号を付けます。
 On Windows, Linux and macOS as a desktop program, and in the browser as a web editor with nothing to install. All of them are built from the same code.	Windows、Linux、macOS ではデスクトッププログラムとして、ブラウザーではインストール不要のウェブエディターとして動作します。すべて同じコードからビルドされています。
@@ -410,7 +409,6 @@ within the limit	上限内
 {} % is within the limit of {} %.	{} % は上限の {} % 以内です。
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} 個のコマンド。help と名前を入力するとパラメーターが表示されます。例：help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} 個の電気シンボル (カテゴリ {})。無料のオープンソース電気 CAE、OpenECraft が描画: {}
-{} pages	{} ページ
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	OpenECraft に付属する {} 個のプロジェクト。ランプ回路から建物全体まであります。それぞれにシート、PDF、ライブデモで開くリンクがあります。
 {} symbols	{} 個のシンボル
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} 個のシンボル (カテゴリ {}) を、図、識別文字、接続ポイントとともに。OpenECraft に付属し、回路図で自由に使えます。

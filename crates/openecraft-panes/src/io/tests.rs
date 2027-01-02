@@ -12,7 +12,7 @@ fn temp_dir(name: &str) -> std::path::PathBuf {
 
 #[test]
 fn split_projects_can_be_opened_like_project_files() {
-    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject] {
+    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject, Purpose::CopyPages] {
         assert!(purpose.filter().1.contains(&INDEX_EXT), "{purpose:?}");
     }
     assert!(is_split("plant/plant.oecp") && is_split("PLANT.OECP"));
@@ -122,7 +122,7 @@ fn the_worker_of_the_web_page_runs_jobs_with_the_module() {
 
 #[test]
 fn project_folders_are_opened_and_saved_through_their_manifest() {
-    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject] {
+    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject, Purpose::CopyPages] {
         assert!(purpose.filter().1.contains(&layout::EXT), "{purpose:?}");
     }
     let dir = temp_dir("io-oecproj");
@@ -448,7 +448,7 @@ fn the_dialogs_of_projects_templates_and_libraries_start_in_the_default_folders(
     assert_eq!(Purpose::Project.start_folder(), None);
     let user = Levels { user: [(PROJECTS_FOLDER, projects.as_str()), (TEMPLATES_FOLDER, templates.as_str())].into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Levels::default() };
     with_levels(user, || {
-        for purpose in [Purpose::Project, Purpose::ProjectInWindow, Purpose::Compare, Purpose::Subproject] {
+        for purpose in [Purpose::Project, Purpose::ProjectInWindow, Purpose::Compare, Purpose::Subproject, Purpose::CopyPages] {
             assert_eq!(purpose.start_folder().as_deref(), Some(projects.as_str()), "{purpose:?}");
         }
         assert_eq!(Purpose::ProjectTemplate.start_folder().as_deref(), Some(templates.as_str()));

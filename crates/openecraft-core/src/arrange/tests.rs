@@ -190,3 +190,39 @@ fn kept_tags_leave_functions_without_a_tag_as_they_are() {
         assert!(prj.pages[page].symbols.iter().filter(|s| ids.contains(&s.id)).all(|s| s.tag.is_empty() && !s.auxiliary), "no device to join");
     }
 }
+
+#[test]
+fn a_device_pasted_to_number_later_gets_its_tag_from_a_run_that_leaves_the_others() {
+    use crate::numbering::{open_tags, plan_devices, renumber_devices, DeviceNumbering};
+    let mut prj = crate::sample::demo_project();
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    let sel: BTreeSet<u64> = prj.pages[page].symbols.iter().filter(|s| s.tag == "-K1").map(|s| s.id).collect();
+    let (tags, counters) = (prj.all_tags(), prj.numbering.clone());
+    // A run numbers what is drawn on schematic pages.
+    let to = prj.pages.iter().rposition(|pg| pg.kind == crate::model::PageKind::Schematic).unwrap();
+    let first = copy_to(&mut prj, page, &sel, to, 2, p(5.0, 0.0), ops::PasteTags::Later);
+    let of = |prj: &Project, ids: &BTreeSet<u64>| prj.pages[to].symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| crate::structure::Dt::parse(&s.tag).name).collect::<BTreeSet<String>>();
+    assert_eq!(of(&prj, &first), BTreeSet::from(["-K1?".to_string(), "-K2?".to_string()]), "the functions of a copy are one device");
+    assert_eq!(prj.numbering.counters, counters.counters, "no number is used up");
+    // Copied once more they do not join the devices still to be numbered.
+    let clip = ops::copy_with_data(&prj, to, &first);
+    let again = ops::paste_as(&mut prj, to, &clip, p(200.0, 200.0), ops::PasteTags::Later).items;
+    assert_eq!(of(&prj, &again), BTreeSet::from(["-K3?".to_string(), "-K4?".to_string()]));
+    assert_eq!(open_tags(&prj).len(), 4);
+
+    let how = DeviceNumbering { only_open: true, ..Default::default() };
+    let plan = plan_devices(&prj, &how);
+    assert_eq!(plan.len(), 4);
+    assert!(plan.iter().all(|(old, new)| crate::structure::is_open_tag(old) && !crate::structure::is_open_tag(new) && !tags.contains(new)), "{plan:?}");
+    renumber_devices(&mut prj, &how);
+    let now = prj.all_tags();
+    assert!(tags.iter().all(|t| now.contains(t)) && now.len() == tags.len() + 4);
+    assert!(open_tags(&prj).is_empty() && plan_devices(&prj, &how).is_empty());
+}
+
+#[test]
+fn a_question_mark_for_a_row_the_file_lacks_is_no_tag_to_number() {
+    use crate::structure::is_open_tag;
+    assert!(is_open_tag("-K1?") && is_open_tag("=A1+L1-W?"));
+    assert!(!is_open_tag("-K1") && !is_open_tag("?17-K1") && !is_open_tag("?17"));
+}

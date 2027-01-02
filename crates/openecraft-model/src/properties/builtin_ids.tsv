@@ -565,3 +565,10 @@
 565	device.field_cable_extra_length
 566	plc.udt_name
 567	plc.udt_type
+568	function.tag_search_direction
+569	function.conductor_passes
+570	device.report_scheme
+571	cable.report_scheme
+572	project.junctions_as_dots
+573	cable.core_pairs
+574	function.continuous_points

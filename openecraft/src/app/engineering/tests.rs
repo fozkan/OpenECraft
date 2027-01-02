@@ -186,6 +186,43 @@ fn the_strips_pane_gives_back_its_clicks_and_writes_a_number_left_typed() {
     assert!(!click(&ctx, tr("New terminal strip…"), |ui| strips_pane(&mut empty, &plugins, &mut st, false, &[], ui)).new_strip);
 }
 
+/// Roadmap F08.7: a line drawn between two neighbours of the strip is offered, and the click makes a jumper of it.
+#[test]
+fn the_strips_pane_makes_jumpers_of_drawn_lines() {
+    use super::super::test_steps::click;
+    use openecraft_core::model::{Page, PageKind, SymbolInst, Wire};
+    let p = openecraft_core::geom::p;
+    let mut prj = Project::default();
+    let page = prj.new_id();
+    prj.pages = vec![Page::new(page, "1", "", PageKind::Schematic)].into();
+    for (x, label) in [(100.0, "1"), (120.0, "2")] {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "term".into(), tag: "-X1".into(), label: label.into(), pos: p(x, 100.0), ..Default::default() });
+    }
+    for (a, b) in [(p(100.0, 96.0), p(100.0, 88.0)), (p(100.0, 88.0), p(120.0, 88.0)), (p(120.0, 88.0), p(120.0, 96.0))] {
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
+    }
+    let ctx = egui::Context::default();
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = crate::session::Session::new(prj, None);
+    session.wait_opened(&plugins);
+    session.refresh(&plugins, false);
+    let mut st = EngineeringUi { strip: "-X1".into(), ..Default::default() };
+    click(&ctx, &tr_fmt!("Lines drawn between terminals: {}", 1), |ui| _ = strips_pane(&mut session, &plugins, &mut st, true, &[], ui));
+    for _ in 0..30 {
+        // The header opens over a few frames.
+        draw_strips(&ctx, &mut session, &plugins, &mut st);
+    }
+    let out = click(&ctx, tr("Make jumpers of the lines"), |ui| strips_pane(&mut session, &plugins, &mut st, true, &[], ui));
+    assert_eq!(out.steps, [Step::DrawnJumpers { strip: "-X1".into(), kind: openecraft_core::model::JumperKind::Saddle }]);
+}
+
+fn draw_strips(ctx: &egui::Context, session: &mut crate::session::Session, plugins: &openecraft_api::Plugins, st: &mut EngineeringUi) {
+    let time = ctx.input(|i| i.time) + 0.1;
+    ctx.run_ui(egui::RawInput { time: Some(time), ..Default::default() }, |ui| _ = strips_pane(session, plugins, st, true, &[], ui)).drop_without_applying_deltas();
+}
+
 /// Roadmap F08.11: the findings of the check about the strip are listed once, and a click goes to the terminal.
 #[test]
 fn the_strips_pane_lists_the_findings_of_its_strip() {
@@ -317,6 +354,33 @@ fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     app.insert_listed_macro(&ctx, 0);
     assert_eq!(app.editor.insert_macro.as_ref().unwrap().0.combinations, acme.combinations);
     assert_eq!(app.editor.insert.as_ref().unwrap().devices["-X90"].parts[0].number, "SO-A");
+}
+
+#[test]
+fn a_macro_is_saved_with_the_handle_that_was_clicked_and_hangs_there() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Standards".into();
+    app.replace_project(prj, None);
+    app.goto_page(1, 0);
+    app.editor.selection = [app.session.prj.pages[1].symbols[0].id].into();
+    app.save_as_macro(&ctx, false);
+    assert_eq!(app.eng.saving.as_ref().unwrap().data.source_project, "Standards");
+    // The dialog waits while the page is clicked, and takes the point afterwards.
+    let dialog = |app: &mut App| ctx.run_ui(Default::default(), |ui| app.save_macro_dialog(ui.ctx())).drop_without_applying_deltas();
+    let at = openecraft_core::geom::p(40.0, 60.0);
+    app.editor.set_tool(Tool::MacroHandle);
+    app.editor.macro_handle = Some(at);
+    dialog(&mut app);
+    assert_eq!(app.eng.saving.as_ref().unwrap().clip.anchor, None);
+    app.editor.set_tool(Tool::Select);
+    dialog(&mut app);
+    let m = app.eng.saving.take().unwrap();
+    assert_eq!(m.clip.anchor, Some(at));
+    app.window_macro_ready(&ctx, m);
+    let clip = app.editor.insert.as_ref().unwrap();
+    assert!(openecraft_core::ops::paste_offset(clip, at).same(Default::default()), "the handle is at the cursor");
 }
 
 /// The macros pane used with the mouse and the keyboard.
@@ -638,4 +702,22 @@ fn an_update_scheme_chooses_what_the_list_of_the_macro_boxes_updates() {
     p.click("Macro boxes (2)");
     p.click("New scheme…");
     assert!(p.app.pane_shown(crate::dock::Pane::Tool(ToolPane::Schemes)));
+}
+
+/// The marked terminals of the Optimize dialog are ids of its project: with another one it is closed.
+#[test]
+fn the_optimize_dialog_closes_with_its_project() {
+    use openecraft_panes::app::terminal_optimize_ui::OptimizeUi;
+    let (mut app, _ctx) = super::super::tests::demo_app();
+    let opened = |project: u32| {
+        let mut dialog = OptimizeUi::new(&openecraft_core::sample::demo_project(), "-X1", vec![1]);
+        dialog.project = Some(project);
+        Some(dialog)
+    };
+    app.eng.optimize = opened(app.current + 1);
+    app.replace_project(Project::new_default(), None);
+    assert!(app.eng.optimize.is_some(), "that of another open project stays");
+    app.eng.optimize = opened(app.current);
+    app.replace_project(Project::new_default(), None);
+    assert!(app.eng.optimize.is_none());
 }

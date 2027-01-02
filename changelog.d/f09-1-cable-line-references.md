@@ -1,0 +1,1 @@
+- **Cable definition lines refer to each other:** a cable drawn on several pages names below the label of each definition line where its lines on the other pages are, in the format of the project's cross references. Ctrl + click and the links of the PDF lead to the other line; `list_cross_references` lists them too (#2183).

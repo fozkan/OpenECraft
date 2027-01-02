@@ -1,0 +1,1 @@
+- **Standard cable:** a cable definition line drawn by hand gives the connections it crosses the fitting cores of the cable chosen in *Connections › Wire crossings…*, instead of numbering them; over wires of a cable it continues that cable. On the command line and over MCP: `standard_cable` (#2421).

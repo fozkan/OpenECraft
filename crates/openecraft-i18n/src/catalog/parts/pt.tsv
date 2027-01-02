@@ -59,7 +59,6 @@ Block ball valves	Válvulas de esfera em bloco
 Body	Corpo
 Brake motor	Motofreio
 Built into the part	Integrado no artigo
-Built-in	Integrada
 Bundled catalogs	Catálogos incluídos
 Bunker	Bunker
 Busbar cover	Cobertura do barramento
@@ -363,7 +362,6 @@ PV rail connector	Conector de trilho fotovoltaico
 Part (source)	Peça (origem)
 Part (target)	Peça (destino)
 Part files (documents, images, models, macros)	Arquivos de peças (documentos, imagens, modelos, macros)
-Part {} exists already	A peça {} já existe
 Part {} not found	Artigo {} não encontrado
 Parts import failed: {}	Falha na importação de peças: {}
 Parts per catalog	Peças por catálogo
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Mostrar o painel com gráficos das p
 Shut-off accumulators	Acumuladores de bloqueio
 Shut-off control valve	Válvula de bloqueio
 Shut-off flap	Válvula borboleta de bloqueio
-Side panel	Painel lateral
 Sifter	Classificador
 Sight glass	Visor de fluxo
 Sign in as an administrator to manage the server	Entre como administrador para gerenciar o servidor

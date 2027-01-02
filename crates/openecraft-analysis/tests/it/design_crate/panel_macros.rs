@@ -66,7 +66,7 @@ fn macros_on_several_faces() {
     assert_eq!(fan.y + fan.h, e.height - 150.0);
     assert!(fan.z < 0.0, "the fan grille sticks out");
     // Their cutouts are part of the NC data of the sides.
-    assert_eq!(openecraft_core::production::openings(e, &prj.parts, Face::Left).len(), 1);
+    assert_eq!(openecraft_core::production::openings(e, &prj, Face::Left).len(), 1);
 }
 
 #[test]

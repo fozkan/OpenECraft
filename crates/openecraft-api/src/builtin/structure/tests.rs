@@ -486,8 +486,12 @@ fn the_list_has_the_supplementary_field_the_translations_and_the_original_design
     assert_eq!(m9["translations"], json!({ "de": { "description": "Pumpe" } }));
     prj = step(&p, &prj, "define_structure", json!({ "aspect": "function", "id": "M9", "supplement": "" }), true, &[]);
     assert_eq!(row(&prj, "M9")["supplement"], "");
-    let args = json!({ "aspect": "document", "id": "EFS", "supplement": "x" });
-    assert!(p.run(p.command("define_structure").unwrap(), &mut prj, args.as_object().unwrap()).is_err(), "a code has none");
+    // The codes of a page aspect have both too.
+    prj = step(&p, &prj, "define_structure", json!({ "aspect": "document", "id": "EFS", "supplement": "Pump" }), true, &[]);
+    let list = p.run(p.command("list_structure").unwrap(), &mut prj.clone(), json!({}).as_object().unwrap()).unwrap();
+    let efs = list["codes"].as_array().unwrap().iter().find(|c| c["id"] == "EFS").unwrap().clone();
+    assert_eq!(efs["supplement"], "Pump");
+    assert_eq!(efs["translations"]["de"]["supplement"], "Pumpe");
 }
 
 #[test]

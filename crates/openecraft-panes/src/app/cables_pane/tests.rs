@@ -190,3 +190,22 @@ fn a_core_of_a_hose_line_is_offered_hoses() {
     assert!(hose_choices(&s.prj, &hoses, "-H1", "1").iter().any(|h| h.0 == key), "its own stays offered");
     assert!(hose_choices(&s.prj, &hoses, "-H1", "2").iter().all(|h| h.0 != key), "another core carries it");
 }
+
+/// F09.10: a part that states no cores is said to be not verified; one the cable matches says nothing.
+#[test]
+fn the_pane_names_what_the_cable_lacks_of_its_part() {
+    assert_eq!(part_text(Some(&AgainstPart { in_part: vec![true], missing: Vec::new() })), None);
+    let (text, open) = part_text(Some(&AgainstPart { in_part: vec![false], missing: vec!["BU".into(), "GNYE".into()] })).unwrap();
+    assert!(!open && text.ends_with(": BU GNYE"), "{text}");
+    let (text, open) = part_text(None).unwrap();
+    assert!(open && text.contains("not verified"), "{text}");
+    // Kept for the cables with a part, anew after an edit.
+    let ctx = egui::Context::default();
+    let mut s = Session::new(sample::demo_project(), None);
+    let mut pane = CablesPane::default();
+    frame(&ctx, &mut pane, &mut s);
+    frame(&ctx, &mut pane, &mut s);
+    let with_part = s.prj.cables.iter().filter(|c| !c.part.is_empty()).count();
+    assert!(with_part > 0 && pane.drawn.parts.len() == with_part);
+    assert!(pane.drawn.parts.values().flatten().all(|a| a.missing.is_empty()), "the demo has the cores of its parts");
+}

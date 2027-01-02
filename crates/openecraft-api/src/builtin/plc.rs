@@ -187,6 +187,20 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_plc_card_point,
     },
     CtxSpec {
+        name: "set_plc_free_address",
+        help: tr_const!("Creates, changes or removes a free symbolic address of a PLC card: a state such as an operating state, a fault or an LED, without a channel or a connection point; the tag exports for memory addresses and the PLC symbol table import include it"),
+        params: &[
+            param("card", Kind::Str, tr_const!("Card tag, e.g. -A1")),
+            param("symbolic", Kind::Str, tr_const!("Symbolic address")),
+            optional("new_symbolic", Kind::Str, tr_const!("New symbolic address")),
+            optional("address", Kind::Str, tr_const!("PLC address, e.g. M10.0 or MW20; needed for a new one")),
+            optional("data_type", Kind::Str, tr_const!("Data type (empty: BOOL)")),
+            optional("comment", Kind::Str, tr_const!("Function text")),
+            optional("remove", Kind::Bool, tr_const!("Removes the free symbolic address")),
+        ],
+        run: set_plc_free_address,
+    },
+    CtxSpec {
         name: "set_drive",
         help: tr_const!("Puts a function into a drive or takes it out of one (drive names 1 to 64 of the function) and sets its device type"),
         params: &[
@@ -346,6 +360,9 @@ fn structure_json(c: &openecraft_core::model::PlcCard, row: &mut Value) {
     if !c.subdevices.is_empty() {
         row["subdevices"] = serde_json::to_value(&c.subdevices).unwrap_or_default();
     }
+    if !c.free_addresses.is_empty() {
+        row["free_addresses"] = serde_json::to_value(&c.free_addresses).unwrap_or_default();
+    }
 }
 
 pub fn hardware_json(prj: &Project) -> Value {
@@ -417,7 +434,8 @@ fn get_plc_hardware(prj: &Project, _: &Args) -> Result<Value, String> {
 }
 
 fn get_plc_points(prj:&Project,a:&Args)->Result<Value,String> {
-    let nl=openecraft_core::netlist::Netlist::build(prj,true);
+    let closed=openecraft_core::netlist::Netlist::build(prj,true);
+    let nl=openecraft_core::netlist::as_drawn(prj,&closed);
     let points=if a.flag("representations") {openecraft_core::plc::representations(prj,&nl)} else {openecraft_core::plc::points(prj,&nl)};
     Ok(json!(points.iter().map(|p| {
         let channels=openecraft_core::plc::channels::definitions(prj,p.id);
@@ -488,6 +506,42 @@ fn set_plc_card_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let mut v = card_point_json(&card, &p);
         v["placed"] = placed.into();
         Ok(v)
+    })
+}
+
+fn set_plc_free_address(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let card = card_of(prj, a)?.to_string();
+        let symbolic = a.req("symbolic").trim().to_string();
+        let new_symbolic = a.str("new_symbolic").map_or(symbolic.as_str(), str::trim).to_string();
+        if symbolic.is_empty() || new_symbolic.is_empty() {
+            return Err(tr_fmt!("Missing parameter: {}", "symbolic"));
+        }
+        if let Some(t) = a.str("address").filter(|t| openecraft_core::plc::free_address_parts(t).is_none()) {
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("Not a PLC address: {}", t)));
+        }
+        let list = &mut prj.plc_cards.entry(card.clone()).or_default().free_addresses;
+        let at = list.iter().position(|f| f.symbolic == symbolic);
+        if a.flag("remove") {
+            let at = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No free symbolic address {}", symbolic)))?;
+            list.remove(at);
+            return Ok(json!({"card": card, "symbolic": symbolic, "removed": true}));
+        }
+        if at.is_none() && a.str("address").is_none() {
+            return Err(tr_fmt!("Missing parameter: {}", "address"));
+        }
+        let at = at.unwrap_or_else(|| {
+            list.push(Default::default());
+            list.len() - 1
+        });
+        let f = &mut list[at];
+        f.symbolic = new_symbolic;
+        for (key, field) in [("address", &mut f.address), ("data_type", &mut f.data_type), ("comment", &mut f.comment)] {
+            if let Some(v) = a.str(key) {
+                *field = v.trim().to_string();
+            }
+        }
+        Ok(json!({"card": card, "symbolic": f.symbolic, "address": f.address, "data_type": f.data_type, "comment": f.comment}))
     })
 }
 

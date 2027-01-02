@@ -204,6 +204,28 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                             ui.label(tr("Location"));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut b.location, 120.0).prefix("+"));
                             ui.end_row();
+                            ui.label("");
+                            ui.add_enabled(b.per_group, egui::Checkbox::new(&mut b.own_structure, tr("Pages in the structure of their group")))
+                                .on_hover_text(tr("The pages of a group take the function and location of its device tag instead of those of the block"));
+                            ui.end_row();
+                            ui.label(tr("Page description"));
+                            ui.add(egui::TextEdit::singleline(&mut b.description).hint_text(tr("automatic, or e.g. {report} {from} – {to}")).desired_width(240.0))
+                                .on_hover_text(tr("Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group"));
+                            ui.end_row();
+                            ui.label(tr("Page numbers"));
+                            numbering_ui(ui, &mut b.numbering);
+                            ui.end_row();
+                            ui.label(tr("Condition"));
+                            ui.vertical(|ui| {
+                                ui.add(egui::TextEdit::singleline(&mut b.condition).hint_text("project.name = \"…\"").desired_width(240.0))
+                                    .on_hover_text(tr("Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies"));
+                                match report_blocks::applies(prj, b) {
+                                    Ok(true) => {}
+                                    Ok(false) => drop(ui.weak(tr("Does not apply to this project"))),
+                                    Err(e) => drop(ui.colored_label(ui.visuals().warn_fg_color, e)),
+                                }
+                            });
+                            ui.end_row();
                             if !prj.sections.is_empty() {
                                 ui.label(tr("Section"));
                                 let first = tr("Section of its first page");
@@ -309,6 +331,25 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
         session.page = session.page.min(session.prj.pages.len() - 1);
     }
     out
+}
+
+/// The page numbering of a block.
+fn numbering_ui(ui: &mut egui::Ui, numbering: &mut Option<report_blocks::BlockNumbering>) {
+    ui.vertical(|ui| {
+        let mut on = numbering.is_some();
+        if ui.checkbox(&mut on, tr("Number the pages with every generation")).on_hover_text(tr("Without it, pages keep the names they have")).changed() {
+            *numbering = on.then(Default::default);
+        }
+        let Some(n) = numbering else { return };
+        ui.horizontal(|ui| {
+            ui.label(tr("Offset"));
+            ui.add(egui::DragValue::new(&mut n.offset).range(1..=10_000).clamp_existing_to_range(false)).on_hover_text(tr("Distance from the last page before the block; 1: the next number"));
+            ui.label(tr("Next multiple of"));
+            ui.add(egui::DragValue::new(&mut n.round).range(0..=10_000).clamp_existing_to_range(false)).on_hover_text(tr("Page 12 and an offset of 5 give 20 for 10; 0: any number"));
+        });
+        ui.checkbox(&mut n.every_group, tr("Offset for every group"));
+        ui.checkbox(&mut n.subpages, tr("Further pages of a group as subpages (20.1, 20.2)"));
+    });
 }
 
 /// Generates the pages of the block of the row `i` named `name` from `analysis` as one undo step; gives how many. A

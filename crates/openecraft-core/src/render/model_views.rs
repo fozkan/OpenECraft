@@ -5,8 +5,6 @@ use super::*;
 use crate::model::{Gap, MountingDefaults, ViewDir, ViewPlace};
 use crate::modelview::{project, shown_items, Shown};
 use std::cell::RefCell;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 /// Room around an automatic model view layout for titles and dimensions (mm on the page).
@@ -82,9 +80,8 @@ pub(super) struct CachedView {
     pub visible: Vec<(u64, u64, ItemKind, R)>,
 }
 
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq)]
 struct ViewCacheKey {
-    layout_hash: u64,
     enclosure: u64,
     lineup: bool,
     dir: u8,
@@ -98,69 +95,65 @@ struct ViewCacheKey {
 
 const VIEW_CACHE_MAX: usize = 64;
 
+/// What the solids of the enclosures are made of: the cached views hold as long as none of it changes.
+struct ModelSource {
+    /// The pages with symbols: they order the terminals of the strips.
+    pages: Vec<Arc<Page>>,
+    enclosures: crate::model::EnclosureList,
+    manufacturing: crate::model::manufacturing::Manufacturing,
+    parts: Vec<crate::parts::Part>,
+    devices: crate::model::ByDevice<crate::model::DeviceData>,
+    strips: crate::model::ByDevice<crate::model::StripData>,
+    symbols: crate::model::symlib::SymbolList,
+    drives: Vec<String>,
+}
+
+impl ModelSource {
+    fn of(prj: &Project) -> ModelSource {
+        ModelSource {
+            pages: drawn_pages(prj).cloned().collect(),
+            enclosures: prj.layout.enclosures.clone(),
+            manufacturing: prj.layout.manufacturing.clone(),
+            parts: prj.parts.clone(),
+            devices: prj.devices.clone(),
+            strips: prj.strips.clone(),
+            symbols: prj.symbols.clone(),
+            drives: drive_values(prj),
+        }
+    }
+
+    /// Whether the solids of `prj` are still these; rows that are shared are told by their address.
+    fn holds(&self, prj: &Project) -> bool {
+        let mut pages = self.pages.iter();
+        self.enclosures == prj.layout.enclosures
+            && self.manufacturing == prj.layout.manufacturing
+            && self.devices == prj.devices
+            && self.strips == prj.strips
+            && self.symbols == prj.symbols
+            && self.parts == prj.parts
+            && self.drives == drive_values(prj)
+            && drawn_pages(prj).all(|pg| pages.next().is_some_and(|was| Arc::ptr_eq(was, pg) || was.id == pg.id && was.symbols == pg.symbols))
+            && pages.next().is_none()
+    }
+}
+
+fn drawn_pages(prj: &Project) -> impl Iterator<Item = &Arc<Page>> {
+    prj.pages.as_arcs().iter().filter(|pg| !pg.symbols.is_empty())
+}
+
+/// What the machines on the floors say of their drives.
+fn drive_values(prj: &Project) -> Vec<String> {
+    let machines = prj.layout.enclosures.iter().flat_map(|e| &e.items).filter(|i| i.kind == ItemKind::Device && i.face == Face::Bottom && !i.tag.is_empty());
+    machines.flat_map(|i| [panel::DRIVEN_BY, panel::DRIVE].map(|key| prj.device_own(&i.tag, key).map_or_else(String::new, |v| v.to_string()))).collect()
+}
+
 thread_local! {
+    static VIEW_SOURCE: RefCell<Option<ModelSource>> = const { RefCell::new(None) };
     static VIEW_CACHE: RefCell<Vec<(ViewCacheKey, Arc<CachedView>)>> = const { RefCell::new(Vec::new()) };
 }
 
-fn hash_enclosure(h: &mut DefaultHasher, e: &Enclosure) {
-    e.id.hash(h);
-    e.name.hash(h);
-    e.part.hash(h);
-    e.width.to_bits().hash(h);
-    e.height.to_bits().hash(h);
-    e.depth.to_bits().hash(h);
-    e.build.system.hash(h);
-    e.build.plinth.to_bits().hash(h);
-    e.build.gland_plate.hash(h);
-    e.build.left_open.hash(h);
-    e.build.right_open.hash(h);
-    e.door_leaves.len().hash(h);
-    e.items.len().hash(h);
-    for it in &e.items {
-        it.id.hash(h);
-        (it.kind as u8).hash(h);
-        it.x.to_bits().hash(h);
-        it.y.to_bits().hash(h);
-        it.z.to_bits().hash(h);
-        it.w.to_bits().hash(h);
-        it.h.to_bits().hash(h);
-        it.d.to_bits().hash(h);
-        it.part.hash(h);
-        it.tag.hash(h);
-        it.terminal.hash(h);
-        std::mem::discriminant(&it.face).hash(h);
-    }
-    e.door_crossings.len().hash(h);
-    for c in &e.door_crossings {
-        c.id.hash(h);
-        c.leaf.hash(h);
-        c.y.to_bits().hash(h);
-        c.width.to_bits().hash(h);
-    }
-    e.planes.len().hash(h);
-}
-
-fn layout_hash(prj: &Project, e: &Enclosure, lineup: bool) -> u64 {
-    let mut h = DefaultHasher::new();
-    prj.parts.len().hash(&mut h);
-    prj.layout.manufacturing.bars.len().hash(&mut h);
-    if lineup {
-        if let Some(ei) = prj.layout.enclosures.iter().position(|x| x.id == e.id) {
-            for idx in crate::panel::lineup_of(&prj.layout, ei) {
-                hash_enclosure(&mut h, &prj.layout.enclosures[idx]);
-            }
-        } else {
-            hash_enclosure(&mut h, e);
-        }
-    } else {
-        hash_enclosure(&mut h, e);
-    }
-    h.finish()
-}
-
-fn cache_key(prj: &Project, e: &Enclosure, v: &ViewPlace) -> ViewCacheKey {
+fn cache_key(e: &Enclosure, v: &ViewPlace) -> ViewCacheKey {
     ViewCacheKey {
-        layout_hash: layout_hash(prj, e, v.lineup),
         enclosure: e.id,
         lineup: v.lineup,
         dir: v.dir as u8,
@@ -415,7 +408,14 @@ fn build_cached_view(prj: &Project, e: &Enclosure, v: &ViewPlace) -> CachedView 
 
 /// Returns the cached projected geometry for model view `v` of enclosure `e`.
 pub(super) fn cached_view(prj: &Project, e: &Enclosure, v: &ViewPlace) -> Arc<CachedView> {
-    let key = cache_key(prj, e, v);
+    VIEW_SOURCE.with(|cell| {
+        let mut source = cell.borrow_mut();
+        if source.as_ref().is_none_or(|s| !s.holds(prj)) {
+            *source = Some(ModelSource::of(prj));
+            VIEW_CACHE.with(|cache| cache.borrow_mut().clear());
+        }
+    });
+    let key = cache_key(e, v);
     VIEW_CACHE.with(|cell| {
         let mut cache = cell.borrow_mut();
         if let Some(pos) = cache.iter().position(|(k, _)| *k == key) {

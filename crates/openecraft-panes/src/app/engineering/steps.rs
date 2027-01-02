@@ -90,10 +90,14 @@ pub enum Step {
     AreaPart { strip: String, id: u64, part: String },
     /// The main terminals divide the strip into areas, or not.
     MainTerminals { strip: String, on: bool },
+    /// These terminals opened or closed.
+    SetOpen { strip: String, ids: Vec<u64>, open: bool },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
     Number { strip: String, args: Value },
     /// A numbering scheme saved or removed: the parameters of the command `set_member_numbering`.
     NumberingScheme(Value),
+    /// The lines drawn between neighbouring terminals made jumpers of this kind.
+    DrawnJumpers { strip: String, kind: JumperKind },
     /// The terminals numbered 1 … n.
     Renumber(String),
     /// The level of the terminal as the strip shows it.
@@ -123,7 +127,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "set_main_terminals", "set_area_part", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "optimize_terminals", "set_main_terminals", "set_area_part", "set_terminals_open", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -366,6 +370,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "main_terminals": on })).map(|_| None)
         }
+        Step::SetOpen { strip, ids, open } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_terminals_open", json!({ "strip": strip, "ids": ids, "open": open })).map(|_| None)
+        }
         Step::Number { strip, args } => {
             terminals(plugins)?;
             let out = run_named(session, plugins, "number_terminals", args)?;
@@ -374,6 +382,12 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::NumberingScheme(args) => {
             terminals(plugins)?;
             run_named(session, plugins, "set_member_numbering", args).map(|_| None)
+        }
+        Step::DrawnJumpers { strip, kind } => {
+            terminals(plugins)?;
+            let out = run_named(session, plugins, "jumpers_from_drawing", json!({ "strip": strip, "kind": kind.code() }))?;
+            let made = out["drawn"].as_array().map_or(0, |d| d.iter().filter(|d| d["jumper"] == true).count());
+            Ok(Some(tr_fmt!("{}: {} lines are jumpers now", strip, made)))
         }
         Step::Renumber(strip) => {
             terminals(plugins)?;

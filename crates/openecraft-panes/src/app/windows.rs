@@ -514,7 +514,7 @@ fn fits(session: &Session) -> Result<(), String> {
 /// line, with its required accessories and the `accessories` (also lists) chosen with it; a device no longer in the
 /// project is refused.
 pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, number: &str, accessories: &[String]) -> Result<(), String> {
-    if !session.prj.all_tags().iter().any(|t| t == tag) {
+    if !session.prj.all_tags().iter().any(|t| t == tag) && !session.prj.unplaced_tags().any(|t| t == tag) {
         return Err(tr_fmt!("No device {}", tag));
     }
     edit_copy(session, "assign_part", |prj| {

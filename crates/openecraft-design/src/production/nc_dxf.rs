@@ -184,7 +184,7 @@ pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
     let key = sheet.key(e);
     let name = |l: &NcLayer, d: f32, thread: &str| layer_name(&l.name, &key, d, thread);
     let (outline, cutout) = (name(&s.outline, 0.0, ""), name(&s.cutouts, 0.0, ""));
-    let (studs, holes): (Vec<Hole>, Vec<Hole>) = sheet_holes(e, &prj.parts, sheet).into_iter().partition(|h| h.fastening == Fastening::Stud);
+    let (studs, holes): (Vec<Hole>, Vec<Hole>) = sheet_holes(e, prj, sheet).into_iter().partition(|h| h.fastening == Fastening::Stud);
     let large = |d: f32| s.limit_diameter > 0.0 && d > s.limit_diameter;
     // Circles by layer, holes before studs before cutouts.
     let mut layers = Layers::default();
@@ -224,7 +224,7 @@ pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
         layers.add(stud.clone(), s.studs.color);
         circles.push((stud, h.pos, h.diameter / 2.0));
     }
-    let openings = sheet_openings(e, &prj.parts, sheet);
+    let openings = sheet_openings(e, prj, sheet);
     // A small round opening is drilled like a hole.
     let drilled = |round: bool, d: f32| round && s.limit_diameter > 0.0 && !large(d);
     for o in openings.iter().filter(|o| drilled(o.round, o.w)) {

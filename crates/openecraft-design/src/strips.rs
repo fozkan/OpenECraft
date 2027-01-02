@@ -10,6 +10,7 @@ use crate::symbols::Func;
 
 pub mod area_parts;
 pub mod areas;
+pub mod distributed;
 pub mod own_parts;
 
 /// A terminal of a strip as placed in the schematic.
@@ -26,7 +27,7 @@ pub struct Terminal {
     pub key: String,
 }
 
-fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
+pub(crate) fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
     prj.symbol(&s.sym).map(|d| s.func(&d)) == Some(Func::Terminal)
 }
 
@@ -993,7 +994,26 @@ pub const TERMINAL_TYPES: [&str; 11] = [
 /// What kind of terminal `s` is (one of [`TERMINAL_TYPES`]): as entered, else as its symbol shows, else as its part says,
 /// else a feed-through terminal.
 pub fn terminal_type(prj: &Project, s: &SymbolInst) -> &'static str {
-    let known = |t: &str| TERMINAL_TYPES.into_iter().find(|k| k.eq_ignore_ascii_case(t.trim()));
+    terminal_type_in(prj, s, || strip_terminal_type(prj, &s.tag))
+}
+
+fn known_type(t: &str) -> Option<&'static str> {
+    TERMINAL_TYPES.into_iter().find(|k| k.eq_ignore_ascii_case(t.trim()))
+}
+
+/// The type the part `part` of a terminal names. A strip with nothing but a PE part gives that one to every terminal.
+fn type_of_part(part: &Part) -> Option<&'static str> {
+    part.data_value("Terminal type").and_then(|t| known_type(&t)).filter(|t| *t != "PE")
+}
+
+/// The type the part of the strip `strip` gives its terminals, for [`terminal_type_in`].
+pub fn strip_terminal_type(prj: &Project, strip: &str) -> Option<&'static str> {
+    terminal_part(prj, strip, false).and_then(|p| type_of_part(&p))
+}
+
+/// [`terminal_type`] with the type of its strip ([`strip_terminal_type`]) given, so that the terminals of a strip look its
+/// part up once.
+pub fn terminal_type_in(prj: &Project, s: &SymbolInst, of_strip: impl FnOnce() -> Option<&'static str>) -> &'static str {
     let by_symbol = || match prj.origin_symbol(&s.sym) {
         PE_SYMBOL => Some("PE"),
         "term_n" => Some("N"),
@@ -1001,12 +1021,11 @@ pub fn terminal_type(prj: &Project, s: &SymbolInst) -> &'static str {
         "term_fuse" => Some("Fuse"),
         _ => None,
     };
-    let by_part = || {
-        let part = own_part(prj, prj.function_of(s)).or_else(|| terminal_part(prj, &s.tag, false))?;
-        // A strip with nothing but a PE part gives that one to every terminal.
-        part.data_value("Terminal type").and_then(|t| known(&t)).filter(|t| *t != "PE")
+    let by_part = || match areas::part_of(prj, s) {
+        Some(number) => part_by_number(prj, &number).and_then(|p| type_of_part(&p)),
+        None => own_part(prj, prj.function_of(s)).map_or_else(of_strip, |p| type_of_part(&p)),
     };
-    prj.function_of(s).own(prj, "terminal.type").and_then(|t| known(&t)).or_else(by_symbol).or_else(by_part).unwrap_or(TERMINAL_TYPES[0])
+    prj.function_of(s).own(prj, "terminal.type").and_then(|t| known_type(&t)).or_else(by_symbol).or_else(by_part).unwrap_or(TERMINAL_TYPES[0])
 }
 
 /// The potential types (attribute `potential_type`) of the connection points of terminal `s` that are connected inside
@@ -1026,6 +1045,26 @@ fn mixed_potentials(prj: &Project, s: &SymbolInst) -> Option<String> {
     };
     let mixed = (0..group.len()).map(types).find(|t| t.len() > 1)?;
     Some(mixed.into_iter().collect::<Vec<_>>().join(", "))
+}
+
+/// Opens or closes the terminals `ids` of `strip` ([`SymbolInst::opened`]). Refused, and nothing changes, for one that
+/// cannot be opened by its [`terminal_type`].
+pub fn set_opened(prj: &mut Project, strip: &str, ids: &[u64], opened: bool) -> Result<(), String> {
+    let list: Vec<Terminal> = terminals(prj, strip);
+    if let Some(id) = ids.iter().find(|id| !list.iter().any(|t| t.id == **id)) {
+        return Err(tr_fmt!("No terminal {} on strip {}", id, strip));
+    }
+    let chosen: Vec<&Terminal> = list.iter().filter(|t| ids.contains(&t.id)).collect();
+    if opened {
+        let fixed = chosen.iter().find_map(|t| Some(terminal_type(prj, &prj.pages[t.page].symbols[t.sym])).filter(|k| !["Disconnect", "Switching", "Fuse"].contains(k)).map(|k| (t, k)));
+        if let Some((t, kind)) = fixed {
+            return Err(tr_fmt!("{}: terminal {} cannot be opened, its type is {}; disconnect, switching and fuse terminals can", strip, t.key, tr(kind)));
+        }
+    }
+    for t in chosen {
+        prj.pages[t.page].symbols[t.sym].opened = opened;
+    }
+    Ok(())
 }
 
 /// What sits on the rail at one place of a strip.
@@ -1420,6 +1459,12 @@ pub fn level_problems(prj: &Project, strip: &str) -> Vec<String> {
 
 /// [`level_problems`], each with the ids of the terminals it is about.
 pub fn level_findings(prj: &Project, strip: &str) -> Vec<(String, Vec<u64>)> {
+    level_findings_with(prj, strip, &prj.pieces())
+}
+
+/// [`level_findings`] with the pieces of the distributed terminals of the project ([`Project::pieces`]), for a caller that
+/// asks for many strips.
+pub fn level_findings_with(prj: &Project, strip: &str, pieces: &std::collections::HashMap<u64, Vec<(usize, usize)>>) -> Vec<(String, Vec<u64>)> {
     let mut v = Vec::new();
     let layout = strip_layout(prj, strip);
     let list = terminals(prj, strip);
@@ -1466,6 +1511,7 @@ pub fn level_findings(prj: &Project, strip: &str) -> Vec<(String, Vec<u64>)> {
         }
     }
     v.extend(areas::findings(prj, strip));
+    v.extend(distributed::findings(prj, strip, pieces));
     v
 }
 
@@ -1670,7 +1716,7 @@ pub enum LinkProblem {
 
 /// The kinds of jumper connection point `point` of `s` takes (attribute `jumper_kinds`): those set
 /// on it, for point 0 (the terminal as a whole) those of all its points; empty: any.
-fn accepted_kinds(prj: &Project, s: &SymbolInst, point: u32) -> Vec<String> {
+pub(crate) fn accepted_kinds(prj: &Project, s: &SymbolInst, point: u32) -> Vec<String> {
     let Some(def) = prj.symbol(&s.sym) else { return Vec::new() };
     let pins: Vec<usize> = match point {
         0 => (0..def.pins.len()).collect(),

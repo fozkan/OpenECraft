@@ -1,0 +1,1 @@
+- **Merging two devices:** the dialog that renames a device onto a tag in use lists what does not go together: values that differ, with a choice of the one that stays, two main parts or main functions, and connection points both have. For scripts: `list_merge_conflicts` and `take` of `rename_device`.

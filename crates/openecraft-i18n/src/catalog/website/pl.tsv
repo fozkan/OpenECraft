@@ -260,7 +260,6 @@ News	Aktualności
 No messages. The project passes the check.	Brak komunikatów. Projekt przechodzi kontrolę.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Żadnych zrzutów ekranu: to jest edytor stron OpenECraft. Zaznaczaj i przesuwaj symbole, rysuj przewody, wstaw styk i obserwuj, jak podążają za tym odsyłacze, kontrole i raporty.
 No. There is one OpenECraft, and everything this site describes is in it.	Nie. Jest jeden OpenECraft i zawiera wszystko, co opisuje ta strona.
-Not imported	Nie zaimportowano
 Not public	Niepubliczny
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Jeszcze nie. Projektów EPLAN Electric P8 i AutoCAD Electrical nie można zaimportować. Artykuły z plików EDZ i XML artykułów EPLAN są importowane z danymi, symbolami i modelami 3D, a rysunki DXF i DWG jako grafika.
 Number the connections with Connections › Wire numbering.	Ponumeruj połączenia przez Połączenia › Numeracja przewodów.
@@ -541,7 +540,6 @@ within the limit	w granicach limitu
 {} % is within the limit of {} %.	{} % mieści się w limicie {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	Polecenia: {}. Wpisz help i nazwę, aby zobaczyć parametry, na przykład: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	Symbole elektryczne ({}) kategorii {}, narysowane przez OpenECraft, bezpłatny elektryczny CAE open source: {}
-{} pages	Strony: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Projekty dostarczane z OpenECraft ({}): od obwodu lampy po cały budynek. Każdy ma swoje arkusze, plik PDF i link, który otwiera go w demo na żywo.
 {} symbols	Symbole: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Symbole ({}) kategorii {} z rysunkami, literami kodu i punktami połączeń. Są dostarczane z OpenECraft i można ich swobodnie używać we własnych schematach.

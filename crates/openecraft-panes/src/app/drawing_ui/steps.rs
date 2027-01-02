@@ -49,10 +49,14 @@ pub enum Step {
     NewConnDef(usize, u64),
     /// The cable definition at page row and id takes the cable (a tag), and its crossed wires get cores of it.
     PickCable(usize, u64, String),
+    /// The cable (a tag) gets the cores typed.
+    Cores(String, String),
     /// The cores of the cable of the definition at page row and id are numbered after its wires and assigned.
     NumberCores(usize, u64),
     /// The crossed wires of the cable definition at page row and id get cores.
     AssignCrossed(usize, u64),
+    /// The name of the shield drawn at the cable definition at page row and id.
+    NameShield(usize, u64, String),
     /// Side of the texts of interruption points (page row, symbol rows and ids), or with `true` reset to automatic.
     InterruptionSide(usize, Vec<(usize, u64)>, TextSide, bool),
     /// The texts of interruption points turned along their conductor, or horizontal again.
@@ -86,7 +90,7 @@ pub enum Step {
     /// The device renamed.
     RenameDevice(String, String),
     /// The device joined with the device of the second tag.
-    MergeDevice(String, String),
+    MergeDevice(String, String, Vec<String>),
     /// The value of a property (key, value; empty removes it) the region at page row and id gives, through `update_region`.
     RegionValue { page: usize, id: u64, key: String, value: String },
     /// The own value of a property of the symbol of that id (key, value; empty removes it).
@@ -330,6 +334,13 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             })?;
             Ok(assignment(&session.prj, page, id))
         }
+        Step::Cores(cable, text) => {
+            edit_copy(session, "set_cable", |prj| {
+                let index = prj.cables.iter().position(|c| c.tag == cable).ok_or_else(|| tr_fmt!("No cable {}", cable))?;
+                cabledef::set_cores(prj, index, &text).map(|_| ())
+            })?;
+            Ok(Done::Nothing)
+        }
         Step::NumberCores(page, id) => {
             edit_copy(session, "number_cable_cores", |prj| {
                 let def = check(prj, page, id, |pg| pg.cable_defs.as_slice(), |c| c.id)?.clone();
@@ -346,6 +357,12 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             let name = page_name(&session.prj, page)?;
             run_named(session, plugins, "apply_cable_definition", json!({ "page": name, "id": id }))?;
             Ok(assignment(&session.prj, page, id))
+        }
+        Step::NameShield(page, id, name) => {
+            check(&session.prj, page, id, |pg| pg.cable_defs.as_slice(), |c| c.id)?;
+            let page = page_name(&session.prj, page)?;
+            run_named(session, plugins, "show_shield", json!({ "page": page, "id": id, "name": name }))?;
+            Ok(Done::Nothing)
         }
         Step::InterruptionSide(page, rows, side, reset) => {
             let ids = symbol_ids(&session.prj, page, &rows)?;
@@ -434,8 +451,8 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             run_named(session, plugins, "rename_device", json!({ "tag": old, "new_tag": new }))?;
             Ok(Done::Nothing)
         }
-        Step::MergeDevice(old, new) => {
-            run_named(session, plugins, "rename_device", json!({ "tag": old, "new_tag": new, "merge": true }))?;
+        Step::MergeDevice(old, new, take) => {
+            run_named(session, plugins, "rename_device", json!({ "tag": old, "new_tag": new, "merge": true, "take": take }))?;
             Ok(Done::Nothing)
         }
         Step::RegionValue { page, id, key, value } => region_value(session, plugins, page, id, key, value),

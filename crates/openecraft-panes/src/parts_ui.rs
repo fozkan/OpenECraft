@@ -3,6 +3,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_analysis::bill::places::{At, Counted, Place};
 use openecraft_core::issue::Issue;
 use openecraft_core::model::{unreadable::unknown, Project};
 use openecraft_core::parts::{self, Part, PartFilter, PartsDb};
@@ -17,6 +18,7 @@ use openecraft_ui::ui_kit::{card, toolbar};
 use openecraft_ui::row_menu;
 
 mod bulk;
+mod compare;
 
 /// The data portal browser, with the front views of the EPLAN macros of its parts.
 fn browser() -> Browser {
@@ -142,6 +144,8 @@ pub struct TerminalScope {
 
 struct SelectRequest {
     tag: String,
+    /// The part is for this place of the bill of materials, no device; `tag` is its title.
+    place: Option<Box<Place>>,
     /// The part is for these terminals of the strip `tag`, not for the device.
     terminals: Option<TerminalScope>,
     /// The assigned part the chosen one replaces; `None` adds it to the device.
@@ -155,6 +159,8 @@ struct SelectRequest {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Choice {
     pub tag: String,
+    /// The place without a device it is for.
+    pub place: Option<At>,
     /// The terminals of the strip `tag` it is for; none: for the device.
     pub terminals: Option<TerminalScope>,
     pub number: String,
@@ -236,6 +242,10 @@ pub struct PartsUi {
     confirm: Option<Confirm>,
     /// What is done with the checked parts beside deleting them.
     bulk: bulk::Bulk,
+    /// The project parts compared with the database, while it is shown.
+    compare: Option<compare::Compare>,
+    /// The number of the open project the pane showed last.
+    project: u32,
     editor: EditorState,
     /// The symbols `editor.function_symbols` was made of.
     function_symbols: Option<openecraft_core::symlib::Symbols>,
@@ -285,6 +295,8 @@ impl Default for PartsUi {
             checked_source: Source::Database,
             confirm: None,
             bulk: Default::default(),
+            compare: None,
+            project: 0,
             editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), ..Default::default() },
             function_symbols: None,
             select: None,
@@ -503,24 +515,42 @@ impl PartsUi {
         self.selected = Some(number.to_string());
     }
 
+    /// The pane shows the open project of this number: a comparison of another one is closed.
+    pub fn follow_project(&mut self, project: u32) {
+        if self.project != project {
+            self.project = project;
+            self.forget_comparison();
+        }
+    }
+
+    /// Another project came in the place of the one compared.
+    pub fn forget_comparison(&mut self) {
+        self.compare = None;
+    }
+
     /// Opens the part selection dialog for a device, to add a part to it.
     pub fn select_for(&mut self, tag: &str) {
-        self.open_selector(SelectRequest { tag: tag.to_string(), terminals: None, replace: None, area: None });
+        self.open_selector(SelectRequest { tag: tag.to_string(), place: None, terminals: None, replace: None, area: None });
     }
 
     /// Opens the part selection dialog for a device, to replace its part `old`.
     pub fn replace_for(&mut self, tag: &str, old: &str) {
-        self.open_selector(SelectRequest { tag: tag.to_string(), terminals: None, replace: Some(old.to_string()), area: None });
+        self.open_selector(SelectRequest { tag: tag.to_string(), place: None, terminals: None, replace: Some(old.to_string()), area: None });
+    }
+
+    /// Opens the part selection dialog for a place in the panel layout or a cable, to replace its part `old`.
+    pub fn replace_at(&mut self, place: Place, old: &str) {
+        self.open_selector(SelectRequest { tag: place.title(), place: Some(Box::new(place)), terminals: None, replace: Some(old.to_string()), area: None });
     }
 
     /// Opens the part selection dialog for the area of the terminal strip `strip` that begins at main terminal `id`.
     pub fn select_for_area(&mut self, strip: &str, id: u64) {
-        self.open_selector(SelectRequest { tag: strip.to_string(), terminals: None, replace: None, area: Some(id) });
+        self.open_selector(SelectRequest { tag: strip.to_string(), place: None, terminals: None, replace: None, area: Some(id) });
     }
 
     /// Opens the part selection dialog for terminals of the strip `tag`.
     pub fn terminals_for(&mut self, tag: &str, terminals: TerminalScope) {
-        self.open_selector(SelectRequest { tag: tag.to_string(), terminals: Some(terminals), replace: None, area: None });
+        self.open_selector(SelectRequest { tag: tag.to_string(), place: None, terminals: Some(terminals), replace: None, area: None });
     }
 
     fn open_selector(&mut self, request: SelectRequest) {
@@ -625,6 +655,12 @@ impl PartsUi {
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);
             self.bulk_card(ui, db, prj, &mut actions);
+            if !project {
+                self.compare = None;
+            }
+            if self.compare.as_mut().is_some_and(|c| c.ui(ui, db, prj, self.kept.as_deref(), &mut actions)) {
+                self.compare = None;
+            }
             if self.show_makers {
                 card(ui, |ui| openecraft_ui::manufacturers::manufacturers(ui, &mut db.manufacturers, &mut self.makers, 220.0, true));
                 ui.add_space(6.0);
@@ -762,10 +798,8 @@ impl PartsUi {
             ui.separator();
             ui.add_enabled_ui(project, |ui| {
                 let (open, why) = (self.kept.is_none(), self.kept.as_deref().unwrap_or_default());
-                let sync = ui.add_enabled(open, egui::Button::new(tr("Synchronize project parts from database"))).on_disabled_hover_text(why);
-                if sync.on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
-                    let n = parts::sync_project_from_db(prj, db);
-                    actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
+                if ui.button(tr("Compare project parts with the database…")).on_hover_text(tr("Lists what differs and takes over the fields you choose")).clicked() {
+                    self.compare = Some(compare::Compare::new(prj, db));
                 }
                 if ui.button(tr("Transfer project parts to database")).on_hover_text(tr("Adds parts that only exist in the project to the database")).clicked() {
                     let n = parts::transfer_project_to_db(prj, db, &openecraft_ui::io::today());
@@ -938,6 +972,15 @@ impl PartsUi {
         let tag = req.tag.clone();
         let terminals = req.terminals.clone();
         let mut replace = req.replace.clone();
+        let place = req.place.as_ref().map(|p| p.at);
+        // For a place the parts of the product group of the one it has, for a rail or a duct of its subgroup.
+        let old = req.place.as_ref().and(req.replace.as_ref()).and_then(|old| parts::find_part(prj, Some(db), old));
+        let profile = req.place.as_ref().is_some_and(|p| p.counted == Counted::Length);
+        let same_kind = |p: &Part| match (place, &old) {
+            (Some(At::Cable(_)), _) => p.group == "Cables",
+            (Some(_), Some(old)) => p.group == old.group && (!profile || p.subgroup == old.subgroup),
+            _ => true,
+        };
         let area = req.area;
         let wish = area.and_then(|id| area_wish(prj, &tag, id));
         if area.is_some() && wish.is_none() {
@@ -980,11 +1023,14 @@ impl PartsUi {
             egui::Panel::top("sel_options").show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     let hint = if wish.is_some() { tr("Only terminal parts whose function templates fit the terminals of the area") } else { tr("Only parts whose function template provides the device's main function") };
-                    ui.checkbox(&mut self.sel_matching, tr("Device selection")).on_hover_text(hint);
+                    // A place in the layout or a cable has no function to fit.
+                    if place.is_none() {
+                        ui.checkbox(&mut self.sel_matching, tr("Device selection")).on_hover_text(hint);
+                    }
                     if wish.is_some() {
                         ui.checkbox(&mut self.sel_designations, tr("Take over the connection point designations"))
                             .on_hover_text(tr("The terminals of the area get the connection point designations of the function templates they fill"));
-                    } else if terminals.is_none() && (!assigned.is_empty() || replace.is_some()) {
+                    } else if place.is_none() && terminals.is_none() && (!assigned.is_empty() || replace.is_some()) {
                         ui.separator();
                         let mode = |r: &Option<String>| r.as_ref().map_or_else(|| tr("Add to the device's parts").to_string(), |n| tr_fmt!("Replace {}", n));
                         egui::ComboBox::from_id_salt("sel_replace")
@@ -1000,7 +1046,9 @@ impl PartsUi {
                             .response
                             .on_hover_text(tr("Whether the chosen part is added to the device or replaces one of its parts"));
                     }
-                    ui.separator();
+                    if place.is_none() {
+                        ui.separator();
+                    }
                     self.candidates.button(ui);
                 });
             });
@@ -1026,10 +1074,11 @@ impl PartsUi {
                 let shown: Vec<&Part> = all
                     .iter()
                     .copied()
+                    .filter(|p| same_kind(p))
                     .filter(|p| match &wish {
                         // Any other part would be refused.
                         Some(w) => if self.sel_matching { w.wanted.fits(p).is_ok() } else { strips::is_terminal_part(p) },
-                        None => !self.sel_matching || placed.is_empty() || parts::fits_device(p, &placed, main),
+                        None => !self.sel_matching || place.is_some() || placed.is_empty() || parts::fits_device(p, &placed, main),
                     })
                     .collect();
                 let h = ui.available_height();
@@ -1087,7 +1136,7 @@ impl PartsUi {
         }
         // A double click takes the part marked before it with its accessories, another part alone.
         let accessories = if chosen == self.sel_accessories.0 && replace.is_none() && terminals.is_none() { std::mem::take(&mut self.sel_accessories.1).into_iter().collect() } else { Vec::new() };
-        chosen.map(|number| Choice { tag, terminals, number, replace, accessories, area: area.map(|id| (id, self.sel_designations)) })
+        chosen.map(|number| Choice { tag, place, terminals, number, replace, accessories, area: area.map(|id| (id, self.sel_designations)) })
     }
 }
 

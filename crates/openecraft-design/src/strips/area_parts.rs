@@ -3,6 +3,7 @@
 //! area is looked at or changed.
 
 use super::areas::{areas, templates, Area};
+use super::distributed::drawings;
 use super::{is_pe_part, is_pe_symbol, is_terminal_part, part_by_number, part_levels, Terminal};
 use crate::model::{Project, SymbolInst};
 use crate::parts::Part;
@@ -27,16 +28,21 @@ pub fn area_from(prj: &Project, strip: &str, id: u64) -> Result<Area, String> {
     Ok(found)
 }
 
-fn points(prj: &Project, s: &SymbolInst) -> usize {
-    prj.symbol(&s.sym).map_or(0, |d| d.pins.len())
+/// The connection points each of the drawings `drawn` of a terminal shows, by their places: all of them, but in one of
+/// several drawings that names some of its points only those (as [`super::distributed::findings`] reads them).
+fn points(prj: &Project, drawn: &[&SymbolInst]) -> Vec<Vec<usize>> {
+    let of = |s: &&SymbolInst| {
+        let all = 0..prj.symbol(&s.sym).map_or(0, |d| d.pins.len());
+        let named: Vec<usize> = all.clone().filter(|&i| s.pins.get(i).is_some_and(|p| !p.is_empty())).collect();
+        if drawn.len() > 1 && !named.is_empty() { named } else { all.collect() }
+    };
+    drawn.iter().map(of).collect()
 }
 
 /// What `area` needs of its part ([`Wanted::fits`]).
 pub fn wanted(prj: &Project, area: &Area) -> Wanted {
-    let of = |t: &Terminal| {
-        let s = &prj.pages[t.page].symbols[t.sym];
-        (t.key.clone(), points(prj, s), is_pe_symbol(prj, &s.sym))
-    };
+    let pieces = prj.pieces();
+    let of = |t: &Terminal| (t.key.clone(), points(prj, &drawings(prj, t, &pieces)).iter().map(Vec::len).sum(), is_pe_symbol(prj, &prj.pages[t.page].symbols[t.sym].sym));
     Wanted { terminals: area.terminals.iter().map(of).collect() }
 }
 
@@ -75,20 +81,30 @@ impl Wanted {
 }
 
 /// Gives the terminals of the area that begins at main terminal `id` the connection point designations of the templates
-/// they fill. A terminal with another number of points than its template keeps its own. Returns the terminals that changed
-/// with the designations they had.
+/// they fill, a terminal drawn in pieces piece by piece. A terminal with another number of points than its template keeps
+/// its own. Returns the drawings that changed with the designations they had.
 pub fn take_points(prj: &mut Project, strip: &str, id: u64) -> Result<Vec<(u64, Vec<String>)>, String> {
     let area = area_from(prj, strip, id)?;
     let Some(part) = part_by_number(prj, &area.part).map(|p| p.into_owned()) else { return Ok(Vec::new()) };
+    let pieces = prj.pieces();
     let mut out = Vec::new();
     for (i, t) in area.filled().iter().enumerate() {
-        let given = template_points(&part, i);
-        if given.is_empty() || points(prj, &prj.pages[t.page].symbols[t.sym]) != given.len() {
+        let mut given = template_points(&part, i).into_iter();
+        let shown = points(prj, &drawings(prj, t, &pieces));
+        if given.len() == 0 || shown.iter().map(Vec::len).sum::<usize>() != given.len() {
             continue;
         }
-        let s = &mut prj.pages[t.page].symbols[t.sym];
-        if s.pins != given {
-            out.push((t.id, std::mem::replace(&mut s.pins, given)));
+        let places = std::iter::once((t.page, t.sym)).chain(pieces.get(&t.id).into_iter().flatten().copied());
+        for ((page, sym), at) in places.zip(shown) {
+            let s = &mut prj.pages[page].symbols[sym];
+            let mut new = s.pins.clone();
+            new.resize(new.len().max(at.last().map_or(0, |i| i + 1)), String::new());
+            for (i, point) in at.into_iter().zip(given.by_ref()) {
+                new[i] = point;
+            }
+            if s.pins != new {
+                out.push((s.id, std::mem::replace(&mut s.pins, new)));
+            }
         }
     }
     Ok(out)

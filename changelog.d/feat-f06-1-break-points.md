@@ -1,0 +1,1 @@
+- **Break points:** *Insert › Connections › Break point* (command `add_break_point`) keeps two connection points that face each other apart. A connection drawn through it is removed up to the next connection point or branch, and Auto-connect does not draw it again. Break points of EPLAN macros and project exports are placed on the page.

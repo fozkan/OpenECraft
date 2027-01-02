@@ -285,6 +285,25 @@ fn a_program_that_knows_the_texts_only_keeps_the_original_designation_and_the_su
 }
 
 #[test]
+fn the_supplementary_field_of_a_code_is_stored_passed_on_and_kept() {
+    let mut prj = project();
+    prj.structures.define_code("document", "EFS", "Circuit diagrams", None);
+    assert!(!prj.structures.to_json().contains("supplement"), "left out when it is empty");
+    prj.structures.code_mut("document", "EFS").unwrap().supplement = "All circuits".into();
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().structures, prj.structures);
+    let supplement = |s: &Structures| s.code("document", "EFS").unwrap().supplement.clone();
+    let mut sent = Structures::from_json(&prj.structures.to_json()).unwrap();
+    let mut other = Structures::default();
+    other.merge(&sent);
+    assert_eq!(supplement(&other), "All circuits", "a template passes it on");
+    sent.code_mut("document", "EFS").unwrap().supplement.clear();
+    sent.carry_ids(&prj.structures);
+    assert_eq!(supplement(&sent), "All circuits", "a program that does not know it keeps it");
+    prj.structures.define_code("document", "EFS", "Schematics", None);
+    assert_eq!(supplement(&prj.structures), "All circuits", "another description leaves it");
+}
+
+#[test]
 fn the_definitions_stay_sorted_after_a_rename_and_later_edits_move_no_stored_row() {
     let mut prj = project();
     rename(&mut prj, F, "A1", "Z9").unwrap();

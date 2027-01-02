@@ -230,7 +230,7 @@ fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends()
     assert_eq!(app.session.prj.pages[page].structure_boxes.iter().find(|b| b.id == boxed).unwrap().description, "Box 2");
     assert!(app.session.prj.pages[page].junctions.iter().find(|j| j.id == junction).is_some_and(|j| !j.dot));
     let after = Project::clone(&app.session.prj);
-    app.session.undo();
+    app.undo(1);
     assert_eq!(*app.session.prj, start);
     app.session.redo();
     assert_eq!(*app.session.prj, after);
@@ -292,13 +292,87 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
         assert!((line.b.x - line.a.x - 100.0).abs() < 0.01 && line.layer == "PLAN", "{name}: {line:?}");
         assert_eq!(app.session.prj.pages.len(), before.pages.len());
         assert!(app.session.prj.layers.iter().any(|l| l.name == "PLAN"));
-        app.session.undo();
+        app.undo(1);
         assert_eq!(app.session.prj.layers, before.layers, "{name}: undo takes the layer back too");
         assert_eq!(app.session.prj.pages[1].graphics().shapes(), before.pages[1].graphics().shapes());
     }
     let (ctx, mut app) = opened_demo();
     app.file_loaded(&ctx, loaded("plan.dxf", b"no drawing"));
     assert!(app.drawing_insert.is_none());
+}
+
+#[test]
+fn two_selected_devices_exchange_their_tags_as_one_undo_step() {
+    let (ctx, mut app) = opened_demo();
+    let page = app.session.page;
+    let mut seen = std::collections::BTreeSet::new();
+    let two: Vec<(u64, String)> = app.session.prj.pages[page].symbols.iter().filter(|s| !s.tag.is_empty() && app.session.prj.cable(&s.tag).is_none() && seen.insert(s.tag.clone())).map(|s| (s.id, s.tag.clone())).take(3).collect();
+    let select = |app: &mut App, n: usize| app.editor.selection = two[..n].iter().map(|t| t.0).collect();
+    for n in [1, 3] {
+        select(&mut app, n);
+        assert!(!app.cmd_enabled(crate::commands::Cmd::ExchangeDeviceTags), "{n} devices");
+    }
+    select(&mut app, 2);
+    assert!(app.cmd_enabled(crate::commands::Cmd::ExchangeDeviceTags));
+    app.run(&ctx, crate::commands::Cmd::ExchangeDeviceTags);
+    let tag = |app: &App, i: usize| app.session.prj.pages[page].symbols.iter().find(|s| s.id == two[i].0).unwrap().tag.clone();
+    assert_eq!((tag(&app, 0), tag(&app, 1)), (two[1].1.clone(), two[0].1.clone()));
+    app.undo(1);
+    assert_eq!((tag(&app, 0), tag(&app, 1)), (two[0].1.clone(), two[1].1.clone()));
+}
+
+#[test]
+fn a_device_created_without_a_symbol_is_placed_from_the_navigator() {
+    let (ctx, mut app) = opened_demo();
+    app.open_new_device();
+    let new = app.new_device.as_mut().unwrap();
+    let offered = new.spec.first.clone();
+    new.take_part(&app.session.prj, &app.parts_db, "GEN.LMP-GN-24");
+    assert_ne!(new.spec.first, offered, "the letters of the part");
+    new.spec.first = "-P90".into();
+    new.take_part(&app.session.prj, &app.parts_db, "GEN.LMP-GN-24");
+    assert_eq!(new.spec.first, "-P90", "a typed tag stays");
+    assert_eq!(create_devices(&mut app.session, &app.parts_db, &new.spec).unwrap(), ["-P90"]);
+    app.device_action(&ctx, "-P90", DeviceAction::Place);
+    assert!(matches!(app.editor.tool, Tool::Place(_)), "the symbol of its part hangs at the pointer");
+    assert_eq!((app.editor.place_tag.as_deref(), app.editor.place_part.as_deref()), (Some("-P90"), None));
+    app.device_action(&ctx, "-P90", DeviceAction::Delete);
+    assert!(!app.session.prj.devices.contains_key("-P90"));
+    app.undo(1);
+    assert!(app.session.prj.devices.contains_key("-P90"));
+    app.undo(1);
+    assert!(!app.session.prj.devices.contains_key("-P90"));
+}
+
+#[test]
+fn the_open_functions_of_a_device_are_placed_one_click_after_the_other() {
+    let (ctx, mut app) = opened_demo();
+    let open = |app: &App| openecraft_core::unplaced::open_functions(&app.session.prj, Some(&app.parts_db), "-K1");
+    let n = open(&app).len();
+    assert!(n > 1, "the contact block of -K1 has spare contacts");
+    app.device_action(&ctx, "-K1", DeviceAction::PlaceAll);
+    assert!(matches!(app.editor.tool, Tool::Place(_)));
+    assert_eq!((app.editor.place_tag.as_deref(), app.editor.queued()), (Some("-K1"), n - 1));
+    app.editor.set_tool(Tool::Select);
+    assert_eq!(app.editor.queued(), 0, "another tool ends it");
+    app.device_action(&ctx, "-NOT-THERE", DeviceAction::PlaceAll);
+    assert_eq!(app.editor.tool, Tool::Select);
+}
+
+#[test]
+fn a_device_taken_off_its_page_is_listed_and_placed_again_with_its_function() {
+    let (ctx, mut app) = opened_demo();
+    let page = openecraft_core::structure::page_full_name(&app.session.prj.pages[app.session.page]);
+    app.named_step(&ctx, "place_symbol", serde_json::json!({ "page": page, "symbol": "lamp", "x": 20, "y": 20, "tag": "-P90" })).unwrap();
+    let id = app.session.prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-P90").unwrap().id;
+    let listed = |app: &App| openecraft_core::unplaced::devices(&app.session.prj, &app.session.index).iter().any(|t| *t == "-P90");
+    assert!(!listed(&app));
+    app.named_step(&ctx, "unplace_function", serde_json::json!({ "id": id })).unwrap();
+    assert!(listed(&app), "no page shows it");
+    app.device_action(&ctx, "-P90", DeviceAction::Place);
+    let kept = &openecraft_core::unplaced::stored(&app.session.prj)[0];
+    assert_eq!((kept.id, app.editor.place_tag.as_deref()), (id, Some("-P90")));
+    assert_eq!(app.editor.tool, Tool::Place(kept.symbol), "the function that was kept, not a new one of the part");
 }
 
 // The dialog that renames a device, and merges it with the device that has the tag already.

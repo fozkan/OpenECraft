@@ -34,7 +34,7 @@ fn the_drilling_page_shows_every_hole_and_cutout_with_its_dimensions() {
     let e = prj.layout.enclosures[0].clone();
     let at = { let n = prj.pages.len(); crate::ops::add_page(&mut prj, PageKind::Drilling(e.id), n) };
     assert!(prj.pages[at].description.contains(&e.name));
-    let faces = drilling(&e, &prj.parts);
+    let faces = drilling(&e, &prj);
     let holes: usize = faces.iter().flat_map(|f| &f.features).filter(|x| x.outline.is_empty()).count();
     let cutouts: usize = faces.iter().flat_map(|f| &f.features).filter(|x| !x.outline.is_empty()).count();
     assert!(holes > 10 && cutouts > 0, "{holes} holes, {cutouts} cutouts");

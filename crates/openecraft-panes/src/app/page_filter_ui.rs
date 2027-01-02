@@ -33,9 +33,14 @@ impl PageFilter {
 
     /// Has the pages made again when the project or the section changed.
     pub fn follow(&mut self, session: &Session, ctx: &egui::Context) {
-        let Ok(def) = find(&session.prj, &self.section) else { return self.forget() };
-        let of = (session.prj.generation(), lang(), def.clone());
-        self.made.refresh(of, &session.prj, ctx, ctx.input(|i| i.time), |prj, def| Ok(Arc::new(members(prj, def)?.pages(prj).into_iter().map(|i| prj.pages[i].id).collect())));
+        self.follow_project(&session.prj, session.prj.generation(), ctx);
+    }
+
+    /// [`Self::follow`] for the project `prj` in the state `generation`.
+    pub fn follow_project(&mut self, prj: &Project, generation: u64, ctx: &egui::Context) {
+        let Ok(def) = find(prj, &self.section) else { return self.forget() };
+        let of = (generation, lang(), def.clone());
+        self.made.refresh(of, prj, ctx, ctx.input(|i| i.time), |prj, def| Ok(Arc::new(members(prj, def)?.pages(prj).into_iter().map(|i| prj.pages[i].id).collect())));
     }
 
     /// The ids of the pages to list; none: all of them (no filter, not evaluated yet, or one that fails).
@@ -56,12 +61,12 @@ impl PageFilter {
     }
 }
 
-/// The choice of the filter in the toolbar of the page list, when it was made; nothing is shown in a project without
-/// working sections.
-pub fn filter_choice(ui: &mut egui::Ui, prj: &Project, filter: &PageFilter) -> Option<String> {
+/// The choice of the filter beside a list of pages, when it was made; `tip` tells what it does there. Nothing is shown
+/// in a project without working sections.
+pub fn filter_choice(ui: &mut egui::Ui, prj: &Project, filter: &PageFilter, tip: &str) -> Option<String> {
     all(prj).next()?;
     let mut to = filter.section.clone();
-    super::files::section_combo(ui, prj, &mut to).on_hover_text(tr("Lists and turns only the pages of a working section; the page open is always listed"));
+    super::files::section_combo(ui, prj, &mut to).on_hover_text(tip);
     if let Some(e) = filter.error() {
         ui.colored_label(crate::style::error(), tr("Filter fails")).on_hover_text(e);
     }

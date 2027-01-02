@@ -369,7 +369,7 @@ fn the_drilling_pattern_lists_every_hole_and_cutout_from_the_bottom_left() {
     };
     let an = crate::builtin_analysis(&prj);
     let t = table(&prj, &an, ReportKind::DrillingPattern);
-    let faces = openecraft_core::production::drilling(&e, &prj.parts);
+    let faces = openecraft_core::production::drilling(&e, &prj);
     let features: usize = faces.iter().map(|f| f.features.len()).sum();
     let kinds: usize = faces.iter().map(|f| f.kinds.len()).sum();
     assert_eq!(t.rows.len(), features + kinds, "a row per hole and cutout, one per kind with its count");
@@ -415,7 +415,7 @@ fn the_cutout_legend_lists_every_cutout_with_its_shape_place_and_size() {
     e.items.extend([turned, round, slot, octagon, full, free]);
     let an = crate::builtin_analysis(&prj);
     let t = table(&prj, &an, ReportKind::CutoutLegend);
-    let openings: usize = prj.layout.enclosures.iter().flat_map(|e| openecraft_core::production::sheets(e).into_iter().map(|s| openecraft_core::production::sheet_openings(e, &prj.parts, s).len())).sum();
+    let openings: usize = prj.layout.enclosures.iter().flat_map(|e| openecraft_core::production::sheets(e).into_iter().map(|s| openecraft_core::production::sheet_openings(e, &prj, s).len())).sum();
     assert_eq!(t.rows.len(), openings, "a row per cutout, no holes and no sums");
     let row = |x: &str| t.rows.iter().find(|r| r[1] == openecraft_core::panel::Sheet::from(Face::Plate).front_title(&prj.layout.enclosures[0]) && r[4] == x).unwrap_or_else(|| panic!("{x}: {:?}", t.rows));
     let y = |h: f32| openecraft_core::production::dim(height - 100.0 - h / 2.0);

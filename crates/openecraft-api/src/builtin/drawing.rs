@@ -49,6 +49,15 @@ const MACRO_VERSION: Param = optional("version", Kind::Str, tr_const!("Version o
 const MACRO_PROJECT: Param = optional("source_project", Kind::Str, tr_const!("Project the macro was made in"));
 const MACRO_REFERENCE: Param = optional("reference", Kind::Str, tr_const!("Source of the macro, e.g. a drawing number"));
 const MACRO_DESCRIPTION: Param = optional("description", Kind::Str, tr_const!("Description of the macro"));
+/// The further pages of a macro, as `captured_macro` reads them.
+const MACRO_PAGES: Param = optional("pages", Kind::Str, MACRO_PAGES_HELP);
+/// Help of the parameter `pages` of the commands and tools that make a macro.
+pub const MACRO_PAGES_HELP: &str = tr_const!("Further pages for a macro of several pages, in the order they are inserted after page: page names separated by commas (not with ids)");
+/// The insertion handle of a macro, as `given_handle` reads it.
+const HANDLE_X: Param = optional("handle_x", Kind::Num, HANDLE_X_HELP);
+const HANDLE_Y: Param = optional("handle_y", Kind::Num, HANDLE_Y_HELP);
+pub const HANDLE_X_HELP: &str = tr_const!("Insertion handle, the point of the page that comes to x and y when the macro is inserted: x in mm (default: the top left corner of the items)");
+pub const HANDLE_Y_HELP: &str = tr_const!("Insertion handle: y in mm, downwards");
 const PLACEMENT_ID: Param = param("id", Kind::Int, tr_const!("Item id of the symbol (list_placements)"));
 const SHAPE_POINTS: &str = tr_const!("Points in mm, [[x, y], …], snapped to the grid: line, rectangle and ellipse their two ends or corners; circle, arc and sector the centre, then a point on the circle (the start of an arc); polyline two or more, polygon three or more");
 const SHAPE_RADIUS: Param = optional("radius", Kind::Num, tr_const!("Circles, arcs and sectors: radius in mm, towards their point (to the right of the centre without one)"));
@@ -237,12 +246,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             PAGE,
             optional("ids", Kind::Ids, tr_const!("Item ids (default: the whole page)")),
+            MACRO_PAGES,
             param("name", Kind::Str, tr_const!("Macro name")),
             optional("category", Kind::Str, tr_const!("Category; \" / \" separates its levels, e.g. Motors / Star-delta")),
             optional("description", Kind::Str, tr_const!("Description (for a whole page: default the page description)")),
             MACRO_VERSION,
             MACRO_PROJECT,
             MACRO_REFERENCE,
+            HANDLE_X,
+            HANDLE_Y,
         ],
         run: |c, a| make_macro(c.project(), a),
     },
@@ -325,7 +337,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "list_symbols",
         help: tr_const!("Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name"),
         params: &[
-            optional("query", Kind::Str, tr_const!("Text in the key or name")),
+            optional("query", Kind::Str, tr_const!("Words in the key or name, all of them; also with AND, OR and NOT between them and texts in quotes")),
             optional("category", Kind::Str, tr_const!("Category, e.g. coils, contacts, terminals, plc")),
         ],
         run: |c, a| list_symbols(c.project(), a),
@@ -367,6 +379,20 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("face", Kind::Str, super::panel::FACE),
         ],
         run: |c, a| c.edit(|p| place_function(p, a)),
+    },
+    CtxSpec {
+        name: "distribute_terminal",
+        help: tr_const!("Draws a terminal in pieces in a row on a schematic page, each showing the next connection points of its part: as many as it takes until all are drawn, or count. Each piece is wired where it stands and joined to the terminal (see place_function)"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Item id of the terminal or of one of its pieces (get_strip)")),
+            param("page", Kind::Str, tr_const!("Page name as shown by list_pages")),
+            param("x", Kind::Num, tr_const!("X position of the first piece in mm")),
+            param("y", Kind::Num, tr_const!("Y position of the first piece in mm (downwards)")),
+            optional("dx", Kind::Num, tr_const!("Distance to the next piece to the right in mm (default 20)")),
+            optional("dy", Kind::Num, tr_const!("Distance to the next piece downwards in mm (default 0)")),
+            optional("count", Kind::Int, tr_const!("Number of pieces (default: until all connection points of the part are drawn)")).range(1, placement_ops::MAX_PIECES as i64),
+        ],
+        run: |c, a| c.edit(|p| distribute_terminal(p, a)),
     },
     CtxSpec {
         name: "move_placement",
@@ -991,6 +1017,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("keep_connections", Kind::Bool, tr_const!("Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them")),
+            optional("keep_tags", Kind::Bool, tr_const!("Functions with an adopted tag keep it instead of adopting that of their new neighbour")),
         ],
         run: |c, a| on_its_page!(c, a, move_items),
     },
@@ -1071,7 +1098,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("to_page", Kind::Str, tr_const!("Page the copies go to (default: the same page)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the copies are devices with tags of their own) or keep (the copied functions join the device of the same tag)"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the copies are devices with tags of their own), keep (the copied functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open)"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| copy_items(p, a)),
     },
@@ -1235,6 +1262,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
             CLASS,
+            LINE_LAYER,
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
@@ -1256,6 +1284,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
             CLASS,
+            LINE_LAYER,
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
@@ -1273,6 +1302,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
             CLASS,
+            LINE_LAYER,
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
@@ -1291,6 +1321,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
             CLASS,
+            LINE_LAYER,
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
@@ -1311,6 +1342,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| c.edit(|p| update_connections(p, a)),
@@ -1328,6 +1360,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| c.edit(|p| add_unplaced_connection(p, a)),
@@ -1385,6 +1418,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             VARIANT,
             DOT,
             AUTOCONNECT,
+            REPLACE,
         ],
         run: |c, a| c.edit(|p| add_t_junction(p, a)),
     },
@@ -1397,6 +1431,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
             ARMS,
             AUTOCONNECT,
+            REPLACE,
         ],
         run: |c, a| c.edit(|p| add_corner(p, a)),
     },
@@ -1411,6 +1446,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("variant", Kind::Int, tr_const!("1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)")),
             DOT,
             AUTOCONNECT,
+            REPLACE,
         ],
         run: |c, a| c.edit(|p| add_crossing(p, a)),
     },
@@ -1424,8 +1460,19 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("direction", Kind::Str, tr_const!("Side the connection comes from: left, right, up or down (default up)")),
             DOT,
             AUTOCONNECT,
+            REPLACE,
         ],
         run: |c, a| c.edit(|p| add_bridge(p, a)),
+    },
+    CtxSpec {
+        name: "add_break_point",
+        help: tr_const!("Places a break point: automatic connections do not run across it, and a connection drawn through it is removed up to the next connection point or branch on both sides"),
+        params: &[
+            PAGE,
+            param("x", Kind::Num, tr_const!("X position in mm")),
+            param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
+        ],
+        run: |c, a| on_its_page!(c, a, add_break_point),
     },
     CtxSpec {
         name: "update_connection_symbol",
@@ -1453,6 +1500,7 @@ const POINT: Param = param("point", Kind::Str, tr_const!("Connection point: its 
 
 const ARMS: Param = optional("arms", Kind::Str, tr_const!("The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)"));
 
+const REPLACE: Param = optional("replace", Kind::Bool, tr_const!("Take the place of the connection symbol at this point, if there is one that differs and every wire there fits (default: refused)"));
 const AUTOCONNECT: Param = optional("autoconnect", Kind::Bool, tr_const!("Draw wires to the connection points facing its free arms"));
 
 const LINE: Param = optional("line", Kind::Str, tr_const!("The straight line of a crossing: vertical or horizontal (default vertical)"));
@@ -1504,6 +1552,7 @@ fn func_name(f: Func) -> &'static str {
         Func::Junction => "junction",
         Func::Graphic => "graphic",
         Func::Connection => "device_connection",
+        Func::Splice => "splice",
     }
 }
 
@@ -1742,7 +1791,8 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 }
 
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
-    let query = a.str("query").unwrap_or_default().to_lowercase();
+    let asked = a.str("query").unwrap_or_default().to_lowercase();
+    let query = openecraft_core::parts::search::Query::parse(a.str("query").unwrap_or_default());
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
     let own = prj.own_symbols();
     let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
@@ -1756,9 +1806,9 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .iter()
         .filter_map(|d| prj.symbol(d.key))
         .chain(user)
-        .filter(|d| query.is_empty() || d.key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
+        .filter(|d| query.matches(|t| [d.key, d.name].iter().any(|s| s.to_lowercase().contains(&t.text.to_lowercase()))))
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
-        .filter(|d| !retired.contains(d.key) || query == d.key.to_lowercase() || query == d.name.to_lowercase())
+        .filter(|d| !retired.contains(d.key) || asked == d.key.to_lowercase() || asked == d.name.to_lowercase())
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
             let mut v = json!({
@@ -2014,6 +2064,22 @@ fn place_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
+fn distribute_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = placed_id(prj, a)?;
+    let page = editable(prj, a.req("page"))?;
+    let (x, y) = (num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default());
+    let (dx, dy) = (num(a, "dx").unwrap_or(20.0), num(a, "dy").unwrap_or_default());
+    if dx == 0.0 && dy == 0.0 {
+        return Err(tr("The pieces would lie on one another: give dx or dy").into());
+    }
+    let count = int_in(a, "count", 1, placement_ops::MAX_PIECES as i64)?.map(|n| n as usize);
+    let paper = prj.clone();
+    let made = placement_ops::distribute(prj, id, page, count, |i| on_page(&paper, page, x + dx * i as f64, y + dy * i as f64))?;
+    let cut: usize = made.iter().map(|m| m.wires_cut).sum();
+    let pieces = made.iter().map(|m| placement_json(prj, m.id)).collect::<Result<Vec<_>, _>>()?;
+    Ok(json!({ "terminal": prj.function_id(id)?, "pieces": pieces, "wires_cut": cut }))
+}
+
 fn move_placement(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (from, id) = placed(prj, a)?;
     let page = match a.str("page") {
@@ -2061,7 +2127,7 @@ fn unplace_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "id": id, "tag": tag }))
 }
 
-fn place_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
+pub(super) fn place_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = a.int("id").unwrap_or_default() as u64;
     let i = editable(prj, a.req("page"))?;
     let (x, y) = (num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default());
@@ -2411,19 +2477,22 @@ fn insert_found_macro(prj: &mut Project, a: &Args, whole: macros::Macro) -> Resu
         (None, Some(segment)) => return plan_macro(prj, &m, &m.texts(&values)?, segment),
         (Some(page), None) => page,
     };
-    if m.kind != MacroKind::Page {
+    if !m.is_page() {
         if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
             return place_panel_macro(prj, &m, &m.texts(&values)?, enclosure, at);
         }
     }
     openecraft_core::macros::import_properties(prj, &m, false);
-    if m.kind == MacroKind::Page {
+    if m.is_page() {
         let definitions = m.clip.symbol_defs.len();
         let after = page_index(prj, page)?;
-        let variant = m.placed(prj, &values)?.variant;
-        let at = macros::insert_page(prj, after, &m, &values)?;
+        // That of several pages has no parameter that could choose another.
+        let variant = if m.kind == MacroKind::Pages { m.main_variant().to_string() } else { m.placed(prj, &values)?.variant };
+        let inserted = macros::insert_pages(prj, after, &m, &values)?;
+        let at = inserted.start;
+        let pages: Vec<&str> = inserted.map(|i| prj.pages[i].name.as_str()).collect();
         let macro_box = prj.pages[at].macro_boxes.first().map(|b| b.id);
-        return Ok(json!({ "page": prj.pages[at].name, "macro_box": macro_box, "variant": variant, "symbol_definitions": definitions }));
+        return Ok(json!({ "page": prj.pages[at].name, "pages": pages, "macro_box": macro_box, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
     place_window(prj, page, &m, &values, at, |_| ())
@@ -2800,20 +2869,47 @@ fn generate_macros(prj: &Project) -> Result<Value, String> {
     Ok(json!({ "macros": names, "files": files, "library": lib }))
 }
 
-fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {
-    let i = page_index(prj, a.req("page"))?;
+/// Gives the window macro `m` the insertion handle `a` states, if any.
+pub fn given_handle(a: &Args, m: &mut macros::Macro) -> Result<(), String> {
+    match (a.num("handle_x"), a.num("handle_y")) {
+        (None, None) => Ok(()),
+        (Some(x), Some(y)) if m.kind == MacroKind::Window && x.is_finite() && y.is_finite() => {
+            m.clip.anchor = Some(p(x, y));
+            Ok(())
+        }
+        _ => Err(tr("An insertion handle has both handle_x and handle_y and is for a macro of items of a page").into()),
+    }
+}
+
+/// The macro `name` of what the parameters `page`, `pages` and `ids` of `make_macro` and `save_macro` give.
+pub fn captured_macro(prj: &Project, a: &Args, name: &str) -> Result<macros::Macro, String> {
+    let mut pages = vec![page_index(prj, a.req("page"))?];
+    for i in super::devices::page_list(prj, a.str("pages"))? {
+        if !pages.contains(&i) {
+            pages.push(i);
+        }
+    }
     let ids: BTreeSet<u64> = a.ids("ids").into_iter().collect();
+    match (ids.is_empty(), pages.len()) {
+        (true, _) => macros::capture_pages(prj, &pages, name),
+        (false, 1) => macros::capture(prj, pages[0], Some(&ids), name),
+        (false, _) => Err(tr("Give either ids or pages: a macro of several pages holds them whole").into()),
+    }
+}
+
+fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {
     let name = a.req("name").trim();
     if name.is_empty() {
         return Err(tr("The macro needs a name").into());
     }
-    let mut m = macros::capture(prj, i, (!ids.is_empty()).then_some(&ids), name)?;
+    let mut m = captured_macro(prj, a, name)?;
     m.category = a.str("category").unwrap_or_default().trim().to_string();
     if let Some(d) = a.str("description") {
         m.description = d.to_string();
     }
     given_data(a, &mut m.data);
-    Ok(json!({ "macro": m, "kind": if m.kind == MacroKind::Page { "page" } else { "window" }, "placeholders": m.placeholders() }))
+    given_handle(a, &mut m)?;
+    Ok(json!({ "macro": m, "kind": m.kind_key(), "placeholders": m.placeholders() }))
 }
 
 fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -3850,7 +3946,13 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let adopted = match a.flag("keep_tags") {
+        true => {
+            openecraft_core::adoption::keep_tags(prj, i, &sel);
+            Vec::new()
+        }
+        false => openecraft_core::adoption::after_move(prj, i, &sel),
+    };
     let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
     if !adopted.is_empty() {
         out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();
@@ -4170,7 +4272,15 @@ fn assignment_json(plan: &cabledef::AssignmentPlan) -> Value {
 
 fn preview_cable_definition(prj: &Project, a: &Args) -> Result<Value, String> {
     let (i, from, to) = cable_definition_input(prj, a)?;
-    Ok(assignment_json(&cabledef::plan(prj, i, from, to, a.str("cable").unwrap_or_default())))
+    let cable = a.str("cable").unwrap_or_default();
+    if prj.cable(cable).is_none() && openecraft_core::core_rules::standard_cable(prj).is_some() {
+        // The cores of the standard cable go by its rules: what the line would give on a copy.
+        let mut copy = prj.clone();
+        let id = openecraft_core::core_rules::draw(&mut copy, i, [from, to], cable);
+        let tag = copy.pages[i].cable_defs.iter().find(|c| c.id == id).map(|c| c.cable.clone()).unwrap_or_default();
+        return Ok(assignment_json(&cabledef::plan(&copy, i, from, to, &tag)));
+    }
+    Ok(assignment_json(&cabledef::plan(prj, i, from, to, cable)))
 }
 
 fn apply_cable_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -4188,7 +4298,7 @@ fn add_cable_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
     editable(prj, a.req("page"))?;
     let (i, from, to) = cable_definition_input(prj, a)?;
     let cable = a.str("cable").unwrap_or_default();
-    let id = cabledef::add(prj, i, from, to, cable);
+    let id = openecraft_core::core_rules::draw(prj, i, [from, to], cable);
     let def = prj.pages[i].cable_defs.iter().find(|c| c.id == id).cloned().unwrap_or_default();
     // The core each wire shows: its row's (plan 2.29 PR 3b-2), else its own field.
     let shown = if def.cable.is_empty() { Vec::new() } else { openecraft_core::line::cores_of(prj, &def.cable) };
@@ -4259,6 +4369,7 @@ fn point_change(prj: &Project, a: &Args) -> Result<conndef::Change, String> {
         color: a.str("color").map(|v| wire_color(prj, v)).transpose()?,
         cross_section: a.str("cross_section").map(cross_section).transpose()?,
         class: class_arg(prj, a)?,
+        layer: line_layer_arg(prj, a)?,
         description: a.str("description").map(str::to_string),
         ..wire_change(a)?
     })
@@ -4498,6 +4609,7 @@ fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, Strin
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
     let class = class_arg(prj, a)?.unwrap_or_default();
+    let layer = line_layer_arg(prj, a)?;
     let wire = wire_change(a)?;
     let text = |name: &str| a.str(name).unwrap_or_default().to_string();
     let fixed = a.str("number").is_some_and(|n| !n.is_empty());
@@ -4520,11 +4632,14 @@ fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, Strin
         if a.str("class").is_some() {
             cd.class = class;
         }
+        if let Some(l) = layer {
+            cd.layer = l;
+        }
         wire.put(cd);
         return Ok(json!({ "id": cd.id, "wires_changed": 0 }));
     }
     let id = prj.new_id();
-    let mut cd = ConnDef { id, from: Some(from), to: Some(to), fixed, number: text("number"), color: text("color"), cross_section: text("cross_section"), description: text("description"), class, ..Default::default() };
+    let mut cd = ConnDef { id, from: Some(from), to: Some(to), fixed, number: text("number"), color: text("color"), cross_section: text("cross_section"), description: text("description"), class, layer: layer.unwrap_or_default(), ..Default::default() };
     wire.put(&mut cd);
     prj.pages[i].conn_defs.push(cd);
     Ok(json!({ "id": id, "wires_changed": 0 }))
@@ -4536,13 +4651,16 @@ fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, Strin
 fn define_point(prj: &mut Project, i: usize, line: u64, pos: P, a: &Args) -> Result<Value, String> {
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
-    let class = class_arg(prj, a)?;
+    let (class, layer) = (class_arg(prj, a)?, line_layer_arg(prj, a)?);
     let wire = wire_change(a)?;
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let mut cd = conndef::adopt_on(prj, &open, i, line, pos);
     wire.put(&mut cd);
     if let Some(c) = class {
         cd.class = c;
+    }
+    if let Some(l) = layer {
+        cd.layer = l;
     }
     for (field, name) in [(&mut cd.number, "number"), (&mut cd.color, "color"), (&mut cd.cross_section, "cross_section"), (&mut cd.description, "description")] {
         if let Some(v) = a.str(name) {
@@ -4571,6 +4689,7 @@ fn tee_json(prj: &Project, page: usize, j: &Junction) -> Value {
         JunctionKind::Corner => "corner",
         JunctionKind::Crossing => "crossing",
         JunctionKind::Bridge => "bridge",
+        JunctionKind::Break => "break_point",
     };
     let mut v = json!({
         "id": j.id,
@@ -4594,6 +4713,7 @@ fn tee_json(prj: &Project, page: usize, j: &Junction) -> Value {
             v["direction"] = json!(j.dir.name());
             v["dot"] = json!(j.dot);
         }
+        JunctionKind::Break => {}
         JunctionKind::Tee => {
             v["direction"] = json!(j.dir.name());
             v["variant"] = json!(j.variant);
@@ -4634,6 +4754,21 @@ fn add_bridge(prj: &mut Project, a: &Args) -> Result<Value, String> {
     add_symbol(prj, a, i, j)
 }
 
+fn add_break_point(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let (x, y) = (num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default());
+    let pos = on_page(prj, i, x, y)?;
+    if prj.pages[i].junctions.iter().any(|o| o.pos.same(pos)) {
+        return Err(tr("There is a connection symbol at this point already").to_string());
+    }
+    let removed = routing::break_wires(prj, i, pos);
+    let j = Junction { id: prj.new_id(), ..Junction::new(JunctionKind::Break, pos) };
+    prj.pages[i].junctions.push(j.clone());
+    let mut v = tee_json(prj, i, &j);
+    v["wires_changed"] = json!(removed);
+    Ok(v)
+}
+
 /// The arms of a corner as given: a vertical and a horizontal direction.
 fn corner_arms(a: &Args) -> Result<Option<(TeeDir, TeeDir)>, String> {
     let Some(text) = a.str("arms") else { return Ok(None) };
@@ -4643,12 +4778,15 @@ fn corner_arms(a: &Args) -> Result<Option<(TeeDir, TeeDir)>, String> {
 
 /// Adds a connection symbol and, when asked, the automatic connections to its arms.
 fn add_symbol(prj: &mut Project, a: &Args, page: usize, mut j: Junction) -> Result<Value, String> {
-    if prj.pages[page].junctions.iter().any(|o| o.pos.same(j.pos)) {
+    let replaced = if a.flag("replace") { routing::replace_junction(prj, page, &j).transpose()? } else { None };
+    if replaced.is_none() && prj.pages[page].junctions.iter().any(|o| o.pos.same(j.pos)) {
         return Err(tr("There is a connection symbol at this point already").to_string());
     }
-    j.id = prj.new_id();
+    j.id = replaced.unwrap_or_else(|| prj.new_id());
     let id = j.id;
-    prj.pages[page].junctions.push(j.clone());
+    if replaced.is_none() {
+        prj.pages[page].junctions.push(j.clone());
+    }
     let drawn = if a.flag("autoconnect") { routing::apply_autoconnect(prj, page, &BTreeSet::from([id])) } else { 0 };
     let mut v = tee_json(prj, page, &j);
     v["wires_drawn"] = json!(drawn);
@@ -4687,6 +4825,11 @@ fn add_t_junction(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let pos = on_page(prj, i, x, y)?;
     let dir = match tee_direction(a)? {
         Some(d) => d,
+        // On a corner the third wire is still to come.
+        None if a.flag("replace") && prj.pages[i].junctions.iter().any(|o| o.pos.same(pos)) => {
+            let tee = Junction { variant: tee_variant(a)?.unwrap_or(3), ..Junction::new(JunctionKind::Tee, pos) };
+            routing::orient_junction(&prj.symbol_table(), &prj.pages[i], tee, a.flag("autoconnect")).dir
+        }
         None => junctions::arms(&prj.pages[i], pos)
             .as_deref()
             .and_then(junctions::stem_of)
@@ -4708,6 +4851,7 @@ fn update_connection_symbol(prj: &mut Project, a: &Args) -> Result<Value, String
         JunctionKind::Corner => &["arms"],
         JunctionKind::Crossing => &["line", "variant", "dot"],
         JunctionKind::Bridge => &["direction", "dot"],
+        JunctionKind::Break => return Err(tr("A break point has nothing to change").to_string()),
     };
     for name in ["direction", "variant", "dot", "arms", "line"] {
         if a.value(name).is_some() && !allowed.contains(&name) {

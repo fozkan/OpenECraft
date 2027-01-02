@@ -64,6 +64,7 @@ fn harnesses(n: u64) -> (Project, Conns) {
         color: "BK".into(),
         cross_section: "1.5".into(),
         wire_type: String::new(),
+        feedthroughs: Vec::new(),
         number: (i + 1).to_string(),
         cable: String::new(),
         core: String::new(),

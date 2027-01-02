@@ -1,4 +1,5 @@
-use openecraft_core::core_rules::{apply, plan, Misfit, Place};
+use openecraft_core::cabledef;
+use openecraft_core::core_rules::{apply, draw, plan, Misfit, Place};
 use openecraft_core::geom::p;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{connections, Connection, Netlist};
@@ -125,4 +126,67 @@ fn all_cores_are_taken_in_the_order_of_the_drawing() {
     assert!(run(&mut prj, true).iter().all(|p| !p.moves()), "all fit");
     run(&mut prj, false);
     assert_eq!(cores(&prj), pairs([("PE", "GNYE"), ("U1", "1"), ("V1", "2"), ("W1", "3")]));
+}
+
+/// The wires of [`motor`] on no cable, with the standard cable `cores`.
+fn bare_motor(cores: &str) -> Project {
+    let mut prj = motor("1", "", [""; 4]);
+    prj.cables.clear();
+    prj.pages[0].wires.iter_mut().for_each(|w| w.set_cable(""));
+    let part = openecraft_core::parts::Part { number: "STD".into(), group: "Cables".into(), type_number: "T".into(), tech_data: format!("Cores: {cores}\nCross-section: 1.5 mm²"), ..Default::default() };
+    prj.parts.push(part);
+    prj.wire_settings.standard_cable = "STD".into();
+    prj
+}
+
+fn across() -> [openecraft_core::geom::P; 2] {
+    [p(0.0, 90.0), p(200.0, 90.0)]
+}
+
+/// F09.10: the protective conductor gets the protective core wherever it is, and cores left over are not taken.
+#[test]
+fn a_line_takes_the_fitting_cores_of_the_standard_cable() {
+    let mut prj = bare_motor("GNYE BN BK GY BU");
+    let id = draw(&mut prj, 0, across(), CABLE);
+    assert_eq!(prj.pages[0].cable_defs.iter().find(|d| d.id == id).unwrap().cable, CABLE);
+    assert_eq!(cores(&prj), pairs([("PE", "GNYE"), ("U1", "BN"), ("V1", "BK"), ("W1", "GY")]));
+    let c = prj.cable(CABLE).unwrap();
+    assert_eq!((c.core_list().join(" ").as_str(), c.cross_section.as_str(), c.part.as_str(), c.cable_type.as_str()), ("GNYE BN BK GY", "1.5 mm²", "", ""));
+    assert!(cabledef::problems(&prj).is_empty());
+}
+
+/// Without a protective core the protective conductor stays without a core, and the check names the line.
+#[test]
+fn a_connection_the_standard_cable_has_no_core_for_stays_open() {
+    let mut prj = bare_motor("BN BK GY BU");
+    draw(&mut prj, 0, across(), CABLE);
+    assert_eq!(cores(&prj).len(), 3);
+    assert_eq!(cabledef::problems(&prj).len(), 1);
+}
+
+/// A line over wires of a cable is one of that cable and gives its free cores to the others.
+#[test]
+fn a_line_over_a_cable_joins_it() {
+    let mut prj = motor("1 2 3 GNYE", "1.5 mm²", ["1", "2", "3", "GNYE"]);
+    let parts = bare_motor("BN BK GY GNYE");
+    (prj.parts, prj.wire_settings) = (parts.parts.clone(), parts.wire_settings.clone());
+    let x = |prj: &Project, tag: &str| prj.pages[0].wires.iter().filter(|w| w.cable == tag).map(|w| w.id).max().unwrap();
+    let last = x(&prj, CABLE);
+    prj.pages[0].wires.iter_mut().filter(|w| w.id == last).for_each(|w| w.set_cable(""));
+    let key = drawn(&prj).iter().find(|c| c.wires.iter().any(|w| w.1 == last)).unwrap().key;
+    prj.cables[0].core_rows.iter_mut().filter(|r| r.connection == Some(key)).for_each(|r| r.connection = None);
+    assert_eq!(cores(&prj).len(), 3);
+    draw(&mut prj, 0, across(), "");
+    assert_eq!((prj.cables.len(), cores(&prj).len(), prj.pages[0].cable_defs[0].cable.as_str()), (1, 4, CABLE));
+}
+
+/// Without a standard cable, or one that is not in the project, the cores are numbered.
+#[test]
+fn without_a_standard_cable_the_cores_are_numbered() {
+    for set in ["", "GONE"] {
+        let mut prj = bare_motor("BN BK GY GNYE");
+        prj.wire_settings.standard_cable = set.into();
+        draw(&mut prj, 0, across(), CABLE);
+        assert_eq!(prj.cable(CABLE).unwrap().cores, "1 2 3 4");
+    }
 }

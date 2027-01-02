@@ -267,8 +267,9 @@ fn macro_named<'a>(find: Find<'_, 'a>, name: &str) -> Result<&'a Macro, String> 
     find(name).ok_or_else(|| tr_fmt!("No macro named {}", name))
 }
 
-/// Refuses a macro that is a part of a page: nothing says where on a page it goes.
+/// Refuses a macro that is a part of a page, as nothing says where on a page it goes, and one of several pages.
 fn whole(m: &Macro) -> Result<(), String> {
+    m.one_drawing()?;
     let drawn = !m.clip.is_empty() || m.variants.iter().any(|v| !v.clip.is_empty());
     if m.kind == MacroKind::Page || !drawn {
         Ok(())

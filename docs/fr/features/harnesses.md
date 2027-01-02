@@ -111,6 +111,14 @@ indique aussi le faisceau de chaque fil, la direction dans laquelle il quitte se
 ainsi que les goulottes et les chemins de routage qu'il emprunte, et accepte un autre
 séparateur et un autre jeu de caractères (`separator`, `encoding`).
 
+**Textes sur les fils :** une machine qui imprime sur les fils reçoit un texte pour le début, la fin et le milieu de chaque
+fil (`text_from`, `text_to`, `text_middle` des listes pour Komax, Schleuniger et Rittal). `{wire}`, `{from}`, `{to}`,
+`{harness}`, `{color}` et `{section}` représentent les valeurs du fil : `{wire} {to}` imprime son numéro et sa destination.
+La liste a alors les colonnes `TextFrom`, `TextTo` et `TextMiddle` ; un profil d'exportation garde les textes d'une machine.
+Un fil simple d'une armoire n'a pas de `{harness}`. *Enregistrer les nouveaux fils…* et *Enregistrer les fils
+sélectionnés…* écrivent la liste sans textes : exportez-la plutôt avec `scope=new` ou `wires` et les textes, après
+`scope=new` puis `mark_wires_exported`.
+
 ## Plans de clouage
 
 Planches à l'échelle : le toron sous forme de branches allant d'un noeud commun aux

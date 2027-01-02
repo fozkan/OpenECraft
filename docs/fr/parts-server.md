@@ -634,3 +634,10 @@ catalogues (mémorisé).
 constats ; un clic sur une ligne ouvre l'article. Les articles trouvés sont aussi marqués
 dans l'arborescence, et la liste suit chaque modification enregistrée tant qu'elle est
 ouverte. *Vérifications* désactive des vérifications une à une (mémorisé).
+
+Les cases de l'arborescence choisissent plusieurs articles. *Reporter des données…* reporte des
+données choisies de l'article ouvert (données techniques, données de montage, accessoires, etc.)
+sur chaque article coché ; *Comparer les articles* place 2 à 10 articles cochés côte à côte, avec
+toutes les valeurs ou seulement celles qui diffèrent. *Copier* un article qui a des variantes
+demande le numéro de la copie et les variantes à copier avec lui, puis les enregistre aussitôt
+sur le serveur.

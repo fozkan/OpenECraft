@@ -203,6 +203,9 @@ pub struct Index {
     pub interruptions: Shared<BTreeMap<String, Vec<Loc>>>,
     /// The sources of stars among them ([`crate::references::star_source`]), by name.
     pub star_sources: Shared<BTreeMap<String, Vec<Loc>>>,
+    /// The definition lines of each cable by its tag, in the order of the pages: `sym_id` is the
+    /// line, `pos` its left end (see [`crate::references::cable_lines`]).
+    pub cable_lines: Shared<BTreeMap<String, Vec<Loc>>>,
     /// Where the conductors of the interruption points of a page land, filled when a
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
@@ -213,18 +216,26 @@ pub struct Index {
     tag_pages: TagPages,
 }
 
+/// The cable definition lines of `page` with the tags of their cables, `Loc::page` 0.
+pub(crate) fn cable_lines(page: &Page) -> impl Iterator<Item = (&str, Loc)> {
+    page.cable_defs.iter().filter(|d| !d.cable.is_empty()).map(|d| {
+        let pos = if (d.b.x, d.b.y) < (d.a.x, d.a.y) { d.b } else { d.a };
+        (d.cable.as_str(), Loc { page: 0, sym_id: d.id, pos })
+    })
+}
+
 impl Index {
     pub fn build(prj: &Project) -> Index {
         crate::references::install();
-        Self::collect(prj, |_| true)
+        Self::collect(prj, |_| true, true)
     }
 
     /// The index with the functions of one device alone, for a single question about it.
     pub fn of_device(prj: &Project, tag: &str) -> Index {
-        Self::collect(prj, |s| s.tag == tag)
+        Self::collect(prj, |s| s.tag == tag, false)
     }
 
-    fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool) -> Index {
+    fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool, lines: bool) -> Index {
         let mut idx = Index::default();
         for (pi, page) in prj.pages.iter().enumerate() {
             // Of a schematic or overview page that is not analysed only the single-line
@@ -232,6 +243,11 @@ impl Index {
             let scope = prj.device_scope(page);
             if scope == DeviceScope::Nothing {
                 continue;
+            }
+            if scope == DeviceScope::Functions {
+                for (tag, loc) in cable_lines(page).filter(|_| lines) {
+                    idx.cable_lines.entry(tag.to_string()).or_default().push(Loc { page: pi, ..loc });
+                }
             }
             for s in page.symbols.iter().filter(|s| wanted(s)) {
                 let Some(def) = prj.symbol(&s.sym) else { continue };

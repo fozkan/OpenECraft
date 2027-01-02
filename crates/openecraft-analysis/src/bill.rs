@@ -1,9 +1,11 @@
 //! The bill of materials as data to look at and to edit (F13.13): its lines as the report counts them
 //! (`reports::bom_groups`), each with the part references of the devices behind it, grouped by the
-//! manufacturer, the product group, the structure or any property of the part or the device, in several levels.
+//! manufacturer, the product group, the structure or any property of the part or the device, in several levels. Parts that
+//! the panel layout and the cables need come with their [`places`].
 
 pub mod exchange;
 pub mod numbers;
+pub mod places;
 
 use crate::reports::{bom_groups, bom_groups_of, unknown_lengths};
 use openecraft_core::analysis::Analysis;
@@ -129,6 +131,8 @@ pub struct Line {
     pub uses: Vec<Use>,
     /// What else needs it: cables, harnesses, the panel layout, the wiring and the markers.
     pub others: Vec<String>,
+    /// Those of `others` that store the part themselves: the enclosures with their items, and the cables.
+    pub places: Vec<places::Place>,
     /// The components of an assembly, with their quantity in this line.
     pub components: Vec<(String, f32)>,
     /// The part numbers of other lines that differ from this one only in case or in spaces.
@@ -200,6 +204,7 @@ pub fn nested(prj: &Project, an: &Analysis, by: &[GroupBy]) -> Vec<Group> {
         let (index, count) = held.unwrap_or_default();
         uses.entry(r.part.clone()).or_default().push(Use { tag: r.tag.clone(), id: r.row, index, quantity: r.quantity, count });
     }
+    let mut places = places::by_part(prj);
     let lines = bom_groups_of(prj, bill, &an.index, an, &an.ends);
     let unknown = unknown_lengths(prj);
     let spelled = |part: &str| part.split_whitespace().collect::<String>().to_uppercase().to_lowercase();
@@ -231,6 +236,7 @@ pub fn nested(prj: &Project, an: &Analysis, by: &[GroupBy]) -> Vec<Group> {
         line.others = g.used.into_iter().skip(devices).collect();
         line.others.sort_by(|a, b| natural_cmp(a, b));
         line.others.dedup();
+        line.places = places.remove(&part).unwrap_or_default();
         line.alike = spellings[&spelled(&part)].iter().filter(|p| **p != part).cloned().collect();
         line.position = prj.bill_numbers.numbers.get(&part).copied();
         line.same_position = same.remove(&part).unwrap_or_default();
@@ -353,7 +359,7 @@ fn one_line(text: &str) -> String {
 fn split(levels: &mut Levels, part: Vec<String>, line: Line) -> BTreeMap<Vec<String>, Line> {
     let total: f32 = line.quantity;
     let mut out: BTreeMap<Vec<String>, Line> = BTreeMap::new();
-    let data = Line { quantity: 0.0, unknown_length: false, uses: Vec::new(), others: Vec::new(), components: Vec::new(), ..line.clone() };
+    let data = Line { quantity: 0.0, unknown_length: false, uses: Vec::new(), others: Vec::new(), places: Vec::new(), components: Vec::new(), ..line.clone() };
     let mut counted = 0.0;
     for u in line.uses {
         let piece = out.entry(levels.path(&part, &u.tag)).or_insert_with(|| data.clone());
@@ -368,6 +374,7 @@ fn split(levels: &mut Levels, part: Vec<String>, line: Line) -> BTreeMap<Vec<Str
         piece.quantity += rest.unwrap_or_default();
         piece.unknown_length = line.unknown_length;
         piece.others = line.others;
+        piece.places = line.places;
     }
     for piece in out.values_mut().filter(|p| total > 0.0 && p.quantity > 0.0) {
         piece.components = line.components.iter().map(|(part, n)| (part.clone(), n * piece.quantity / total)).collect();

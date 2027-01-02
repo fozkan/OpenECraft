@@ -13,6 +13,7 @@
 //! automatically.
 
 use crate::allocation::{TagFormat, DEVICE};
+use crate::geom::P;
 use crate::index::{Index, Loc};
 use crate::model::Project;
 use crate::ops;
@@ -64,6 +65,9 @@ pub struct DeviceNumbering {
     /// One counter for the devices of different identifying letters (`-K1`, `-KT2`) instead of one per letter.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub group: bool,
+    /// The devices without a tag get one too ([`untagged`]), also with [`Self::only_open`].
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub untagged: bool,
     /// Tags given by hand in the preview, by the tag of the device, in place of the one the numbering gives. The other
     /// devices are counted as without them.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -84,6 +88,7 @@ impl Default for DeviceNumbering {
             devices: BTreeSet::new(),
             structure: String::new(),
             group: false,
+            untagged: false,
             tags: BTreeMap::new(),
         }
     }
@@ -96,41 +101,69 @@ pub use crate::structure::letters_of;
 /// other function (terminal, PLC point …), otherwise its first auxiliary function.
 fn anchor(prj: &Project, idx: &Index, tag: &str, by_rows: bool) -> Option<Loc> {
     let d = idx.devices.get(tag)?;
-    let first = |v: &[Loc]| v.iter().min_by(|a, b| key(prj, a, by_rows).cmp(&key(prj, b, by_rows))).copied();
+    let first = |v: &[Loc]| v.iter().min_by(|a, b| key(prj, a.page, a.pos, by_rows).cmp(&key(prj, b.page, b.pos, by_rows))).copied();
     first(&d.mains).or_else(|| first(&d.others)).or_else(|| first(&d.auxs))
 }
 
 /// Schematic order: page, column, top to bottom, left to right; by rows: page, row, left to right, top to bottom.
 type Order = (usize, usize, i64, i64);
 
-fn key(prj: &Project, l: &Loc, by_rows: bool) -> Order {
-    let frame = crate::frame::of_page(prj, l.page);
-    let (x, y) = ((l.pos.x * 10.0) as i64, (l.pos.y * 10.0) as i64);
+fn key(prj: &Project, page: usize, pos: P, by_rows: bool) -> Order {
+    let frame = crate::frame::of_page(prj, page);
+    let (x, y) = ((pos.x * 10.0) as i64, (pos.y * 10.0) as i64);
     if by_rows {
-        return (l.page, frame.row_index(l.pos), x, y);
+        return (page, frame.row_index(pos), x, y);
     }
-    (l.page, frame.column_index(l.pos), y, x)
+    (page, frame.column_index(pos), y, x)
+}
+
+/// Where a device to number stands.
+struct Place {
+    page: usize,
+    pos: P,
+    untagged: Option<Untagged>,
+}
+
+/// A device without a tag: its main function with its letters, and the structure its tag goes to.
+struct Untagged {
+    id: u64,
+    letter: String,
+    scope: Dt,
+}
+
+/// The main functions without a tag on the analysed pages, by page index and id: devices whose tag is still to be
+/// given. One drawn without a tag on a single-line or overview page is none.
+pub fn untagged(prj: &Project) -> Vec<(usize, u64)> {
+    let on = |(i, pg): (usize, &'_ crate::model::Page)| pg.symbols.iter().filter(|s| s.tag.is_empty() && !s.auxiliary && !s.is_cable_symbol() && crate::placements::draws_main(prj, s) && !letter_of(prj, s).is_empty()).map(|s| (i, s.id)).collect::<Vec<_>>();
+    prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)).flat_map(on).collect()
+}
+
+fn letter_of(prj: &Project, s: &crate::model::SymbolInst) -> String {
+    prj.symbol(&s.sym).map(|d| crate::letter_codes::letter(prj, &d)).unwrap_or_default()
 }
 
 /// A device a run numbers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlannedDevice {
+    /// Empty for a device without a tag ([`Self::untagged`]).
     pub old: String,
     /// The same as `old` when the device has its number already.
     pub new: String,
     /// Why the device cannot get the tag `new`: it is none, or another device has it then too.
     pub problem: Option<String>,
+    /// The page (index) and the id of the main function of a device without a tag.
+    pub untagged: Option<(usize, u64)>,
 }
 
 /// The new tags of the devices the settings cover: (old, new), only changed ones, in
-/// schematic order (see [`device_plan`]).
+/// schematic order; the old one of a device without a tag is empty (see [`device_plan`]).
 pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, String)> {
     device_plan(prj, opts).into_iter().filter(|d| d.new != d.old).map(|d| (d.old, d.new)).collect()
 }
 
 /// The devices the settings cover with their new tags, in schematic order. Devices with a function on a
 /// released page are left out; a format or a structure that cannot be read ([`TagFormat::parse`],
-/// [`Dt::filter`]) covers none.
+/// [`Dt::filter`]) covers none. A device without a tag is none of [`DeviceNumbering::devices`].
 pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> {
     let (Ok(format), Ok(within)) = (TagFormat::parse(&opts.format), Dt::filter(&opts.structure)) else { return Vec::new() };
     let idx = Index::build(prj);
@@ -141,7 +174,7 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
             || prj.plc_cards.contains_key(tag)
             || idx.devices.get(tag).is_some_and(|d| d.mains.is_empty() && !d.others.is_empty())
     };
-    let mut todo: Vec<(Order, String, Loc)> = Vec::new();
+    let mut todo: Vec<(Order, String, Place)> = Vec::new();
     let mut keep: HashSet<String> = HashSet::new();
     // The letters of the devices that count with the others but keep their tags: their numbers are taken too.
     let mut beside: BTreeSet<String> = BTreeSet::new();
@@ -158,7 +191,7 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
                 && !(opts.skip_terminals && !opts.only_open && terminal(tag))
         });
         match covered {
-            Some(l) => todo.push((key(prj, &l, opts.by_rows), tag.clone(), l)),
+            Some(l) => todo.push((key(prj, l.page, l.pos, opts.by_rows), tag.clone(), Place { page: l.page, pos: l.pos, untagged: None })),
             None => {
                 if opts.group && !(opts.skip_terminals && terminal(tag)) {
                     beside.extend(letters);
@@ -174,6 +207,17 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
     let moving: HashSet<&str> = todo.iter().map(|t| t.1.as_str()).collect();
     keep.extend(prj.unplaced_tags().filter(|t| !moving.contains(t)).map(String::from));
     keep.extend(prj.all_tags().into_iter().filter(|t| !moving.contains(t.as_str())));
+    let bare = if opts.untagged && opts.devices.is_empty() { untagged(prj) } else { Vec::new() };
+    // One shown on a released page too stays as it is, as a device with a tag does.
+    let released: HashSet<u64> = prj.pages.iter().filter(|p| p.locked).flat_map(|p| &p.symbols).filter(|s| s.is_placement()).map(|s| s.function).collect();
+    for (page, id) in bare.into_iter().filter(|(page, id)| !prj.pages[*page].locked && !released.contains(id) && (opts.pages.is_empty() || opts.pages.contains(page))) {
+        let Some(s) = prj.pages[page].symbols.iter().find(|s| s.id == id) else { continue };
+        let letter = letter_of(prj, s);
+        let scope = structure::scope(&prj.pages[page], s.pos);
+        if (opts.letters.is_empty() || opts.letters.iter().any(|x| x.eq_ignore_ascii_case(&letter))) && within.as_ref().is_none_or(|w| w.accepts(&scope)) {
+            todo.push((key(prj, page, s.pos, opts.by_rows), String::new(), Place { page, pos: s.pos, untagged: Some(Untagged { id, letter, scope }) }));
+        }
+    }
     todo.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
     // Counted in u64: a start near the largest u32 cannot overflow.
     let step = u64::from(opts.step.max(1));
@@ -181,8 +225,14 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
     let mut used = keep.clone();
     let mut out: Vec<PlannedDevice> = Vec::new();
     for (_, tag, loc) in todo {
-        let dt = Dt::parse(&tag);
-        let letter = letters_of(&dt.name).unwrap_or_default();
+        let (dt, letter) = match &loc.untagged {
+            Some(u) => (u.scope.clone(), u.letter.clone()),
+            None => {
+                let dt = Dt::parse(&tag);
+                let letter = letters_of(&dt.name).unwrap_or_default();
+                (dt, letter)
+            }
+        };
         let frame = crate::frame::of_page(prj, loc.page);
         // A rung numbered after the page names the page itself.
         let page = if crate::frame::rung_names_page(prj, loc.page, loc.pos) { "" } else { prj.pages[loc.page].name.as_str() };
@@ -216,8 +266,8 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
             }
         };
         used.insert(new.clone());
-        let new = opts.tags.get(&tag).map_or(new, |own| own.trim().to_string());
-        out.push(PlannedDevice { old: tag, new, problem: None });
+        let new = opts.tags.get(&tag).filter(|_| loc.untagged.is_none()).map_or(new, |own| own.trim().to_string());
+        out.push(PlannedDevice { old: tag, new, problem: None, untagged: loc.untagged.map(|u| (loc.page, u.id)) });
     }
     if out.iter().any(|d| opts.tags.contains_key(&d.old)) {
         mark_problems(&mut out, &keep, &opts.tags);
@@ -240,25 +290,45 @@ fn mark_problems(plan: &mut [PlannedDevice], keep: &HashSet<String>, own: &BTree
     }
 }
 
+/// The devices and cables whose tags are still to be numbered, in natural order, each with the page and the id of its
+/// first symbol.
+pub fn open_tags(prj: &Project) -> Vec<(String, Option<(usize, u64)>)> {
+    let places: BTreeMap<&str, (usize, u64)> = prj.pages.iter().enumerate().rev().flat_map(|(i, pg)| pg.symbols.iter().rev().map(move |s| (s.tag.as_str(), (i, s.id)))).collect();
+    let mut tags: Vec<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from)).chain(prj.cables.iter().map(|c| c.tag.clone())).filter(|t| crate::structure::is_open_tag(t)).collect();
+    tags.sort_by(|a, b| crate::model::natural_cmp(a, b));
+    tags.dedup();
+    tags.into_iter().map(|tag| (tag.clone(), places.get(tag.as_str()).copied())).collect()
+}
+
 /// Renumbers the devices (see [`device_plan`]); returns the renamed ones. Every new tag is
 /// marked as given automatically, but for those given by hand. A plan with a problem renames none.
 pub fn renumber_devices(prj: &mut Project, opts: &DeviceNumbering) -> Vec<(String, String)> {
-    let plan = device_plan(prj, opts);
+    let mut plan = device_plan(prj, opts);
     if plan.iter().any(|d| d.problem.is_some()) {
         return Vec::new();
     }
-    let plan: Vec<(String, String)> = plan.into_iter().filter(|d| d.new != d.old).map(|d| (d.old, d.new)).collect();
+    plan.retain(|d| d.new != d.old);
     // Through temporary tags, so that swapped tags do not merge two devices.
-    for (i, (old, _)) in plan.iter().enumerate() {
-        ops::rename_device(prj, old, &format!("\u{1}{i}"));
+    for (i, p) in plan.iter().enumerate().filter(|(_, p)| p.untagged.is_none()) {
+        ops::rename_device(prj, &p.old, &format!("\u{1}{i}"));
     }
-    for (i, (old, new)) in plan.iter().enumerate() {
-        ops::rename_device(prj, &format!("\u{1}{i}"), new);
-        if !opts.tags.contains_key(old) {
-            prj.numbering.record(DEVICE, new, new, None);
+    for (i, p) in plan.iter().enumerate() {
+        match p.untagged {
+            Some((page, id)) => {
+                // Its further placements show the same device.
+                let shows = |s: &crate::model::SymbolInst| s.id == id || s.is_placement() && s.function == id;
+                let pages: Vec<usize> = (0..prj.pages.len()).filter(|i| *i == page || prj.pages[*i].symbols.iter().any(shows)).collect();
+                for i in pages {
+                    prj.pages[i].symbols.iter_mut().filter(|s| shows(s)).for_each(|s| s.set_tag(p.new.clone()));
+                }
+            }
+            None => ops::rename_device(prj, &format!("\u{1}{i}"), &p.new),
+        }
+        if p.untagged.is_some() || !opts.tags.contains_key(&p.old) {
+            prj.numbering.record(DEVICE, &p.new, &p.new, None);
         }
     }
-    plan
+    plan.into_iter().map(|p| (p.old, p.new)).collect()
 }
 
 /// Settings of the page numbering.

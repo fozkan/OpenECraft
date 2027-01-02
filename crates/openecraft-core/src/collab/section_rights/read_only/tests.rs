@@ -212,6 +212,10 @@ fn cells_agree(prj: &Project, found: &ReadOnly, refused: &impl Fn(&Project) -> b
         let editable = kind.columns().iter().map(|c| c.editable).chain(tables::property_columns(prj, kind, &units).into_iter().map(|c| c.editable));
         for (column, _) in editable.enumerate().filter(|(_, editable)| *editable) {
             for row in &rows {
+                if (kind, column) == (TableKind::Devices, 1) && !prj.pages.iter().any(|p| p.symbols.iter().any(|s| s.tag == row.key)) {
+                    assert!(tables::set_cell(&mut prj.clone(), &open, kind, &row.key, column, "-Z7", &units).is_err(), "{} has no symbol for a function text", row.key);
+                    continue;
+                }
                 let mut answers = Vec::new();
                 for value in values(prj, kind, column) {
                     let mut next = prj.clone();

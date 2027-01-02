@@ -87,6 +87,18 @@ fn a_field_network_is_planned_as_the_legacy_function_does() {
     assert_queries(&mut q, &prj, "field");
     let conns = conns_of(&prj);
     assert!(q.field(&prj, &conns).cable("-W1").is_some_and(|c| c.routed()));
+    let length = |prj: &mut Project, m: f32| prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap().length = m;
+    let before = q.recomputed("field_plan");
+    length(&mut prj, 30.0);
+    assert_queries(&mut q, &prj, "length");
+    assert_eq!(q.recomputed("field_plan"), before, "a length nobody marked is not read");
+    // The mark is a property row: the plan follows it and the length it keeps.
+    prj.put_cable_value("-W1", crate::model::Cable::FIXED_LENGTH, "true");
+    for m in [30.0, 40.0] {
+        length(&mut prj, m);
+        assert_queries(&mut q, &prj, "known length");
+        assert_eq!(q.field(&prj, &conns).cable("-W1").unwrap().known, Some(m));
+    }
     prj.put_device_value("-M1", field::EXTRA_LENGTH, "1.5");
     assert_queries(&mut q, &prj, "extra length");
     assert_eq!(q.field(&prj, &conns).cable("-W1").unwrap().extra.iter().sum::<f32>(), 1.5);
@@ -439,6 +451,10 @@ fn the_depth_of_an_opening_follows_the_parts_of_the_device() {
     after.devices.get_mut("-K1").unwrap().parts[0].number = "DEEP".into();
     assert_becomes(&mut q, &mut prj, after, "deep openings");
     assert!(q.ends(&prj, &[]) != before, "the depths are read");
+    let (deep, mut after) = (q.ends(&prj, &[]), prj.clone());
+    after.parts.iter_mut().find(|p| p.number == "DEEP").unwrap().connection_points.iter_mut().for_each(|c| (c.depth, c.min_torque) = (0.0, 0.8));
+    assert_becomes(&mut q, &mut prj, after, "torques alone");
+    assert!(q.ends(&prj, &[]) != deep, "the torques are read");
 }
 
 /// A strip weighs its end brackets unless they are left to the parts list, and only the terminals of analysed pages.

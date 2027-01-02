@@ -429,3 +429,77 @@ fn imports_checks_and_exports_use_the_manufacturers_of_the_server() {
     s.draft = Some(Draft { original: None, part: odd });
     assert!(s.consistency_findings().iter().any(|f| f.args.iter().any(|a| a.contains("ACME"))), "{:?}", s.consistency_findings());
 }
+
+/// The server's answer for someone who may change the parts of ACME.
+fn acme_editor() -> ServerInfo {
+    use openecraft_parts::access::{Grant, Policy, Subject};
+    let access = Policy::<PartsRight>::default().access(&Default::default(), &[Grant::new(Subject::User("max".into()), "manufacturer", "ACME")]);
+    ServerInfo { access, ..Default::default() }
+}
+
+fn with_parts(parts: Vec<Part>) -> Session {
+    let mut s = Session::default();
+    s.apply(&Reply::Parts(Ok(PartList { revision: 4, parts, ..Default::default() })));
+    s
+}
+
+fn acme(number: &str) -> Part {
+    Part { manufacturer: "ACME".into(), description: number.into(), ..part(number) }
+}
+
+#[test]
+fn the_open_part_gives_its_areas_to_the_checked_parts_the_user_may_change() {
+    let source = Part { voltage: "24 V".into(), ..acme("ACME.1") };
+    let mut s = with_parts(vec![source, Part { voltage: "230 V".into(), power: "4 kW".into(), ..acme("ACME.2") }, Part { voltage: "24 V".into(), ..acme("ACME.3") }, Part { manufacturer: "OTHER".into(), ..part("OTHER.1") }]);
+    let info = acme_editor();
+    s.checked = ["ACME.1", "ACME.2", "ACME.3", "OTHER.1"].map(String::from).into();
+    assert!(s.paste_targets(Some(&info)).0.is_empty(), "no part is open");
+    s.select("ACME.1");
+    let (targets, held) = s.paste_targets(Some(&info));
+    assert_eq!((targets.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), held), (vec!["ACME.2", "ACME.3"], 1));
+    let sent = s.pasted(Some(&info), &[Area::Technical].into());
+    assert_eq!(sent.len(), 1, "ACME.3 has the same data already");
+    assert_eq!((sent[0].number.as_str(), sent[0].voltage.as_str(), sent[0].power.as_str(), sent[0].description.as_str()), ("ACME.2", "24 V", "", "ACME.2"));
+    s.draft.as_mut().unwrap().part.voltage = "48 V".into();
+    assert!(s.paste_targets(Some(&info)).0.is_empty(), "the changes are saved first");
+}
+
+#[test]
+fn a_part_is_copied_with_the_variants_chosen_and_opened_once_it_is_loaded() {
+    let base = Part { erp_number: "4711".into(), ..acme("ACME.1") };
+    let variant = |n: &str, id: &str| Part { variant_of: "ACME.1".into(), variant: id.into(), ..acme(n) };
+    let mut s = with_parts(vec![base, variant("ACME.1-A", "A"), variant("ACME.1-B", "B")]);
+    s.select("ACME.1");
+    let parts = s.copied("ACME.1", "ACME.2", &["ACME.1-B".to_string()].into()).unwrap();
+    assert_eq!(parts.iter().map(|p| (p.number.as_str(), p.variant_of.as_str(), p.erp_number.as_str())).collect::<Vec<_>>(), [("ACME.2", "", ""), ("ACME.2-B", "ACME.2", "")]);
+    let first = s.start_upload(parts.clone(), Some("ACME.2".into()));
+    assert_eq!(first, parts);
+    assert_eq!(s.apply(&Reply::Imported(Ok(ImportResult::default()))), Some(FollowUp::Reload));
+    let list = s.parts.iter().cloned().chain(parts).collect();
+    s.apply(&Reply::Parts(Ok(PartList { revision: 5, parts: list, ..Default::default() })));
+    assert_eq!(s.selected(), Some("ACME.2"));
+    // A refused upload opens nothing later.
+    s.open_next = Some("ACME.1".into());
+    s.apply(&Reply::Imported(Err("refused".into())));
+    assert!(s.open_next.is_none());
+}
+
+#[test]
+fn a_copy_is_a_record_of_its_own() {
+    let mut s = with_parts(vec![Part { erp_number: "4711".into(), pdm_number: "P1".into(), revision: 3, ..acme("ACME.1") }]);
+    s.select("ACME.1");
+    s.copy_part();
+    let copy = &s.draft.as_ref().unwrap().part;
+    assert_eq!((copy.number.as_str(), copy.erp_number.as_str(), copy.pdm_number.as_str(), copy.revision), ("ACME.1_COPY", "", "", 0));
+    assert_eq!(copy.description, "ACME.1");
+}
+
+#[test]
+fn a_part_that_is_gone_is_checked_no_longer() {
+    let mut s = loaded(&["A", "B", "C"]);
+    s.checked = ["A", "B", "C"].map(String::from).into();
+    assert_eq!(s.compared(2).iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["A", "B"]);
+    s.apply(&Reply::Deleted("A".into(), Ok(())));
+    s.apply(&Reply::Parts(Ok(PartList { revision: 5, parts: vec![part("B")], ..Default::default() })));
+    assert_eq!(s.checked.iter().collect::<Vec<_>>(), ["B"]);
+}

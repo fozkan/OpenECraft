@@ -28,6 +28,23 @@ fn row(top: f32) -> egui::Rect {
 }
 
 #[test]
+fn a_group_of_the_page_tree_stands_for_the_identifier_of_its_level() {
+    use openecraft_core::page_tree::Level;
+    use openecraft_core::structure::{page_aspect, Aspect};
+    let mut prj = Project::default();
+    prj.pages[0].function = "F1".into();
+    let of = |prj: &Project, designation: &str| group_identifier(prj, 0, designation);
+    let function = Some((Level::Aspect(Aspect::Function), "F1".to_string()));
+    assert_eq!(of(&prj, "=F1"), function, "a whole designation of one identifier");
+    prj.pages[0].designation.insert("document".into(), "EFS".into());
+    assert_eq!(of(&prj, "=F1&EFS"), None, "a whole designation of two");
+    prj.structures.page_tree = vec!["function".into(), "document".into()];
+    assert_eq!(of(&prj, "=F1"), function);
+    assert_eq!(of(&prj, "=F1&EFS"), Some((Level::Page(page_aspect("document").unwrap()), "EFS".to_string())));
+    assert_eq!(of(&prj, ""), None, "the pages without structure");
+}
+
+#[test]
 fn rows_are_split_into_zones() {
     assert_eq!(zone(0.0, 20.0, 4.0, false), Zone::Above);
     assert_eq!(zone(0.0, 20.0, 12.0, false), Zone::Below);

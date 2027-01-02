@@ -337,14 +337,14 @@ impl Shown {
         let tags = plugs::plug_tags(prj);
         let of = (prj.generation(), an.id, openecraft_i18n::lang(), plug.to_string(), columns.to_vec());
         let plug = if tags.iter().any(|t| t == plug) { plug.to_string() } else { tags.first().cloned().unwrap_or_default() };
-        let rows = plugs::rows(prj, &plug, &an.netlist, &an.open);
+        let rows = plugs::rows(prj, &plug, an.drawn(prj), &an.open);
         Shown {
             of,
             ids: rows.iter().filter_map(|r| r.pins.first()).map(|p| p.id).collect(),
             rows,
             lines: Lines::new(prj, columns, &openecraft_view::side_rows(prj, an, &plug)),
             order: plugs::designations(prj, &plug),
-            po: pinout::pinout(prj, &plug, &an.netlist, &an.open, &an.connections),
+            po: pinout::pinout(prj, &plug, an.drawn(prj), &an.open, &an.connections),
             capacity: plugs::capacity(prj, &plug),
             definition: plugs::definition(prj, &plug).cloned(),
             tags,

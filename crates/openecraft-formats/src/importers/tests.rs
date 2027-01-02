@@ -188,6 +188,7 @@ fn the_wires_are_the_automatic_connections_except_across_a_break_point() {
     assert_eq!((w.a.y.min(w.b.y), w.a.y.max(w.b.y)), (97.0, 137.0));
     // The same two lamps with a break point between them are not connected.
     assert!(pages[3].wires.is_empty(), "{:?}", pages[3].wires);
+    assert_eq!(pages[3].junctions.iter().filter(|j| j.is_break()).count(), 1, "the break point is on the page");
     let without = EXPORT.replace(r#"<O42 A1="42/1" A1261="0" A1262="255" A1263="0"><S40x1201 A762="100/175"/></O42>"#, "");
     assert_eq!(import_export(&without).unwrap().project.pages[3].wires.len(), 1);
     // A break point on the end of the wire (a connection point) stops nothing.

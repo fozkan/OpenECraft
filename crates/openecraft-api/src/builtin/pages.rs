@@ -52,7 +52,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("id", Kind::Int, tr_const!("Symbol ID")),
             optional("page", Kind::Str, tr_const!("Page")),
         ],
-        run: |c, a| list_cross_references(c.project(), a),
+        run: |c, a| openecraft_core::frame::with_column_offsets(c.project(), || list_cross_references(c.project(), a)),
     },
     CtxSpec {
         name: "list_sections",
@@ -159,7 +159,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("cabinet_scale", Kind::Num, tr_const!("Installation plan: size of the cabinet symbols in % (100: their footprint)")),
             optional("rooms", Kind::Str, tr_const!("Installation plan: the rooms the page is about, comma separated (the rest of the level is cut off at the edge); empty: the whole level")),
             optional("tag_parts", Kind::Str, tr_const!("Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag")),
-            optional("view", Kind::Str, tr_const!("Model view: the direction its first view looks from: front, back, left, right, top, bottom or iso (set_model_view for further views)")),
+            optional("view", Kind::Str, tr_const!("Model view: the direction its first view looks from: front, door_inside, back, left, right, top, bottom or iso (set_model_view for further views)")),
             optional("section_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) of the plane the model is cut at; none: no section")),
             optional("section_at", Kind::Num, tr_const!("Model view: where the section plane cuts its axis in mm (what lies beyond is left out)")),
             optional("section_flip", Kind::Bool, tr_const!("Model view: leave out what lies before the section plane instead")),
@@ -181,7 +181,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             PAGE,
             optional("view", Kind::Int, tr_const!("Number of the view (1 is the first one); none: a new view")),
             optional("enclosure", Kind::Str, tr_const!("Tag of the enclosure the view shows (default: that of the page); a page can show several")),
-            optional("dir", Kind::Str, tr_const!("The direction the view looks from: front, back, left, right, top, bottom or iso")),
+            optional("dir", Kind::Str, tr_const!("The direction the view looks from: front, door_inside, back, left, right, top, bottom or iso")),
             optional("doors", Kind::Bool, tr_const!("The doors shown closed (otherwise they are left out and the inside shows)")),
             optional("lineup", Kind::Bool, tr_const!("Model view: the whole line-up the enclosure is bayed in instead of the enclosure alone")),
             optional("section_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) of the plane the model is cut at; none: no section")),
@@ -753,7 +753,7 @@ fn model_of(prj: &Project, i: usize, a: &Args) -> Result<Option<ModelView>, Stri
 }
 
 fn view_dir(t: &str) -> Result<ViewDir, String> {
-    ViewDir::of_key(t).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown view: {} (front, back, left, right, top, bottom or iso)", t)))
+    ViewDir::of_key(t).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown view: {} (front, door_inside, back, left, right, top, bottom or iso)", t)))
 }
 
 /// Parameters of `set_model_view` that work on placed views (`ModelView::placed`).
@@ -763,6 +763,19 @@ const MODEL_PLACED_KEYS: &[&str] = &[
     "numbers", "tag_height", "smallest_tag", "tag_orientation", "tag_background", "name_height", "description_height", "name_color", "plate_height",
     "title", "title_below",
 ];
+
+/// Where view `n` of a model view page stands beside its other views; where it is when it is the only one.
+fn beside_the_others(prj: &Project, kind: PageKind, views: &[ViewPlace], n: usize, e: &openecraft_core::panel::Enclosure) -> [f32; 2] {
+    use openecraft_core::render::model_views::{next_model_view, view_extent};
+    let mut others = views.to_vec();
+    let view = others.remove(n);
+    if others.is_empty() {
+        return view.at_value();
+    }
+    let next = next_model_view(prj, kind, &others, e, view.dir);
+    let (at, own, new) = (next.at_value(), view_extent(prj, kind, &view), view_extent(prj, kind, &next));
+    [at[0] + (own.x - new.x) / 2.0, at[1]]
+}
 
 fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::render::model_views;
@@ -943,7 +956,10 @@ fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             model_views::set_gaps(prj, kind, &m.defaults, &mut views, n, gaps);
         }
         if let Some(t) = a.str("at") {
-            let at = two_numbers(t)?;
+            let at = match t.trim().to_ascii_lowercase().as_str() {
+                "" | "auto" => beside_the_others(prj, kind, &views, n, e),
+                _ => two_numbers(t)?,
+            };
             ViewPlace::move_alone(&m.defaults, &mut views, n, at);
         }
     }
@@ -988,6 +1004,9 @@ fn set_model_dimension(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     let (id, kind, mut m) = (pg.id, pg.kind, pg.model.clone());
     let mut views = model_views::model_views(prj, i);
+    if views.is_empty() {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr("Enclosure not found").to_string()));
+    }
     let n = int_in(a, "view", 1, views.len() as i64)?.unwrap_or(1) as usize - 1;
     let v = &mut views[n];
     let named = a.req("dimension").trim();
@@ -1602,14 +1621,18 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     let selected_page = a.str("page").map(|name| page_index(prj, name)).transpose()?;
     let selected_id = a.int("id").map(|id| u64::try_from(id).map_err(|_| tr_fmt!("Not a symbol id: {}", id))).transpose()?;
     let idx = openecraft_core::index::Index::build(prj);
+    let row = |id: u64, page: &str, tag: &str, refs: &[openecraft_core::references::Reference]| json!({"id":id,"page":page,"tag":tag,
+        "text":openecraft_core::references::text(refs),
+        "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str()),"id":(r.sym_id != 0).then_some(r.sym_id)})).collect::<Vec<_>>() });
     let mut rows = Vec::new();
     for (pi, page) in prj.pages.iter().enumerate().filter(|(pi, _)| selected_page.is_none_or(|p| p == *pi)) {
         for symbol in page.symbols.iter().filter(|s| selected_id.is_none_or(|id| id == s.id)) {
             let Some(def) = prj.symbol(&symbol.sym) else { continue };
             let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
-            rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
-                "text":openecraft_core::references::text(&refs),
-                "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str()),"id":(r.sym_id != 0).then_some(r.sym_id)})).collect::<Vec<_>>() }));
+            rows.push(row(symbol.id, &page.name, &symbol.tag, &refs));
+        }
+        for line in page.cable_defs.iter().filter(|c| selected_id.is_none_or(|id| id == c.id)) {
+            rows.push(row(line.id, &page.name, &line.cable, &openecraft_core::references::cable_lines(prj, &idx, pi, line)));
         }
     }
     Ok(rows.into())

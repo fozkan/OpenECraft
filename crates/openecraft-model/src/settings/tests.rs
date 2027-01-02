@@ -456,6 +456,8 @@ fn the_environment_of_the_user_resolves_from_the_levels_of_this_computer() {
         assert_eq!(color(NEW_OBJECT_COLOR), None);
         assert!(!axis_triad());
     });
+    assert!(!junctions_as_dots());
+    with_levels(user(&[(JUNCTIONS_AS_DOTS, "true")]), || assert!(junctions_as_dots()));
     // A value stored out of range by hand is kept within it.
     with_levels(user(&[(HANDLE_SIZE, "500")]), || assert_eq!(handle_size(), 30.0));
 }
@@ -477,7 +479,7 @@ fn the_environment_takes_colours_and_numbers_in_range_and_no_project_value() {
     let mut prj = Project::default();
     for key in ENVIRONMENT {
         assert!(machine_only(key), "{key}");
-        let valid = if COLORS.contains(&key) { "#000000" } else if key == HIDE_AXIS_TRIAD { "true" } else { "10" };
+        let valid = if COLORS.contains(&key) { "#000000" } else if [HIDE_AXIS_TRIAD, JUNCTIONS_AS_DOTS].contains(&key) { "true" } else { "10" };
         assert!(set_in(&mut Values::new(), key, valid).is_ok(), "{key}");
         assert!(set(&mut prj, key, valid).is_err(), "{key} is refused for the project");
     }

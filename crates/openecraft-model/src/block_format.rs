@@ -578,6 +578,12 @@ pub(crate) fn bind_in(prj: &Project, classes: &[ObjectClass], text: &str, keep: 
     Ok(FormatDef { version: format_lang::LANGUAGE_VERSION, text: text.to_string(), bindings })
 }
 
+/// The user defined properties that `text`, a format read at objects of these classes, names, also by their short
+/// names; none when it does not parse.
+pub fn user_properties_in(prj: &Project, classes: &[ObjectClass], text: &str) -> Vec<PropId> {
+    bind_in(prj, classes, text, &[]).map(|f| f.bindings.iter().map(|b| b.id).collect()).unwrap_or_default()
+}
+
 /// Binds the names of every format that no binding covers yet (a property defined after a
 /// format that reads it, a merge that dropped a binding).
 /// Returns the formats that change, with the index of their definition; the caller stores them.

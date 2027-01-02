@@ -551,6 +551,27 @@ fn a_wire_is_connected_end_by_end_and_locked() {
     assert_eq!(run(&mut s, "mark_wire", json!({ "from": from, "to": to, "state": "to" })).unwrap()["status"], "wired");
 }
 
+/// F06.15: the wire list data give the tightening torque the part tells for the connection point of an end, nothing for the
+/// others.
+#[test]
+fn the_wire_list_gives_the_torque_of_a_clamp() {
+    let mut s = demo();
+    let prj = s.project_mut().unwrap();
+    let mut part = openecraft_core::panel::part_by_number(prj, &prj.devices["-K1"].parts[0].number).unwrap().into_owned();
+    part.connection_points = part.connection_points_or_default().0;
+    part.connection_points.iter_mut().for_each(|c| (c.min_torque, c.max_torque) = (0.8, 1.2));
+    prj.parts.retain(|p| p.number != part.number);
+    prj.parts.push(part);
+    let list = crate::builtin::testing::run(&mut s, "wiring_list", json!({})).unwrap();
+    let ends: Vec<_> = list["wires"].as_array().unwrap().iter().flat_map(|w| w["ends"].as_array().unwrap().clone()).collect();
+    let given = |e: &serde_json::Value| [&e["min_torque_nm"], &e["max_torque_nm"]].map(serde_json::Value::as_f64);
+    // 53 to 84 are contacts of the auxiliary contact block, a part of its own that tells nothing
+    let of = |pins: &[&str]| ends.iter().filter(|e| e["at"].as_str().unwrap().strip_prefix("-K1:").is_some_and(|p| pins.contains(&p))).map(given).collect::<Vec<_>>();
+    let (own, block) = (of(&["1", "2", "13", "A1"]), of(&["53", "54", "83", "84"]));
+    assert!(own.len() >= 4 && own.iter().all(|t| *t == [Some(0.8), Some(1.2)]), "{own:?}");
+    assert!(block.len() >= 4 && block.iter().all(|t| *t == [None, None]), "{block:?}");
+}
+
 #[test]
 fn the_next_wire_number_is_given_and_not_set() {
     let mut s = new_session();

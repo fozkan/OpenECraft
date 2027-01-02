@@ -780,14 +780,16 @@ impl PlcField {
 }
 
 /// The property values of a placed function. The built-in properties the model reads without the
-/// project are fields: its cable, its connection scope, the connection points left free and the
-/// values of its PLC channels. A field holds only text that is not empty; an empty text stays in
+/// project are fields: its cable, its connection scope, the connection points left free, whether a
+/// conductor runs through it in one piece and the values of its PLC channels. A field holds only text that is not empty; an empty text stays in
 /// the map as it was.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SymbolValues {
     cable_tag: String,
     connection_scope: String,
     unused_pins: String,
+    conductor_passes: String,
+    continuous_points: String,
     /// `function.plc_<field>[<index>]` by field and index (1 to 1024).
     plc: BTreeMap<(PlcField, u16), String>,
     rest: Values,
@@ -809,9 +811,19 @@ impl SymbolValues {
         &self.unused_pins
     }
 
+    /// `function.conductor_passes`, "" for none.
+    pub fn conductor_passes(&self) -> &str {
+        &self.conductor_passes
+    }
+
+    /// `function.continuous_points`, "" for none.
+    pub fn continuous_points(&self) -> &str {
+        &self.continuous_points
+    }
+
     /// Every text, to change in place (a field changed to "" has no value).
     pub fn values_mut(&mut self) -> impl Iterator<Item = &mut String> {
-        [&mut self.cable_tag, &mut self.connection_scope, &mut self.unused_pins].into_iter().filter(|v| !v.is_empty()).chain(self.plc.values_mut()).chain(self.rest.values_mut())
+        [&mut self.cable_tag, &mut self.connection_scope, &mut self.unused_pins, &mut self.conductor_passes, &mut self.continuous_points].into_iter().filter(|v| !v.is_empty()).chain(self.plc.values_mut()).chain(self.rest.values_mut())
     }
 
     /// Sets `function.cable`; "" removes it.
@@ -832,10 +844,10 @@ impl SymbolValues {
         }
     }
 
-    const TEXTS: [&'static str; 3] = ["function.cable", "function.connection_scope", "function.unused_pins"];
+    const TEXTS: [&'static str; 5] = ["function.cable", "function.connection_scope", "function.unused_pins", "function.conductor_passes", "function.continuous_points"];
 
-    fn texts(&self) -> [&String; 3] {
-        [&self.cable_tag, &self.connection_scope, &self.unused_pins]
+    fn texts(&self) -> [&String; 5] {
+        [&self.cable_tag, &self.connection_scope, &self.unused_pins, &self.conductor_passes, &self.continuous_points]
     }
 
     fn text_mut(&mut self, key: &str) -> Option<&mut String> {
@@ -843,6 +855,8 @@ impl SymbolValues {
             "function.cable" => Some(&mut self.cable_tag),
             "function.connection_scope" => Some(&mut self.connection_scope),
             "function.unused_pins" => Some(&mut self.unused_pins),
+            "function.conductor_passes" => Some(&mut self.conductor_passes),
+            "function.continuous_points" => Some(&mut self.continuous_points),
             _ => None,
         }
     }
@@ -857,6 +871,8 @@ impl SymbolValues {
             "function.cable" => Some(&self.cable_tag),
             "function.connection_scope" => Some(&self.connection_scope),
             "function.unused_pins" => Some(&self.unused_pins),
+            "function.conductor_passes" => Some(&self.conductor_passes),
+            "function.continuous_points" => Some(&self.continuous_points),
             _ => PlcField::of_key(key).and_then(|k| self.plc.get(&k)),
         };
         field.filter(|v| !v.is_empty()).or_else(|| self.rest.get(key))

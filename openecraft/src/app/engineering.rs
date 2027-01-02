@@ -19,16 +19,28 @@ use openecraft_panes::app::engineering::steps::{self, Open, Step};
 mod representations;
 
 impl App {
-    /// Opens the save dialog for the selection (window macro) or the page (page macro).
-    pub(super) fn save_as_macro(&mut self, whole_page: bool) {
+    /// Opens the save dialog for the selection (window macro) or the page (page macro), with pages marked in the page
+    /// list for all of them.
+    pub(super) fn save_as_macro(&mut self, ctx: &egui::Context, whole_page: bool) {
         let items = self.editor.items(&self.session.prj, self.session.page);
-        let page = &self.session.prj.pages[self.session.page];
         let m = if whole_page {
-            macros::capture(&self.session.prj, self.session.page, None, &page.description)
+            let mut pages = self.chosen_pages();
+            if pages.is_empty() {
+                pages.push(self.session.page);
+            }
+            macros::capture_pages(&self.session.prj, &pages, &self.session.prj.pages[pages[0]].description)
         } else {
             macros::capture(&self.session.prj, self.session.page, Some(&items), "")
         };
-        let Ok(m) = m else { return };
+        let mut m = match m {
+            Ok(m) => m,
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return;
+            }
+        };
+        m.data.source_project.clone_from(&self.session.prj.info.name);
+        self.editor.macro_handle = None;
         self.eng.saving = Some(m);
         self.eng.saving_variant.clear();
     }
@@ -44,7 +56,7 @@ impl App {
 
     /// Inserts the macro when the question about its property definitions is answered (`accept`: yes).
     pub(super) fn insert_macro_now(&mut self, ctx: &egui::Context, m: Macro, accept: bool) {
-        if m.kind == MacroKind::Page {
+        if m.is_page() {
             let page = self.session.page;
             match insert_center_step(&mut self.session, InsertStep::InsertPage(page, m.clone(), self.eng.macro_values.clone(), accept)) {
                 Ok(Done::Page(at)) => self.macro_page_inserted(ctx, &m, at),
@@ -86,7 +98,12 @@ impl App {
 
     fn macro_page_inserted(&mut self, ctx: &egui::Context, m: &Macro, at: usize) {
         self.goto_page(at, 0);
-        self.notify(ctx, tr_fmt!("Macro {} inserted as page {}", m.name, self.session.prj.pages[at].name));
+        let page = &self.session.prj.pages[at].name;
+        let text = match m.pages.len() {
+            0 => tr_fmt!("Macro {} inserted as page {}", m.name, page),
+            n => tr_fmt!("Macro {} inserted as {} pages, the first is {}", m.name, n + 1, page),
+        };
+        self.notify(ctx, text);
     }
 
     fn window_macro_ready(&mut self, ctx: &egui::Context, m: Macro) {
@@ -146,10 +163,21 @@ impl App {
 
     pub(super) fn save_macro_dialog(&mut self, ctx: &egui::Context) {
         let Some(m) = &mut self.eng.saving else { return };
-        let (mut save, mut cancel) = (false, false);
+        // The page waits for the click that sets the handle.
+        if self.editor.tool == Tool::MacroHandle {
+            return;
+        }
+        if let Some(handle) = self.editor.macro_handle.take() {
+            m.clip.anchor = Some(handle);
+        }
+        let (mut save, mut cancel, mut pick) = (false, false, false);
         let (window, esc) = self.dialogs.window(ctx, tr("Save as macro"), "save_macro", None);
         window.resizable(false).show(ctx, |ui| {
-            ui.label(if m.kind == MacroKind::Page { tr_fmt!("Whole page: {}", m.summary()) } else { tr_fmt!("Selection: {}", m.summary()) });
+            ui.label(match m.kind {
+                MacroKind::Window => tr_fmt!("Selection: {}", m.summary()),
+                MacroKind::Page => tr_fmt!("Whole page: {}", m.summary()),
+                MacroKind::Pages => m.summary(),
+            });
             egui::Grid::new("savemacro").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Name"));
                 ui.text_edit_singleline(&mut m.name);
@@ -161,9 +189,21 @@ impl App {
                 ui.add(egui::TextEdit::singleline(&mut self.eng.saving_variant).hint_text(macros::FIRST_VARIANT).desired_width(60.0))
                     .on_hover_text(tr("Another variant of an existing macro with this name (e.g. B), chosen when inserting"));
                 ui.end_row();
-                ui.label(tr("Description"));
-                ui.text_edit_multiline(&mut m.description);
-                ui.end_row();
+                data_fields(ui, &mut m.data, &mut m.description);
+                if m.kind == MacroKind::Window {
+                    ui.label(tr("Insertion handle"));
+                    ui.horizontal(|ui| {
+                        match m.clip.anchor {
+                            Some(at) => ui.label(tr_fmt!("x {} mm, y {} mm", format!("{:.2}", at.x), format!("{:.2}", at.y))),
+                            None => ui.weak(tr("Top left corner")),
+                        };
+                        pick = ui.button(tr("Set by a click")).on_hover_text(tr("The point of the page the macro hangs on the cursor by when it is inserted")).clicked();
+                        if m.clip.anchor.is_some() && ui.button(tr("Reset")).clicked() {
+                            m.clip.anchor = None;
+                        }
+                    });
+                    ui.end_row();
+                }
             });
             ui.weak(tr("Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting."));
             ui.horizontal(|ui| {
@@ -171,12 +211,21 @@ impl App {
                 cancel = ui.button(tr("Cancel")).clicked();
             });
         });
+        if pick {
+            self.set_tool(Tool::MacroHandle);
+        }
         if save {
-            let m = self.eng.saving.take().unwrap();
+            let mut m = self.eng.saving.take().unwrap();
             let variant = self.eng.saving_variant.trim().to_string();
             let name = m.name.clone();
             let existed = self.macro_lib.get(&name).is_some();
+            let data = std::mem::take(&mut m.data);
             let replaced = self.macro_lib.upsert_variant(m, &variant);
+            // They are of the macro, not of the variant: what is left empty stays.
+            if let Some(saved) = self.macro_lib.macros.iter_mut().find(|m| m.name == name) {
+                let was = std::mem::replace(&mut saved.data, data);
+                saved.data.fill(was);
+            }
             self.eng.macro_sel = Some(name.clone());
             self.eng.macro_variant = variant.clone();
             let msg = match (existed, replaced) {
@@ -196,7 +245,7 @@ impl App {
     pub(super) fn macros_asked(&mut self, ctx: &egui::Context, out: MacrosOut) {
         out.refused.into_iter().for_each(|e| self.notify_warning(ctx, e));
         if let Some(whole_page) = out.save {
-            self.save_as_macro(whole_page);
+            self.save_as_macro(ctx, whole_page);
         }
         if let Some((i, key)) = out.take {
             self.add_macro_representation(ctx, i, key);
@@ -293,6 +342,32 @@ impl App {
                 self.eng.strip = out["strip"].as_str().unwrap_or_default().to_string();
                 self.show_pane(Pane::Tool(ToolPane::TerminalStrips));
             }
+        }
+    }
+
+    /// Optimize terminals drawn in pieces: the parts and what is kept. It works on the project it was opened for, whichever
+    /// is in front, and goes with it.
+    pub(super) fn optimize_terminals_dialog(&mut self, ctx: &egui::Context) {
+        let Some(dialog) = self.eng.optimize.take() else { return };
+        let project = dialog.project.unwrap_or(self.current);
+        if self.session_of(project).is_some() {
+            self.with_project(project, |app| app.optimize_terminals_window(ctx, dialog));
+        }
+    }
+
+    fn optimize_terminals_window(&mut self, ctx: &egui::Context, mut dialog: openecraft_panes::app::terminal_optimize_ui::OptimizeUi) {
+        let (window, esc) = self.dialogs.window(ctx, tr("Optimize terminals drawn in pieces"), "optimize_terminals", None);
+        let (mut args, mut cancel) = (None, false);
+        window.resizable(false).show(ctx, |ui| {
+            args = dialog.ui(ui, &self.session.prj, self.session.prj.generation(), &self.plugins);
+            cancel = ui.button(tr("Cancel")).clicked();
+        });
+        let done = args.and_then(|args| self.named_step(ctx, "optimize_terminals", args));
+        if let Some(left) = done.as_ref().and_then(openecraft_panes::app::terminal_optimize_ui::left_out) {
+            self.notify(ctx, left);
+        }
+        if !(done.is_some() || cancel || esc) {
+            self.eng.optimize = Some(dialog);
         }
     }
 

@@ -172,7 +172,7 @@ fn the_sheet_of_a_plane_is_drilled_once_for_both_sides() {
     assert_eq!(sheets(e).last().unwrap().key(e), "plane1");
     assert_eq!(sheet_from_key(e, "plane1").map(|s| s.face), Some(sheet));
     assert_eq!(sheet_from_key(e, "plane1b").map(|s| s.face), Some(sheet));
-    let holes = holes_on(e, &prj.parts, sheet);
+    let holes = holes_on(e, &prj, sheet);
     // Two holes of each device and the four stand-offs.
     assert_eq!(holes.len(), 8);
     // The device on the back, mirrored: its hole at 15 from its left is at 300 - 15.
@@ -180,10 +180,10 @@ fn the_sheet_of_a_plane_is_drilled_once_for_both_sides() {
     assert!(holes.iter().any(|h| h.item == 8 && h.pos == p(285.0, 25.0)));
     assert!(holes.iter().any(|h| h.item == id && h.pos == p(15.0, 15.0) && h.thread.is_empty()));
     // The stand-offs are tapped into the mounting plate under them.
-    let base: Vec<_> = holes_on(e, &prj.parts, Face::Plate).into_iter().filter(|h| h.item == id).collect();
+    let base: Vec<_> = holes_on(e, &prj, Face::Plate).into_iter().filter(|h| h.item == id).collect();
     assert_eq!(base.len(), 4);
     assert_eq!((base[0].pos, base[0].thread.as_str()), (p(65.0, 115.0), "M6"));
-    let patterns = drilling(e, &prj.parts);
+    let patterns = drilling(e, &prj);
     assert!(patterns.iter().any(|f| f.face == sheet && f.size == (300.0, 400.0)));
     assert_eq!(crate::panel::item_name(e, id), "Plate 1");
 }

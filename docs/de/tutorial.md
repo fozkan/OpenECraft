@@ -104,7 +104,8 @@ sich daran ausprobieren.
 - Das *Einfügezentrum* rechts (*Einfügen › Einfügezentrum*, Einfg) findet Symbole aller
   Bibliotheken (IEC 60617, NFPA, Fluidtechnik, R&I, Installationsplan, …), Makros,
   Betriebsmittel aus Artikeln und nicht platzierte Funktionen; `*` und `?` sind
-  Platzhalter. Einen Eintrag anklicken, dann in die Seite klicken, um ihn zu platzieren.
+  Platzhalter, und `AND`, `OR`, `NOT` und Texte in Anführungszeichen grenzen die Suche ein
+  (`contact NOT nc`). Einen Eintrag anklicken, dann in die Seite klicken, um ihn zu platzieren.
   Das Platzieren geht weiter bis Esc oder einem Rechtsklick. Der Stern hält einen
   Eintrag unter den Favoriten; die zuletzt verwendeten stehen vorn. *Nach oben* und
   *Nach unten* im Kontextmenü eines Favoriten ändern ihre Reihenfolge.

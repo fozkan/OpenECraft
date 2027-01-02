@@ -355,9 +355,9 @@ fn mounting_planes_example_shows_its_wires_and_sheets() {
     }
     // The plate is a sheet of its own in the drilling patterns; its stand-offs are in
     // the mounting plate.
-    let patterns = crate::production::drilling(e, &prj.parts);
+    let patterns = crate::production::drilling(e, &prj);
     assert!(patterns.iter().any(|f| f.face == front));
-    assert_eq!(crate::production::holes_on(e, &prj.parts, Face::Plate).iter().filter(|h| h.item == pl.id).count(), 4);
+    assert_eq!(crate::production::holes_on(e, &prj, Face::Plate).iter().filter(|h| h.item == pl.id).count(), 4);
     assert!(crate::panel::validate(&prj, e).is_empty(), "{:#?}", crate::panel::validate(&prj, e));
 }
 

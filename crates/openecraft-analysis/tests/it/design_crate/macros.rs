@@ -472,3 +472,95 @@ fn a_format_of_a_macro_whose_property_is_not_in_it_is_looked_up_by_name() {
     set(&mut prj, &obj, "user.code", "B2").unwrap();
     assert_eq!(get(&prj, &obj, "user.lab2"), "<B2>");
 }
+
+/// The symbols of the pages `pages`, page by page.
+fn drawn(prj: &Project, pages: impl IntoIterator<Item = usize>) -> Vec<Vec<SymbolInst>> {
+    pages.into_iter().map(|i| prj.pages[i].symbols.clone()).collect()
+}
+
+#[test]
+fn a_macro_of_several_pages_is_inserted_as_pages_whose_devices_stay_one() {
+    let mut prj = demo_project();
+    let m = capture_pages(&prj, &[1, 2, 3], "Conveyor").unwrap();
+    assert_eq!((m.kind, m.pages.len()), (MacroKind::Pages, 2));
+    // The data of a device on two of the pages is there once.
+    assert!(m.clip.devices.contains_key("-K1") && m.pages.iter().all(|p| p.clip.devices.is_empty() && p.clip.symbol_defs.is_empty()));
+    let was = drawn(&prj, 1..4);
+    let wires: Vec<usize> = (1..4).map(|i| prj.pages[i].wires.len()).collect();
+    let (pages, last) = (prj.pages.len(), prj.pages.len() - 1);
+    let at = insert_pages(&mut prj, last, &m, &BTreeMap::new()).unwrap();
+    assert_eq!((at.clone(), prj.pages.len()), (pages..pages + 3, pages + 3));
+    assert_eq!(at.clone().map(|i| prj.pages[i].wires.len()).collect::<Vec<_>>(), wires);
+    let now = drawn(&prj, at);
+    let mut tags: BTreeMap<String, String> = BTreeMap::new();
+    for (was, now) in was.iter().zip(&now) {
+        assert_eq!(was.len(), now.len());
+        for (a, b) in was.iter().zip(now) {
+            assert_eq!((a.pos, a.rot, &a.sym), (b.pos, b.rot, &b.sym));
+            assert_eq!(tags.entry(a.tag.clone()).or_insert_with(|| b.tag.clone()), &b.tag, "{} gets one tag on all pages", a.tag);
+        }
+    }
+    let on = |page: &[SymbolInst], tag: &str| page.iter().any(|s| s.tag == tag);
+    assert!(on(&was[0], "-K1") && on(&was[1], "-K1"));
+    assert_ne!(tags["-K1"], "-K1");
+    assert!(on(&now[0], &tags["-K1"]) && on(&now[1], &tags["-K1"]));
+    assert_eq!(prj.devices.get(&tags["-K1"]).map(|d| d.parts.len()), prj.devices.get("-K1").map(|d| d.parts.len()));
+    // In a project that has none of the tags they stay.
+    let mut other = Project::default();
+    let at = insert_pages(&mut other, 0, &m, &BTreeMap::new()).unwrap();
+    for (was, now) in was.iter().zip(drawn(&other, at)) {
+        assert_eq!(was.iter().map(|s| &s.tag).collect::<Vec<_>>(), now.iter().map(|s| &s.tag).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn the_pages_of_a_macro_keep_their_structure_kind_and_placeholders() {
+    let mut src = Project::default();
+    src.pages[0] = Page::new(src.pages[0].id, "1", "Drive {NAME}", PageKind::Schematic);
+    let id = src.new_id();
+    src.pages.push(Page::new(id, "2", "Overview {NAME}", PageKind::Overview));
+    src.pages[1].function = "B".into();
+    for (i, text) in ["{NAME}", "{OTHER}"].into_iter().enumerate() {
+        let id = src.new_id();
+        src.pages[i].texts.push(TextItem { id, text: text.into(), pos: p(20.0, 20.0), ..Default::default() });
+    }
+    let m = capture_pages(&src, &[0, 1], "Drive").unwrap();
+    assert_eq!(m.placeholders(), ["NAME", "OTHER"]);
+    let values = BTreeMap::from([("NAME".into(), "pump".into()), ("OTHER".into(), "x".into()), ("NONE".into(), "y".into())]);
+    assert_eq!(m.values_read(&values).into_keys().collect::<Vec<_>>(), ["NAME", "OTHER"]);
+    let mut prj = Project::default();
+    let at = insert_pages(&mut prj, 0, &m, &values).unwrap();
+    let told: Vec<_> = at.map(|i| &prj.pages[i]).map(|pg| (pg.description.as_str(), pg.function.as_str(), pg.kind, pg.texts[0].text.as_str(), pg.texts[0].pos)).collect();
+    assert_eq!(told, [("Drive pump", "", PageKind::Schematic, "pump", p(20.0, 20.0)), ("Overview pump", "B", PageKind::Overview, "x", p(20.0, 20.0))]);
+}
+
+#[test]
+fn a_macro_of_several_pages_has_a_kind_of_its_own_and_is_refused_where_one_drawing_is_needed() {
+    let mut prj = demo_project();
+    let m = capture_pages(&prj, &[1, 2], "Conveyor").unwrap();
+    assert!(openecraft_core::macro_class::MacroClassExt::placed(&m, &prj, &BTreeMap::new()).unwrap_err().contains("Conveyor"));
+    assert!(append_page(&mut prj, &m, &BTreeMap::new()).is_err());
+    let mut lib = MacroLibrary::default();
+    lib.upsert(capture(&prj, 1, None, "Conveyor").unwrap());
+    // One page is written as before.
+    let old = lib.to_json();
+    assert!(old.contains(r#""kind":"Page""#) && !old.contains(r#""pages""#));
+    assert_eq!(MacroLibrary::from_json(&old).unwrap().to_json(), old);
+    lib.upsert_variant(m.clone(), "B");
+    // The kind is one a build without it does not read.
+    assert!(lib.to_json().contains(r#""kind":"Pages""#));
+    assert_eq!(MacroLibrary::from_json(&lib.to_json()).unwrap().to_json(), lib.to_json());
+    let at = insert_pages(&mut prj, 0, &lib.pick(None, "B").unwrap(), &BTreeMap::new()).unwrap();
+    assert_eq!(at.len(), 2);
+    let at = insert_pages(&mut prj, 0, &lib.pick(None, "").unwrap(), &BTreeMap::new()).unwrap();
+    assert_eq!(at.len(), 1);
+    let single = MacroRepresentation { kind: SINGLE_LINE.into(), clip: m.clip.clone(), ..Default::default() };
+    assert!(lib.macros[0].set_representation(single).is_err());
+    let (macros, pages) = lib.split_pages();
+    assert_eq!((macros.macros.len(), pages.macros.len()), (0, 1));
+    lib.remove("Conveyor", "B").unwrap();
+    assert_eq!(lib.macros[0].kind, MacroKind::Page);
+    // Reports and other generated pages are not taken.
+    prj.pages[2].kind = PageKind::Report(ReportKind::TableOfContents.into());
+    assert!(capture_pages(&prj, &[1, 2], "X").is_err());
+}

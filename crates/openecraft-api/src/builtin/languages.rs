@@ -6,6 +6,7 @@ use crate::{Ctx, Info, Plugin, Registry, Translator};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::exporters::missing_words::scope;
 use openecraft_core::model::{Project, PropLanguages};
+use openecraft_core::translation::extent::{self, Choice};
 use openecraft_core::translation::{self, normalize_code, run::Run};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -184,6 +185,22 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Takes a line off the list of the texts that are not translated"),
         params: &[param("text", Kind::Str, KEPT_TEXT)],
         run: |c, a| keep(c, "removed", |l| l.remove_keep(a.req("text"))),
+    },
+    CtxSpec {
+        name: "translation_extent",
+        help: tr_const!("Lists the kinds of texts and the types of pages of the project and whether they are translated"),
+        params: &[],
+        run: |c, _| Ok(extent_list(c.project())),
+    },
+    CtxSpec {
+        name: "set_translation_extent",
+        help: tr_const!("Switches the translation of kinds of texts or of the texts on pages of a type on or off (translation_extent lists them): a text switched off stays as it is in every language, is no missing word and is not sent to a translator"),
+        params: &[
+            optional("text_kinds", Kind::Str, tr_const!("Kinds of texts separated by commas or blanks, e.g. symbol.function_text, text.text")),
+            optional("page_types", Kind::Str, tr_const!("Keys of page types separated by commas or blanks, e.g. graphic, cover")),
+            param("translate", Kind::Bool, tr_const!("Whether they are translated")),
+        ],
+        run: set_extent,
     },
 ];
 
@@ -428,6 +445,34 @@ fn keep(ctx: &mut Ctx, key: &str, f: impl FnOnce(&mut translation::Languages) ->
         let mut v = list(prj)?;
         v[key] = n.into();
         Ok(v)
+    })
+}
+
+fn extent_list(prj: &Project) -> Value {
+    let list = |choices: Vec<Choice>| choices.into_iter().map(|c| json!({ "key": c.key, "title": c.title, "translated": c.on })).collect::<Vec<_>>();
+    json!({ "text_kinds": list(extent::text_kinds(prj)), "page_types": list(extent::page_kinds(prj)) })
+}
+
+fn set_extent(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let on = a.flag("translate");
+    let keys = |name: &str| a.str(name).map(crate::builtin::common::words).unwrap_or_default();
+    let (texts, pages) = (keys("text_kinds"), keys("page_types"));
+    if texts.is_empty() && pages.is_empty() {
+        return Err(tr("Name a kind of text or a page type").to_string());
+    }
+    let prj = ctx.project();
+    // What is gone from the project by now can still be switched on again.
+    let known = |choices: Vec<Choice>, key: &str| on || choices.iter().any(|c| c.key == key);
+    if let Some(key) = texts.iter().find(|k| !known(extent::text_kinds(prj), k)) {
+        return Err(tr_fmt!("Unknown kind of text: {}", key));
+    }
+    if let Some(key) = pages.iter().find(|k| !known(extent::page_kinds(prj), k)) {
+        return Err(tr_fmt!("Unknown page type: {}", key));
+    }
+    ctx.edit(|prj| {
+        texts.iter().for_each(|k| prj.languages.translate_texts(k, on));
+        pages.iter().for_each(|k| prj.languages.translate_pages(k, on));
+        Ok(extent_list(prj))
     })
 }
 

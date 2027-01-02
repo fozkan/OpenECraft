@@ -141,6 +141,9 @@ impl UnplacedPane {
                             for (tag, items) in &devices {
                                 let mut entries = |ui: &mut egui::Ui| {
                                     let shut = kept(sections, |l| l.symbols(tag));
+                                    if shut.is_none() && items.len() > 1 && !tag.is_empty() && ui.small_button(tr("Place all in sequence")).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
+                                        out.place_all = items.iter().map(|u| payload(u)).collect();
+                                    }
                                     for u in items {
                                         if let Some(why) = shut {
                                             ui.weak(format!("🔒 {}", u.title)).on_hover_text(why);

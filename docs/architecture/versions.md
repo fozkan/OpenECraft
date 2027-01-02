@@ -113,20 +113,30 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 
 - The structure aspects and the document kind that only describe a page (`Structures::describing`, [#1957](https://github.com/nilres/OpenECraft/issues/1957), F03.1); 0.1.8 shows them in the full names of the pages again.
 - The line types of symbol graphics by name (`Dash`, [#1594](https://github.com/nilres/OpenECraft/issues/1594)); 0.1.8 cannot read them.
+- The layer the connections of a potential or of a connection definition point are drawn as (`PotentialDef::layer`, `ConnDef::layer`, F06.6).
+- The views of a 3D model view page placed by hand and what they take from the page (`ModelView::placed`, `defaults`, [#3171](https://github.com/nilres/OpENECraft/issues/3171)).
+- The inside of the door as a view: of a model view page (`ViewDir::DoorInside`), which 0.1.8 cannot read, and of a mounting layout page (`FaceView::door_inside`), and the background of the device tags (`tag_background`).
 - What new dimensions take (built-in properties 553 to 555, `project.dimension_ends`, `project.dimension_decimals`, `project.dimension_spacing`, F02.11).
 - A dimension of a page can be of a radius, a diameter or an angle (`DimKind`), which 0.1.8 cannot read, with the second leg of an angle (`Dimension::leg`), and have a prefix, a suffix and line ends.
+- A page can have break points (`JunctionKind::Break`, F06.1), a kind of connection symbol; 0.1.8 cannot read it.
 - The rules of path function texts (built-in properties 556 to 560, `project.path_text` and those of the kinds of functions, F02.13).
 - The width of the row strip of a plot frame (`PlotFrame::row_strip`, [#2766](https://github.com/nilres/OpenECraft/issues/2766)).
 - The rungs a free text numbers as a ladder (`TextItem::rungs`, [#2766](https://github.com/nilres/OpenECraft/issues/2766)).
 - The display languages of a project and the languages a free text shows (`Languages::display`, `separator`, `TextItem::languages`, roadmap F22.3).
+- The kinds of texts and the types of pages that are not translated (`Languages::skip_texts`, `skip_pages`, F22.4); 0.1.8 translates them.
 - The supplementary field of a structure identifier and what it was called before its first rename (`StructureSegment::supplement`, `original`, [#2019](https://github.com/nilres/OpenECraft/issues/2019), F03.4).
+- The supplementary field of a code of a page aspect, such as a document kind (`Code::supplement`, [#2019](https://github.com/nilres/OpenECraft/issues/2019), F03.4).
 
 **Devices and symbols**
 
 - The outline of a device box that is no rectangle and its texts in the scale of the page (`SymbolInst::outline`, `scale_texts`, F04.5).
 - The mark of a symbol whose tag was adopted from its neighbour (`SymbolInst::adopted`, F04.4); without it the tag counts as typed.
+- Where a function looks for the tag it adopts (built-in property 568, `function.tag_search_direction`, F04.4); 0.1.8 keeps the value and does not read it.
 - A retired symbol (`UserSymbol::retired`, F05.4).
+- The tag a newly placed symbol gets (`DeviceTags::insertion`, F25.8), left out at its default.
 - The functions a project keeps unplaced with their data (`ModelOptions::unplaced`, F04.12).
+- Whether a conductor runs through a current transformer in one piece (built-in property 569, `function.conductor_passes`, F06.10); 0.1.8 draws two connections.
+- Splices and line connectors, a function of a symbol of their own (`Func::Splice`, F06.10), which 0.1.8 cannot read, and the pairs of their connection points a conductor runs through uncut (built-in property 574, `function.continuous_points`).
 
 **Parts**
 
@@ -150,11 +160,14 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The definition of a plug and the plug pins a part of a device is on (`PlugData::definition`, `PartRef::pins`, F08.15).
 - The reports a terminal strip is left out of (`StripData::left_out`, F08.1).
 - The side of those pins (`PartRef::side`, F08.17).
+- The terminal types *Switching* and *Diode* (`terminal.type`, F08.2); 0.1.8 keeps the value and does not offer it.
+- The PLC address and the type of a terminal in a report definition (`plc_address`, F08.14; `type`, F08.2) and as columns a report form names; 0.1.8 keeps the names, shows an error in such a column of a definition and leaves those of a form out.
+- The terminals drawn open (`SymbolInst::opened`, F08.8).
 - A further placement that is a piece of a distributed terminal (`SymbolInst::piece`, F08.9); 0.1.8 would also take the wires at a piece for open.
-
 - The numbering schemes of terminals and pins (`Project::member_numberings`, F08.13), a library kind of their own (folder layout 34, archive version 25).
 - The main terminals of a strip with the parts of their areas (`SymbolInst::area_start`, `area_part`, `StripData::no_main_terminals`, F08.5).
 - The designation a function template of a part gives the terminal that fills it (`FunctionTemplate::designation`, F08.13).
+- The stripping length and the tightening torque of a connection point (`ConnectionPoint::strip`, `min_torque`, `max_torque`, F06.15).
 
 **Connections and potentials**
 
@@ -171,9 +184,14 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 
 - The place of the texts of a cable definition line and the properties it shows (`CableDef::text_offset`, `shown`, [#2762](https://github.com/nilres/OpenECraft/issues/2762)).
 - The place of its shield (`CableDef::shield_offset`, [#2749](https://github.com/nilres/OpenECraft/issues/2749)).
+- The name of a drawn shield (`CableDef::shield_name`, F09.2).
 - The shield a cable shield symbol connects (`SymbolInst::shield`, [#2749](https://github.com/nilres/OpenECraft/issues/2749)).
 - The function text of a cable and its cores with cross-section (built-in properties 551 and 552, `cable.function_text`, `cable.size`, [#2762](https://github.com/nilres/OpenECraft/issues/2762)).
+- Which cores of a cable are twisted with each other (built-in property 573, `cable.core_pairs`, `Cable::core_pairs`, F06.6).
+- The standard cable whose cores a definition line drawn by hand gives (`WireSettings::standard_cable`, F09.10).
 - How the routes laid by hand lie (`RouteRule::way`).
+- Which cables the cable generation made (`Cable::generated`, F09.7).
+- Which cable definition lines it made (`CableDef::generated`, F09.7).
 - The extra length a device gives the field cables that end at it (built-in property 565, `device.field_cable_extra_length`, F09.13).
 
 **PLC**
@@ -182,6 +200,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - A point without sensor / actuator search and the settings of target tracking of symbolic addresses (built-in properties 546 to 548, `plc.no_target_search`, `project.plc_symbolic_automatic`, `project.plc_symbolic_fallback`, F10.6 PR 1).
 - What target tracking takes as a target and the address scheme of new PLC stations (built-in properties 563 and 564, `project.plc_targets_alike`, `project.plc_scheme`, F10.9 PR 2).
 - The user-defined data type a symbolic address is in (built-in properties 566 and 567, `plc.udt_name`, `plc.udt_type`, F10.6 PR 2).
+- The free symbolic addresses of a PLC card (`PlcCard::free_addresses`, F10.6 PR 3).
 
 **Macros, options and generated pages**
 
@@ -193,27 +212,43 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - What a user took out of the generated set (`MacroBox::detached`, roadmap 2.24).
 - The configurations of the project (`Configuration::instances`) and the components of a macro (`Macro::components`), both roadmap 2.24.
 - A macro can have a version, a source project and a source (`Macro::data`), and a macro box holds them with the description of its macro and the names of what was entered at the box (`MacroBox::data`, `description`, `data_typed`, F12.4).
+- A macro can hold several pages (`Macro::pages`, `MacroVariant::pages`, F12.1), and its kind is then `Pages` (`MacroKind`), which a build without them does not read: it refuses the file, also a macro library file, instead of dropping the further pages. The editor stores such macros apart from the others of its library (`macro_pages` beside `macros`), so that 0.1.8 still reads those and keeps these.
 - A project option can be a choice of a group (`ModelOption::group`, F12.6) and have sections (`ModelOption::sections`, F12.6).
 - The update schemes of macros (`Project::macro_update_schemes`, F12.5), a library kind of their own (folder layout 33, archive version 24).
 
 **Reports and schemes**
 
 - The workflow bundles and the comparison and import scheme a project uses (`Project::scheme_bundles`, roadmap 2.53).
+- The description and the structure of the pages of a report block and how they are numbered (`ReportBlock::description`, `own_structure`, `numbering`, F14.3, F14.4).
+- The condition of the project that says whether a report block applies (`ReportBlock::condition`, F14.6).
 - A filter of a report form can be negated or switched off (`RowFilter::negated`, `inactive`, F14.4); 0.1.8 would apply such a filter the plain way round and drop them on a save.
 - The columns of a report form that start a new page when their value changes (`ReportForm::new_page`, F14.4).
+- What an import of a project left out (the record `import_report` of `Project::import_sources`, roadmap 4.1); 0.1.8 keeps the record and does not show it.
 - A page can show the report *Cutout legend* (`ReportKind::CutoutLegend`, F26.7); 0.1.8 cannot read it.
+- A page can show the report *Terminal diagram by connection point* (`ReportKind::TerminalPoints`, F08.14); 0.1.8 cannot read it.
+- A page can show the reports *Assembly overview* and *PLC card overview* (`ReportKind::AssemblyOverview`, `PlcCardOverview`, F14.1); 0.1.8 cannot read it.
+- A page can show the report *Title page* (`ReportKind::TitlePage`, F14.1); 0.1.8 cannot read it.
+- A page can show the report *Placed macros* (`ReportKind::PlacedMacros`, F14.1); 0.1.8 cannot read it.
 - A page can show the report *Connection tracking* (`ReportKind::ConnectionTracking`, F14.2); 0.1.8 cannot read it.
+- The report scheme a device or a cable names for itself (built-in properties 570 and 571, `device.report_scheme`, `cable.report_scheme`, F14.4); 0.1.8 keeps the value and does not read it.
+- A page can show the reports *Parts list (per device)*, *Plug overview*, *Manufacturers and suppliers*, *Symbol overview*, *Forms documentation*, *Plot frame documentation* and *Project options overview* (`ReportKind::DevicePartsList`, `PlugOverview`, `PartCompanies`, `SymbolOverview`, `FormsOverview`, `FrameOverview`, `OptionsOverview`, F14.1); 0.1.8 cannot read them.
 - The position numbers of the bill of materials (`Project::bill_numbers`, F13.13).
+- A labeling scheme can have the columns for the part of what is marked (`Column::PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`, F14.12); 0.1.8 cannot read it.
 
 **Exports**
 
-- An export profile can name exports and parameters that came after 0.1.8 (`ExportProfile::exporter`, `options`); 0.1.8 keeps them on a save, but refuses to run such a profile, as it does not know them: the export `pdf_zip`, the parameter `file_name` of the exports with a file per page, and `folders` where it is new (F21.7).
+- An export profile can name exports and parameters that came after 0.1.8 (`ExportProfile::exporter`, `options`); 0.1.8 keeps them on a save, but refuses to run such a profile, as it does not know them: the export `pdf_zip`, the parameter `file_name` of the exports with a file per page, the parameters `text_from`, `text_to` and `text_middle` of the lists for wire machines (F14.12), and `folders` where it is new (F21.7).
 - The parameter `read_only` of the PDF exports in an export profile (F21.7); 0.1.8 treats it in the same way.
 - The options `page`, `since` and `style` of an export profile can be empty (F21.7); 0.1.8 keeps them until the profile is changed there.
 - The parameter `fast_web_view` of the PDF export in an export profile (F21.7); 0.1.8 treats it in the same way.
 - The parameters `zoom` and `bookmarks` of the PDF export in an export profile (F21.7); 0.1.8 treats them in the same way.
 - The parameter `bookmark_text` of the PDF export in an export profile (F21.7); 0.1.8 treats it in the same way.
 - The export `pdf_documents` with its parameter `skip_missing` in an export profile (F21.7); 0.1.8 treats them in the same way.
+- The parameter `languages` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameter `device_pages` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameter `device_filter` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameter `jump_chain` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameters `device_areas`, `device_properties` and `part_properties` of the PDF exports in an export profile (F21.8); 0.1.8 treats them in the same way.
 
 **Checks, safety and sizing**
 
@@ -240,10 +275,11 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The saved views of the 3D view (`Layout::views`).
 - A saved view can name the setting that leaves the harnesses out (`layout_hide_harnesses` in `LayoutView::shown`, roadmap 2.42), which a build that does not know it passes over.
 - A cutout can be a slotted hole, a hexagon or an octagon, have a corner radius and be turned (`PanelItem::cutout`, F16.10), left out for a rectangle along the axes and a round one, or have the outline of its own corners (`PanelItem::outline`), left out for every other shape; 0.1.8 would cut a rectangle and drop it on a save.
-- An item whose holes and cutouts the machine does not make (`PanelItem::not_machined`, F26.1); 0.1.8 would make them and drop it on a save.
+- An item whose holes and cutouts the machine does not make (`PanelItem::not_machined`, F26.1); 0.1.8 would make them and drop it on a save. The field is left out while the item has no setting of its own; false says that the machine makes them although the surface is made by hand.
 
 **Manufacturing and wiring**
 
+- The surfaces whose holes and cutouts are made by hand, and the sides from which the holes of horizontal and vertical mounting rails and cable ducts are counted (`Strategy::by_hand`, `holes_from_x`, `holes_from_y`, F26.1), left out at their defaults; 0.1.8 would make all surfaces and space the holes evenly.
 - The tool of holes without one of their size with its largest difference (`Strategy::next_tool`, `next_limit`, F26.3) and the diameters a machine makes with a tool of another size (`Machine::exceptions`, F26.3).
 - The program format of a machine as a template (`Dialect::Template`, `Machine::template`, F26.5); 0.1.8 cannot read it.
 - The names of the programs of a machine (`Machine::program_name`, F26.2).

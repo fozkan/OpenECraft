@@ -5,6 +5,15 @@ use crate::model::Project;
 use crate::symbols::Func;
 use std::collections::{HashMap, HashSet};
 
+/// The name that the potential symbol or interruption point of the pin `q` gives its net, and
+/// whether it is a potential symbol; none for other symbols and without a label. `symbols`: those
+/// of the project ([`Project::symbol_table`]), taken once for many pins.
+pub(crate) fn name_given<'a>(prj: &'a Project, symbols: &crate::symlib::Symbols, q: PinRef) -> Option<(&'a str, bool)> {
+    let s = prj.pages.get(q.page).and_then(|page| page.symbols.get(q.sym)).filter(|s| !s.label.is_empty())?;
+    let func = s.func(&*symbols.get(&s.sym)?);
+    matches!(func, Func::Potential | Func::Interruption).then_some((s.label.as_str(), func == Func::Potential))
+}
+
 /// The connections from a potential symbol (`a`) to the connection points of devices that no connection of
 /// `conns` ([`super::connections`]) has: a device alone on L2 is still wired to L2. A potential that joins
 /// several devices is their connections already and gives none. In the order of the pages.
@@ -51,6 +60,7 @@ pub fn supply_connections(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[
                 wire_type: wire.map(|w| w.wire_type.clone()).filter(|t| !t.is_empty()).unwrap_or(data.wire_type),
                 part: String::new(),
                 length: 0.0,
+                feedthroughs: Vec::new(),
                 description: String::new(),
                 number: wire.and_then(|w| numbers.get(&w.id)).cloned().unwrap_or_default(),
                 cable: wire.map(|w| w.cable.clone()).unwrap_or_default(),

@@ -939,7 +939,7 @@ pub struct ViewInput {
 }
 
 /// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 48] = [
+pub const PLACEHOLDERS: [(&str, &str); 51] = [
     ("{project}", tr_const!("Project name")),
     ("{project.description}", tr_const!("Project description")),
     ("{project.description.line}", tr_const!("Project description on one line")),
@@ -958,8 +958,11 @@ pub const PLACEHOLDERS: [(&str, &str); 48] = [
     ("{page.product}", tr_const!("Higher-level product of the page")),
     ("{page.function.description}", tr_const!("Description of the page's function (structure management)")),
     ("{page.location.description}", tr_const!("Description of the page's location (structure management)")),
+    ("{page.function.supplement}", tr_const!("Supplementary field of the page's function (structure management)")),
+    ("{page.location.supplement}", tr_const!("Supplementary field of the page's location (structure management)")),
     ("{page.document}", tr_const!("Document kind of the page (EFS)")),
     ("{page.document.description}", tr_const!("Description of the page's document kind (structure management)")),
+    ("{page.document.supplement}", tr_const!("Supplementary field of the page's document kind (structure management)")),
     ("{page.designation}", tr_const!("Page designation (=A1+CAB1&EFS)")),
     ("{page.type}", tr_const!("Page type")),
     ("{frame}", tr_const!("Plot frame of the page")),

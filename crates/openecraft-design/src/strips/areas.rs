@@ -119,6 +119,11 @@ pub(super) fn part_of(prj: &Project, s: &SymbolInst) -> Option<String> {
     covered(prj, &s.tag, &terminals(prj, &s.tag)).remove(&s.id).map(|c| c.part)
 }
 
+/// Whether an area of `strip` has a part.
+pub fn any_part(prj: &Project, strip: &str) -> bool {
+    areas(prj, strip).iter().any(|a| !a.part.is_empty())
+}
+
 /// The tags of the strips an area of which has a part, once for every such area. The part is kept with the terminal, so
 /// such a strip needs no [`crate::model::StripData`].
 pub fn with_parts(prj: &Project) -> impl Iterator<Item = &String> {

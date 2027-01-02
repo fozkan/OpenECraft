@@ -73,6 +73,7 @@ Function type {}	機能タイプ {}
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	部品が提供する機能。デバイスの選択、接点イメージ (予備接点)、プロジェクトチェック、接続名称の割り当てに使用されます。名称はシンボルの接続順にスペース区切りで記載します。
 Generate from function template	機能テンプレートから生成
 Hides this form and takes a screenshot of the window as it is now	このフォームを隠し、現在のウィンドウのスクリーンショットを撮ります
+How far a conductor is stripped for the clamp (0: not known)	接続部のために電線の被覆を剥く長さ (0: 不明)
 Identifying letter of devices using this part (K, Q, S …)	この部品を使用するデバイスの識別文字 (K、Q、S …)
 Import LDT / IES…	LDT / IES を読み込み…
 Import PNG / JPG…	PNG / JPG をインポート…
@@ -87,6 +88,7 @@ Isometric view, everything shown	等角ビュー、すべて表示
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	ご自身が指定した部品サーバーにのみ接続し、そのサーバーはリクエスト、サインイン情報、および保存した部品を受け取ります。その運営者には独自のプライバシーに関する通知があります。
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	適合する部品のいずれかに取り付けた場合にのみ機能します。そのような部品のない機器ではプロジェクトチェックが報告します
 Largest conductor the clamp takes (0: not known)	端子が接続できる最大の導体（0：不明）
+Least and greatest tightening torque of the screw of the clamp (0: not known)	接続部のねじの最小および最大締付トルク (0: 不明)
 Light distribution (LDT, IES)	配光 (LDT、IES)
 Links of the catalog {}	カタログ {} のリンク
 Loaded the library {}	ライブラリ {} を読み込みました
@@ -173,6 +175,7 @@ Smallest conductor the clamp takes (0: not known)	端子が接続できる最小
 Stands on the floor of a room	部屋の床に設置
 Stands on the floor of a room, like pumps, tanks and compressors	ポンプ、タンク、コンプレッサーなど、部屋の床に設置
 Steps to reproduce (optional)	再現手順（任意）
+Stripping length	被覆剥き長
 Successor {}	後継品 {}
 Symbol variants	シンボルバリアント
 Symbols already placed stay as they are; another import of the part does not bring the variant back	配置済みのシンボルはそのまま残ります。部品を再度インポートしてもバリアントは戻りません

@@ -59,10 +59,10 @@ pub fn export(prj: &Project, enc: usize) -> Value {
             }
             machining.push(v);
         };
-        for h in sheet_holes(e, &prj.parts, s) {
+        for h in sheet_holes(e, prj, s) {
             put(json!({ "kind": "hole", "y": r(fh - h.pos.y), "diameter": r(h.diameter), "thread": h.thread, "fastening": if h.only_drilled() { Fastening::Through.key() } else { h.fastening.key() } }), h.pos.x);
         }
-        for o in sheet_openings(e, &prj.parts, s) {
+        for o in sheet_openings(e, prj, s) {
             let y = r(fh - o.center.y);
             let v = if o.round {
                 json!({ "kind": "cutout", "y": y, "diameter": r(o.w) })

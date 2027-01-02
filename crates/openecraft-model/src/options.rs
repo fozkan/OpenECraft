@@ -1271,6 +1271,12 @@ fn renew(prj: &mut Project, item: &mut Item) {
     }
 }
 
+/// [`page_count`] of every option, the pages gone through once.
+pub fn page_counts(prj: &Project) -> Vec<usize> {
+    let pages: std::collections::HashSet<u64> = prj.whole_pages().map(|pg| pg.id).collect();
+    prj.model_options.options.iter().map(|o| o.members.iter().filter(|id| pages.contains(id)).count()).collect()
+}
+
 /// Number of members of an option that are pages.
 pub fn page_count(prj: &Project, o: &ModelOption) -> usize {
     prj.whole_pages().filter(|pg| o.members.contains(&pg.id)).count()

@@ -59,7 +59,6 @@ Block ball valves	Blokkogelkranen
 Body	Romp
 Brake motor	Remmotor
 Built into the part	In het artikel ingebouwd
-Built-in	Ingebouwd
 Bundled catalogs	Meegeleverde catalogi
 Bunker	Bunker
 Busbar cover	Stroomrailafdekking
@@ -363,7 +362,6 @@ PV rail connector	PV-railverbinder
 Part (source)	Artikel (bron)
 Part (target)	Artikel (doel)
 Part files (documents, images, models, macros)	Artikelbestanden (documenten, afbeeldingen, modellen, macro's)
-Part {} exists already	Artikel {} bestaat al
 Part {} not found	Artikel {} niet gevonden
 Parts import failed: {}	Artikelen importeren mislukt: {}
 Parts per catalog	Artikelen per catalogus
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Het dashboard met grafieken van de a
 Shut-off accumulators	Afsluitaccumulatoren
 Shut-off control valve	Afsluitarmatuur
 Shut-off flap	Afsluitklep
-Side panel	Zijwand
 Sifter	Sifter
 Sight glass	Kijkglas
 Sign in as an administrator to manage the server	Meld u aan als beheerder om de server te beheren

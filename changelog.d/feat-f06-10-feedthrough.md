@@ -1,0 +1,1 @@
+- **Conductor through a current transformer:** *The conductor passes through* in the properties of a current transformer makes one connection from the device before it to the one behind it, with one number and one length; lists name the devices a connection runs through (`function.conductor_passes`, `feedthroughs`).

@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Další ceny
 Generate from function template	Vytvořit ze šablony funkce
 Hides this form and takes a screenshot of the window as it is now	Skryje tento formulář a pořídí snímek okna v jeho nynějším stavu
+How far a conductor is stripped for the clamp (0: not known)	Jak daleko se vodič odizoluje pro svorkové místo (0: neznámé)
 Identifying letter of devices using this part (K, Q, S …)	Kódové písmeno přístrojů s tímto artiklem (K, Q, S …)
 Import LDT / IES…	Importovat LDT / IES…
 Import PNG / JPG…	Importovat PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Izometrický pohled, vše viditelné
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Připojuje se pouze k serveru artiklů, který zadáte; ten obdrží vaše požadavky, vaše přihlášení a artikly, které uložíte. Jeho provozovatel má vlastní zásady ochrany osobních údajů.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funguje jen připevněné k jednomu z dílů, ke kterým se hodí; kontrola projektu je hlásí u přístroje bez takového dílu
 Largest conductor the clamp takes (0: not known)	Největší vodič, který svorka pojme (0: neznámý)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Nejmenší a největší utahovací moment šroubu svorkového místa (0: neznámý)
 Light distribution (LDT, IES)	Rozložení svítivosti (LDT, IES)
 Links of the catalog {}	Odkazy katalogu {}
 Loaded the library {}	Knihovna {} načtena
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Nejmenší vodič, který svor
 Stands on the floor of a room	Stojí na podlaze místnosti
 Stands on the floor of a room, like pumps, tanks and compressors	Stojí na podlaze místnosti, jako čerpadla, nádrže a kompresory
 Steps to reproduce (optional)	Kroky k reprodukci (volitelné)
+Stripping length	Délka odizolování
 Successor {}	Nástupce {}
 Symbol variants	Varianty symbolu
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Již umístěné symboly zůstanou, jak jsou; další import artiklu variantu nevrátí

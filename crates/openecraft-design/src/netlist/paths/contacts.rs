@@ -56,7 +56,7 @@ pub(super) fn build(prj:&Project,net:&Net,sites:&[Site],attachments:&[Attachment
         let mut cuts=vec![w.a,w.b];
         cuts.extend(pg.wires.iter().flat_map(|w|[w.a,w.b]).filter(|q|w.contact_inside(*q)));
         cuts.extend(attachments.iter().filter(|a|a.page==page && w.contact_inside(a.point)).map(|a|a.point));
-        cuts.extend(pg.junctions.iter().map(|j|j.pos).filter(|q|w.contact_inside(*q)));
+        cuts.extend(pg.junctions.iter().filter(|j|!j.is_break()).map(|j|j.pos).filter(|q|w.contact_inside(*q)));
         cuts.sort_by(|a,b| ((a.x-w.a.x)*(w.b.x-w.a.x)+(a.y-w.a.y)*(w.b.y-w.a.y)).total_cmp(&((b.x-w.a.x)*(w.b.x-w.a.x)+(b.y-w.a.y)*(w.b.y-w.a.y))));
         cuts.dedup_by(|a,b|a.same(*b));
         for pair in cuts.windows(2) {
@@ -76,7 +76,7 @@ fn join_contacts(prj:&Project,sites:&[Site],attachments:&[Attachment],points:&Ha
     for (&(page,_),at) in points {
         let pg=&prj.pages[page];let q=at[0].point;
         let tee=sites.iter().any(|s|s.page==page && !s.arms.is_empty() && s.points[0].same(q));
-        let junction=pg.junctions.iter().any(|j|j.pos.same(q));
+        let junction=pg.junctions.iter().any(|j|!j.is_break() && j.pos.same(q));
         if !tee {
             for (i,a) in at.iter().enumerate() {
                 for b in &at[i+1..] {

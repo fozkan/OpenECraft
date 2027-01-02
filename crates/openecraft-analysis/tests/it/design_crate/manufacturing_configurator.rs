@@ -14,8 +14,8 @@ fn export_lists_components_and_machining() {
     assert_eq!(v["enclosure"], "+CAB1");
     let machining = v["machining"].as_array().unwrap();
     let e = &prj.layout.enclosures[0];
-    let holes: usize = Face::ALL.into_iter().map(|f| holes_on(e, &prj.parts, f).len()).sum();
-    let opens: usize = Face::ALL.into_iter().map(|f| openings(e, &prj.parts, f).len()).sum();
+    let holes: usize = Face::ALL.into_iter().map(|f| holes_on(e, &prj, f).len()).sum();
+    let opens: usize = Face::ALL.into_iter().map(|f| openings(e, &prj, f).len()).sum();
     assert_eq!(machining.len(), holes + opens);
     assert!(machining.iter().any(|m| m["face"] == "door" && m["kind"] == "cutout"));
 }

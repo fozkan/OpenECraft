@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Nad {} V: ani SELV, ani PELV
 Access token	Přístupový token
 Accessories	Příslušenství
 Accessory	Příslušenství
+Active	Aktivní
 Actuated	Aktivováno
 Add	Přidat
 Add a PDF of all pages	Přidat PDF všech stránek
@@ -33,6 +34,7 @@ Add link	Přidat odkaz
 Add to favorites	Přidat k oblíbeným
 Address	Adresa
 Administrator	Správce
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Musí být nalezena všechna slova; AND, OR a NOT velkými písmeny, texty v uvozovkách, * a ? jako zástupné znaky
 Aluminium	Hliník
 Ambient temperature	Okolní teplota
 Angle	Úhel
@@ -59,11 +61,13 @@ Bold	Tučné
 Bottom	Dno
 Bottom with removable gland plate	Dno s odnímatelnou přírubovou deskou
 Brake	Brzda
+Break point	Bod rozpojení
 Breaking capacity	Vypínací schopnost
 Breaking capacity of {} below the fault current at the origin	Vypínací schopnost {} pod poruchovým proudem v předávacím místě
 Bridge	Most
 Building	Budova
 Buildings	Budovy
+Built-in	Vestavěná
 Built-in scheme: copy it to change it.	Vestavěné schéma: chcete-li jej změnit, zkopírujte jej.
 Bundles	Svazky
 Bus coupler	Sběrnicový modul
@@ -125,6 +129,8 @@ Coil voltage	Napětí cívky
 Collision class	Třída kolize
 Colour	Barva
 Column	Sloupec
+Column numbering	Číslování sloupců
+Columns	Sloupce
 Comment	Komentář
 Commercial data	Obchodní údaje
 Compacting the database…	Komprimace databáze…
@@ -142,6 +148,7 @@ Connected to	Připojeno k
 Connecting…	Připojování…
 Connection class	Třída spojení
 Connection class {} already exists	Třída spojení {} již existuje
+Connection definition point	Bod definice spojení
 Connection point	Přípojný bod
 Connection point {}	Přípojný bod {}
 Connection points	Přípojné body
@@ -160,6 +167,7 @@ Controller	Řídicí systém
 Cooling	Chlazení
 Copper	Měď
 Copper bars	Měděné přípojnice
+Copy	Kopírovat
 Core	Žíla
 Cores	Žíly
 Corner	Roh
@@ -202,6 +210,7 @@ Depth	Hloubka
 Descending	Sestupně
 Description	Popis
 Description (for a whole page: default the page description)	Popis (pro celou stránku: výchozí je popis stránky)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Popis vytvořených stránek; {report}, {group}, {from}, {to}, {page}, {pages} a názvy sloupců ve složených závorkách se nahradí; prázdné: název výkazu se skupinou
 Designation	Označení
 Device	Přístroj
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Zařízení (FV generátor), ke kterému moduly patří; jeho díly je pak počítají v kusovníku
@@ -297,6 +306,7 @@ Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
 Fluid power	Tekutinová technika
 Format	Formát
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formát projektu, který říká, zda blok platí, např. project.name = \"Line 1\"; blok, který neplatí, nemá stránky; prázdné: platí
 Forms and frames	Formuláře a rámečky
 Frame	Rámeček
 Frequency	Kmitočet
@@ -310,6 +320,7 @@ Function definitions	Definice funkcí
 Function template	Šablona funkce
 Function test	Zkouška funkce
 Function text	Text funkce
+Function texts	Texty funkcí
 Functional safety	Funkční bezpečnost
 Functions	Funkce
 Fuse	Pojistka
@@ -355,6 +366,7 @@ Inch	Palec
 Incomplete	Neúplné
 Info	Informace
 Input	Vstup
+Input bytes	Vstupní bajty
 Insert after this page (default: at the end)	Vložit za tuto stránku (výchozí: na konec)
 Inspection and test report	Revizní zpráva
 Inspector	Revizní technik
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Délka, od kter�
 Letter-code class	Třída písmenného kódu
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Písmena A až Z, další přípustné kódy za | (QA|FC); prázdné: písmena symbolů
 Level	Hladina
+Library	Knihovna
 Library items	Položky knihovny
 Lifecycle	Životní cyklus
 Light	Světlý
@@ -591,6 +604,7 @@ Not a title block file: {}	Nejde o soubor rohových razítek: {}
 Not a valid part: {}	Neplatný artikl: {}
 Not a valid rule set file: {}	Neplatný soubor sady pravidel: {}
 Not applicable	Nehodí se
+Not imported	Neimportováno
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
 Not placed	Neumístěno
@@ -602,6 +616,7 @@ Note	Poznámka
 Notes	Poznámky
 Number	Číslo
 Number of cables	Počet kabelů
+Number of devices	Počet přístrojů
 Number of down conductors (0: as many as the class needs for the walls)	Počet svodů (0: tolik, kolik třída vyžaduje pro zdi)
 Number the sections 1, 2, 3 … on every level first	Nejprve očíslovat oddíly 1, 2, 3 … na každé úrovni
 Numbering schemes of the revision index	Schémata číslování indexu revize
@@ -611,6 +626,7 @@ Object	Objekt
 Off	Vypnuto
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Starší verze OpenECraft, ani ty u kolegů, nemohou převedený projekt otevřít.
 On	Zapnuto
+Only cables with a question mark in their tag get a number	Číslo dostanou jen kabely s otazníkem v označení
 Only rows containing this text	Jen řádky s tímto textem
 Only the boxes this update scheme takes	Pouze rámečky, které bere toto schéma aktualizace
 Only web and e-mail addresses (http, https, mailto) are links	Odkazy jsou pouze webové a e-mailové adresy (http, https, mailto)
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Otvor
 Operating pressure	Provozní tlak
 Operations	Operace
+Option	Volba
 Option {}: {} is not one of its choices	Volba {}: {} není jednou z jejích možností
 Order number	Objednací číslo
 Orientation	Orientace
@@ -632,6 +649,7 @@ Other aspect	Jiný aspekt
 Outer diameter	Vnější průměr
 Outline	Obrys
 Output	Výstup
+Output bytes	Výstupní bajty
 Output file; without it the content is returned	Výstupní soubor; bez něj se obsah vrátí
 Output voltage (V)	Výstupní napětí (V)
 Overlap of nibbling hits (0 … 0.9)	Překrytí zdvihů při prostřihování (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Čísla artiklů
 Part numbers that differ only in case	Čísla artiklů lišící se jen velikostí písmen
 Part picture	Obrázek artiklu
 Part {}	Artikl {}
+Part {} exists already	Artikl {} již existuje
 Partition	Přepážka
 Parts	Artikly
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Artikly (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Vyhovuje
 Password	Heslo
+Paste	Vložit ze schránky
 Phase sequence	Sled fází
 Phases	Fáze
 Phone	Telefon
@@ -699,6 +719,7 @@ Place	Místo
 Placed	Umístěno
 Placement	Umístění
 Placement scheme	Schéma umístění
+Placement schemes	Schémata umístění
 Plate on stand-offs	Deska na distančních sloupcích
 Plate standoff	Distanční sloupek desky
 Plinth	Sokl
@@ -846,6 +867,7 @@ Route	Vést
 Routing	Vedení
 Routing rules	Pravidla vedení
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Po řádcích (zleva doprava, pak dolů) místo po sloupcích (shora dolů, pak doprava)
+Rows	Řady
 Rows of modules (east-west: rows of pairs)	Řady modulů (východ-západ: řady dvojic)
 Rule	Pravidlo
 Rule set	Sada pravidel
@@ -912,6 +934,7 @@ Site	Pozemek
 Site plan	Situační plán
 Size	Velikost
 Slot	Drážka
+Slot number	Číslo slotu
 Smallest illuminance	Nejmenší osvětlenost
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
@@ -944,6 +967,7 @@ Supplier	Dodavatel
 Supply	Zásobování
 Supply system	Napájecí síť
 Swing frame	Výklopný rám
+Switched off	Vypnuté
 Symbol	Symbol
 Symbol key	Klíč symbolu
 Symbol: {}	Symbol: {}
@@ -991,6 +1015,7 @@ The macro needs a name	Makro potřebuje název
 The month is 1 to 12 and the day one of that month	Měsíc je 1 až 12 a den jeden z tohoto měsíce
 The numbering scheme needs a name	Schéma číslování potřebuje název
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Celková šířka a výška okótovány (hloubka v pohledu shora; ne v izometrickém pohledu)
+The pages of a group take the function and location of its device tag instead of those of the block	Stránky skupiny převezmou funkci a umístění jejího označení místo těch z bloku
 The part number must not be empty	Číslo artiklu nesmí být prázdné
 The plugin Project management is switched off	Zásuvný modul Správa projektů je vypnutý
 The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
@@ -1020,9 +1045,11 @@ Thickest sheet or bar, mm	Nejsilnější plech nebo přípojnice, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Tato stránka neukládá žádné soubory cookie, nepoužívá sledování a nenačítá nic z jiných serverů.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Závity nebo vnější průměry přípojů fluidního dílu, např. G1/4 nebo 8 mm: jeden pro všechny přípojné body, nebo pro každý jeden v jejich pořadí, oddělené středníky
 Thyristor, triac, transistor	Tyristor, triak, tranzistor
+Tightening torque	Utahovací moment
 Time	Čas
 Time per drilling, punching or bending operation, s	Čas na jednu operaci vrtání, děrování nebo ohybu, s
 Time per tool change, s	Čas na jednu výměnu nástroje, s
+Title	Název
 Title block	Rohové razítko
 Title blocks	Rohová razítka
 To	Do
@@ -1030,6 +1057,7 @@ To check	Zkontrolovat
 Tools	Nástroje
 Top	Nahoře
 Total	Celkem
+Total quantity	Celkové množství
 Total weight	Celková hmotnost
 Transformer	Transformátor
 Tutorial	Výukový kurz
@@ -1047,6 +1075,7 @@ Unknown command: {}	Neznámý příkaz: {}
 Unknown connector: {}	Neznámý konektor: {}
 Unknown device: {}	Neznámý přístroj: {}
 Unknown enclosure system: {}	Neznámý systém skříní: {}
+Unknown face {}	Neznámá plocha {}
 Unknown face: {}	Neznámá plocha: {}
 Unknown field: {}	Neznámé pole: {}
 Unknown format: {}	Neznámý formát: {}
@@ -1081,11 +1110,14 @@ Upload	Nahrát
 Uploading {}…	Nahrávání {}…
 Use	Využití
 Used	Použito
+Used for	Použito pro
 User	Uživatel
 User name	Uživatelské jméno
 Users	Uživatelé
 VAT ID	DIČ
 Value	Hodnota
+Value set	Sada hodnot
+Values	Hodnoty
 Variant	Varianta
 Variant of the macro (default: its first)	Varianta makra (výchozí: první)
 Version	Verze
@@ -1168,6 +1200,7 @@ yes	ano
 {} exists already: pass overwrite to replace it	{} již existuje: pro nahrazení zadejte overwrite
 {} is missing at this revision	{} v této revizi chybí
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
+{} is not a language of the project	{} není jazykem projektu
 {} is not a number	{} není číslo
 {} is not defined	{} není definováno
 {} is used by: {}	{} používá: {}
@@ -1176,6 +1209,7 @@ yes	ano
 {} mm	{} mm
 {} must not be negative	{} nesmí být záporné
 {} on page {}	{} na stránce {}
+{} pages	Stránek: {}
 {} parts	Artikly: {}
 {} projects	Projekty: {}
 {} users	Uživatelé: {}

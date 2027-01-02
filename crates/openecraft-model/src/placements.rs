@@ -54,6 +54,46 @@ impl SymbolInst {
             f => f,
         }
     }
+
+    /// The conductor of the primary runs through the current transformer in one piece (`function.conductor_passes`,
+    /// roadmap F06.10): P1 and P2 only show where, nothing is connected to them. Asked of the function itself: a further
+    /// placement is not evaluated ([`SymbolInst::func`]).
+    pub fn conductor_passes(&self) -> bool {
+        self.values.conductor_passes() == "true" && self.conductor_can_pass()
+    }
+
+    /// Whether [`SymbolInst::conductor_passes`] can be set: a shipped symbol of a current transformer. A symbol of the
+    /// project has no kind here, where there is no project to ask.
+    pub fn conductor_can_pass(&self) -> bool {
+        let transformer = || crate::symbols::iec_kind(crate::symbols::iec_equivalent(&self.sym).unwrap_or(&self.sym)) == Some(openecraft_parts::FnKind::CurrentTransformer);
+        !self.is_placement() && self.pins.len() > 1 && transformer()
+    }
+
+    /// Whether [`SymbolInst::passages`] can have pairs, told without the definition of the symbol.
+    pub fn may_let_through(&self) -> bool {
+        self.conductor_passes() || !self.is_placement() && !self.values.continuous_points().is_empty()
+    }
+
+    /// The pairs of connection points a conductor runs through in one piece: P1 and P2 of a current transformer
+    /// ([`SymbolInst::conductor_passes`]) and those of a splice its `function.continuous_points` name by designation. A pair
+    /// with a designation the symbol lacks, and one with a point of a pair before it, is none.
+    pub fn passages(&self, def: &SymbolDef) -> Vec<(usize, usize)> {
+        if self.conductor_passes() && def.pins.len() > 1 {
+            return vec![(0, 1)];
+        }
+        let named = self.values.continuous_points();
+        if named.is_empty() || self.func(def) != Func::Splice {
+            return Vec::new();
+        }
+        let at = |name: &str| self.pins.iter().take(def.pins.len()).position(|p| p == name);
+        let mut out: Vec<(usize, usize)> = Vec::new();
+        for (a, b) in named.split_whitespace().filter_map(|pair| pair.split_once(':')).filter_map(|(a, b)| Some((at(a)?, at(b)?))) {
+            if a != b && !out.iter().any(|(x, y)| [*x, *y].iter().any(|p| [a, b].contains(p))) {
+                out.push((a, b));
+            }
+        }
+        out
+    }
 }
 
 /// Where the functions were last found: page and symbol index by hidden id. Every hit is checked
@@ -241,6 +281,16 @@ fn take_data(to: &mut SymbolInst, from: &SymbolInst) {
     to.values.extend(from.values.iter().filter(|(k, _)| !is_own(k)).map(|(k, v)| (k.into_owned(), v.to_string())));
 }
 
+/// Copies what the terminal `from` is on its strip, for the placement that takes its place: a terminal made of a placement
+/// beside it is another one.
+fn take_strip_place(to: &mut SymbolInst, from: &SymbolInst) {
+    to.sort_key = from.sort_key.clone();
+    to.block = from.block;
+    to.opened = from.opened;
+    to.area_start = from.area_start;
+    to.area_part = from.area_part.clone();
+}
+
 /// Copies the property rows of `from` in `source` to the object `to`, which has none.
 fn take_rows(prj: &mut Project, to: u64, source: &Project, from: u64) {
     for (prop, index, value) in source.property_rows.of_object(from) {
@@ -325,6 +375,7 @@ pub fn exchange(prj: &mut Project, from: u64, to: u64) {
     prj.property_rows.remove_where(|o| o == from);
     if let Some(s) = symbol_mut(prj, from) {
         take_data(s, &SymbolInst::default());
+        take_strip_place(s, &SymbolInst::default());
         s.function = to;
     }
 }
@@ -365,6 +416,26 @@ pub fn link(prj: &mut Project, placement: u64, function: u64) -> Result<(), Stri
         s.function = function;
     }
     Ok(())
+}
+
+/// Makes the terminal symbol `id` a piece of the terminal `function` (roadmap F08.9): it stays wired where it stands and
+/// gives up what it was as a terminal of its own; its further placements and pieces become those of `function`. Its place
+/// among the jumpers of the strip is up to the caller.
+pub fn into_piece(prj: &mut Project, id: u64, function: u64) {
+    if id == function {
+        return;
+    }
+    prj.property_rows.remove_where(|o| o == id);
+    for s in linked_mut(prj).filter(|s| s.function == id) {
+        s.function = function;
+    }
+    if let Some(s) = symbol_mut(prj, id) {
+        take_data(s, &SymbolInst::default());
+        (s.function, s.piece) = (function, true);
+        (s.block, s.opened, s.area_start) = (0, false, false);
+        s.area_part.clear();
+        s.sort_key.clear();
+    }
 }
 
 /// Whether [`link`] makes the symbol `placement` a further placement of `function` (not 0) without a refusal.
@@ -523,12 +594,22 @@ impl Follow {
             let (Some(&heir), Some(from)) = (self.heirs.get(&s.function), gone.get(&s.function)) else { continue };
             if s.id == heir {
                 take_data(s, from);
+                take_strip_place(s, from);
                 s.auxiliary |= led.contains(&s.tag);
                 s.function = 0;
                 s.piece = false;
             } else {
                 s.function = heir;
             }
+        }
+        // The upper levels on the block of a terminal that is gone stand on the heir's, and its jumpers end there.
+        for s in linked_mut(prj) {
+            if let Some(&heir) = self.heirs.get(&s.block) {
+                s.block = heir;
+            }
+        }
+        for data in prj.strips.values_mut().filter(|d| d.links.iter().any(|l| self.heirs.contains_key(&l.a.symbol) || self.heirs.contains_key(&l.b.symbol))) {
+            data.links = crate::model::jumper_links::remapped(&data.links, |id| Some(self.heirs.get(&id).copied().unwrap_or(id)));
         }
         let heirs: HashSet<u64> = self.heirs.values().copied().collect();
         prj.property_rows.remove_where(|o| heirs.contains(&o));

@@ -1,0 +1,1 @@
+- **Older part variants are drilled as their base:** a part with *Variant of* and no variant ID, which takes its mounting data from its base, now gets the holes, cutouts and drilling patterns of the base in the drilling data and the NC files. It was drilled as a part without mounting data ([#3136](https://github.com/nilres/OpenECraft/issues/3136))

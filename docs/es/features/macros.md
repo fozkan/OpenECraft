@@ -83,6 +83,20 @@ actualización sustituye lo introducido por lo que indica la macro, y lo comunic
 generar las macros. Comandos: `set_macro_box_data` (`macro_box`, `version`, `source_project`, `reference`, `description`) y los mismos parámetros de
 `define_macro_box`, `make_macro`, `define_macro` y `save_macro`.
 
+**Punto de agarre**: al guardar una selección como macro, *Fijar con un clic* en el diálogo *Guardar como macro* toma el siguiente clic en la
+página como el punto por el que la macro cuelga del cursor al insertarla; sin él es la esquina superior izquierda de los elementos. El punto
+pertenece a la variante, se conserva al guardar de vuelta una caja de macro y es el que nombran `x` / `y` de `insert_macro`. Comandos:
+`handle_x` y `handle_y` (mm en la página) de `make_macro` y `save_macro`. El diálogo toma también la versión, el proyecto de origen
+(rellenado con el proyecto abierto) y el origen.
+
+**Macros de varias páginas**: con varias páginas marcadas en la lista de páginas, *Guardar página como macro…* las guarda como una sola
+macro, y *➕ Insertar como páginas nuevas* las inserta todas tras la página abierta en un paso de deshacer. Cada página conserva su
+estructura, su descripción y si es una página de vista general; un dispositivo, cable, regletero o conector dibujado en varias de ellas
+sigue siendo uno y recibe un identificador nuevo donde el proyecto ya tiene el suyo. Una macro así es para páginas de dibujo, no tiene
+parámetros ni componentes y no deja caja de macro, por lo que una actualización no llega a sus páginas. Las configuraciones, la
+preplanificación y los tipos de representación toman macros de una página y lo indican. Una versión de OpenECraft que no conoce estas
+macros rechaza un archivo de biblioteca que contenga una. Comandos: `pages` de `make_macro` y `save_macro`.
+
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia
 (*Actualizar las macros 3D colocadas*) da a cada uno de sus conjuntos los nuevos
@@ -393,14 +407,20 @@ filas; filtrar, editar las celdas en su sitio (con los
 editores que los complementos tienen para la propiedad de una columna, véase [Editores de propiedades](../plugins.md#editores-de-propiedades)), rellenar una
 columna o buscar y reemplazar en las filas filtradas; exportación / importación CSV para
 cambios en una hoja de cálculo (filas por clave, solo se aplican las celdas cambiadas;
-las filas añadidas sin clave no se aplican y se nombran);
+las filas añadidas sin clave crean objetos nuevos, véase más abajo; una tabla que no puede
+crearlos las nombra y no las aplica);
 las filas de páginas liberadas quedan sin cambios. Renombrar un dispositivo se lleva
 consigo sus datos de regleta, de conector y de tarjeta de PLC.
 Los artículos del proyecto son una tabla propia: textos, números, precio, valores eléctricos, tamaño y peso.
 El viaje de ida y vuelta funciona también con archivos **Excel** (`.xlsx`: exportar,
 cambiar, importar), y sin el editor: `table_get --table devices --path devices.xlsx`
 escribe una tabla, `table_import` aplica el archivo cambiado (CSV o Excel, reconocido por
-su contenido); las tablas de informe se exportan como libros de Excel desde la
+su contenido). Una **fila nueva** crea un objeto nuevo: una fila sin clave, o una fila copiada
+con un identificador, nombre o número nuevo, se convierte en un aparato sin símbolo (queda en
+la tabla y se puede colocar más tarde), un cable, una página después de la página de la fila
+anterior o un artículo, con los valores de sus celdas; una fila cuyo objeto se borró entre
+tanto se notifica y no se aplica. Todo es un solo paso de deshacer.
+Las tablas de informe se exportan como libros de Excel desde la
 ventana Informes y con `report --format xlsx --path …` (negrita, fila de encabezado
 inmovilizada con filtro, los números como números, los códigos como `007` conservados
 como texto).

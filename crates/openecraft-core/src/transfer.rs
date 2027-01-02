@@ -420,7 +420,8 @@ fn copy_device_data(stage: &Project, to: &mut Project, copied: &mut Copied) -> B
     let tags = tags_of(&stage.pages);
     // The stations of the stage name their head devices by the new tags already.
     let heads = Heads { copied: tags.iter().cloned().collect(), renamed: BTreeMap::new() };
-    let mut parts = BTreeSet::new();
+    // The parts of the areas of terminal strips stand at their main terminals.
+    let mut parts: BTreeSet<String> = stage.pages.iter().flat_map(|p| &p.symbols).map(|s| s.area_part.clone()).filter(|n| !n.is_empty()).collect();
     let mut stations = Stations::default();
     for t in &tags {
         if let Some(d) = stage.devices.get(t) {

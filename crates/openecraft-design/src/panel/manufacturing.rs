@@ -103,7 +103,7 @@ pub fn drilling_problems(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for e in prj.layout.enclosures.iter().filter(|e| !e.is_room()) {
         for sheet in crate::production::sheets(e) {
-            let ids = crate::production::unsure(e, &prj.parts, sheet).assumed;
+            let ids = crate::production::unsure(e, prj, sheet).assumed;
             if ids.is_empty() {
                 continue;
             }
@@ -132,7 +132,7 @@ pub(super) fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKin
         }
         let title = super::plane_of(e, face).map_or_else(|| face.title().to_string(), |pl| pl.name.clone());
         let (fw, fh) = e.face_size(face);
-        let holes = fixing_points(e, &prj.parts, face);
+        let holes = fixing_points(e, prj, face);
         let edge = |q: crate::geom::P| q.x.min(q.y).min(fw - q.x).min(fh - q.y);
         let mut reported = BTreeSet::new();
         for (i, h) in holes.iter().enumerate() {

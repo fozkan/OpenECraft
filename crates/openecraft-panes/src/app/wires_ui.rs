@@ -5,6 +5,7 @@ use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_i18n::tr;
 use openecraft_core::geom::{p, P};
+use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::potentials::PotentialKind;
 use openecraft_core::model::wiring_rules::{Shape, WiringRule, WiringRules};
 use openecraft_core::model::{JumpStyle, JumpWire, Project, SourceBy, TeeStyle, Wire, WireSettings};
@@ -28,6 +29,39 @@ pub fn open_wire_settings(session: &mut Session, after: WireSettings) -> Result<
     // Made from the project's own field: the op fits.
     let op = TypedOp::set_field(FieldValue::wire_settings(session.prj.wire_settings.clone()), FieldValue::wire_settings(after));
     session.apply_ops(vec![Op::Typed(op)]).map_err(|e| e.to_string())
+}
+
+/// The standard cable of the project and the parts to choose from; gives the part chosen (empty: none).
+pub fn standard_cable(ui: &mut egui::Ui, prj: &Project, db: &PartsDb) -> Option<String> {
+    let now = &prj.wire_settings.standard_cable;
+    let mut chosen = None;
+    ui.horizontal_wrapped(|ui| {
+        if now.is_empty() {
+            ui.label(tr("None: the cores are numbered"));
+        } else {
+            ui.monospace(now);
+            match openecraft_core::core_rules::standard_cable(prj) {
+                Some(p) => ui.label(p.tech_value("Cores").unwrap_or_default()).on_hover_text(&p.description),
+                None => ui.colored_label(ui.visuals().warn_fg_color, tr("Not in the project")),
+            };
+            if icons::button(ui, Icon::Delete, tr("No standard cable")).clicked() {
+                chosen = Some(String::new());
+            }
+        }
+        ui.menu_button(tr("Choose a cable part…"), |ui| {
+            egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                let parts = parts::group_choices(&prj.parts, Some(db), "Cables");
+                for p in parts.iter().filter(|p| p.number != *now && p.tech_value("Cores").is_some_and(|c| !c.trim().is_empty())) {
+                    if ui.button(format!("{}  {}", p.number, p.description)).clicked() {
+                        chosen = Some(p.number.clone());
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+    ui.weak(tr("A cable definition line drawn by hand gives the connections it crosses those cores of this cable that fit them. The new cable takes neither its part nor its type. Over wires of a cable, the line continues that cable."));
+    chosen
 }
 
 pub fn jump_title(s: JumpStyle) -> &'static str {

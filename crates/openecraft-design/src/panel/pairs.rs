@@ -344,8 +344,8 @@ pub(super) fn on_face(e: &Enclosure, item: &PanelItem, parts: &[Part]) -> f32 {
     if support(e, item).is_none() {
         return item.z;
     }
-    let part = parts.iter().find(|p| p.number == item.part).or_else(|| crate::parts::catalog().iter().find(|p| p.number == item.part));
-    -part.filter(|_| item.kind == ItemKind::Accessory).and_then(|p| tech_number(p, "Outside")).unwrap_or(0.0)
+    let part = crate::production::part_of(item, parts);
+    -part.filter(|_| item.kind == ItemKind::Accessory).and_then(|p| tech_number(&p, "Outside")).unwrap_or(0.0)
 }
 
 /// The item with its handle on the mounting point of the item `support`, or of its face at the

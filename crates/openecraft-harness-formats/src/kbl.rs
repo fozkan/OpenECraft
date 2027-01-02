@@ -707,7 +707,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
         .k(t("Description", h.description.as_str()));
     for lang in &prj.languages.targets {
         let code: String = lang.chars().take(2).enumerate().map(|(i, ch)| if i == 0 { ch.to_ascii_uppercase() } else { ch.to_ascii_lowercase() }).collect();
-        let text = prj.languages.translate(&h.description, lang);
+        let text = openecraft_core::translation::extent::translate(prj, openecraft_core::translation::extent::HARNESS_DESCRIPTION, None, &h.description, lang);
         if LANGUAGES.split(' ').any(|l| l == code) && !h.description.is_empty() && text != h.description {
             hx = hx.k(c("Localized_description").k(t("Language_code", code)).k(t("Value", text)));
         }

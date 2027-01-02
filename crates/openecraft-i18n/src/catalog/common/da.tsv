@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	Over {} V: hverken SELV eller PELV
 Access token	Adgangstoken
 Accessories	Tilbehør
 Accessory	Tilbehør
+Active	Aktiv
 Actuated	Aktiveret
 Add	Tilføj
 Add a PDF of all pages	Tilføj en PDF med alle sider
@@ -33,6 +34,7 @@ Add link	Tilføj link
 Add to favorites	Føj til favoritter
 Address	Adresse
 Administrator	Administrator
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Alle ord skal findes; AND, OR og NOT med store bogstaver, tekster i anførselstegn, * og ? som jokertegn
 Aluminium	Aluminium
 Ambient temperature	Omgivelsestemperatur
 Angle	Vinkel
@@ -59,11 +61,13 @@ Bold	Fed
 Bottom	Bund
 Bottom with removable gland plate	Bund med aftagelig flangeplade
 Brake	Bremse
+Break point	Brudpunkt
 Breaking capacity	Brydeevne
 Breaking capacity of {} below the fault current at the origin	Brydeevne for {} under fejlstrømmen ved forsyningspunktet
 Bridge	Bro
 Building	Bygning
 Buildings	Bygninger
+Built-in	Indbygget
 Built-in scheme: copy it to change it.	Indbygget skema: kopiér det for at ændre det.
 Bundles	Bundter
 Bus coupler	Buskobler
@@ -125,6 +129,8 @@ Coil voltage	Spolespænding
 Collision class	Kollisionsklasse
 Colour	Farve
 Column	Kolonne
+Column numbering	Kolonnenummerering
+Columns	Kolonner
 Comment	Kommentar
 Commercial data	Kommercielle data
 Compacting the database…	Komprimerer databasen…
@@ -142,6 +148,7 @@ Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
 Connection class	Forbindelsesklasse
 Connection class {} already exists	Forbindelsesklassen {} findes allerede
+Connection definition point	Forbindelsesdefinitionspunkt
 Connection point	Tilslutningspunkt
 Connection point {}	Tilslutningspunkt {}
 Connection points	Tilslutningspunkter
@@ -160,6 +167,7 @@ Controller	Controller
 Cooling	Køling
 Copper	Kobber
 Copper bars	Kobberskinner
+Copy	Kopiér
 Core	Leder
 Cores	Ledere
 Corner	Hjørne
@@ -202,6 +210,7 @@ Depth	Dybde
 Descending	Faldende
 Description	Beskrivelse
 Description (for a whole page: default the page description)	Beskrivelse (for en hel side: standard er sidebeskrivelsen)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Beskrivelse af de genererede sider; {report}, {group}, {from}, {to}, {page}, {pages} og kolonnenavne i krøllede parenteser erstattes; tom: rapportens titel med gruppen
 Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
@@ -297,6 +306,7 @@ Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
 Fluid power	Fluidteknik
 Format	Format
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektformat, der siger, om blokken gælder, f.eks. project.name = \"Line 1\"; en blok, der ikke gælder, har ingen sider; tom: den gælder
 Forms and frames	Formularer og rammer
 Frame	Ramme
 Frequency	Frekvens
@@ -310,6 +320,7 @@ Function definitions	Funktionsdefinitioner
 Function template	Funktionsskabelon
 Function test	Funktionsafprøvning
 Function text	Funktionstekst
+Function texts	Funktionstekster
 Functional safety	Funktionel sikkerhed
 Functions	Funktioner
 Fuse	Sikring
@@ -355,6 +366,7 @@ Inch	Tomme
 Incomplete	Ufuldstændig
 Info	Info
 Input	Indgang
+Input bytes	Indgangsbytes
 Insert after this page (default: at the end)	Indsæt efter denne side (standard: til sidst)
 Inspection and test report	Eftersyns- og afprøvningsrapport
 Inspector	Kontrollant
@@ -416,6 +428,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Længde, fra hvi
 Letter-code class	Bogstavkodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bogstaverne A til Z, yderligere tilladte koder efter | (QA|FC); tom: symbolernes bogstaver
 Level	Niveau
+Library	Bibliotek
 Library items	Bibliotekselementer
 Lifecycle	Livscyklus
 Light	Lys
@@ -591,6 +604,7 @@ Not a title block file: {}	Ikke en tegningshovedfil: {}
 Not a valid part: {}	Ikke en gyldig artikel: {}
 Not a valid rule set file: {}	Ikke en gyldig regelsætfil: {}
 Not applicable	Ikke relevant
+Not imported	Ikke importeret
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
 Not placed	Ikke placeret
@@ -602,6 +616,7 @@ Note	Bemærkning
 Notes	Noter
 Number	Nummer
 Number of cables	Antal kabler
+Number of devices	Antal enheder
 Number of down conductors (0: as many as the class needs for the walls)	Antal nedledere (0: så mange som klassen kræver for væggene)
 Number the sections 1, 2, 3 … on every level first	Nummerér først afsnittene 1, 2, 3 … på hvert niveau
 Numbering schemes of the revision index	Nummereringsskemaer for revisionsindekset
@@ -611,6 +626,7 @@ Object	Objekt
 Off	Fra
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Ældre versioner af OpenECraft, også kollegers, kan ikke åbne det konverterede projekt.
 On	Til
+Only cables with a question mark in their tag get a number	Kun kabler med et spørgsmålstegn i mærkningen får et nummer
 Only rows containing this text	Kun rækker, der indeholder denne tekst
 Only the boxes this update scheme takes	Kun de bokse, som dette opdateringsskema tager
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
@@ -623,6 +639,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Åbning
 Operating pressure	Driftstryk
 Operations	Operationer
+Option	Indstilling
 Option {}: {} is not one of its choices	Indstillingen {}: {} er ikke en af dens valgmuligheder
 Order number	Bestillingsnummer
 Orientation	Retning
@@ -632,6 +649,7 @@ Other aspect	Andet aspekt
 Outer diameter	Udvendig diameter
 Outline	Omrids
 Output	Udgang
+Output bytes	Udgangsbytes
 Output file; without it the content is returned	Outputfil; uden den returneres indholdet
 Output voltage (V)	Udgangsspænding (V)
 Overlap of nibbling hits (0 … 0.9)	Overlapning af niblingsslag (0 … 0.9)
@@ -682,11 +700,13 @@ Part numbers	Artikelnumre
 Part numbers that differ only in case	Artikelnumre, der kun adskiller sig ved store og små bogstaver
 Part picture	Artikelbillede
 Part {}	Artikel {}
+Part {} exists already	Artiklen {} findes allerede
 Partition	Skillevæg
 Parts	Artikler
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Artikler (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Godkendt
 Password	Adgangskode
+Paste	Sæt ind
 Phase sequence	Faserækkefølge
 Phases	Faser
 Phone	Telefon
@@ -699,6 +719,7 @@ Place	Plads
 Placed	Placeret
 Placement	Placering
 Placement scheme	Placeringsskema
+Placement schemes	Placeringsskemaer
 Plate on stand-offs	Plade på afstandsbolte
 Plate standoff	Pladeafstandsbolt
 Plinth	Sokkel
@@ -846,6 +867,7 @@ Route	Før
 Routing	Føring
 Routing rules	Føringsregler
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Række for række (fra venstre mod højre, derefter ned) i stedet for kolonne for kolonne (oppefra og ned, derefter mod højre)
+Rows	Rækker
 Rows of modules (east-west: rows of pairs)	Modulrækker (øst-vest: rækker af par)
 Rule	Regel
 Rule set	Regelsæt
@@ -912,6 +934,7 @@ Site	Grund
 Site plan	Situationsplan
 Size	Størrelse
 Slot	Slot
+Slot number	Slotnummer
 Smallest illuminance	Mindste belysningsstyrke
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
@@ -944,6 +967,7 @@ Supplier	Leverandør
 Supply	Forsyning
 Supply system	Forsyningsnet
 Swing frame	Svingramme
+Switched off	Slukket
 Symbol	Symbol
 Symbol key	Symbolnøgle
 Symbol: {}	Symbol: {}
@@ -991,6 +1015,7 @@ The macro needs a name	Makroen skal have et navn
 The month is 1 to 12 and the day one of that month	Måneden er 1 til 12, og dagen en dag i denne måned
 The numbering scheme needs a name	Nummereringsskemaet skal have et navn
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Den samlede bredde og højde målsat (dybden i en visning ovenfra; ikke i en isometrisk visning)
+The pages of a group take the function and location of its device tag instead of those of the block	Siderne i en gruppe får funktion og placering fra gruppens betegnelse i stedet for blokkens
 The part number must not be empty	Artikelnummeret må ikke være tomt
 The plugin Project management is switched off	Pluginet Projektstyring er slået fra
 The plugin Sheets is switched off	Pluginet Ark er slået fra
@@ -1019,9 +1044,11 @@ Thermal	Termik
 Thickest sheet or bar, mm	Tykkeste plade eller skinne, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Gevind eller udvendige diametre for portene på en fluidkomponent, f.eks. G1/4 eller 8 mm: én for alle tilslutningspunkter eller én for hvert i deres rækkefølge, adskilt af semikolon
+Tightening torque	Tilspændingsmoment
 Time	Tid
 Time per drilling, punching or bending operation, s	Tid pr. bore-, stanse- eller bukkeoperation, s
 Time per tool change, s	Tid pr. værktøjsskift, s
+Title	Titel
 Title block	Tegningshoved
 Title blocks	Tegningshoveder
 To	Til
@@ -1029,6 +1056,7 @@ To check	Skal kontrolleres
 Tools	Værktøjer
 Top	Øverst
 Total	I alt
+Total quantity	Samlet antal
 Total weight	Samlet vægt
 Transformer	Transformer
 Tutorial	Selvstudium
@@ -1046,6 +1074,7 @@ Unknown command: {}	Ukendt kommando: {}
 Unknown connector: {}	Ukendt connector: {}
 Unknown device: {}	Ukendt enhed: {}
 Unknown enclosure system: {}	Ukendt kapslingssystem: {}
+Unknown face {}	Ukendt flade {}
 Unknown face: {}	Ukendt flade: {}
 Unknown field: {}	Ukendt felt: {}
 Unknown format: {}	Ukendt format: {}
@@ -1080,11 +1109,14 @@ Upload	Upload
 Uploading {}…	Uploader {}…
 Use	Anvendelse
 Used	Brugt
+Used for	Bruges til
 User	Bruger
 User name	Brugernavn
 Users	Brugere
 VAT ID	Momsnummer
 Value	Værdi
+Value set	Værdisæt
+Values	Værdier
 Variant	Variant
 Variant of the macro (default: its first)	Makroens variant (standard: den første)
 Version	Version
@@ -1167,6 +1199,7 @@ yes	ja
 {} exists already: pass overwrite to replace it	{} findes allerede: angiv overwrite for at erstatte den
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
+{} is not a language of the project	{} er ikke et sprog i projektet
 {} is not a number	{} er ikke et tal
 {} is not defined	{} er ikke defineret
 {} is used by: {}	{} bruges af: {}
@@ -1175,6 +1208,7 @@ yes	ja
 {} mm	{} mm
 {} must not be negative	{} må ikke være negativ
 {} on page {}	{} på side {}
+{} pages	{} sider
 {} parts	{} artikler
 {} projects	{} projekter
 {} users	{} brugere

@@ -10,9 +10,13 @@ impl App {
         match tab {
             LeftTab::Pages => {
                 self.page_filter.follow(&self.session, ui.ctx());
+                let def = self.shell.pane_views.shown(&self.plugins, &self.session.prj, ReportRoot::Page);
+                if !pane_views::is_page_list(&def) {
+                    // Back in the tree all pages are there again.
+                    self.page_list.list_only(None);
+                }
                 let stamp = self.page_stamp();
                 self.page_marks.follow(stamp);
-                let def = self.shell.pane_views.shown(&self.plugins, &self.session.prj, ReportRoot::Page);
                 self.pages_toolbar(ui, &def);
                 let env = PagesEnv {
                     area: self.session.prj.structures.work_area(&self.work_area).cloned(),
@@ -37,9 +41,13 @@ impl App {
             }
             LeftTab::Devices => {
                 let (placing, selected) = (self.editor.place_tag.clone(), self.tree_tag());
-                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections);
+                let can_create = self.cmd_enabled(Cmd::NewDevice);
+                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections, can_create);
                 if let Some((tag, a)) = out.menu {
-                    self.device_action(&tag, a);
+                    self.device_action(&ui.ctx().clone(), &tag, a);
+                }
+                if out.new_device {
+                    self.run(&ui.ctx().clone(), Cmd::NewDevice);
                 }
                 if let Some(view) = out.view {
                     self.shell.pane_views.choose(&ReportRoot::Device, view);
@@ -125,7 +133,7 @@ impl App {
                 self.icon_cmd(ui, Cmd::MovePageUp);
                 self.icon_cmd(ui, Cmd::MovePageDown);
                 self.icon_cmd(ui, Cmd::RenumberPages);
-                if let Some(name) = page_filter_ui::filter_choice(ui, &self.session.prj, &self.page_filter) {
+                if let Some(name) = page_filter_ui::filter_choice(ui, &self.session.prj, &self.page_filter, tr("Lists and turns only the pages of a working section; the page open is always listed")) {
                     self.shell.page_filter.clone_from(&name);
                     self.page_filter = page_filter_ui::PageFilter::new(name);
                     ui.ctx().request_repaint();
@@ -157,9 +165,24 @@ impl App {
             PageAction::Table => self.open_table(openecraft_core::tables::TableKind::Pages, ""),
             PageAction::Section(a) => self.section_action(ctx, a),
             PageAction::Structure(i, to) => self.ask_page_move(ctx, i, &to),
+            PageAction::Rename(level, id) => {
+                self.structure_ui.entry(self.current).or_default().ask_rename(level, &id);
+                self.show_pane(Pane::Tool(ToolPane::Structure));
+            }
             PageAction::Run(i, cmd) => {
                 self.goto_page(i, 0);
                 self.run(ctx, cmd);
+            }
+            PageAction::ListOnly(pages) => {
+                self.page_list.list_only(Some(self.page_ids(&pages).into_iter().collect()));
+                if !pane_views::is_page_list(&self.shell.pane_views.shown(&self.plugins, &self.session.prj, ReportRoot::Page)) {
+                    self.shell.pane_views.switch_page_list(&self.plugins, &self.session.prj);
+                }
+                ctx.request_repaint();
+            }
+            PageAction::Preview(pages) => {
+                self.page_preview.show(self.page_ids(&pages), &self.page_marks);
+                self.show_pane(Pane::Tool(ToolPane::PagePreview));
             }
             PageAction::CopyTo(i, to) => {
                 if let Some(id) = self.session.prj.pages.get(i).map(|p| p.id) {
@@ -169,6 +192,10 @@ impl App {
             // The marks are the pane's own.
             PageAction::Mark(..) | PageAction::None => {}
         }
+    }
+
+    fn page_ids(&self, pages: &[usize]) -> Vec<u64> {
+        pages.iter().filter_map(|&i| self.session.prj.pages.get(i)).map(|p| p.id).collect()
     }
 }
 
@@ -245,5 +272,6 @@ impl App {
         if let Some(id) = out.delete {
             self.named_step(ctx, "delete_unplaced_function", serde_json::json!({ "id": id }));
         }
+        self.editor.place_in_sequence(out.place_all);
     }
 }

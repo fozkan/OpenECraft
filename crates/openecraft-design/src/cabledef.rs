@@ -52,6 +52,135 @@ pub fn numbered_cores(n: usize, pe: bool) -> String {
     v.join(" ")
 }
 
+/// The most cores a notation gives.
+const MAX_CORES: usize = 1000;
+
+/// `4G 1.5` and `4 G 1.5` without the blanks around the G. `None` where there are none or no size follows: `1G 2G` and
+/// `1 G 2` are designations.
+fn closed_up(text: &str) -> Option<String> {
+    let len = text.chars().take_while(char::is_ascii_digit).count();
+    let (count, rest) = text.split_at(len);
+    let after = rest.trim_start().strip_prefix(['G', 'g'])?;
+    let (apart, size) = (rest.starts_with(' '), after.trim_start());
+    let (value, unit) = size.split_at(size.chars().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',')).count());
+    let unit = unit.trim().to_ascii_lowercase();
+    let is_size = !value.is_empty() && matches!(unit.as_str(), "" | "mm²" | "mm2" | "mm^2" | "qmm" | "awg") && (!apart || !unit.is_empty() || value.contains(['.', ',']));
+    (len > 0 && (apart || after.starts_with(' ')) && is_size).then(|| format!("{count}G{size}"))
+}
+
+/// The cores and the cross-section of a cable written as `4x1.5`, `4G1.5` (one of them the
+/// protective conductor), `2x2x0.5` (pairs), `4x14 AWG` or `4G` (no cross-section given). `None`
+/// for a list of core designations, an error for a notation that gives no cable.
+pub fn core_notation(text: &str) -> Result<Option<(String, String)>, String> {
+    let text = text.trim();
+    if let Some(closed) = closed_up(text) {
+        return core_notation(&closed);
+    }
+    let number = |s: &str| s.chars().take_while(char::is_ascii_digit).count();
+    let len = number(text);
+    let (count, rest) = text.split_at(len);
+    let pe = rest.starts_with(['G', 'g']);
+    let after = match rest.trim_start().strip_prefix(['x', 'X', '×']) {
+        // Blanks on both sides of the x or on none: `1X 2X` are designations.
+        Some(after) if len > 0 && rest.starts_with(' ') == after.starts_with(' ') && (after.trim_start().starts_with(|c: char| c.is_ascii_digit()) || rest.chars().count() == 1) => after.trim_start(),
+        _ if len > 0 && pe && (rest.len() == 1 || rest[1..].starts_with(|c: char| c.is_ascii_digit())) => &rest[1..],
+        _ => return Ok(None),
+    };
+    // The second of three numbers: the cores of each pair, triple …
+    let inner = number(after);
+    let (each, size) = match after[inner..].trim_start().strip_prefix(['x', 'X', '×']) {
+        Some(size) if !pe && inner > 0 => (&after[..inner], size.trim_start()),
+        _ => ("1", after),
+    };
+    let cores = count.parse::<usize>().ok().zip(each.parse().ok()).and_then(|(a, b): (usize, usize)| a.checked_mul(b));
+    let Some(cores) = cores.filter(|n| (1..=MAX_CORES).contains(n)) else {
+        return Err(tr_fmt!("{}: a cable has 1 to {} cores", text, MAX_CORES));
+    };
+    let no_size = || Err(tr_fmt!("{}: no cross-section, e.g. 4x1.5 or 4G1.5", text));
+    let digits = size.chars().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',')).count();
+    let (value, unit) = size.split_at(digits);
+    let value = value.replace(',', ".");
+    if size.is_empty() && each == "1" {
+        return Ok(Some((numbered_cores(cores - usize::from(pe), pe), String::new())));
+    }
+    if unit.contains('+') {
+        return Err(tr_fmt!("{}: conductors of different cross-sections are entered as a list of cores", text));
+    }
+    let unit = match unit.trim().to_ascii_lowercase().as_str() {
+        "" | "mm²" | "mm2" | "mm^2" | "qmm" => "mm²",
+        "awg" => "AWG",
+        // Designations such as `1x1 1x2`.
+        _ if unit.starts_with(' ') => return Ok(None),
+        _ => return no_size(),
+    };
+    if !value.parse::<f32>().is_ok_and(|v| v > 0.0 && v.is_finite()) {
+        return no_size();
+    }
+    Ok(Some((numbered_cores(cores - usize::from(pe), pe), format!("{value} {unit}"))))
+}
+
+/// A core designation of a protective conductor.
+pub fn is_protective_core(name: &str) -> bool {
+    let bare: String = name.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_uppercase();
+    matches!(bare.as_str(), "GNYE" | "YEGN" | "PE")
+}
+
+/// The pair index of each of `cores` twisted in groups of `size` in their order. Protective conductors and the cores
+/// left over by whole groups are in none.
+pub fn core_groups(cores: &[String], size: usize) -> Vec<String> {
+    let twisted = |c: &&String| !is_protective_core(c);
+    let whole = cores.iter().filter(twisted).count() / size.max(1) * size;
+    let mut at = 0;
+    cores.iter().map(|c| {
+        if size < 2 || !twisted(&c) || at >= whole {
+            return String::new();
+        }
+        at += 1;
+        ((at - 1) / size + 1).to_string()
+    }).collect()
+}
+
+/// The cores of a group in a notation [`core_notation`] takes: the second of its three numbers, 1 without one.
+fn group_size(notation: &str) -> usize {
+    match notation.split(['x', 'X', '×']).collect::<Vec<_>>()[..] {
+        [_, each, _] => each.trim().parse().unwrap_or(1),
+        _ => 1,
+    }
+}
+
+/// Takes `text` as the cores of `cable`: designations separated by blanks, or a notation
+/// ([`core_notation`]), which gives the cross-section and the pairs too.
+pub fn enter_cores(cable: &mut Cable, text: &str) -> Result<(), String> {
+    match core_notation(text)? {
+        Some((cores, cross_section)) => {
+            cable.cores = cores;
+            let pairs = core_groups(&cable.core_list(), group_size(text));
+            cable.set_pairs(pairs.iter().map(String::as_str));
+            if !cross_section.is_empty() {
+                cable.cross_section = cross_section;
+            }
+        }
+        None => {
+            let cores: Vec<&str> = text.split_whitespace().collect();
+            // Renamed cores keep their pairs, by their places.
+            if cores.len() != cable.core_list().len() {
+                cable.core_pairs.clear();
+            }
+            cable.cores = cores.join(" ");
+        }
+    }
+    Ok(())
+}
+
+/// [`enter_cores`] for the cable at `index`: the wires and rows of a renamed core follow it, rows
+/// of removed cores go. The removed cores still in use.
+pub fn set_cores(prj: &mut Project, index: usize, text: &str) -> Result<Vec<String>, String> {
+    let (tag, old) = (prj.cables[index].tag.clone(), prj.cables[index].core_list());
+    enter_cores(&mut prj.cables[index], text)?;
+    crate::ops::remap_cable_cores(prj, &tag, &old);
+    Ok(prj.cables[index].drop_removed_core_rows())
+}
+
 /// Preview existing or newly created cable cores without changing the project.
 pub fn plan(prj: &Project, page: usize, a: P, b: P, tag: &str) -> AssignmentPlan {
     let used: Vec<_> = if prj.cable(tag).is_some() {

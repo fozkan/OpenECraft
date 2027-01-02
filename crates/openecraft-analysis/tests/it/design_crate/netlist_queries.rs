@@ -1657,6 +1657,55 @@ fn an_edit_of_a_terminal_reaches_the_jumper_on_it() {
     assert!(step(&mut prj, &mut q, "its page removed", &|prj| _ = prj.pages.remove(t.page)) > 0);
 }
 
+/// F06.10: a conductor that starts or stops passing through a current transformer gives the connections of a full computation.
+#[test]
+fn a_conductor_through_a_transformer_reaches_the_connections() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, ct, coil) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("ct", 100.0, 100.0, "-T1", ""), k.sym("coil", 100.0, 140.0, "-K1", ""));
+    k.wire_at((q, 1), (ct, 0));
+    k.wire_at((ct, 1), (coil, 0));
+    let mut prj = k.prj;
+    let mut queries = NetQueries::default();
+    assert_same(&prj, &mut queries, "wired to the transformer");
+    for (value, count) in [("true", 1), ("", 2)] {
+        prj.pages[0].symbols.iter_mut().find(|s| s.id == ct).unwrap().values.insert(openecraft_core::functions::CONDUCTOR_PASSES.into(), value.into());
+        assert_same(&prj, &mut queries, value);
+        assert_eq!(legacy(&prj).2.len(), count);
+    }
+}
+
+/// F06.10, F08.8: a terminal drawn open parts the net as drawn also where the conductor runs on through a current
+/// transformer; the calculations go through both.
+#[test]
+fn an_open_terminal_parts_a_net_with_a_conductor_through_a_transformer() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (q, x) = (k.sym("cb1", 100.0, 60.0, "-Q1", ""), k.sym("term", 100.0, 100.0, "-X1", "1"));
+    let (ct, coil) = (k.sym("ct", 100.0, 140.0, "-T1", ""), k.sym("coil", 100.0, 180.0, "-K1", ""));
+    k.wire_at((q, 1), (x, 0));
+    k.wire_at((x, 1), (ct, 0));
+    k.wire_at((ct, 1), (coil, 0));
+    let mut prj = k.prj;
+    let mut queries = NetQueries::default();
+    for opened in [false, true] {
+        for s in &mut prj.pages[0].symbols {
+            s.opened = opened && s.id == x;
+            if s.id == ct {
+                s.values.insert(openecraft_core::functions::CONDUCTOR_PASSES.into(), "true".into());
+            }
+        }
+        assert_same(&prj, &mut queries, "opened or closed");
+        let nl = Netlist::build(&prj, true);
+        let drawn = openecraft_core::netlist::as_drawn(&prj, &nl);
+        let joined = |nl: &Netlist, a: (u64, usize), b: (u64, usize)| nl.pin_net[&a] == nl.pin_net[&b];
+        assert!(joined(&nl, (q, 1), (coil, 0)), "the calculations reckon with it closed");
+        assert_eq!(joined(&drawn, (q, 1), (coil, 0)), !opened);
+        assert!(joined(&drawn, (x, 1), (coil, 0)), "through the transformer");
+        // From terminal to coil in one piece, whether the terminal is open or not.
+        let all = legacy(&prj).2;
+        assert_eq!(all.iter().map(|c| c.feedthroughs.as_slice()).collect::<Vec<_>>(), [&[][..], &["-T1".to_string()][..]]);
+    }
+}
+
 /// F06.13: the wiring order of a net set and taken off gives the connections of a full computation each time.
 #[test]
 fn a_wiring_order_reaches_the_connections_of_its_net() {

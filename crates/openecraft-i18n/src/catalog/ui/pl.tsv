@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Dalsze ceny
 Generate from function template	Generuj z szablonu funkcji
 Hides this form and takes a screenshot of the window as it is now	Ukrywa ten formularz i robi zrzut ekranu okna w obecnym stanie
+How far a conductor is stripped for the clamp (0: not known)	Na jaką długość odizolowuje się przewód dla punktu zaciskowego (0: nieznana)
 Identifying letter of devices using this part (K, Q, S …)	Litera kodu urządzeń używających tego artykułu (K, Q, S …)
 Import LDT / IES…	Importuj LDT / IES…
 Import PNG / JPG…	Importuj PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Widok izometryczny, wszystko widoczne
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Łączy się tylko z serwerem artykułów, który Państwo wskażą; serwer ten otrzymuje Państwa żądania, dane logowania i artykuły, które Państwo zapisują. Jego operator ma własną informację o ochronie prywatności.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Działa tylko zamocowane na jednej z części, do których pasuje; kontrola projektu zgłasza je w urządzeniu bez takiej części
 Largest conductor the clamp takes (0: not known)	Największy przewód, jaki przyjmuje zacisk (0: nieznany)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Najmniejszy i największy moment dokręcania śruby punktu zaciskowego (0: nieznany)
 Light distribution (LDT, IES)	Rozsył światła (LDT, IES)
 Links of the catalog {}	Linki katalogu {}
 Loaded the library {}	Wczytano bibliotekę {}
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Najmniejszy przewód, jaki prz
 Stands on the floor of a room	Stoi na podłodze pomieszczenia
 Stands on the floor of a room, like pumps, tanks and compressors	Stoi na podłodze pomieszczenia, jak pompy, zbiorniki i sprężarki
 Steps to reproduce (optional)	Kroki do odtworzenia (opcjonalnie)
+Stripping length	Długość odizolowania
 Successor {}	Następca {}
 Symbol variants	Warianty symbolu
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Umieszczone już symbole pozostają bez zmian; ponowny import artykułu nie przywraca wariantu

@@ -29,7 +29,7 @@ pub(super) fn draw_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate:
         d.text(a.min + p(15.0, 25.0), msg, 4.0, Anchor::Left, VAnchor::Middle, Ink::Error);
         return;
     };
-    let faces = drilling(e, &prj.parts);
+    let faces = drilling(e, prj);
     if faces.is_empty() {
         d.text(a.min + p(15.0, 25.0), tr("No holes or cutouts in this enclosure"), 4.0, Anchor::Left, VAnchor::Middle, Ink::Text);
         return;

@@ -80,6 +80,14 @@ pub struct ConnectionPoint {
     /// `turn` tells, degrees (negative: to the mounting surface).
     #[serde(skip_serializing_if = "is_zero")]
     pub tilt: f32,
+    /// How far a conductor is stripped for the clamp, mm (0: not known).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub strip: f32,
+    /// Least and greatest tightening torque of its screw, Nm (0: not known).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub min_torque: f32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub max_torque: f32,
 }
 
 /// Depth of the opening of a connection point whose part does not tell it, mm.
@@ -137,6 +145,11 @@ impl ConnectionPoint {
     /// The point has limits for the wires it takes.
     pub fn has_wire_limits(&self) -> bool {
         self.min_cross_section > 0.0 || self.max_cross_section > 0.0 || self.max_wires > 0
+    }
+
+    /// The point tells how its clamp is used: how deep it is, how far the conductor is stripped or how its screw is tightened.
+    pub fn has_clamp_data(&self) -> bool {
+        self.depth > 0.0 || self.strip > 0.0 || self.min_torque > 0.0 || self.max_torque > 0.0
     }
 }
 
@@ -257,12 +270,14 @@ impl Part {
 /// CSV form: `A1:22.5/0/55/up|A2:22.5/74/55/down`; a point with wire limits adds the
 /// smallest and largest cross-section and the most wires: `1:5/0/40/up/0.2/1.5/1`, one
 /// with a known opening its depth behind them: `1:5/0/40/up/0.2/1.5/1/10`, one entered at
-/// an angle how far it is turned and tilted behind that: `1:5/0/40/up/0/0/0/0/-30/0`.
+/// an angle how far it is turned and tilted behind that: `1:5/0/40/up/0/0/0/0/-30/0`, one with a known stripping length or
+/// tightening torque these behind them: `1:5/0/40/up/0/0/0/0/0/0/9/0.5/0.6`.
 pub fn points_to_text(points: &[ConnectionPoint]) -> String {
     points
         .iter()
         .map(|c| {
-            let slanted = c.turn != 0.0 || c.tilt != 0.0;
+            let made = c.strip > 0.0 || c.min_torque > 0.0 || c.max_torque > 0.0;
+            let slanted = c.turn != 0.0 || c.tilt != 0.0 || made;
             let deep = c.depth > 0.0 || slanted;
             let mut limits = if c.has_wire_limits() || deep { format!("/{}/{}/{}", c.min_cross_section, c.max_cross_section, c.max_wires) } else { String::new() };
             if deep {
@@ -270,6 +285,9 @@ pub fn points_to_text(points: &[ConnectionPoint]) -> String {
             }
             if slanted {
                 limits += &format!("/{}/{}", c.turn, c.tilt);
+            }
+            if made {
+                limits += &format!("/{}/{}/{}", c.strip, c.min_torque, c.max_torque);
             }
             format!("{}:{}/{}/{}/{}{limits}", c.pin, c.pos[0], c.pos[1], c.pos[2], c.exit.code())
         })
@@ -289,14 +307,17 @@ pub fn points_from_text(text: &str) -> Vec<ConnectionPoint> {
             let mut c = ConnectionPoint { pin: pin.trim().into(), pos: [num(x)?, num(y)?, num(z)?], exit: Exit::from_code(exit)?, ..Default::default() };
             match limits {
                 [] => {}
-                [min, max, wires, more @ ..] if matches!(more.len(), 0 | 1 | 3) => {
+                [min, max, wires, more @ ..] if matches!(more.len(), 0 | 1 | 3 | 6) => {
                     c.min_cross_section = num(min)?.max(0.0);
                     c.max_cross_section = num(max)?.max(0.0);
                     c.max_wires = wires.parse().ok()?;
                     if let [depth, slant @ ..] = more {
                         c.depth = num(depth)?.max(0.0);
-                        if let [turn, tilt] = slant {
+                        if let [turn, tilt, made @ ..] = slant {
                             (c.turn, c.tilt) = (num(turn)?, num(tilt)?);
+                            if let [strip, min, max] = made {
+                                (c.strip, c.min_torque, c.max_torque) = (num(strip)?.max(0.0), num(min)?.max(0.0), num(max)?.max(0.0));
+                            }
                         }
                     }
                 }

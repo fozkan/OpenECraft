@@ -106,7 +106,7 @@ fn a_table_goes_through_an_excel_workbook() {
     assert_eq!(sheets[0].1.len() as u64, r["rows"].as_u64().unwrap() + 1);
     let before = s.project().unwrap().clone();
     let import = json!({ "table": "devices", "path": path });
-    assert_eq!(run(&mut s, "table_import", import.clone()).unwrap(), json!({ "changed": 0, "problems": [] }));
+    assert_eq!(run(&mut s, "table_import", import.clone()).unwrap(), json!({ "changed": 0, "created": [], "problems": [] }));
     assert!(*s.project().unwrap() == before);
 
     let k1 = sheets[0].1.iter_mut().find(|r| r[0] == "-K1").unwrap();
@@ -115,7 +115,7 @@ fn a_table_goes_through_an_excel_workbook() {
     let renamed = dir.join("devices.csv");
     std::fs::write(&renamed, xlsx::write(&sheets)).unwrap();
     let r = one_step(&mut s, "table_import", json!({ "table": "devices", "path": renamed.to_str().unwrap() }), "table_import");
-    assert_eq!(r, json!({ "changed": 1, "problems": [] }));
+    assert_eq!(r, json!({ "changed": 1, "created": [], "problems": [] }));
     assert_eq!(s.project().unwrap().devices["-K1"].description, "Main contactor");
     std::fs::write(&file, b"\xd0\xcf\x11\xe0").unwrap();
     refused(&mut s, "table_import", import);

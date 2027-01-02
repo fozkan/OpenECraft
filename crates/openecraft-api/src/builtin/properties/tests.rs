@@ -178,8 +178,52 @@ fn definitions_are_listed_and_defined() {
     assert!(run(&mut s, "define_property", json!({ "key": "device.note", "name": "x", "class": "device" })).is_err());
     assert!(run(&mut s, "define_property", json!({ "key": "user.x", "name": "x", "class": "device", "type": "blob" })).is_err());
     run(&mut s, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "b" } })).unwrap();
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "remove_property_definition", json!({ "key": "user.zone" })).unwrap_err();
+    assert!(e.contains("user.zone") && e.contains("-M1"), "{e}");
+    assert_eq!(s.project().unwrap(), &before, "a property in use stays with its values");
+    run(&mut s, "reset_property", json!({ "object": "device:-M1", "keys": "user.zone" })).unwrap();
     let r = run(&mut s, "remove_property_definition", json!({ "key": "user.zone" })).unwrap();
-    assert_eq!(r["values_removed"], 1);
+    assert_eq!(r["values_removed"], 0);
+}
+
+#[test]
+fn the_uses_of_user_properties_are_listed_and_only_the_unused_ones_go() {
+    let (mut s, _) = motor_session();
+    for key in ["user.zone", "user.spare", "user.old", "user.label"] {
+        let format = if key == "user.label" { "user.old" } else { "" };
+        run(&mut s, "define_property", json!({ "key": key, "name": key, "class": "device", "format": format })).unwrap();
+    }
+    run(&mut s, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "B" } })).unwrap();
+    let uses = run(&mut s, "find_property_uses", json!({ "key": "user.zone" })).unwrap();
+    assert_eq!(uses, json!({ "key": "user.zone", "deprecated": false, "count": 1, "uses": [{ "kind": "device", "name": "-M1", "object": "device:-M1" }] }));
+    let uses = run(&mut s, "find_property_uses", json!({ "key": "user.old" })).unwrap();
+    assert_eq!(uses["uses"], json!([{ "kind": "property", "name": "user.label", "object": null }]));
+    for key in ["device.speed", "user.none"] {
+        assert!(run(&mut s, "find_property_uses", json!({ "key": key })).is_err(), "{key}");
+    }
+
+    // The mark stays when the definition is changed.
+    run(&mut s, "deprecate_property", json!({ "key": "user.old" })).unwrap();
+    assert!(run(&mut s, "deprecate_property", json!({ "key": "device.speed" })).is_err(), "a built-in property");
+    let d = run(&mut s, "define_property", json!({ "key": "user.old", "name": "Old", "class": "device" })).unwrap();
+    assert_eq!(d["deprecated"], true);
+    let listed = |s: &mut Session, usage: &str| -> Vec<(String, u64)> {
+        let list = run(s, "list_property_definitions", json!({ "usage": usage })).unwrap();
+        list.as_array().unwrap().iter().map(|d| (d["key"].as_str().unwrap().to_string(), d["uses"].as_u64().unwrap())).collect()
+    };
+    assert_eq!(listed(&mut s, "used"), [("user.zone".to_string(), 1), ("user.old".to_string(), 1)]);
+    assert_eq!(listed(&mut s, "unused"), [("user.spare".to_string(), 0), ("user.label".to_string(), 0)]);
+    assert_eq!(listed(&mut s, "deprecated"), [("user.old".to_string(), 1)]);
+    assert!(run(&mut s, "list_property_definitions", json!({ "usage": "some" })).is_err());
+
+    let before = s.project().unwrap().clone();
+    let gone = json!(["user.label", "user.spare"]);
+    assert_eq!(run(&mut s, "remove_unused_properties", json!({})).unwrap(), json!({ "dry_run": true, "removed": gone }));
+    assert_eq!(s.project().unwrap(), &before);
+    assert_eq!(run(&mut s, "remove_unused_properties", json!({ "dry_run": false })).unwrap()["removed"], gone);
+    let left: Vec<&str> = s.project().unwrap().property_db.properties.iter().map(|d| d.key.as_str()).collect();
+    assert_eq!(left, ["user.zone", "user.old"]);
 }
 
 #[test]
@@ -685,7 +729,13 @@ fn the_property_commands_make_typed_steps_that_undo() {
     c.step("define_property", json!({ "key": "user.label", "name": "Label", "class": "device", "format": "\"K:\" & user.customer_code" }));
     c.step("freeze_property", json!({ "object": "device:-M1", "keys": "user.label" }));
     c.step("set_protection", json!({ "object": "device:-M1" }));
-    c.step("remove_property_definition", json!({ "key": "user.customer_code" }));
+    let refused = crate::builtin::step_testing::refused(&c.plugins, &c.prj, "remove_property_definition", json!({ "key": "user.customer_code" }));
+    assert!(refused.contains("user.label"), "{refused}");
+    c.step("deprecate_property", json!({ "key": "user.customer_code" }));
+    c.prepare("define_property", json!({ "key": "user.spare", "name": "Spare", "class": "device" }));
+    c.step("remove_property_definition", json!({ "key": "user.spare" }));
+    c.prepare("define_property", json!({ "key": "user.spare", "name": "Spare", "class": "device" }));
+    c.step("remove_unused_properties", json!({ "dry_run": false }));
     c.step("define_replacement_table", json!({ "name": "colours", "entries": { "PE": "green-yellow" } }));
     c.step("remove_replacement_table", json!({ "name": "colours" }));
     c.step("define_function", json!({ "key": "user.pump_motor", "from": "fn.motor3", "scheme": "Motor data", "defaults": { "device.rated_power": "7,5 kW" } }));
@@ -721,6 +771,7 @@ fn the_property_commands_make_typed_steps_that_undo() {
         ("eval_format", json!({ "object": "device:-M1", "text": "user.label & \"!\"" })),
         ("check_format", json!({ "text": "user.label" })),
         ("query_property", json!({ "path": "device.rated_power" })),
+        ("find_property_uses", json!({ "key": "user.customer_code" })),
         ("get_properties", json!({ "object": "device:-M1" })),
         ("list_function_definitions", json!({ "filter": "motor" })),
         ("list_property_schemes", json!({})),

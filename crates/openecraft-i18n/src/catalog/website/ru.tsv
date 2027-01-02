@@ -260,7 +260,6 @@ News	Новости
 No messages. The project passes the check.	Сообщений нет. Проект проходит проверку.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Никаких скриншотов: это редактор страниц OpenECraft. Выделяйте и перемещайте символы, рисуйте провода, вставьте контакт и смотрите, как за этим следуют перекрёстные ссылки, проверки и отчёты.
 No. There is one OpenECraft, and everything this site describes is in it.	Нет. OpenECraft один, и в нём есть всё, что описано на этом сайте.
-Not imported	Не импортировано
 Not public	Закрытый
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Пока нет. Проекты EPLAN Electric P8 и AutoCAD Electrical импортировать нельзя. Изделия из файлов EDZ и XML изделий EPLAN импортируются с данными, символами и 3D-моделями, а чертежи DXF и DWG – как графика.
 Number the connections with Connections › Wire numbering.	Пронумеруйте соединения через Соединения › Нумерация проводов.
@@ -541,7 +540,6 @@ within the limit	укладывается в предел
 {} % is within the limit of {} %.	{} % укладывается в предел {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	Команд: {}. Введите help и имя команды, чтобы увидеть её параметры, например: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} электрических символов категории {}, нарисованных в OpenECraft, бесплатной электротехнической CAE с открытым исходным кодом: {}
-{} pages	Листов: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Проекты, входящие в OpenECraft, – всего {}: от цепи освещения до целого здания. У каждого есть свои листы, свой PDF и ссылка, которая открывает его в живой демонстрации.
 {} symbols	Символов: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Всего символов: {}, категория {} – с изображениями, буквенными кодами и точками подключения. Они входят в OpenECraft и свободно используются в ваших схемах.

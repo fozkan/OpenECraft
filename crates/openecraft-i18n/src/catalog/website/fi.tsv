@@ -562,7 +562,6 @@ No messages. The project passes the check.	Ei ilmoituksia. Projekti läpäisee t
 No protection	Ei suojausta
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Ei kuvakaappauksia: tämä on OpenECraftin sivueditori. Valitse ja siirrä symboleja, piirrä johtoja, lisää kosketin ja katso, kuinka ristiviittaukset, tarkistukset ja raportit seuraavat.
 No. There is one OpenECraft, and everything this site describes is in it.	Ei. On vain yksi OpenECraft, ja kaikki, mitä tämä sivusto kuvaa, sisältyy siihen.
-Not imported	Ei tuotu
 Not public	Ei julkinen
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Ei vielä. EPLAN Electric P8:n ja AutoCAD Electricalin projekteja ei voi tuoda. EDZ-tiedostojen ja EPLAN-osa-XML:n osat tuodaan tietoineen, symboleineen ja 3D-malleineen, ja DXF- ja DWG-piirustukset grafiikkana.
 Number of cores and cross-section in mm²; G with a green-yellow core, X without	Johtimien lukumäärä ja poikkipinta-ala (mm²); G keltavihreällä johtimella, X ilman
@@ -1048,7 +1047,6 @@ Unknown enclosure: {}	Tuntematon kotelo: {}
 Unknown example: {}	Tuntematon esimerkki: {}
 Unknown tool: {}	Tuntematon työkalu: {}
 Use the tools	Käytä työkaluja
-Used for	Käyttötarkoitus
 Uses	Käyttökohteet
 Utilisation categories	Käyttöluokat
 Utilisation categories AC-1, AC-3, AC-15, DC-13 – OpenECraft	Käyttöluokat AC-1, AC-3, AC-15, DC-13 – OpenECraft
@@ -1163,7 +1161,6 @@ within the limit	raja-arvon sisällä
 {} carries {} A and keeps the voltage drop within {} %.	{} kestää virran {} A ja pitää jännitteenaleneman enintään {} %:ssa.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} komentoa. Kirjoita help ja nimi nähdäksesi sen parametrit, esimerkiksi: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} sähkösymbolia luokasta {}, piirtänyt OpenECraft, ilmainen avoimen lähdekoodin sähkö-CAE: {}
-{} pages	{} sivua
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} OpenECraftin mukana tulevaa projektia lamppupiiristä kokonaiseen rakennukseen. Jokaisella on lehtensä, PDF ja linkki, joka avaa sen live-demossa.
 {} symbols	Symboleja: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symbolia luokasta {} piirroksineen, tunnuskirjaimineen ja liitäntäpisteineen. Ne tulevat OpenECraftin mukana ja ovat vapaasti käytettävissä piirikaavioissasi.

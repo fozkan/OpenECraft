@@ -244,6 +244,7 @@ pub enum Role {
     SingleItem,
     BendSheetWire,
     ReverseKeepConnections,
+    KeepTags,
     RotateBack,
     Faster3d,
     WheelSideways,
@@ -251,7 +252,7 @@ pub enum Role {
 }
 
 impl Role {
-    pub const ALL: [Role; 9] = [Role::AddToSelection, Role::OpenLink, Role::SingleItem, Role::BendSheetWire, Role::ReverseKeepConnections, Role::RotateBack, Role::Faster3d, Role::WheelSideways, Role::WheelZoom];
+    pub const ALL: [Role; 10] = [Role::AddToSelection, Role::OpenLink, Role::SingleItem, Role::BendSheetWire, Role::ReverseKeepConnections, Role::KeepTags, Role::RotateBack, Role::Faster3d, Role::WheelSideways, Role::WheelZoom];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -260,6 +261,7 @@ impl Role {
             Role::SingleItem => "single_item",
             Role::BendSheetWire => "bend_sheet_wire",
             Role::ReverseKeepConnections => "reverse_keep_connections",
+            Role::KeepTags => "keep_tags",
             Role::RotateBack => "rotate_back",
             Role::Faster3d => "faster_3d",
             Role::WheelSideways => "wheel_sideways",
@@ -274,6 +276,7 @@ impl Role {
             Role::SingleItem => tr_const!("Click in the panel layout: a single item of an assembly"),
             Role::BendSheetWire => tr_const!("Drag a wire to bend it on the sheet"),
             Role::ReverseKeepConnections => tr_const!("Start of a move: Keep connections the other way round"),
+            Role::KeepTags => tr_const!("End of a move: adopted device tags stay as they are"),
             Role::RotateBack => tr_const!("Rotate what is being moved counter-clockwise"),
             Role::Faster3d => tr_const!("Move faster with the keys of the 3D view"),
             Role::WheelSideways => tr_const!("Scrolling up and down pans sideways"),
@@ -283,7 +286,7 @@ impl Role {
 
     pub fn default(self) -> Option<Mod> {
         match self {
-            Role::AddToSelection | Role::RotateBack | Role::Faster3d | Role::WheelSideways => Some(Mod::Shift),
+            Role::AddToSelection | Role::KeepTags | Role::RotateBack | Role::Faster3d | Role::WheelSideways => Some(Mod::Shift),
             Role::OpenLink | Role::WheelZoom | Role::BendSheetWire => Some(Mod::Ctrl),
             Role::SingleItem | Role::ReverseKeepConnections => Some(Mod::Alt),
         }
@@ -291,7 +294,8 @@ impl Role {
 
     /// When the modifier is read: roles read at the same moment need different
     /// modifiers. A click on the page, a click in the panel layout, the start of a move
-    /// on the page, scrolling, rotating while moving, the keys of the 3D view.
+    /// on the page, scrolling, rotating while moving, the keys of the 3D view,
+    /// the end of a move on the page.
     fn moments(self) -> &'static [u8] {
         match self {
             Role::AddToSelection => &[0, 1, 2],
@@ -301,6 +305,7 @@ impl Role {
             Role::WheelSideways | Role::WheelZoom => &[3],
             Role::RotateBack => &[4],
             Role::Faster3d => &[5],
+            Role::KeepTags => &[6],
         }
     }
 }

@@ -43,8 +43,9 @@
 //!   route network that hang together, with their cables; `field_part(node)`: one of them,
 //!   by its smallest node; `field_routes(node)`: the routes and the fill in it. An edit of a
 //!   part lays the cables of that part only.
-//! - `field_plan`: those parts joined, with the problems ([`field::plan`]).
-//! - `ends`: [`Ends::new`] from `wire_texts` and `depths`, the depths of the openings, which read nothing else while no
+//! - `field_plan`: those parts joined, with the problems ([`field::plan`]) and the lengths marked as known
+//!   (`known_lengths`); the length of any other cable is no input.
+//! - `ends`: [`Ends::new`] from `wire_texts` and `clamps`, what the parts tell of the clamps, which read nothing else while no
 //!   part of the project has one. `pending(revision)`: [`revision::pending_since`]. `field_plan` and `pending` read
 //!   nothing else without a field network or a released revision.
 //! - `duct_fill(enclosure)`: the fill of the ducts of one enclosure from the wires and
@@ -115,7 +116,7 @@ const WIRING_OF: Query<u64, Raw> = Query { name: "wiring_of", run: wiring_of };
 const REROUTED: Query<u64, Vec<RoutedWire>> = Query { name: "rerouted", run: rerouted };
 const WIRING: Query<(), Vec<RoutedWire>> = Query { name: "wiring", run: wiring };
 const OPEN_WIRES: Query<(), Vec<OpenWire>> = Query { name: "open_wires", run: open_wires };
-const DEPTHS: Query<(), HashMap<String, f32>> = Query { name: "depths", run: depths };
+const CLAMPS: Query<(), HashMap<String, panel::Clamp>> = Query { name: "clamps", run: clamps };
 const ENDS: Query<(), Ends> = Query { name: "ends", run: ends };
 const FIELD_TAGS: Query<(), Vec<String>> = Query { name: "field_tags", run: field_tags };
 const FIELD_JOBS: Query<(), Vec<Job>> = Query { name: "field_jobs", run: field_jobs };
@@ -465,6 +466,7 @@ fn wire_conns(db: &Db, k: u64) -> Result<Wires, Error> {
             color: c.color.clone(),
             cross_section: c.cross_section.clone(),
             wire_type: String::new(),
+            feedthroughs: Vec::new(),
             part: String::new(),
             length: 0.0,
             description: String::new(),
@@ -642,20 +644,20 @@ fn open_wires(db: &Db, (): ()) -> Result<Vec<OpenWire>, Error> {
 }
 
 fn ends(db: &Db, (): ()) -> Result<Ends, Error> {
-    let (conns, texts, depths) = (db.input::<(), Conns>("conns", &())?, all_wire_texts(db)?, db.get(&DEPTHS, ())?);
+    let (conns, texts, clamps) = (db.input::<(), Conns>("conns", &())?, all_wire_texts(db)?, db.get(&CLAMPS, ())?);
     let wires = in_order(&texts).into_iter().map(|t| (t.from.clone(), t.to.clone(), conns[t.n].cross_section.clone()));
-    Ok(Ends::of(wires).with_depths(HashMap::clone(&depths)))
+    Ok(Ends::of(wires).with_clamps(HashMap::clone(&clamps)))
 }
 
-/// [`panel::opening_depths`]: of the connection points of the parts of the devices.
-fn depths(db: &Db, (): ()) -> Result<HashMap<String, f32>, Error> {
-    if !panel::has_openings(&*db.input::<(), Project>("rest", &())?) {
+/// [`panel::clamps`]: of the connection points of the parts of the devices.
+fn clamps(db: &Db, (): ()) -> Result<HashMap<String, panel::Clamp>, Error> {
+    if !panel::has_clamps(&*db.input::<(), Project>("rest", &())?) {
         return Ok(HashMap::new());
     }
     let conns = db.input::<(), Conns>("conns", &())?;
     let mut prj = project(db, &device_pages(db, &conns)?, None)?;
     all_rows(db, &mut prj)?;
-    Ok(panel::opening_depths(&prj, &conns))
+    Ok(panel::clamps(&prj, &conns))
 }
 
 /// The tags of the places: all the cables read of the field.
@@ -701,6 +703,10 @@ fn field_plan(db: &Db, (): ()) -> Result<Plan, Error> {
     // The problems read no page.
     let mut prj = project(db, &BTreeSet::new(), Some(&|_| true))?;
     add_cables(db, &mut prj)?;
+    let known = db.input::<(), BTreeMap<String, f32>>("known_lengths", &())?;
+    for c in &mut prj.cables {
+        c.length = known.get(&c.tag).copied().unwrap_or_default();
+    }
     prj.field = (*f).clone();
     for (tag, length) in &*db.input::<(), BTreeMap<String, String>>("extra_lengths", &())? {
         prj.put_device_value(tag, field::EXTRA_LENGTH, length);
@@ -807,6 +813,8 @@ impl PanelQueries {
             self.db.set_input("rest", &(), rest, low);
             self.db.set_input("route_rules", &(), prj.layout.route_rules.clone(), low);
             self.db.set_input("field", &(), prj.field.clone(), low);
+            let known = prj.cables.iter().filter(|c| !prj.field.is_empty() && c.length_known(prj)).map(|c| (c.tag.clone(), c.length));
+            self.db.set_input("known_lengths", &(), known.collect::<BTreeMap<_, _>>(), low);
             // Of two with the same ID or tag (an older file) the last one counts here.
             let designed: Designed = prj.harnesses.iter().filter(|h| bundles::designed(h)).map(|h| (h.tag.clone(), h.id)).collect();
             let gone: Vec<u64> = self.harnesses.difference(&designed.values().copied().collect()).copied().collect();

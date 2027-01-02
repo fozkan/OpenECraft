@@ -285,7 +285,37 @@ impl Counter {
 
 pub use openecraft_base::tag_format::{upgrade, Field, Filled, TagFormat};
 
-/// How the tags of new devices are made (roadmap F25.7 and F25.8, first part).
+/// The tag a function gets when its symbol is placed and neither a tag is given nor one adopted (roadmap F25.8).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Insertion {
+    /// The next one by the format of the project.
+    #[default]
+    Number,
+    /// One to be numbered later: a free number and `?` (`-K1?`). No counter moves on.
+    Later,
+    /// None: the device numbering gives it one. Device boxes, terminals, plugs and PLC cards, whose points need their
+    /// device, and symbols placed for a part are numbered all the same.
+    Empty,
+}
+
+impl Insertion {
+    pub const ALL: [Insertion; 3] = [Insertion::Number, Insertion::Later, Insertion::Empty];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Insertion::Number => "number",
+            Insertion::Later => "later",
+            Insertion::Empty => "empty",
+        }
+    }
+
+    fn is_default(&self) -> bool {
+        *self == Insertion::default()
+    }
+}
+
+/// How the tags of new devices are made (roadmap F25.7 and F25.8).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(from = "StoredTags")]
 pub struct DeviceTags {
@@ -298,6 +328,8 @@ pub struct DeviceTags {
     pub start: u32,
     pub step: u32,
     pub reuse: Reuse,
+    #[serde(skip_serializing_if = "Insertion::is_default")]
+    pub insertion: Insertion,
 }
 
 /// The settings as stored: formats of the syntax of #952 are converted into expressions when read ([`upgrade`]), in
@@ -311,19 +343,20 @@ struct StoredTags {
     start: u32,
     step: u32,
     reuse: Reuse,
+    insertion: Insertion,
 }
 
 impl Default for StoredTags {
     fn default() -> StoredTags {
         let d = DeviceTags::default();
-        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse }
+        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse, insertion: d.insertion }
     }
 }
 
 impl From<StoredTags> for DeviceTags {
     fn from(s: StoredTags) -> DeviceTags {
         let up = |f: String| upgrade(&f).unwrap_or(f);
-        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse }
+        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse, insertion: s.insertion }
     }
 }
 
@@ -335,7 +368,7 @@ pub const BY_PLACE: &str = "letter & page & \".\" & column & row";
 
 impl Default for DeviceTags {
     fn default() -> DeviceTags {
-        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never }
+        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never, insertion: Insertion::Number }
     }
 }
 

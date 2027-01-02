@@ -59,7 +59,6 @@ Block ball valves	Robinete cu bilă bloc
 Body	Corp
 Brake motor	Motor cu frână
 Built into the part	Integrat în articol
-Built-in	Încorporat
 Bundled catalogs	Cataloage incluse
 Bunker	Buncăr
 Busbar cover	Capac pentru bare colectoare
@@ -363,7 +362,6 @@ PV rail connector	Conector de șină fotovoltaică
 Part (source)	Articol (sursă)
 Part (target)	Articol (țintă)
 Part files (documents, images, models, macros)	Fișiere de articol (documente, imagini, modele, macro-uri)
-Part {} exists already	Articolul {} există deja
 Part {} not found	Articolul {} nu a fost găsit
 Parts import failed: {}	Importul articolelor nu a reușit: {}
 Parts per catalog	Articole pe catalog
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Afișare tablou de bord cu graficele
 Shut-off accumulators	Acumulatoare cu închidere
 Shut-off control valve	Armătură de închidere
 Shut-off flap	Clapetă de închidere
-Side panel	Perete lateral
 Sifter	Separator pneumatic
 Sight glass	Vizor
 Sign in as an administrator to manage the server	Conectați-vă ca administrator pentru a gestiona serverul

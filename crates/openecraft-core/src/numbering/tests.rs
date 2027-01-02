@@ -375,3 +375,49 @@ fn tags_given_by_hand_replace_those_of_the_numbering_and_a_clash_renames_none() 
     assert_eq!(prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect::<Vec<_>>(), ["-K6", "-K2", "-K3", "-Q1"]);
     assert_eq!(prj.numbering.given.iter().map(|g| g.value.as_str()).collect::<Vec<_>>(), ["-K2", "-K3"]);
 }
+
+#[test]
+fn devices_placed_without_a_tag_get_theirs_from_the_run() {
+    use crate::allocation::Insertion;
+    let mut prj = project();
+    prj.device_tags.insertion = Insertion::Empty;
+    let (coil, no) = (prj.symbol("coil").unwrap(), prj.symbol("no").unwrap());
+    let col = |prj: &Project, c: usize| { let f = crate::frame::of_page(prj, 0); f.area().min.x + f.column_width() * c as f32 + 8.0 };
+    let mut ctx = ops::PlaceCtx::default();
+    ctx.last_main.insert(coil.letter.into(), "-K3".into());
+    let at = col(&prj, 2);
+    for (def, y) in [(&coil, 120.0), (&no, 160.0)] {
+        let s = ops::new_symbol(&mut prj, 0, &ctx, def, p(at, y), 0, false);
+        assert!(s.tag.is_empty(), "nor the tag of the device placed last");
+        prj.pages[0].symbols.push(s);
+    }
+    let bare = untagged(&prj);
+    assert_eq!(bare.len(), 1, "a contact without a tag is no device");
+    let given = prj.numbering.clone();
+    // A run without the option leaves it.
+    assert!(plan_devices(&prj, &DeviceNumbering::default()).iter().all(|(old, _)| !old.is_empty()));
+    // Only the new one, with the first number no device has.
+    let how = DeviceNumbering { only_open: true, untagged: true, ..Default::default() };
+    assert_eq!(plan_devices(&prj, &how), [(String::new(), "-K2".to_string())]);
+    assert!(plan_devices(&prj, &DeviceNumbering { letters: vec!["Q".into()], ..how.clone() }).is_empty());
+    assert!(plan_devices(&prj, &DeviceNumbering { pages: vec![1], ..how.clone() }).is_empty());
+    // With the others it takes its place in schematic order: after -K3 and before -K7.
+    let all = plan_devices(&prj, &DeviceNumbering { untagged: true, ..Default::default() });
+    assert!(all.contains(&(String::new(), "-K2".into())) && all.contains(&("-K3".into(), "-K1".into())) && all.contains(&("-K7".into(), "-K3".into())), "{all:?}");
+    assert_eq!(prj.numbering, given);
+    renumber_devices(&mut prj, &how);
+    assert_eq!(prj.pages[0].symbols.iter().find(|s| s.id == bare[0].1).unwrap().tag, "-K2");
+    assert!(untagged(&prj).is_empty());
+    // Shown on a released page too it stays without one, and so it does on one.
+    prj.pages[0].symbols.iter_mut().find(|s| s.id == bare[0].1).unwrap().set_tag("");
+    let mut shown = prj.clone();
+    let id = shown.new_id();
+    let mut page = crate::model::Page::new(shown.new_id(), "99", "", crate::model::PageKind::Schematic);
+    page.symbols.push(crate::model::SymbolInst { id, sym: coil.key.to_string(), function: bare[0].1, ..Default::default() });
+    shown.pages.push(page);
+    assert_eq!(plan_devices(&shown, &how).len(), 1);
+    shown.pages.last_mut().unwrap().locked = true;
+    assert!(plan_devices(&shown, &how).is_empty());
+    prj.pages[0].locked = true;
+    assert!(plan_devices(&prj, &how).is_empty());
+}

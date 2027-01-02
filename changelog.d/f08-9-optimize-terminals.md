@@ -1,0 +1,1 @@
+- **Optimising terminals drawn in pieces:** *Optimize pieces…* in the strip window (command `optimize_terminals`) collects connected drawings into complete terminals with as many connection points as their part has, names the points, numbers the terminals if wanted and keeps every potential whole with jumpers.

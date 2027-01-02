@@ -587,3 +587,14 @@ fn a_page_number_that_is_too_large_is_not_called_negative() {
         assert!(err.contains(why), "{err}");
     }
 }
+
+#[test]
+fn list_cross_references_names_the_other_lines_of_a_cable() {
+    let (p, mut prj) = setup();
+    for (page, id) in [(0, 9001), (1, 9002)] {
+        prj.pages[page].cable_defs.push(openecraft_core::model::CableDef { id, a: openecraft_core::geom::p(60., 100.), b: openecraft_core::geom::p(100., 100.), cable: "-W77".into(), ..Default::default() });
+    }
+    let rows = p.run(p.command("list_cross_references").unwrap(), &mut prj, json!({ "id": 9001 }).as_object().unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 1);
+    assert_eq!((rows[0]["tag"].as_str(), rows[0]["references"][0]["id"].as_u64()), (Some("-W77"), Some(9002)));
+}

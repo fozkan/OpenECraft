@@ -1,0 +1,1 @@
+- **Connection points of terminals drawn in pieces:** a new piece shows the next free connection points of the part of the terminal, and the strip check names a point drawn twice or one the part does not have.

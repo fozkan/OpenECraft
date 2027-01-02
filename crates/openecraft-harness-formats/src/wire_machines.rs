@@ -19,6 +19,9 @@
 //! profile with other characters writes the harness, the wire number, both ends, the name and the
 //! marking of each wire in those ([`komax_in`]); without one they are written as the project has
 //! them.
+//!
+//! A machine that prints on the wires gets the texts of [`Texts`] in three more columns before the ID
+//! ([`TEXT_COLUMNS`], attributes of `<Wire>` in the XML); a list without texts has no such columns.
 
 use crate::analysis::Analysis;
 use crate::harness_export::Source;
@@ -26,6 +29,7 @@ use crate::wire_record::{self, Wires};
 use crate::model::Project;
 use crate::xml::esc;
 use openecraft_core::charset::{Changed, Charset};
+use openecraft_i18n::tr_fmt;
 use openecraft_parts::csv_escape;
 
 // Indices into a row of `processing_rows` (the columns after `sequence`).
@@ -46,6 +50,57 @@ const MARKING: usize = 16;
 const ID: usize = 17;
 // The unique name of the row ([`named`]).
 const NAME: usize = 18;
+// The texts to print, after the name, when there are any.
+const TEXTS: [usize; 3] = [19, 20, 21];
+
+/// Columns of the texts printed on the wires.
+pub const TEXT_COLUMNS: [&str; 3] = ["TextFrom", "TextTo", "TextMiddle"];
+
+/// The values a printed text can name.
+const PLACEHOLDERS: [(&str, usize); 6] = [("wire", WIRE), ("from", FROM), ("to", TO), ("harness", HARNESS), ("color", COLOR), ("section", SECTION)];
+
+/// What a machine prints on every wire (roadmap F14.12): at its start, at its end and between them. In the texts
+/// `{wire}`, `{from}`, `{to}`, `{harness}`, `{color}` and `{section}` stand for the values of the wire.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Texts<'a> {
+    pub from: &'a str,
+    pub to: &'a str,
+    pub middle: &'a str,
+}
+
+impl<'a> Texts<'a> {
+    /// Refuses a text that names a value no wire has.
+    pub fn new(from: &'a str, to: &'a str, middle: &'a str) -> Result<Texts<'a>, String> {
+        for text in [from, to, middle] {
+            for name in text.split('{').skip(1).filter_map(|rest| rest.split_once('}')).map(|(name, _)| name) {
+                if !PLACEHOLDERS.iter().any(|(known, _)| *known == name) {
+                    let known: Vec<String> = PLACEHOLDERS.iter().map(|(known, _)| format!("{{{known}}}")).collect();
+                    return Err(tr_fmt!("Unknown placeholder {} in the text of a wire, use {}", format!("{{{name}}}"), known.join(", ")));
+                }
+            }
+        }
+        Ok(Texts { from, to, middle })
+    }
+
+    fn is_empty(&self) -> bool {
+        *self == Texts::default()
+    }
+
+    /// The three texts of a wire.
+    fn of(&self, row: &[String]) -> [String; 3] {
+        [self.from, self.to, self.middle].map(|text| {
+            let mut parts = text.split('{');
+            let mut out = parts.next().unwrap_or_default().to_string();
+            for part in parts {
+                match part.split_once('}').and_then(|(name, rest)| Some((PLACEHOLDERS.iter().find(|(known, _)| *known == name)?.1, rest))) {
+                    Some((field, rest)) => out.extend([row[field].as_str(), rest]),
+                    None => out.extend(["{", part]),
+                }
+            }
+            out
+        })
+    }
+}
 
 /// Columns of the Komax list. `Wire` names the row by its harness and number in the
 /// list: wire numbers repeat (a connection looped through several devices, wires
@@ -81,8 +136,9 @@ pub fn rittal_charset() -> Charset {
 
 /// The rows with the unique name of each last: its harness and number in the list ("-WH1-3").
 /// With `charset` the harness, wire number, ends, marking and name are written in its characters (an
-/// empty result as its replacement), and those typed in the project that changed are listed.
-fn named(rows: Vec<Vec<String>>, charset: Option<&Charset>) -> (Vec<Vec<String>>, Vec<Changed>) {
+/// empty result as its replacement), and those typed in the project that changed are listed. The `texts` to
+/// print follow the name, if any.
+fn named(rows: Vec<Vec<String>>, charset: Option<&Charset>, texts: Texts) -> (Vec<Vec<String>>, Vec<Changed>) {
     let mut changed: Vec<Changed> = Vec::new();
     let mut map = |text: &str, kept: bool| -> String {
         let Some(c) = charset else { return text.to_string() };
@@ -100,20 +156,30 @@ fn named(rows: Vec<Vec<String>>, charset: Option<&Charset>) -> (Vec<Vec<String>>
         .enumerate()
         .map(|(i, mut r)| {
             let name = if r[HARNESS].is_empty() { (i + 1).to_string() } else { format!("{}-{}", r[HARNESS], i + 1) };
+            let printed = (!texts.is_empty()).then(|| texts.of(&r));
             // The columns behind the ID are of the general list only.
             r.truncate(ID + 1);
             for f in [HARNESS, WIRE, FROM, TO, MARKING] {
                 r[f] = map(&r[f], true);
             }
             r.push(map(&name, false));
+            for text in printed.into_iter().flatten() {
+                r.push(map(&text, true));
+            }
             r
         })
         .collect();
     (rows, changed)
 }
 
-/// One row per wire: its number in the list, its unique name if `keyed`, the fields.
-fn csv(columns: &[&str], rows: &[Vec<String>], keyed: bool, fields: &[usize]) -> String {
+/// One row per wire: its number in the list, its unique name if `keyed`, the fields, the texts to print if `printed`
+/// and its ID.
+fn csv(columns: &[&str], rows: &[Vec<String>], keyed: bool, fields: &[usize], printed: bool) -> String {
+    let (mut columns, mut fields) = (columns.to_vec(), [fields, &[ID]].concat());
+    if printed {
+        columns.splice(columns.len() - 1..columns.len() - 1, TEXT_COLUMNS);
+        fields.splice(fields.len() - 1..fields.len() - 1, TEXTS);
+    }
     let mut out = columns.join(";") + "\n";
     for (i, r) in rows.iter().enumerate() {
         out.push_str(&(i + 1).to_string());
@@ -121,7 +187,7 @@ fn csv(columns: &[&str], rows: &[Vec<String>], keyed: bool, fields: &[usize]) ->
             out.push(';');
             out.push_str(&csv_escape(&r[NAME]));
         }
-        for f in fields {
+        for f in &fields {
             out.push(';');
             out.push_str(&csv_escape(&r[*f]));
         }
@@ -130,20 +196,21 @@ fn csv(columns: &[&str], rows: &[Vec<String>], keyed: bool, fields: &[usize]) ->
     out
 }
 
-fn komax_rows(rows: &[Vec<String>]) -> String {
-    let fields = [HARNESS, FROM, TO, COLOR, SECTION, CUT, STRIP_FROM, TERMINAL_FROM, SEAL_FROM, STRIP_TO, TERMINAL_TO, SEAL_TO, MARKING, ID];
-    csv(&KOMAX_COLUMNS, rows, true, &fields)
+fn komax_rows(rows: &[Vec<String>], printed: bool) -> String {
+    let fields = [HARNESS, FROM, TO, COLOR, SECTION, CUT, STRIP_FROM, TERMINAL_FROM, SEAL_FROM, STRIP_TO, TERMINAL_TO, SEAL_TO, MARKING];
+    csv(&KOMAX_COLUMNS, rows, true, &fields, printed)
 }
 
-fn rittal_rows(rows: &[Vec<String>]) -> String {
-    csv(&RITTAL_COLUMNS, rows, false, &[WIRE, COLOR, SECTION, CUT, FROM, TERMINAL_FROM, TO, TERMINAL_TO, MARKING, ID])
+fn rittal_rows(rows: &[Vec<String>], printed: bool) -> String {
+    csv(&RITTAL_COLUMNS, rows, false, &[WIRE, COLOR, SECTION, CUT, FROM, TERMINAL_FROM, TO, TERMINAL_TO, MARKING], printed)
 }
 
-fn schleuniger_rows(rows: &[Vec<String>]) -> String {
+fn schleuniger_rows(rows: &[Vec<String>], printed: bool) -> String {
     let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<WireProcessingList>\n");
     for (i, r) in rows.iter().enumerate() {
+        let text_attributes: String = if printed { TEXT_COLUMNS.iter().zip(TEXTS).map(|(name, f)| format!(" {name}=\"{}\"", esc(&r[f]))).collect() } else { String::new() };
         out.push_str(&format!(
-            "  <Wire Nr=\"{}\" Name=\"{}\" Harness=\"{}\" From=\"{}\" To=\"{}\" Color=\"{}\" CrossSection=\"{}\" Length=\"{}\" Marking=\"{}\" WireId=\"{}\">\n",
+            "  <Wire Nr=\"{}\" Name=\"{}\" Harness=\"{}\" From=\"{}\" To=\"{}\" Color=\"{}\" CrossSection=\"{}\" Length=\"{}\" Marking=\"{}\"{} WireId=\"{}\">\n",
             i + 1,
             esc(&r[NAME]),
             esc(&r[HARNESS]),
@@ -153,6 +220,7 @@ fn schleuniger_rows(rows: &[Vec<String>]) -> String {
             esc(&r[SECTION]),
             esc(&r[CUT]),
             esc(&r[MARKING]),
+            text_attributes,
             esc(&r[ID])
         ));
         for (side, strip, terminal, seal) in [("Left", STRIP_FROM, TERMINAL_FROM, SEAL_FROM), ("Right", STRIP_TO, TERMINAL_TO, SEAL_TO)] {
@@ -165,35 +233,35 @@ fn schleuniger_rows(rows: &[Vec<String>]) -> String {
 
 /// The processing list as a Komax CSV (`;`).
 pub fn komax(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<String, String> {
-    komax_in(prj, an, Source::Harness(tag).into(), None).map(|r| r.0)
+    komax_in(prj, an, Source::Harness(tag).into(), None, Texts::default()).map(|r| r.0)
 }
 
 /// The processing list as a Schleuniger XML document.
 pub fn schleuniger(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<String, String> {
-    schleuniger_in(prj, an, Source::Harness(tag).into(), None).map(|r| r.0)
+    schleuniger_in(prj, an, Source::Harness(tag).into(), None, Texts::default()).map(|r| r.0)
 }
 
 /// The processing list as a Rittal Wire Terminal CSV (`;`).
 pub fn rittal(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<String, String> {
-    rittal_in(prj, an, Source::Harness(tag).into(), None).map(|r| r.0)
+    rittal_in(prj, an, Source::Harness(tag).into(), None, Texts::default()).map(|r| r.0)
 }
 
-/// [`komax`] of the wires `wires` with the names and markings in `charset` (an export profile), and those that changed.
-pub fn komax_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
-    Ok((komax_rows(&rows), changed))
+/// [`komax`] of the wires `wires` with the names and markings in `charset` (an export profile), the `texts` to print and the names that changed.
+pub fn komax_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>, texts: Texts) -> Result<(String, Vec<Changed>), String> {
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset, texts);
+    Ok((komax_rows(&rows, !texts.is_empty()), changed))
 }
 
-/// [`schleuniger`] of the wires `wires` with the names and markings in `charset`, and those that changed.
-pub fn schleuniger_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
-    Ok((schleuniger_rows(&rows), changed))
+/// [`schleuniger`] of the wires `wires` with the names and markings in `charset`, the `texts` to print and the names that changed.
+pub fn schleuniger_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>, texts: Texts) -> Result<(String, Vec<Changed>), String> {
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset, texts);
+    Ok((schleuniger_rows(&rows, !texts.is_empty()), changed))
 }
 
-/// [`rittal`] of the wires `wires` with the names and markings in `charset`, and those that changed.
-pub fn rittal_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
-    Ok((rittal_rows(&rows), changed))
+/// [`rittal`] of the wires `wires` with the names and markings in `charset`, the `texts` to print and the names that changed.
+pub fn rittal_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>, texts: Texts) -> Result<(String, Vec<Changed>), String> {
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset, texts);
+    Ok((rittal_rows(&rows, !texts.is_empty()), changed))
 }
 
 #[cfg(test)]

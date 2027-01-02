@@ -134,23 +134,35 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 /// (Placed points, digitally addressed points, bytes of single analog points) for each
 /// direction. Analog channel names of modules do not allocate bits in the estimated
 /// process image.
-fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
-    let mut counts = [(0, 0, 0); 2];
-    let mut seen=std::collections::HashSet::new();
-    for s in prj.pages.iter().filter(|p|prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {
+fn point_counts(prj: &Project, card: &str) -> Counts {
+    counts_of(prj, |tag| tag == card).remove(card).unwrap_or_default()
+}
+
+type Counts = [(u32, u32, u32); 2];
+
+/// [`point_counts`] of every card `wanted`, in one pass over the pages.
+fn counts_of(prj: &Project, wanted: impl Fn(&str) -> bool) -> std::collections::HashMap<&str, Counts> {
+    let mut all: std::collections::HashMap<&str, Counts> = std::collections::HashMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| wanted(&s.tag) && !s.is_placement()) {
         if let Some(def) = prj.symbol(&s.sym) {
             if def.has_plc_channels() {
-                for (index,c) in def.plc_channels.iter().enumerate() {
-                    if crate::model::plc_hw::bindings::group(s,index).is_some_and(|group|!seen.insert(group)) {continue;}
-                    if let Some(input)=c.input {
-                        let count=&mut counts[usize::from(!input)];count.0+=1;count.1+=u32::from(!c.analog);
+                let counts = all.entry(&s.tag).or_default();
+                for (index, c) in def.plc_channels.iter().enumerate() {
+                    if crate::model::plc_hw::bindings::group(s, index).is_some_and(|group| !seen.insert(group)) {
+                        continue;
+                    }
+                    if let Some(input) = c.input {
+                        let count = &mut counts[usize::from(!input)];
+                        count.0 += 1;
+                        count.1 += u32::from(!c.analog);
                     }
                 }
                 continue;
             }
             let (digital, analog) = (def.digital_input(), def.analog_input());
             if let Some(input) = digital.or(analog) {
-                let count = &mut counts[usize::from(!input)];
+                let count = &mut all.entry(&s.tag).or_default()[usize::from(!input)];
                 count.0 += 1;
                 count.1 += u32::from(digital.is_some());
                 if analog.is_some() {
@@ -159,12 +171,15 @@ fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
             }
         }
     }
-    counts
+    all
 }
 
 fn module(prj: &Project, card: &str, data: &PlcCard) -> Module {
+    module_with(prj, card, data, point_counts(prj, card))
+}
+
+fn module_with(prj: &Project, card: &str, data: &PlcCard, [inputs, outputs]: Counts) -> Module {
     let description = description_of(prj, card);
-    let [inputs, outputs] = point_counts(prj, card);
     // Analog words count where they are readdressed: without digital points beside them.
     let bytes = |desc: Option<u32>, (_, digital, analog): (u32, u32, u32)| desc.filter(|b| *b > 0).unwrap_or(if digital > 0 { digital.div_ceil(8) } else { analog });
     // Stored areas give the bytes from the start byte to the end of the last area.
@@ -192,6 +207,21 @@ fn module(prj: &Project, card: &str, data: &PlcCard) -> Module {
         output_start: data.start(false),
         areas,
     }
+}
+
+/// The module of the card `card`, also of one without structure data.
+pub fn card_module(prj: &Project, card: &str) -> Module {
+    match prj.plc_cards.get(card) {
+        Some(data) => module(prj, card, data),
+        None => module(prj, card, &PlcCard::default()),
+    }
+}
+
+/// The modules of `cards`, each as [`card_module`] gives it; the pages are read once for all of them.
+pub fn card_modules(prj: &Project, cards: &[String]) -> Vec<Module> {
+    let counts = counts_of(prj, |_| true);
+    let none = PlcCard::default();
+    cards.iter().map(|c| module_with(prj, c, prj.plc_cards.get(c).unwrap_or(&none), counts.get(c.as_str()).copied().unwrap_or_default())).collect()
 }
 
 /// Modules of the station of ID `station` (0: of no station), by rack and slot.

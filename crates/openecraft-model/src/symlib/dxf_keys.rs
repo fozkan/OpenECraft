@@ -4,7 +4,6 @@
 
 use super::inputs::placed_as;
 use super::{library_key, PREFIX};
-use crate::model::macros::Macro;
 use crate::model::ops::Clip;
 use crate::model::options::Item;
 use crate::model::standards::GENERAL;
@@ -93,10 +92,6 @@ fn lists(prj: &Project) -> impl Iterator<Item = &SymbolList> {
     std::iter::once(&prj.symbols).chain(prj.standards.libraries.values().map(|l| &l.symbol))
 }
 
-fn clips(m: &Macro) -> impl Iterator<Item = &Clip> {
-    std::iter::once(&m.clip).chain(m.variants.iter().map(|v| &v.clip)).chain(m.representations.iter().map(|r| &r.clip))
-}
-
 fn move_key<V>(map: &mut BTreeMap<String, V>, old: &str, new: &str) {
     if let Some(v) = map.remove(old) {
         map.entry(new.to_string()).or_insert(v);
@@ -180,9 +175,8 @@ impl Project {
             }
         }
         self.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).for_each(|t| keys.fix_clip(&mut t.content));
-        for m in self.component_classes.iter_mut().filter(|m| clips(m).any(|c| keys.names(&c.symbols) || c.parts.iter().any(|p| keys.on_part(p)))) {
-            let m = m.make_mut();
-            std::iter::once(&mut m.clip).chain(m.variants.iter_mut().map(|v| &mut v.clip)).chain(m.representations.iter_mut().map(|r| &mut r.clip)).for_each(|c| keys.fix_clip(c));
+        for m in self.component_classes.iter_mut().filter(|m| m.clips().any(|c| keys.names(&c.symbols) || c.parts.iter().any(|p| keys.on_part(p)))) {
+            m.make_mut().clips_mut().for_each(|c| keys.fix_clip(c));
         }
         for p in &mut self.parts {
             keys.fix_part(p);

@@ -218,6 +218,23 @@ fn with_definitions() -> (PropertiesKit, u64, u64) {
     (PropertiesKit::new(prj, pi), 880_020, 880_021)
 }
 
+/// F06.9: what is chosen counts for the tools of the other connection symbols too; nothing changes in the project.
+#[test]
+fn the_symbol_tools_draw_dots_from_the_choice_in_their_properties() {
+    use openecraft_canvas::editor::Tool;
+    let mut kit = kit(|_| {});
+    let rev = kit.session.history.rev;
+    kit.editor.set_tool(Tool::Junction(JunctionKind::Tee));
+    let ctx = egui::Context::default();
+    click(&ctx, "Dot", egui::Modifiers::NONE, &mut |ui| kit.state().junction_tool_properties(ui));
+    assert!(kit.editor.symbol_proto.dot);
+    kit.editor.set_tool(Tool::Junction(JunctionKind::Bridge));
+    assert!(kit.editor.symbol_proto.dot);
+    kit.editor.set_tool(Tool::Junction(JunctionKind::Corner));
+    assert!(!kit.editor.symbol_proto.dot, "a corner has none");
+    assert_eq!(kit.session.history.rev, rev);
+}
+
 #[test]
 fn the_definitions_and_the_connection_symbols_are_edited_without_the_window() {
     let (mut kit, point, line) = with_definitions();

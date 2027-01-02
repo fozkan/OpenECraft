@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Інші ціни
 Generate from function template	Створити із шаблону функцій
 Hides this form and takes a screenshot of the window as it is now	Ховає цю форму й робить знімок вікна в його теперішньому вигляді
+How far a conductor is stripped for the clamp (0: not known)	На яку довжину зачищається провідник для точки затискання (0: невідомо)
 Identifying letter of devices using this part (K, Q, S …)	Літерний код пристроїв із цим виробом (K, Q, S …)
 Import LDT / IES…	Імпорт LDT / IES…
 Import PNG / JPG…	Імпортувати PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Ізометричний вигляд, усе �
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Підключення виконується лише до сервера виробів, який ви вказуєте; він отримує ваші запити, ваші дані для входу та вироби, які ви зберігаєте. Його оператор має власне повідомлення про конфіденційність.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Працює лише на одному з виробів, до яких підходить; перевірка проєкту повідомляє про нього в пристрої без такого виробу
 Largest conductor the clamp takes (0: not known)	Найбільший провідник, який приймає клема (0: невідомо)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Найменший і найбільший момент затягування гвинта точки затискання (0: невідомо)
 Light distribution (LDT, IES)	Світлорозподіл (LDT, IES)
 Links of the catalog {}	Посилання каталогу {}
 Loaded the library {}	Бібліотеку {} завантажено
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Найменший прові�
 Stands on the floor of a room	Стоїть на підлозі приміщення
 Stands on the floor of a room, like pumps, tanks and compressors	Стоїть на підлозі приміщення, як насоси, баки та компресори
 Steps to reproduce (optional)	Кроки для відтворення (необов'язково)
+Stripping length	Довжина зачищення
 Successor {}	Наступник {}
 Symbol variants	Варіанти символу
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Уже розміщені символи лишаються як є; повторний імпорт виробу не повертає варіант

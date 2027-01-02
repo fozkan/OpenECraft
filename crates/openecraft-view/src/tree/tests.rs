@@ -103,7 +103,7 @@ fn devices_by_structure_equals_the_navigator_on_every_sample() {
     let mut structured = 0;
     for (name, prj) in samples() {
         let idx = Index::build(&prj);
-        let groups = device_groups_in(&prj, idx.sorted_tags());
+        let groups = device_groups_in(&prj, unplaced::all_devices(&prj, &idx));
         let (rows, root) = whole(&prj, &idx, &def);
         assert_eq!(rows.error, None, "{name}");
         assert_eq!(root.count, groups.iter().map(|g| g.1.len()).sum::<usize>(), "{name}");
@@ -129,7 +129,7 @@ fn devices_by_type_equals_the_type_groups_on_every_sample() {
         assert!(root.rows.is_empty(), "{name}");
         let titles = |c: &TreeNode| c.rows.iter().map(|&i| row_title(&prj, &def, &rows.rows[i], c.structured)).collect::<Vec<_>>();
         let found: Vec<(String, Vec<String>)> = root.children.iter().map(|c| (c.title.clone(), titles(c))).collect();
-        let expected: Vec<(String, Vec<String>)> = structure::type_groups(&prj, idx.sorted_tags())
+        let expected: Vec<(String, Vec<String>)> = structure::type_groups(&prj, unplaced::all_devices(&prj, &idx))
             .into_iter()
             .map(|(ty, tags)| (if ty.is_empty() { tr("(no part)").to_string() } else { ty }, tags.into_iter().cloned().collect()))
             .collect();
@@ -365,6 +365,7 @@ fn updated_rows_equal_fresh_ones_and_only_the_named_tags_are_evaluated() {
         // Added, removed, changed and a tag that is in neither.
         idx.devices.insert("-K3".into(), Default::default());
         idx.devices.remove("-F1");
+        prj.devices.remove("-F1");
         designate(&mut prj, "-K2", "=B7-K2");
         let before = EVALUATED.with(|n| n.get());
         let evaluated = update_rows(&prj, &idx, &def, &mut rows, &names(&["-K3", "-F1", "-K2", "-Q9"]));
@@ -375,6 +376,27 @@ fn updated_rows_equal_fresh_ones_and_only_the_named_tags_are_evaluated() {
         idx.devices.remove("-K3");
         update_rows(&prj, &idx, &def, &mut rows, &names(&["-K3", "-F1"]));
         assert_eq!(rows, super::rows(&prj, &idx, &def).unwrap(), "{} back", def.name);
+    }
+}
+
+#[test]
+fn devices_without_a_symbol_are_listed_and_follow_an_update() {
+    let (mut prj, mut idx) = project(&["-K1", "-K10"]);
+    prj.devices.entry("-K2".into()).or_default();
+    let tags = |rows: &ViewRows| rows.rows.iter().map(|r| if let Object::Device(t) = &r.object { t.clone() } else { String::new() }).collect::<Vec<_>>();
+    for def in shipped().into_iter().filter(is_local) {
+        let mut rows = rows(&prj, &idx, &def).unwrap();
+        assert_eq!(tags(&rows), ["-K1", "-K2", "-K10"], "{}", def.name);
+        // The last symbol of -K10 went, its data stay; -K2 was deleted and -K3 made.
+        let (kept, placed) = (prj.clone(), idx.clone());
+        prj.devices.entry("-K10".into()).or_default();
+        prj.devices.remove("-K2");
+        prj.devices.entry("-K3".into()).or_default();
+        idx.devices.remove("-K10");
+        update_rows(&prj, &idx, &def, &mut rows, &BTreeSet::new());
+        assert_eq!(tags(&rows), ["-K1", "-K3", "-K10"], "{}", def.name);
+        assert_eq!(rows, super::rows(&prj, &idx, &def).unwrap(), "{}", def.name);
+        (prj, idx) = (kept, placed);
     }
 }
 

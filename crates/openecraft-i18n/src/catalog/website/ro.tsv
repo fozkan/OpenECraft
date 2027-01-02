@@ -260,7 +260,6 @@ News	Noutăți
 No messages. The project passes the check.	Niciun mesaj. Proiectul trece verificarea.
 No screenshots: this is the page editor of OpenECraft. Select and move symbols, draw wires, place a contact and watch cross references, checks and reports follow.	Fără capturi de ecran: acesta este editorul de pagini al OpenECraft. Selectați și mutați simboluri, desenați conductoare, plasați un contact și urmăriți cum se actualizează referințele încrucișate, verificările și rapoartele.
 No. There is one OpenECraft, and everything this site describes is in it.	Nu. Există un singur OpenECraft și tot ce descrie acest site se află în el.
-Not imported	Neimportat
 Not public	Nepublic
 Not yet. Projects of EPLAN Electric P8 and AutoCAD Electrical cannot be imported. Parts from EDZ files and EPLAN parts XML are imported with their data, symbols and 3D models, and DXF and DWG drawings as graphics.	Încă nu. Proiectele din EPLAN Electric P8 și AutoCAD Electrical nu pot fi importate. Articolele din fișiere EDZ și din XML de articole EPLAN sunt importate cu datele, simbolurile și modelele lor 3D, iar desenele DXF și DWG ca grafică.
 Number the connections with Connections › Wire numbering.	Numerotați conexiunile cu Conexiuni › Numerotare conductoare.
@@ -541,7 +540,6 @@ within the limit	în limită
 {} % is within the limit of {} %.	{} % se încadrează în limita de {} %.
 {} commands. Type help and a name for its parameters, for example: help rename_device	{} comenzi. Tastați help și un nume pentru parametrii săi, de exemplu: help rename_device
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	Simboluri electrice ({}) din categoria {}, desenate de OpenECraft, CAE-ul electric gratuit și open source: {}
-{} pages	Pagini: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Proiectele livrate cu OpenECraft, {} la număr, de la un circuit de lămpi până la o clădire întreagă. Fiecare are foile sale, PDF-ul său și un link care îl deschide în demonstrația live.
 {} symbols	Simboluri: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Simboluri ({}) din categoria {}, cu desenele, literele de identificare și punctele lor de conexiune. Sunt livrate cu OpenECraft și pot fi folosite liber în schemele dumneavoastră.

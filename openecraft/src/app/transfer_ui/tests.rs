@@ -326,3 +326,68 @@ fn a_symbol_dropped_onto_a_released_page_or_beside_every_window_is_not_copied() 
     assert_ne!(app.session.prj, before);
     assert!(app.session.prj.pages[app.session.page].symbols.iter().any(|s| s.id == sym.id && s.pos != sym.pos));
 }
+
+/// A frame with the two windows of a copy between projects.
+fn copy_frame(app: &mut App, ctx: &egui::Context) {
+    ctx.run_ui(egui::RawInput::default(), |ui| {
+        app.copy_between_window(ui.ctx());
+        app.adapt_pages_window(ui.ctx());
+    })
+    .textures_delta
+    .clear();
+}
+
+/// F02.4: from the project in front into another open one, through the dialog that adapts the pages, as one step there.
+#[test]
+fn pages_chosen_in_the_window_of_two_projects_are_adapted_and_go_into_the_target() {
+    use super::super::test_steps::{last_step, project};
+    let (mut app, ctx, n) = two_projects();
+    app.exec(&ctx, Cmd::CopyPagesBetween);
+    let window = app.copy_between.as_ref().unwrap();
+    assert_eq!((window.source(), window.target()), (Some(Source::Open(n)), MAIN), "into the project in front");
+
+    let source = app.session.prj.clone();
+    let page = source.pages.iter().find(|p| p.kind == PageKind::Schematic && !p.symbols.is_empty()).unwrap();
+    let mut window = CopyBetween::new(Some(MAIN), n);
+    window.ticked.insert(page.id);
+    app.adapt_copies(&ctx, &window);
+    app.copy_between = Some(Box::new(window));
+    app.adapt_pages.as_mut().expect("the dialog is open").1.rows[0].structure.function = "COPIED".into();
+    let before = project(target(&mut app, n));
+    let rev = target(&mut app, n).history.rev;
+    copy_frame(&mut app, &ctx);
+    let (to, dialog) = app.adapt_pages.take().expect("it is shown with another project in front");
+    assert_eq!((to, dialog.error(), dialog.preview().pages.len()), (n, None, 1));
+    assert!(app.with_project(to, |app| app.insert_adapted(&ctx, &dialog)));
+    assert_eq!(app.current, MAIN);
+    assert_eq!(app.session.prj, source, "the source is unchanged");
+    let t = target(&mut app, n);
+    assert_eq!((t.history.rev, last_step(t)), (rev + 1, "paste_pages".to_string()));
+    assert_eq!((t.prj.pages.len(), t.prj.pages[1].function.as_str(), t.prj.pages[1].symbols.len()), (2, "COPIED", page.symbols.len()));
+    t.undo();
+    assert_eq!(project(t), before);
+}
+
+#[test]
+fn a_project_file_is_read_as_the_source_and_nothing_goes_into_a_closed_project() {
+    let (mut app, ctx, n) = two_projects();
+    let demo = app.session.prj.clone();
+    app.copy_between = Some(Box::new(CopyBetween::new(None, n)));
+    app.file_loaded(&ctx, io::Loaded { name: "elsewhere/plant.oec".into(), purpose: io::Purpose::CopyPages, bytes: demo.to_json().into_bytes(), folder: None, handle: None });
+    let mut window = app.copy_between.take().unwrap();
+    assert_eq!(window.source(), Some(Source::File));
+    assert_eq!(window.file().unwrap().name, "plant.oec");
+    assert_eq!(app.projects.ids().len(), 2, "no window is opened for it");
+    app.adapt_copies(&ctx, &window);
+    assert!(app.adapt_pages.is_none(), "nothing is ticked");
+    window.ticked.insert(demo.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap().id);
+    app.adapt_copies(&ctx, &window);
+    assert_eq!(app.adapt_pages.take().map(|(to, _)| to), Some(n));
+
+    app.close_project();
+    app.activate(n);
+    let mut window = CopyBetween::new(Some(n), MAIN);
+    window.ticked.insert(app.session.prj.pages[0].id);
+    app.adapt_copies(&ctx, &window);
+    assert!(app.adapt_pages.is_none() && last_note(&app).1);
+}

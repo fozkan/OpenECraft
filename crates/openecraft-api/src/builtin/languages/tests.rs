@@ -424,3 +424,30 @@ fn a_run_waits_for_a_translator_only_when_it_names_one() {
     assert!(asks("run_translation", json!({ "translator": { "=": "name" } })), "an expression of a script");
     assert!(!asks("run_translation", json!({ "translator": " " })) && !asks("run_translation", json!({})) && !asks("missing_words", json!({})));
 }
+
+#[test]
+fn kinds_of_texts_and_page_types_are_switched_off_and_on_in_one_step() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let off = step(&p, &prj, "set_translation_extent", json!({ "text_kinds": "text.text, symbol.function_text", "page_types": "cover", "translate": false }), true, &[]);
+    assert!(off.languages.skip_texts.contains_key("text.text") && off.languages.skip_texts.contains_key("symbol.function_text"));
+    assert!(off.languages.skip_pages.contains_key("cover"));
+    let on = step(&p, &off, "set_translation_extent", json!({ "text_kinds": "text.text symbol.function_text", "page_types": "cover", "translate": true }), true, &[]);
+    assert!(on.languages.skip_texts.is_empty() && on.languages.skip_pages.is_empty());
+}
+
+#[test]
+fn an_unknown_kind_of_text_is_refused_and_a_text_switched_off_is_not_missing() {
+    let mut s = demo();
+    run(&mut s, "set_project_languages", json!({ "source": "en", "targets": "de" })).unwrap();
+    let missing = |s: &mut Session, field: &str| run(s, "missing_words", json!({})).unwrap()[0]["words"].as_array().unwrap().iter().any(|w| w["places"].as_array().unwrap().iter().any(|p| p["field"] == field));
+    assert!(missing(&mut s, "function_text"));
+    for wrong in [json!({ "text_kinds": "symbol.colour", "translate": false }), json!({ "page_types": "poster", "translate": false }), json!({ "translate": false })] {
+        run(&mut s, "set_translation_extent", wrong).unwrap_err();
+    }
+    run(&mut s, "set_translation_extent", json!({ "text_kinds": "symbol.function_text", "translate": false })).unwrap();
+    assert!(!missing(&mut s, "function_text"));
+    let extent = run(&mut s, "translation_extent", json!({})).unwrap();
+    let kind = extent["text_kinds"].as_array().unwrap().iter().find(|k| k["key"] == "symbol.function_text").unwrap();
+    assert_eq!(kind["translated"], false);
+}

@@ -24,6 +24,7 @@ Above {} V: no SELV or PELV	超过 {} V：不是 SELV 或 PELV
 Access token	访问令牌
 Accessories	附件
 Accessory	附件
+Active	激活
 Actuated	已动作
 Add	添加
 Add a PDF of all pages	添加所有页的 PDF
@@ -33,6 +34,7 @@ Add link	添加链接
 Add to favorites	添加到收藏夹
 Address	地址
 Administrator	管理员
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	必须找到所有词；AND、OR 和 NOT 用大写，文本放在引号中，* 和 ? 作为通配符
 Aluminium	铝
 Ambient temperature	环境温度
 Angle	角度
@@ -58,10 +60,12 @@ Bold	粗体
 Bottom	底板
 Bottom with removable gland plate	带可拆卸法兰板的底板
 Brake	制动器
+Break point	断开点
 Breaking capacity	分断能力
 Breaking capacity of {} below the fault current at the origin	{} 的分断能力低于电源进线处的故障电流
 Bridge	桥接
 Buildings	建筑
+Built-in	内置
 Built-in scheme: copy it to change it.	内置方案：复制后才能更改。
 Bundles	线缆束
 Bus coupler	总线耦合器
@@ -120,6 +124,8 @@ Coil voltage	线圈电压
 Collision class	碰撞类别
 Colour	颜色
 Column	列
+Column numbering	列编号
+Columns	列
 Comment	注释
 Commercial data	商务数据
 Compacting the database…	正在压缩数据库…
@@ -137,6 +143,7 @@ Connected to	连接到
 Connecting…	正在连接…
 Connection class	连接类别
 Connection class {} already exists	连接类别 {} 已存在
+Connection definition point	连接定义点
 Connection point	连接点
 Connection point {}	连接点 {}
 Connection points	连接点
@@ -155,6 +162,7 @@ Controller	控制器
 Cooling	冷却
 Copper	铜
 Copper bars	铜排
+Copy	复制
 Core	芯线
 Cores	芯线
 Corner	角
@@ -162,6 +170,7 @@ Corner radius	圆角半径
 Correction of the time estimate	时间估算修正
 Cost of running closer than the segregation distance	布线距离小于隔离距离时的成本
 Count	数量
+Counterpart	对应插头
 Cover sheet	封面
 Created by	创建者
 Cross reference text	交叉引用文本
@@ -196,6 +205,7 @@ Depth	深度
 Descending	降序
 Description	描述
 Description (for a whole page: default the page description)	描述（整页：默认为页描述）
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	生成页面的描述；{report}, {group}, {from}, {to}, {page}, {pages} 和花括号中的列名会被替换；空：报表标题加组
 Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
@@ -290,6 +300,7 @@ Fluid device groups	流体设备组
 Fluid netlist	流体网络表
 Fluid power	流体动力
 Format	格式
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	说明块是否适用的项目格式，例如 project.name = \"Line 1\"；不适用的块没有页面；空：适用
 Forms and frames	表单和图框
 Frame	外框
 Frequency	频率
@@ -303,6 +314,7 @@ Function definitions	功能定义
 Function template	功能模板
 Function test	功能测试
 Function text	功能文本
+Function texts	功能文本
 Functional safety	功能安全
 Functions	功能
 Fuse	熔断器
@@ -348,6 +360,7 @@ Inch	英寸
 Incomplete	不完整
 Info	信息
 Input	输入
+Input bytes	输入字节
 Insert after this page (default: at the end)	在此页之后插入（默认：在末尾）
 Inspection and test report	检验和测试报告
 Inspector	检验员
@@ -408,6 +421,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	开孔的边达�
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
+Library	库
 Library items	库条目
 Lifecycle	生命周期
 Light	浅色
@@ -582,6 +596,7 @@ Not a title block file: {}	不是标题栏文件：{}
 Not a valid part: {}	不是有效的部件：{}
 Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
+Not imported	未导入
 Not in the schematic	不在原理图中
 Not passed	未通过
 Not placed	未放置
@@ -593,6 +608,7 @@ Note	注释
 Notes	备注
 Number	编号
 Number of cables	电缆数
+Number of devices	设备数
 Number of down conductors (0: as many as the class needs for the walls)	引下线数量（0：按类别对墙体所需的数量）
 Number the sections 1, 2, 3 … on every level first	先在每一级将分节编号为 1, 2, 3 …
 Numbering schemes of the revision index	修订索引的编号方案
@@ -602,6 +618,7 @@ Object	对象
 Off	关
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	较早版本的 OpenECraft（包括同事使用的版本）无法打开转换后的项目。
 On	开
+Only cables with a question mark in their tag get a number	只有标识符中带问号的电缆才会获得编号
 Only rows containing this text	仅包含此文本的行
 Only the boxes this update scheme takes	仅此更新方案选取的边框
 Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
@@ -614,6 +631,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	开口
 Operating pressure	工作压力
 Operations	工序
+Option	选项
 Option {}: {} is not one of its choices	选项 {}：{} 不是其选项值之一
 Order number	订货号
 Orientation	方向
@@ -623,6 +641,7 @@ Other aspect	其他方面
 Outer diameter	外径
 Outline	轮廓
 Output	输出
+Output bytes	输出字节
 Output file; without it the content is returned	输出文件；如果不指定，则返回内容
 Output voltage (V)	输出电压 (V)
 Overlap of nibbling hits (0 … 0.9)	步冲冲程的重叠率 (0 … 0.9)
@@ -673,11 +692,13 @@ Part numbers	部件编号
 Part numbers that differ only in case	仅大小写不同的部件编号
 Part picture	部件图片
 Part {}	部件 {}
+Part {} exists already	部件 {} 已存在
 Partition	隔板
 Parts	部件
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	部件 (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	通过
 Password	密码
+Paste	粘贴
 Phase sequence	相序
 Phases	相
 Phone	电话
@@ -690,6 +711,7 @@ Place	位置
 Placed	已放置
 Placement	放置
 Placement scheme	放置方案
+Placement schemes	放置方案
 Plate on stand-offs	支座上的板
 Plate standoff	板支座
 Plinth	底座
@@ -835,6 +857,7 @@ Route	布线
 Routing	布线
 Routing rules	布线规则
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	逐行（从左到右，再向下），而不是逐列（从上到下，再向右）
+Rows	排
 Rows of modules (east-west: rows of pairs)	组件行数（东西向：成对的行）
 Rule	规则
 Rule set	规则集
@@ -901,6 +924,7 @@ Site	场地
 Site plan	场地平面图
 Size	大小
 Slot	槽
+Slot number	插槽编号
 Smallest illuminance	最小照度
 Solenoid not linked	电磁线圈未关联
 Sort by	排序方式
@@ -932,6 +956,7 @@ Supplier	供应商
 Supply	供给
 Supply system	供电系统
 Swing frame	旋转框架
+Switched off	未激活
 Symbol	符号
 Symbol key	符号键
 Symbol: {}	符号：{}
@@ -977,6 +1002,7 @@ The macro needs a name	宏需要名称
 The month is 1 to 12 and the day one of that month	月份为 1 到 12，日期为该月中的一天
 The numbering scheme needs a name	编号方案需要名称
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	标注总宽度和总高度（顶视图中为深度；等轴测视图中不标注）
+The pages of a group take the function and location of its device tag instead of those of the block	组的页面采用其设备标识符的功能和位置，而不是块的
 The part number must not be empty	部件编号不能为空
 The plugin Project management is switched off	项目管理插件已关闭
 The plugin Sheets is switched off	插件图纸已关闭
@@ -1003,9 +1029,11 @@ Thickest sheet or bar, mm	最厚板材或铜排，mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	本页面不设置 Cookie，不使用跟踪，也不从其他服务器加载任何内容。
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	流体部件端口的螺纹或外径，例如 G1/4 或 8 mm：所有连接点共用一个，或按顺序为每个连接点各写一个，用分号分隔
 Thyristor, triac, transistor	晶闸管、双向晶闸管、晶体管
+Tightening torque	拧紧力矩
 Time	时间
 Time per drilling, punching or bending operation, s	每次钻孔、冲孔或折弯操作的时间，s
 Time per tool change, s	每次换刀时间，s
+Title	标题
 Title block	标题栏
 Title blocks	标题栏
 To	到
@@ -1013,6 +1041,7 @@ To check	待检查
 Tools	刀具
 Top	顶部
 Total	合计
+Total quantity	总数量
 Total weight	总重量
 Transformer	变压器
 Tutorial	教程
@@ -1030,6 +1059,7 @@ Unknown command: {}	未知命令：{}
 Unknown connector: {}	未知接口：{}
 Unknown device: {}	未知设备：{}
 Unknown enclosure system: {}	未知机柜系统：{}
+Unknown face {}	未知面 {}
 Unknown face: {}	未知面：{}
 Unknown field: {}	未知字段：{}
 Unknown format: {}	未知格式：{}
@@ -1064,11 +1094,14 @@ Upload	上传
 Uploading {}…	正在上传 {}…
 Use	用途
 Used	已使用
+Used for	用于
 User	用户
 User name	用户名
 Users	用户
 VAT ID	增值税号
 Value	值
+Value set	值集
+Values	值
 Variant	变体
 Variant of the macro (default: its first)	宏的变体（默认：第一个）
 Version	版本
@@ -1146,6 +1179,7 @@ yes	是
 {} exists already	{} 已存在
 {} exists already: pass overwrite to replace it	{} 已存在：传入 overwrite 以替换
 {} is not a PNG or JPEG image	{} 不是 PNG 或 JPEG 图像
+{} is not a language of the project	{} 不是项目语言
 {} is not a number	{} 不是数字
 {} is not defined	{} 未定义
 {} is used by: {}	{} 已被以下项使用：{}
@@ -1154,6 +1188,7 @@ yes	是
 {} mm	{} mm
 {} must not be negative	{} 不能为负数
 {} on page {}	页 {1} 上的 {0}
+{} pages	{} 页
 {} parts	{} 个部件
 {} projects	{} 个项目
 {} users	{} 个用户

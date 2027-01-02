@@ -337,7 +337,7 @@ fn device_view(prj: &Project, idx: &Index, lang: Lang) -> Vec<DeviceGroupView> {
                 .map(|tag| DeviceView {
                     tag: tag.clone(),
                     title: device_title(prj, tag, node.structured),
-                    places: places(prj, &idx.devices[tag]).iter().map(|p| PlaceView { page: prj.pages[p.loc.page].id, text: p.text(|t| translate(t, lang)) }).collect(),
+                    places: idx.devices.get(tag).map(|d| places(prj, d)).unwrap_or_default().iter().map(|p| PlaceView { page: prj.pages[p.loc.page].id, text: p.text(|t| translate(t, lang)) }).collect(),
                 })
                 .collect();
             let structure = node.key.split_once(':').map_or("", |(_, s)| s).to_string();

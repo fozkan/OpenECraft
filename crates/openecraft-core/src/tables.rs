@@ -233,6 +233,15 @@ fn symbol(prj: &Project, at: (usize, u64)) -> Option<&SymbolInst> {
     prj.pages.get(at.0)?.symbols.iter().find(|s| s.id == at.1)
 }
 
+/// The devices of the device list without a symbol, by tag: not those of inactive options, nor data kept under the tag
+/// of a cable.
+fn unplaced_devices<'a>(prj: &'a Project, idx: &Index) -> Vec<(&'a String, &'a DeviceData)> {
+    let off: std::collections::HashSet<&str> = prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str()).collect();
+    let mut v: Vec<_> = prj.devices.iter().filter(|(tag, _)| !tag.is_empty() && !idx.devices.contains_key(*tag) && !off.contains(tag.as_str()) && prj.cable(tag).is_none()).collect();
+    v.sort_by(|a, b| natural_cmp(a.0, b.0));
+    v
+}
+
 /// Connections that are in a table: nets of `open` with wires, or their wires when
 /// the project numbers every wire ([`crate::wirenum::units`]).
 fn connection_nets<'a>(prj: &Project, open: &'a Netlist) -> Vec<std::borrow::Cow<'a, Net>> {
@@ -259,6 +268,9 @@ pub fn cored_for(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind) -
 #[allow(clippy::too_many_lines)]
 pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Connection], kind: TableKind) -> Vec<Row> {
     let mut out = Vec::new();
+    // What the lists of connections, pins and points show as connected; the inspection is of the closed circuits.
+    let drawn = matches!(kind, TableKind::Connections | TableKind::Terminals | TableKind::Plugs | TableKind::Plc).then(|| crate::netlist::as_drawn(prj, nl));
+    let nl = drawn.as_deref().unwrap_or(nl);
     match kind {
         TableKind::Devices => {
             let idx = Index::build(prj);
@@ -279,6 +291,11 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
                     target,
                     locked: locs.iter().any(|l| prj.pages[l.page].locked),
                 });
+            }
+            // The devices no symbol stands for yet: they lead nowhere and have no function text.
+            for (tag, d) in unplaced_devices(prj, &idx) {
+                let part = d.parts.first().map(|r| r.number.clone()).unwrap_or_default();
+                out.push(Row { key: tag.clone(), cells: vec![tag.clone(), String::new(), d.description.clone(), part, String::new()], target: None, locked: false });
             }
         }
         TableKind::Connections => {
@@ -544,7 +561,12 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
     match kind {
         TableKind::Devices => {
             let idx = Index::build(prj);
-            let Some(dev) = idx.devices.get(key) else { return Err(tr_fmt!("No device {}", key)) };
+            let unplaced = Default::default();
+            let dev = match idx.devices.get(key) {
+                Some(dev) => dev,
+                None if prj.devices.contains_key(key) => &unplaced,
+                None => return Err(tr_fmt!("No device {}", key)),
+            };
             let pages = dev.mains.iter().chain(&dev.auxs).chain(&dev.others).chain(&dev.overviews).map(|l| prj.pages[l.page].id);
             let released = crate::model::released::Refusal::of(prj, pages);
             if !released.is_empty() {
@@ -555,13 +577,15 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                     if value == key {
                         return Ok(false);
                     }
-                    if value.is_empty() || idx.devices.contains_key(value) {
+                    if value.is_empty() || idx.devices.contains_key(value) || prj.devices.contains_key(value) {
                         return Err(tr_fmt!("Device {} already exists", value));
                     }
                     crate::ops::rename_device(prj, key, value);
                 }
                 1 => {
-                    let Some((page, id)) = device_symbol(&idx, key) else { return Ok(false) };
+                    let Some((page, id)) = device_symbol(&idx, key) else {
+                        return if value.is_empty() { Ok(false) } else { Err(tr_fmt!("{} has no symbol for a function text", key)) };
+                    };
                     let s = prj.pages[page].symbols.iter_mut().find(|s| s.id == id).unwrap();
                     let text = value.replace("\\n", "\n");
                     if s.function_text == text {
@@ -946,7 +970,7 @@ pub fn to_xlsx(prj: &Project, kind: TableKind, rows: &[Row]) -> Vec<u8> {
 /// apart by its content, as [`apply_csv`] does.
 ///
 /// `keeps` tells of a changed cell why it may not take the value the file has ([`ReadOnly::entry`] of a working
-/// section); those cells are left out.
+/// section); those cells are left out, and so are new rows it tells of.
 ///
 /// [`ReadOnly::entry`]: crate::collab::ReadOnly::entry
 pub fn apply_file(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, bytes: &[u8], keeps: &Keeps) -> Result<Imported, String> {
@@ -966,9 +990,11 @@ pub type Keeps<'a> = dyn Fn(&Project, &Row, usize, &str) -> Option<String> + 'a;
 pub struct Imported {
     /// The number of changed cells.
     pub changed: usize,
+    /// The designations of the new objects ([`creates`]).
+    pub created: Vec<String>,
     /// The problems of single rows.
     pub problems: Vec<String>,
-    /// The number of cells left out because they may not change, and why the first of them may not.
+    /// The number of cells and new rows left out because they may not change, and why the first of them may not.
     pub kept: Option<(usize, String)>,
 }
 
@@ -995,10 +1021,12 @@ fn table_sheet(prj: &Project, kind: TableKind, sheets: Vec<xlsx::Sheet<Cell>>) -
 }
 
 /// Applies a CSV written by [`to_csv`] (and changed in a spreadsheet): every editable
-/// cell that differs is set. Rows are found by their key; one without a key is a problem. Returns the number of
-/// changed cells and the problems of single rows.
+/// cell that differs is set. Rows are found by their key; a row without one, or with the key of
+/// another row and a designation of its own (a copied row), makes a new device, cable, page or part
+/// ([`creates`]). Returns the number of changed cells and new objects and the problems of single rows.
 pub fn apply_csv(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, text: &str) -> Result<(usize, Vec<String>), String> {
-    apply_rows(prj, nl, open, kind, &csv_cells(text), false, &|_, _, _, _| None).map(|done| (done.changed, done.problems))
+    let done = apply_rows(prj, nl, open, kind, &csv_cells(text), false, &|_, _, _, _| None)?;
+    Ok((done.changed + done.created.len(), done.problems))
 }
 
 fn csv_cells(text: &str) -> Vec<Vec<Cell>> {
@@ -1023,17 +1051,37 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     let empty = Cell::Text(String::new());
     let built_in = kind.columns().len();
     let mut problems = Vec::new();
+    let designation = columns.iter().find(|(_, c)| *c == 0).map(|(i, _)| *i).filter(|_| creates(kind));
+    let own = |r: &Vec<Cell>| designation.and_then(|i| r.get(i)).map(shown).unwrap_or_default();
+    // The key of each row that stands for its object: of several the one with its designation, else the first.
+    let mut stands: HashMap<String, usize> = HashMap::new();
+    for (i, r) in data.iter().enumerate() {
+        let Some(key) = r.first().map(shown).filter(|k| !k.is_empty()) else { continue };
+        let is_own = |r: &Vec<Cell>| by_key.get(key.as_str()).and_then(|x| x.cells.first()).is_some_and(|c| exported(c).trim() == own(r));
+        match stands.get(&key) {
+            Some(&at) if is_own(&data[at]) || !is_own(r) => {}
+            _ => drop(stands.insert(key, i)),
+        }
+    }
+    let mut new = Vec::new();
     // Device renames last, so that the other cells still find the device by its key.
     let (mut edits, mut renames) = (Vec::new(), Vec::new());
-    for r in data {
-        let Some(key) = r.first().map(shown).filter(|k| !k.is_empty()) else {
-            // Added in the spreadsheet: told by its first texts, as the lines of a file need not be those of the sheet.
-            let texts: Vec<String> = r.iter().map(shown).filter(|v| !v.is_empty()).take(4).collect();
-            if !texts.is_empty() {
-                problems.push(tr_fmt!("Row without a key not taken: {}", texts.join(", ")));
+    for (at, r) in data.iter().enumerate() {
+        let key = r.first().map(shown).unwrap_or_default();
+        let copied = stands.get(&key).is_some_and(|i| *i != at) && !own(r).is_empty() && own(r) != own(&data[stands[&key]]);
+        if key.is_empty() || copied {
+            // Added in the spreadsheet.
+            if designation.is_some() && r.iter().skip(1).any(|c| !shown(c).is_empty()) {
+                new.push(at);
+            } else {
+                // Told by its first texts, as the lines of a file need not be those of the sheet.
+                let texts: Vec<String> = r.iter().map(shown).filter(|v| !v.is_empty()).take(4).collect();
+                if !texts.is_empty() {
+                    problems.push(tr_fmt!("Row without a key not taken: {}", texts.join(", ")));
+                }
             }
             continue;
-        };
+        }
         let Some(row) = by_key.get(key.as_str()).copied() else {
             problems.push(tr_fmt!("Row {} not found", key));
             continue;
@@ -1060,6 +1108,44 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     edits.extend(renames);
     let (mut done, _) = set_open(prj, open, kind, &edits, &ViewUnits::new(), keeps);
     problems.append(&mut done.problems);
+    // The new objects last: they can take a designation a rename has set free.
+    let mut made: HashMap<usize, String> = HashMap::new();
+    for at in new {
+        let name = own(&data[at]);
+        let cell = |c: usize| columns.iter().find(|(_, x)| *x == c).and_then(|(i, _)| data[at].get(*i)).map(shown).unwrap_or_default();
+        // A page comes after the one of the row before it.
+        let after = data[..at].iter().rev().find_map(|r| r.first().map(shown).filter(|k| !k.is_empty()));
+        let row = Row { key: name.clone(), cells: vec![name.clone()], target: None, locked: false };
+        // It takes the structure of that page: where that may not change, nothing new comes either.
+        let asked = after.as_deref().filter(|_| kind == TableKind::Pages).and_then(|k| by_key.get(k).copied()).unwrap_or(&row);
+        if let Some(why) = keeps(prj, asked, 0, &name) {
+            done.kept.get_or_insert((0, why)).0 += 1;
+            continue;
+        }
+        // Several new rows one after the other keep their order.
+        let last = (0..at).rev().find_map(|i| made.get(&i).cloned().or_else(|| data[i].first().map(shown).filter(|k| !k.is_empty())));
+        let key = match create(prj, kind, &name, &cell, last.as_deref()) {
+            Ok(key) => key,
+            Err(e) => {
+                problems.push(e);
+                continue;
+            }
+        };
+        for (i, c) in &columns {
+            let Some(entered) = data[at].get(*i) else { continue };
+            let value = shown(entered);
+            if *c == 0 || value.is_empty() || *c < built_in && !kind.columns()[*c].editable {
+                continue;
+            }
+            if !matches!(entered, Cell::Text(_)) {
+                problems.push(tr_fmt!("{}: column {} holds a formula without a value: {}", name, shown(&header[*i]), value));
+            } else if let Err(e) = set_cell(prj, open, kind, &key, *c, &value, &ViewUnits::new()) {
+                problems.push(format!("{name}: {e}"));
+            }
+        }
+        made.insert(at, key);
+        done.created.push(name);
+    }
     Ok(Imported { problems, ..done })
 }
 
@@ -1106,6 +1192,70 @@ fn set_open(prj: &mut Project, open: &Netlist, kind: TableKind, edits: &[Edit], 
         }
     }
     (done, refused)
+}
+
+/// Whether a new row of the table makes a new object: a device without a symbol, a cable, a page or a part.
+pub fn creates(kind: TableKind) -> bool {
+    matches!(kind, TableKind::Devices | TableKind::Cables | TableKind::Pages | TableKind::Parts)
+}
+
+/// Makes the object of a new row named `name` and returns its key; `cell` gives the text of a column of the row, `after`
+/// is the key of the row before it. Refuses, saying why, a designation that is empty, taken or none.
+fn create(prj: &mut Project, kind: TableKind, name: &str, cell: &dyn Fn(usize) -> String, after: Option<&str>) -> Result<String, String> {
+    if name.is_empty() {
+        return Err(tr_fmt!("A new row needs a value in the column {}", tr(kind.columns()[0].name)));
+    }
+    match kind {
+        TableKind::Devices => {
+            crate::ops::check_tag_in(&prj.structures.notation, name)?;
+            if prj.all_tags().iter().any(|t| t == name) || prj.unplaced_tags().any(|t| t == name) {
+                return Err(tr_fmt!("Device {} already exists", name));
+            }
+            prj.devices.entry(name.to_string()).or_default();
+            Ok(name.to_string())
+        }
+        TableKind::Cables => {
+            crate::ops::check_tag_in(&prj.structures.notation, name)?;
+            if prj.cable(name).is_some() || prj.all_tags().iter().any(|t| t == name) {
+                return Err(tr_fmt!("{} exists already", name));
+            }
+            let id = prj.new_id();
+            prj.cables.push(Cable { id, tag: name.to_string(), ..Default::default() });
+            Ok(id.to_string())
+        }
+        TableKind::Pages => {
+            let of_kind = cell(2);
+            let kinds = [PageKind::Schematic, PageKind::Overview, PageKind::Graphic, PageKind::Cover, PageKind::Document];
+            let page_kind = match kinds.into_iter().find(|k| k.label() == of_kind) {
+                Some(k) => k,
+                None if of_kind.is_empty() => PageKind::Schematic,
+                None => return Err(tr_fmt!("{}: a new row cannot make a page of the type {}", name, of_kind)),
+            };
+            let before = after.and_then(|key| key.parse::<u64>().ok()).and_then(|id| prj.pages.iter().position(|p| p.id == id));
+            let at = before.map_or(prj.pages.len(), |i| i + 1);
+            // The structure of the page before it, as a page added in the editor beside it.
+            let mut page = Page::new(0, name, "", page_kind);
+            if let Some(like) = before.map(|i| &prj.pages[i]) {
+                (page.assignment, page.function, page.installation, page.location, page.product) = (like.assignment.clone(), like.function.clone(), like.installation.clone(), like.location.clone(), like.product.clone());
+                page.designation = like.designation.clone();
+            }
+            if crate::sections::name_taken(prj, name, &page) {
+                return Err(tr_fmt!("Page {} already exists", name));
+            }
+            page.id = prj.new_id();
+            let id = page.id;
+            crate::ops::insert_page(prj, at, page);
+            Ok(id.to_string())
+        }
+        TableKind::Parts => {
+            if prj.parts.iter().any(|p| p.number == name) {
+                return Err(tr_fmt!("Part {} exists already", name));
+            }
+            prj.parts.push(Part { number: name.to_string(), ..Default::default() });
+            Ok(name.to_string())
+        }
+        _ => Err(tr_fmt!("Row {} not found", name)),
+    }
 }
 
 /// Rows whose cells contain `filter` (case-insensitive; empty: all rows).

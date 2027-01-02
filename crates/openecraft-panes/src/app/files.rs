@@ -66,8 +66,7 @@ pub struct Reorganized {
 pub fn export_in(prj: &Project, reports: Vec<openecraft_api::Report>, e: &openecraft_api::Exporter, lang: &str, args: &Map<String, serde_json::Value>) -> Result<openecraft_api::Exported, String> {
     let mut args = args.clone();
     openecraft_core::exporters::fix_section(prj, &mut args)?;
-    let lang = if e.source_texts { &prj.languages.source } else { lang };
-    translation::with_language(prj, lang, |prj| {
+    translation::with_language(prj, e.text_language(prj, &args, lang), |prj| {
         let mut an = Analysis::build(prj);
         an.set_reports(reports);
         (e.run)(prj, &an, &Args(&args))

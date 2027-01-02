@@ -53,6 +53,7 @@ fn the_document_keeps_its_pages_bookmarks_and_links() {
         (vec![0], Options::default()),
         (vec![0, 1, 2, 3, 4], Options { layers: true, ..Options::default() }),
         (vec![2, 0, 3], Options { pdfa: true, ..Options::default() }),
+        (vec![1, 2, 3], Options { devices: Some(&Default::default()), jump_chain: true, ..Options::default() }),
     ] {
         let plain = demo(&pages, options);
         let web = fast_web_view(&plain).unwrap();

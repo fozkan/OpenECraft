@@ -58,7 +58,6 @@ Bind name of a user without service account; {user} is replaced	서비스 계정
 Block ball valves	블록 볼 밸브
 Body	본체
 Brake motor	브레이크 모터
-Built-in	기본 제공
 Bundled catalogs	포함된 카탈로그
 Bunker	벙커
 Busbar cover	부스바 커버
@@ -362,7 +361,6 @@ PV rail connector	태양광 레일 연결구
 Part (source)	부품(소스)
 Part (target)	부품(대상)
 Part files (documents, images, models, macros)	부품 파일(문서, 이미지, 모델, 매크로)
-Part {} exists already	부품 {}이(가) 이미 있습니다
 Part {} not found	부품 {}을(를) 찾을 수 없습니다
 Parts import failed: {}	부품 가져오기 실패: {}
 Parts per catalog	카탈로그별 부품
@@ -476,7 +474,6 @@ Show the dashboard with graphs of the parts	부품 그래프가 있는 대시보
 Shut-off accumulators	차단 어큐뮬레이터
 Shut-off control valve	차단 제어 밸브
 Shut-off flap	차단 플랩
-Side panel	측면 패널
 Sifter	분급기
 Sight glass	사이트 글라스
 Sign in as an administrator to manage the server	서버를 관리하려면 관리자로 로그인하십시오

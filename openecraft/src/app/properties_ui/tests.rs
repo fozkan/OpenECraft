@@ -163,6 +163,20 @@ fn removing_a_property_runs_its_command_and_refuses_a_row_that_changed() {
 }
 
 #[test]
+fn unused_properties_go_in_one_step_and_a_used_one_is_refused() {
+    let (mut session, mut st) = (session(), PropertiesUi::default());
+    let spare = Draft { def: PropDef { key: "user.spare".into(), name: "Spare".into(), class: ObjectClass::Device, group: Group::User, ..Default::default() }, ..Default::default() };
+    one_step(&mut session, &mut st, "save_user_property", Step::Define(Box::new(spare)));
+    one_step(&mut session, &mut st, "set_project_value", Step::Project("user.note".into(), "A".into()));
+    let id = session.prj.property_db.properties.iter().find(|d| d.key == "user.note").unwrap().id;
+    assert!(refused(&mut session, &plugins(), &mut st, Step::Undefine("user.note".into(), id)).contains("user.note"));
+    let notice = one_step(&mut session, &mut st, "remove_unused_properties", Step::RemoveUnused);
+    assert!(notice.is_some_and(|n| n.contains("user.spare") && !n.contains("user.note")));
+    let own: Vec<&str> = session.prj.property_db.properties.iter().map(|d| d.key.as_str()).collect();
+    assert!(own.contains(&"user.note") && !own.contains(&"user.spare"));
+}
+
+#[test]
 fn the_commands_of_the_properties_plugin_are_refused_when_it_is_switched_off() {
     let mut off = plugins();
     off.set_enabled("properties", false);

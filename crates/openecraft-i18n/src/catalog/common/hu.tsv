@@ -25,6 +25,7 @@ Above {} V: no SELV or PELV	{} V felett: sem SELV, sem PELV
 Access token	Hozzáférési token
 Accessories	Tartozékok
 Accessory	Tartozék
+Active	Aktív
 Actuated	Működtetve
 Add	Hozzáadás
 Add a PDF of all pages	PDF hozzáadása az összes oldalról
@@ -34,6 +35,7 @@ Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
+All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Minden szónak szerepelnie kell; AND, OR és NOT nagybetűvel, szövegek idézőjelben, * és ? helyettesítő karakterként
 Aluminium	Alumínium
 Ambient temperature	Környezeti hőmérséklet
 Angle	Szög
@@ -60,11 +62,13 @@ Bold	Félkövér
 Bottom	Fenék
 Bottom with removable gland plate	Fenék levehető kábelbevezető lemezzel
 Brake	Fék
+Break point	Töréspont
 Breaking capacity	Megszakítóképesség
 Breaking capacity of {} below the fault current at the origin	{} megszakítóképessége a betáplálási pont zárlati árama alatt
 Bridge	Híd
 Building	Épület
 Buildings	Épületek
+Built-in	Beépített
 Built-in scheme: copy it to change it.	Beépített séma: a módosításhoz másolja le.
 Bundles	Kötegek
 Bus coupler	Buszcsatoló
@@ -126,6 +130,8 @@ Coil voltage	Tekercsfeszültség
 Collision class	Ütközési osztály
 Colour	Szín
 Column	Oszlop
+Column numbering	Oszlopszámozás
+Columns	Oszlopok
 Comment	Megjegyzés
 Commercial data	Kereskedelmi adatok
 Compacting the database…	Az adatbázis tömörítése…
@@ -143,6 +149,7 @@ Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
 Connection class	Összeköttetési osztály
 Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
+Connection definition point	Összeköttetés-definíciós pont
 Connection point	Csatlakozási pont
 Connection point {}	{} csatlakozási pont
 Connection points	Csatlakozási pontok
@@ -161,6 +168,7 @@ Controller	Vezérlő
 Cooling	Hűtés
 Copper	Réz
 Copper bars	Rézsínek
+Copy	Másolás
 Core	Ér
 Cores	Erek
 Corner	Sarok
@@ -203,6 +211,7 @@ Depth	Mélység
 Descending	Csökkenő
 Description	Leírás
 Description (for a whole page: default the page description)	Leírás (teljes oldalnál: alapértelmezés az oldalleírás)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	A létrehozott oldalak leírása; {report}, {group}, {from}, {to}, {page}, {pages} és a kapcsos zárójelbe tett oszlopnevek helyére az értékük kerül; üres: a kimutatás címe a csoporttal
 Designation	Megnevezés
 Device	Készülék
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Eszköz (PV-generátor), amelyhez a modulok tartoznak; alkatrészei ekkor számolják őket az anyagjegyzékben
@@ -300,6 +309,7 @@ Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
 Fluid power	Fluidtechnika
 Format	Formátum
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	A projekt formátuma, amely megmondja, érvényes-e a blokk, pl. project.name = \"Line 1\"; a nem érvényes blokknak nincsenek oldalai; üres: érvényes
 Forms and frames	Űrlapok és keretek
 Frame	Keret
 Frequency	Frekvencia
@@ -313,6 +323,7 @@ Function definitions	Funkciódefiníciók
 Function template	Funkciósablon
 Function test	Működéspróba
 Function text	Funkciószöveg
+Function texts	Funkciószövegek
 Functional safety	Funkcionális biztonság
 Functions	Funkciók
 Fuse	Biztosító
@@ -358,6 +369,7 @@ Inch	Hüvelyk
 Incomplete	Hiányos
 Info	Tájékoztatás
 Input	Bemenet
+Input bytes	Bemeneti bájtok
 Insert after this page (default: at the end)	Beszúrás ezen oldal után (alapértelmezés: a végére)
 Inspection and test report	Ellenőrzési és vizsgálati jegyzőkönyv
 Inspector	Ellenőr
@@ -419,6 +431,7 @@ Length from which an edge of a cutout gets two holding tabs, mm	Az a hossz, amel
 Letter-code class	Betűkód-osztály
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Betűk A-tól Z-ig, további elfogadott kódok a | után (QA|FC); üres: a szimbólumok betűi
 Level	Szint
+Library	Könyvtár
 Library items	Könyvtárelemek
 Lifecycle	Életciklus
 Light	Világos
@@ -594,6 +607,7 @@ Not a title block file: {}	Nem szövegmezőfájl: {}
 Not a valid part: {}	Nem érvényes alkatrész: {}
 Not a valid rule set file: {}	Nem érvényes szabálykészletfájl: {}
 Not applicable	Nem alkalmazható
+Not imported	Nem importálva
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
 Not placed	Nincs elhelyezve
@@ -605,6 +619,7 @@ Note	Megjegyzés
 Notes	Megjegyzések
 Number	Szám
 Number of cables	Kábelek száma
+Number of devices	Készülékek száma
 Number of down conductors (0: as many as the class needs for the walls)	A levezetők száma (0: annyi, amennyit az osztály a falakhoz megkövetel)
 Number the sections 1, 2, 3 … on every level first	Először a szakaszok számozása 1, 2, 3 … minden szinten
 Numbering schemes of the revision index	A revízióindex számozási sémái
@@ -614,6 +629,7 @@ Object	Objektum
 Off	Ki
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Az OpenECraft régebbi verziói, a kollégáké is, nem tudják megnyitni az átalakított projektet.
 On	Be
+Only cables with a question mark in their tag get a number	Csak a kérdőjelet tartalmazó azonosítójú kábelek kapnak számot
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
 Only the boxes this update scheme takes	Csak azok a dobozok, amelyeket ez a frissítési séma kiválaszt
 Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
@@ -626,6 +642,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Nyílás
 Operating pressure	Üzemi nyomás
 Operations	Műveletek
+Option	Opció
 Option {}: {} is not one of its choices	{} opció: a(z) {} nem tartozik a választható értékei közé
 Order number	Rendelési szám
 Orientation	Tájolás
@@ -635,6 +652,7 @@ Other aspect	Egyéb aspektus
 Outer diameter	Külső átmérő
 Outline	Körvonal
 Output	Kimenet
+Output bytes	Kimeneti bájtok
 Output file; without it the content is returned	Kimeneti fájl; nélküle a tartalom visszaadásra kerül
 Output voltage (V)	Kimeneti feszültség (V)
 Overlap of nibbling hits (0 … 0.9)	A nibbelési ütések átfedése (0 … 0.9)
@@ -685,11 +703,13 @@ Part numbers	Cikkszámok
 Part numbers that differ only in case	Csak kis- és nagybetűkben eltérő cikkszámok
 Part picture	Alkatrész képe
 Part {}	Alkatrész {}
+Part {} exists already	A(z) {} alkatrész már létezik
 Partition	Válaszfal
 Parts	Alkatrészek
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Alkatrészek (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Megfelelt
 Password	Jelszó
+Paste	Beillesztés
 Phase sequence	Fázissorrend
 Phases	Fázisok
 Phone	Telefon
@@ -702,6 +722,7 @@ Place	Hely
 Placed	Elhelyezve
 Placement	Elhelyezés
 Placement scheme	Elhelyezési séma
+Placement schemes	Elhelyezési sémák
 Plate on stand-offs	Lap távtartókon
 Plate standoff	Laptávtartó
 Plinth	Lábazat
@@ -849,6 +870,7 @@ Route	Elvezetés
 Routing	Nyomvonalvezetés
 Routing rules	Nyomvonalvezetési szabályok
 Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Soronként (balról jobbra, majd lefelé) oszloponként (fentről lefelé, majd jobbra) helyett
+Rows	Sorok
 Rows of modules (east-west: rows of pairs)	Modulsorok (kelet-nyugat: párok sorai)
 Rule	Szabály
 Rule set	Szabálykészlet
@@ -916,6 +938,7 @@ Site	Telek
 Site plan	Helyszínrajz
 Size	Méret
 Slot	Hasíték
+Slot number	Slot száma
 Smallest illuminance	Legkisebb megvilágítás
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
@@ -948,6 +971,7 @@ Supplier	Szállító
 Supply	Ellátás
 Supply system	Tápláló hálózat
 Swing frame	Lengőkeret
+Switched off	Kikapcsolva
 Symbol	Szimbólum
 Symbol key	Szimbólumkulcs
 Symbol: {}	Szimbólum: {}
@@ -995,6 +1019,7 @@ The macro needs a name	A makrónak névre van szüksége
 The month is 1 to 12 and the day one of that month	A hónap 1–12, a nap pedig e hónap egyik napja
 The numbering scheme needs a name	A számozási sémának név kell
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	A teljes szélesség és magasság méretezve (felülnézetben a mélység; izometrikus nézetben nem)
+The pages of a group take the function and location of its device tag instead of those of the block	A csoport oldalai a csoport tervjelének funkcióját és helyét kapják a blokké helyett
 The part number must not be empty	A cikkszám nem lehet üres
 The plugin Project management is switched off	A Projektkezelés bővítmény ki van kapcsolva
 The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
@@ -1024,9 +1049,11 @@ Thickest sheet or bar, mm	Legvastagabb lemez vagy sín, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ez az oldal nem használ sütiket, nem alkalmaz nyomkövetést, és semmit sem tölt be más szerverekről.
 Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons	Egy fluidtechnikai cikk csatlakozóinak menetei vagy külső átmérői, pl. G1/4 vagy 8 mm: egy az összes csatlakozási ponthoz, vagy mindegyikhez egy a sorrendjükben, pontosvesszővel elválasztva
 Thyristor, triac, transistor	Tirisztor, triac, tranzisztor
+Tightening torque	Meghúzási nyomaték
 Time	Idő
 Time per drilling, punching or bending operation, s	Idő fúrási, lyukasztási vagy hajlítási műveletenként, s
 Time per tool change, s	Idő szerszámcserénként, s
+Title	Cím
 Title block	Szövegmező
 Title blocks	Szövegmezők
 To	Cél
@@ -1034,6 +1061,7 @@ To check	Ellenőrizendő
 Tools	Szerszámok
 Top	Fent
 Total	Összesen
+Total quantity	Összmennyiség
 Total weight	Össztömeg
 Transformer	Transzformátor
 Tutorial	Oktatóanyag
@@ -1051,6 +1079,7 @@ Unknown command: {}	Ismeretlen parancs: {}
 Unknown connector: {}	Ismeretlen összekötő: {}
 Unknown device: {}	Ismeretlen készülék: {}
 Unknown enclosure system: {}	Ismeretlen szekrényrendszer: {}
+Unknown face {}	Ismeretlen felület: {}
 Unknown face: {}	Ismeretlen felület: {}
 Unknown field: {}	Ismeretlen mező: {}
 Unknown format: {}	Ismeretlen formátum: {}
@@ -1085,11 +1114,14 @@ Upload	Feltöltés
 Uploading {}…	{} feltöltése…
 Use	Használat
 Used	Használatban
+Used for	Felhasználás
 User	Felhasználó
 User name	Felhasználónév
 Users	Felhasználók
 VAT ID	Közösségi adószám
 Value	Érték
+Value set	Értékkészlet
+Values	Értékek
 Variant	Változat
 Variant of the macro (default: its first)	A makró változata (alapértelmezés: az első)
 Version	Verzió
@@ -1172,6 +1204,7 @@ yes	igen
 {} exists already: pass overwrite to replace it	{} már létezik: a cseréhez adja meg az overwrite paramétert
 {} is missing at this revision	{} hiányzik ebből a revízióból
 {} is not a PNG or JPEG image	{} nem PNG- vagy JPEG-kép
+{} is not a language of the project	{} nem a projekt nyelve
 {} is not a number	A(z) {} nem szám
 {} is not defined	{} nincs definiálva
 {} is used by: {}	{} használja: {}
@@ -1180,6 +1213,7 @@ yes	igen
 {} mm	{} mm
 {} must not be negative	A(z) {} nem lehet negatív
 {} on page {}	{}, a(z) {}. oldalon
+{} pages	{} oldal
 {} parts	{} alkatrész
 {} projects	{} projekt
 {} users	{} felhasználó

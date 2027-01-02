@@ -84,6 +84,20 @@ Aktualisierung ersetzt das Eingegebene durch das, was das Makro angibt, und meld
 Generieren abgelehnt. Befehle: `set_macro_box_data` (`macro_box`, `version`, `source_project`, `reference`, `description`) und dieselben
 Parameter von `define_macro_box`, `make_macro`, `define_macro` und `save_macro`.
 
+**Einfügegriff**: Beim Speichern einer Auswahl als Makro nimmt *Mit einem Klick setzen* im Dialog *Als Makro speichern* den nächsten Klick in
+die Seite als den Punkt, an dem das Makro beim Einfügen am Mauszeiger hängt; ohne ihn ist es die linke obere Ecke der Elemente. Der Griff
+gehört zur Variante, bleibt beim Zurückspeichern eines Makrokastens erhalten und ist der Punkt, den `x` / `y` von `insert_macro` nennen.
+Befehle: `handle_x` und `handle_y` (mm auf der Seite) von `make_macro` und `save_macro`. Der Dialog nimmt auch die Version, das Quellprojekt
+(mit dem offenen Projekt ausgefüllt) und die Quelle.
+
+**Makros mit mehreren Seiten**: Sind in der Seitenliste mehrere Seiten markiert, speichert *Seite als Makro speichern…* sie als ein Makro,
+und *➕ Als neue Seiten einfügen* fügt alle in einem Rückgängig-Schritt nach der offenen Seite ein. Jede Seite behält ihre Struktur, ihre
+Beschreibung und ob sie eine Übersichtsseite ist; ein Betriebsmittel, Kabel, eine Klemmenleiste oder ein Stecker auf mehreren von ihnen
+bleibt eines und erhält ein neues Kennzeichen, wo das Projekt seines schon hat. Ein solches Makro ist für Zeichnungsseiten, hat keine
+Parameter oder Komponenten und hinterlässt keinen Makrokasten, eine Aktualisierung erreicht seine Seiten also nicht. Konfigurationen,
+Vorplanung und Darstellungsarten nehmen Makros mit einer Seite und melden das. Eine Version von OpenECraft, die diese Makros nicht kennt,
+lehnt eine Bibliotheksdatei mit einem solchen ab. Befehle: `pages` von `make_macro` und `save_macro`.
+
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro
 speichern…*) oder durch *Bibliothek abgleichen*
@@ -404,7 +418,8 @@ Editoren, die Plugins für die Eigenschaft einer Spalte haben, siehe [Eigenschaf
 Spalte füllen oder in den gefilterten Zeilen suchen und ersetzen; CSV-Export / -Import
 für Änderungen in einer
 Tabellenkalkulation (Zeilen nach Schlüssel, nur geänderte Zellen werden übernommen;
-hinzugefügte Zeilen ohne Schlüssel werden nicht übernommen und genannt);
+hinzugefügte Zeilen ohne Schlüssel legen neue Objekte an, siehe unten; eine Tabelle, die
+keine anlegen kann, nennt sie und übernimmt sie nicht);
 Zeilen auf freigegebenen Seiten
 bleiben unverändert. Das Umbenennen eines Betriebsmittels nimmt seine Leisten-, Stecker-
 und SPS-Kartendaten mit.
@@ -413,6 +428,11 @@ Der Hin- und Rückweg funktioniert auch mit **Excel**-Dateien (`.xlsx`: exportie
 ändern, importieren) und ohne den Editor: `table_get --table devices --path devices.xlsx`
 schreibt eine Tabelle, `table_import` übernimmt die geänderte Datei (CSV oder Excel, am
 Inhalt erkannt);
+Eine **neue Zeile** legt ein neues Objekt an: Eine Zeile ohne Schlüssel oder eine kopierte
+Zeile mit neuem Kennzeichen, Namen oder neuer Nummer wird ein Betriebsmittel ohne Symbol (es bleibt in der
+Tabelle und kann später platziert werden), ein Kabel, eine Seite nach der Seite der Zeile
+davor oder ein Artikel, mit den Werten ihrer Zellen; eine Zeile, deren Objekt inzwischen
+gelöscht wurde, wird gemeldet und nicht übernommen. Alles zusammen ist ein Schritt für Rückgängig.
 Berichtstabellen werden aus dem Fenster Berichte und mit `report
 --format xlsx --path …` als Excel-Arbeitsmappen exportiert (fette, fixierte Kopfzeile mit
 Filter, Zahlen als Zahlen,

@@ -1,0 +1,1 @@
+- **Cores against the cable part:** the cable navigator marks the cores of a cable its part does not have and names those of the part the cable lacks; a part without core data is said to be not verified. On the command line and over MCP: `in_part` and `missing` of `list_cable_cores`

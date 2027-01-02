@@ -83,9 +83,11 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   libre, entre ses voisins, sinon sur son rail ou sa face : un appareil le long de son rail, une rangée
   entière, un rail ou une goulotte le long de sa longueur. Ce qui ne tient pas entre eux va comme sans
   l'option. *Nombre* (accessoires, rails, goulottes, barres) le répète dans une direction avec un écart,
-  autant de fois qu'il y a de place. *Longueur* (rails, goulottes, barres) prend celle de l'espace libre
-  ou celle du rail ou de la goulotte la plus proche de même direction : les deux extrémités de celui
-  d'à côté, la longueur de celui en ligne. Les options restent réglées jusqu'à *Réinitialiser*. Les
+  autant de fois qu'il y a de place. *Longueur* (rails, goulottes, barres) prend celle de l'espace libre,
+  celle de toute la face ou de la plaque de montage, ou celle du rail ou de la goulotte la plus proche
+  de même direction : les deux extrémités de celui d'à côté, la longueur de celui en ligne. *Plan de
+  perçage* (appareils et accessoires dont l'article en a d'autres) le monte avec l'un d'eux, dans une
+  rangée chaque appareil dont l'article l'a. Les options restent réglées jusqu'à *Réinitialiser*. Les
   commandes `place_cabinet_device`, `place_devices_in_row`, `place_accessory` et `place_profile`
   prennent les mêmes options.
 - **Point d'accroche et point de montage.** Un élément glissé seul ou placé est tenu par l'un
@@ -410,8 +412,9 @@ monté dans la porte, pas devant lui sur la plaque.
 
 Un appareil dont l'article a d'autres plans de perçage (ceux d'un article EPLAN pour le
 raccordement arrière ou tourné de 90°) est monté avec l'un d'eux sous *Plan de perçage*
-dans ses propriétés (`pattern` de `set_panel_item` ; l'élément liste les `patterns` de
-son article) : ses perçages et découpes remplacent ceux de l'article dans la face, avec
+dans ses propriétés ou lors du placement (`pattern` de `set_panel_item` et des commandes
+qui placent des éléments ; l'élément liste les `patterns` de son article). Placé à nouveau,
+il garde ce plan : ses perçages et découpes remplacent ceux de l'article dans la face, avec
 la taille de perçage de l'article là où le plan n'en a pas ; un appareil dans la porte
 garde sa découpe de porte lorsque le plan n'a pas de découpes. Un plan que son article
 n'a pas (ou plus) est percé avec celui de l'article, et les contrôles de fabrication le
@@ -491,6 +494,15 @@ omet ses trous et découpes du plan de perçage et des programmes, pour ce qui e
 main ou déjà présent (`left_out` liste l'élément). Ses vis restent dans la nomenclature,
 le plan d'implantation montre toujours ses trous et découpes, et les contrôles comptent
 toujours leurs distances.
+
+La surface donne la valeur de départ : *Fait par la machine* sous *Stratégie d'usinage* du
+volet *Usinage* (`machining_strategy by_hand=side_panel,bottom`) a la plaque de montage, la
+porte, la paroi latérale, la paroi arrière, le toit, le fond, la séparation, le cadre pivotant
+et la barrière, d'abord tous faits par la machine. Le réglage propre à l'élément l'emporte, et
+*Comme sa surface* (`machining_preset=true`) le retire. Les perçages des rails et des goulottes
+sont répartis régulièrement entre les deux extrémités. Comptés depuis un côté du projet
+(`horizontal_from=left` ou `right`, `vertical_from=top` ou `bottom`), ils gardent l'écart
+complet depuis cette extrémité.
 
 Un rail de montage est toujours vissé ou riveté (*Fixation* dans ses propriétés : trou
 taraudé, trou de passage avec écrou, écrou à sertir, rivet aveugle ou goujon soudé ;
@@ -573,6 +585,11 @@ le calque des filetages (`thread_circle`). `file_name` accepte `{project}`, `{en
 `csv`), qui écrit chaque tôle avec un perçage ou une découpe dans un fichier ZIP. Les angles
 arrondis des découpes et les extrémités des trous oblongs sont des arcs en DXF et DWG.
 
+`nc_zip` et les programmes (`cnc_programs`) prennent aussi une sélection : `faces=door,left`
+pour quelques tôles et `items=-K1,-K2` (repères ou identifiants) pour les seuls perçages et
+découpes de quelques éléments, d'une armoire ou de tout le projet. Les barres de cuivre ne font
+partie d'aucune sélection.
+
 Un perçage sans foret ou poinçon de sa taille est fraisé ou grignoté, ou laissé au travail
 manuel. La stratégie peut prendre à la place l'outil plus petit ou plus grand suivant
 (`machining_strategy next_tool=bigger next_limit=0.3`), mais pas pour l'avant-trou d'un filetage
@@ -637,7 +654,9 @@ le tableau ce qui n'est pas fait comme dessiné, avec la raison. La machine d'un
 tableau. *Stratégie d'usinage* a les réglages de `machining_strategy`, *Machines et outils* les machines
 avec leurs outils, leurs exceptions, leur format de programme et leurs noms ; une machine modifiée est
 enregistrée avec *Appliquer*, en une seule étape d'annulation. L'icône d'une ligne enregistre son
-programme, *Enregistrer les programmes…* tous dans un fichier ZIP (l'export `cnc_programs`), et
+programme, *Enregistrer les programmes…* tous dans un fichier ZIP (l'export `cnc_programs`),
+*Enregistrer les faces cochées…* ceux des lignes cochées, *Enregistrer les éléments sélectionnés…* des
+programmes avec seulement les éléments sélectionnés dans l'implantation, et
 *Transmettre comme ordre* les enregistre comme ordre de fabrication.
 
 ## Câblage virtuel et taux de remplissage des goulottes

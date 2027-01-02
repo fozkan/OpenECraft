@@ -866,6 +866,19 @@ impl Part {
         self.text_fields().into_iter().chain(crate::tidy::other_manufacturer(&self.manufacturer))
     }
 
+    /// Whether a search finds the part: a word or quoted text as [`Part::matches_text_with`] looks for it, `*` and
+    /// `?` in a word as placeholders within one field.
+    pub fn matches_query(&self, q: &crate::search::Query, makers: &crate::Manufacturers) -> bool {
+        q.matches(|t| {
+            if t.quoted || !t.text.contains(['*', '?']) {
+                return self.matches_text_with(&t.text, makers);
+            }
+            let pattern = format!("*{}*", t.text.to_lowercase());
+            let maker = makers.shown(&self.manufacturer);
+            self.text_fields().into_iter().chain([maker]).chain(makers.other(maker)).any(|s| crate::text::wildcard(&pattern, &s.to_lowercase()))
+        })
+    }
+
     /// The fields [`Part::matches_text`] looks in (and the search index of the parts), named
     /// by [`TEXT_FIELDS`].
     pub fn text_fields(&self) -> [&str; TEXT_FIELDS.len()] {

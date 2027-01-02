@@ -15,7 +15,7 @@ pub fn fastening_material(prj: &Project) -> Vec<(String, u32, Vec<String>)> {
     for e in &prj.layout.enclosures {
         // Every sheet once: a mounting plane with the holes of both of its sides.
         for face in Face::ALL.into_iter().chain(e.planes.iter().map(|pl| Face::Plane(pl.id, 0))) {
-            for h in crate::production::fixing_points(e, &prj.parts, face) {
+            for h in crate::production::fixing_points(e, prj, face) {
                 for (part, n) in h.fastening.hardware(&h.thread_size) {
                     match out.iter_mut().find(|x| x.0 == part) {
                         Some(x) => {

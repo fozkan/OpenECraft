@@ -1,0 +1,1 @@
+- **Macros of several pages** (#3143, F12.1): with several pages marked in the page list, *Save page as macro…* saves them as one macro, and *Insert as new pages* inserts them all in one undo step, a device on several of them with one tag. Versions before this one refuse a macro library file with such a macro. Commands: `pages` of `make_macro` and `save_macro`.

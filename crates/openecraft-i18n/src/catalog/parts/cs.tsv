@@ -59,7 +59,6 @@ Block ball valves	Blokové kulové kohouty
 Body	Korpus
 Brake motor	Motor s brzdou
 Built into the part	Vestavěné do dílu
-Built-in	Vestavěná
 Bundled catalogs	Dodávané katalogy
 Bunker	Bunkr
 Busbar cover	Kryt přípojnic
@@ -363,7 +362,6 @@ PV rail connector	FV spojka lišt
 Part (source)	Artikl (zdroj)
 Part (target)	Artikl (cíl)
 Part files (documents, images, models, macros)	Soubory artiklů (dokumenty, obrázky, modely, makra)
-Part {} exists already	Artikl {} již existuje
 Part {} not found	Artikl {} nenalezen
 Parts import failed: {}	Import artiklů se nezdařil: {}
 Parts per catalog	Artikly podle katalogu
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Zobrazit přehled s grafy artiklů
 Shut-off accumulators	Uzavírací akumulátory
 Shut-off control valve	Uzavírací armatura
 Shut-off flap	Uzavírací klapka
-Side panel	Bočnice
 Sifter	Třídič vzduchový
 Sight glass	Průhledítko
 Sign in as an administrator to manage the server	Přihlaste se jako správce, abyste mohli spravovat server

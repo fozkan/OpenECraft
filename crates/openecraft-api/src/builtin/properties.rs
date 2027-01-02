@@ -15,6 +15,7 @@ use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
 use openecraft_core::property_gallery;
+use openecraft_core::unused_items::property_uses::{self, Use, User, Uses};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
 
@@ -104,6 +105,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             optional("class", Kind::Str, tr_const!("project, page, device, function, terminal, plc, cable or part")),
             optional("filter", Kind::Str, tr_const!("Part of the key or name")),
+            optional("usage", Kind::Str, tr_const!("used, unused or deprecated: only these user properties, each with the number of places that use it")),
         ],
         run: |c, a| list_definitions(c.project(), a),
     },
@@ -189,9 +191,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "remove_property_definition",
-        help: tr_const!("Removes a user property with all its values and placements"),
+        help: tr_const!("Removes a user property that nothing uses; one in use is refused, see find_property_uses"),
         params: &[param("key", Kind::Str, tr_const!("Key"))],
         run: |c, a| c.edit(|prj| remove_definition(prj, a)),
+    },
+    CtxSpec {
+        name: "find_property_uses",
+        help: tr_const!("Lists where a user property is used: the objects with a value of it, and the formats, library items, settings and revisions that name it"),
+        params: &[param("key", Kind::Str, tr_const!("Key"))],
+        run: |c, a| find_property_uses(c.project(), a),
+    },
+    CtxSpec {
+        name: "deprecate_property",
+        help: tr_const!("Marks a user property as deprecated: its values stay and show, but it is no longer offered for new use"),
+        params: &[
+            param("key", Kind::Str, tr_const!("Key")),
+            optional("deprecated", Kind::Bool, tr_const!("false takes the mark back (default: true)")),
+        ],
+        run: |c, a| c.edit(|prj| deprecate_property(prj, a)),
+    },
+    CtxSpec {
+        name: "remove_unused_properties",
+        help: tr_const!("Removes the user properties that nothing in the project uses. Only lists them unless dry_run is false"),
+        params: &[optional("dry_run", Kind::Bool, tr_const!("Only list what would be removed (default: true)"))],
+        run: remove_unused_properties,
     },
     CtxSpec {
         name: "get_properties",
@@ -424,6 +447,7 @@ fn def_json(d: &PropDef) -> Value {
         "parts": block_format::lists::list_of(d).map(|l| l.parts.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>()),
         "inherit_from_region": d.inherit_from_region,
         "translate": d.translate,
+        "deprecated": d.deprecated,
         "builtin": d.builtin,
         "overrides": OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).map(OverrideLevel::key).collect::<Vec<_>>(),
     })
@@ -434,9 +458,26 @@ fn list_definitions(prj: &Project, a: &Args) -> Result<Value, String> {
     let f = a.str("filter").unwrap_or_default().to_lowercase();
     let list = properties::all_defs(prj)
         .filter(|d| class.is_none_or(|c| schema::applies(d, c)))
-        .filter(|d| f.is_empty() || d.key.contains(&f) || d.title().to_lowercase().contains(&f))
-        .map(def_json);
-    Ok(Value::Array(list.collect()))
+        .filter(|d| f.is_empty() || d.key.contains(&f) || d.title().to_lowercase().contains(&f));
+    let Some(usage) = a.str("usage").map(str::trim).filter(|u| !u.is_empty()) else {
+        return Ok(Value::Array(list.map(def_json).collect()));
+    };
+    if !["used", "unused", "deprecated"].contains(&usage) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown usage {}: use used, unused or deprecated", usage)));
+    }
+    let uses = property_uses::property_uses(prj)?;
+    let counted = list.filter_map(|d| {
+        let n = uses.get(&d.key)?.len();
+        let wanted = match usage {
+            "used" => n > 0,
+            "unused" => n == 0,
+            _ => d.deprecated,
+        };
+        let mut out = def_json(d);
+        out["uses"] = json!(n);
+        wanted.then_some(out)
+    });
+    Ok(Value::Array(counted.collect()))
 }
 
 fn kinds_of(text: &str) -> Result<Vec<ObjectClass>, String> {
@@ -511,6 +552,7 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
             Some(_) => a.flag("inherit_from_region"),
             None => properties::def(prj, key).is_some_and(|d| d.inherit_from_region),
         },
+        deprecated: properties::def(prj, key).is_some_and(|d| d.deprecated),
         translate: match a.value("translate").filter(|v| !v.is_null()) {
             Some(_) => a.flag("translate"),
             None => properties::def(prj, key).is_some_and(|d| d.translate),
@@ -628,8 +670,51 @@ fn query_property(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn remove_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let n = properties::undefine(prj, a.req("key"))?;
-    Ok(json!({ "key": a.req("key"), "values_removed": n }))
+    let key = a.req("key");
+    let uses = property_uses::property_uses(prj)?;
+    if let Some(places) = uses.get(key).filter(|p| !p.is_empty()) {
+        let mut named = places.iter().take(5).map(Use::title).collect::<Vec<_>>().join(", ");
+        if places.len() > 5 {
+            named.push_str(", …");
+        }
+        return Err(tr_fmt!("{} is in use and cannot be removed. Number of places: {} ({})", key, places.len(), named));
+    }
+    let n = properties::undefine(prj, key)?;
+    Ok(json!({ "key": key, "values_removed": n }))
+}
+
+fn find_property_uses(prj: &Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("key").trim();
+    let uses: Uses = property_uses::property_uses(prj)?;
+    let (Some(places), Some(d)) = (uses.get(key), properties::def(prj, key)) else {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No user defined property {}", key)));
+    };
+    let list: Vec<Value> = places
+        .iter()
+        .map(|u| {
+            let object = match &u.user {
+                User::Object(o) => Some(path::reference(prj, o)),
+                _ => None,
+            };
+            json!({ "kind": u.kind(), "name": u.name, "object": object })
+        })
+        .collect();
+    Ok(json!({ "key": key, "deprecated": d.deprecated, "count": list.len(), "uses": list }))
+}
+
+fn deprecate_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let (key, on) = (a.req("key").trim(), a.value("deprecated").and_then(Value::as_bool).unwrap_or(true));
+    properties::set_deprecated(prj, key, on)?;
+    Ok(json!({ "key": key, "deprecated": on }))
+}
+
+fn remove_unused_properties(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let dry_run = a.value("dry_run").and_then(Value::as_bool).unwrap_or(true);
+    let mut gone = property_uses::unused(&property_uses::property_uses(ctx.project())?);
+    if !dry_run && !gone.is_empty() {
+        gone = ctx.beside_pages().edit(property_uses::remove_unused_properties)?;
+    }
+    Ok(json!({ "dry_run": dry_run, "removed": gone }))
 }
 
 fn origin_key(o: Origin) -> &'static str {

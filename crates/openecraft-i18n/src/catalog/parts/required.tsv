@@ -64,7 +64,6 @@ Block ball valves	Blockkugelhähne	Robinets blocs à boisseaux sphériques	Válv
 Body	Korpus	Corps	Carcasa
 Brake motor	Bremsmotor	Moteur-frein	Motor freno
 Built into the part	In den Artikel eingebaut	Intégré dans l'article	Integrado en el artículo
-Built-in	Eingebaut	Intégré	Integrado
 Bundled catalogs	Mitgelieferte Kataloge	Catalogues fournis	Catálogos incluidos
 Bunker	Bunker	Réservoir	Tolva
 Busbar cover	Sammelschienen-Abdeckung	Couverture de barres de bus	Protector de barra de distribución
@@ -371,6 +370,7 @@ Only catalogs without parts can be deleted	Nur Kataloge ohne Artikel können gel
 Only empty catalogs can be deleted	Nur leere Kataloge können gelöscht werden	Seuls les catalogues vides peuvent être supprimés	Solo se pueden eliminar catálogos vacíos
 Only local accounts	Nur lokale Konten	Comptes locaux uniquement	Solo cuentas locales
 Only their members sign in; empty: all users	Nur ihre Mitglieder melden sich an; leer: alle Benutzer	Seuls leurs membres se connectent ; vide : tous les utilisateurs	Solo sus miembros inician sesión; vacío: todos los usuarios
+Open a saved part without changes to take the data from and check the parts that get them	Einen gespeicherten Artikel ohne Änderungen öffnen, dessen Daten genommen werden, und die Artikel anhaken, die sie bekommen	Ouvrez un article enregistré sans modifications dont reprendre les données et cochez les articles qui les reçoivent	Abra un artículo guardado sin cambios del que tomar los datos y marque los artículos que los reciben
 Open sessions	Offene Sitzungen	Sessions ouvertes	Sesiones abiertas
 Open sessions: {}	Offene Sitzungen: {}	Sessions ouvertes : {}	Sesiones abiertas: {}
 OpenECraft data portal	OpenECraft Data Portal	Portail de données OpenECraft	Portal de datos de OpenECraft
@@ -403,7 +403,6 @@ Part (target)	Artikel (Ziel)	Destination de l'article (article de câble au nive
 Part files (documents, images, models, macros)	Artikeldateien (Dokumente, Bilder, Modelle, Makros)	Fichiers d'article (documents, images, modèles, macros)	Archivos de artículo (documentos, imágenes, modelos, macros)
 Part numbers that would share a file	Artikelnummern, die dieselbe Datei hätten	Numéros d'article qui auraient le même fichier	Números de artículo que compartirían un archivo
 Part {} added	Artikel {} hinzugefügt	Article {} ajouté	Artículo {} añadido
-Part {} exists already	Artikel {} existiert bereits	L'article {} existe déjà	El artículo {} ya existe
 Part {} not found	Artikel {} nicht gefunden	Article {} introuvable	Artículo {} no encontrado
 Part {} removed	Artikel {} entfernt	Article {} retiré	Artículo {} eliminado
 Parts folder (ZIP)	Artikelordner (ZIP)	Dossier d'articles (ZIP)	Carpeta de artículos (ZIP)
@@ -533,7 +532,6 @@ Shown to the signed-in users who work on the same project. An administrator chan
 Shut-off accumulators	Absperrspeicher	Accumulateurs d'arrêt	Acumuladores de cierre
 Shut-off control valve	Absperrarmatur	Armature d'arrêt	Dispositivo de cierre
 Shut-off flap	Absperrklappe	Clapet d'arrêt	Mariposa de cierre
-Side panel	Seitenwand	Paroi latérale	Panel lateral
 Sifter	Sichter	Cribleuse	Separador
 Sight glass	Schauglas	Voyant (indicateur de niveau)	Mirilla
 Sign in as an administrator to manage the server	Melden Sie sich als Administrator an, um den Server zu verwalten	Connectez-vous en tant qu'administrateur pour gérer le serveur	Inicie sesión como administrador para gestionar el servidor
@@ -780,6 +778,7 @@ unchanged if empty	unverändert, wenn leer	inchangé si vide	sin cambios si est�
 unexpected answer: {}	unerwartete Antwort: {}	réponse inattendue : {}	respuesta inesperada: {}
 you	Sie	vous	usted
 {} ({}, {})	{} ({}, {})	{} ({}, {})	{} ({}, {})
+{} checked parts stay as they are: you may not change them.	{} angehakte Artikel bleiben, wie sie sind: Sie dürfen sie nicht ändern.	{} articles cochés restent tels quels : vous n’avez pas le droit de les modifier.	{} artículos marcados quedan como están: no tiene permiso para cambiarlos.
 {} connection points have only a placeholder as designation	{} Anschlüsse haben nur einen Platzhalter als Bezeichnung	{} points de raccordement n'ont qu'un espace réservé comme désignation	{} puntos de conexión solo tienen un marcador como designación
 {} connections of the EPLAN macro are missing in its symbols	{} Anschlüsse des EPLAN-Makros fehlen in seinen Symbolen	{} connexions de la macro EPLAN manquent dans ses symboles	Faltan {} conexiones de la macro EPLAN en sus símbolos
 {} empty fields for the project (address, function text) are left out	{} leere Felder für das Projekt (Adresse, Funktionstext) sind weggelassen	{} champs vides destinés au projet (adresse, texte de fonction) sont omis	Se omiten {} campos vacíos para el proyecto (dirección, texto de función)

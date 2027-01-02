@@ -285,3 +285,15 @@ fn a_tag_corrected_in_the_preview_is_checked_and_given() {
     let tags = app.session.prj.all_tags();
     assert!(tags.contains(&"-K777".to_string()) && !tags.contains(&"-K778".to_string()) && !tags.contains(&a));
 }
+
+/// F25.8: the device numbering takes the devices without a tag when the project places symbols so.
+#[test]
+fn the_numbering_opens_with_the_devices_without_a_tag() {
+    let (_, mut app) = opened_demo();
+    app.open_device_numbering();
+    assert!(!app.numbering_ui.devices.untagged);
+    let after = openecraft_core::allocation::DeviceTags { insertion: Insertion::Empty, ..app.session.prj.device_tags.clone() };
+    open_device_tags(&mut app.session, after).unwrap();
+    app.open_device_numbering();
+    assert!(app.numbering_ui.devices.untagged);
+}

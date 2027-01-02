@@ -19,6 +19,7 @@ use openecraft_core::schema::path::naming;
 use openecraft_core::sections;
 use openecraft_core::netlist::{pin_designation, Connection, ConnectionKey, PinRef};
 use openecraft_core::structure::{self, Dt, WorkArea};
+use openecraft_core::unplaced;
 use openecraft_core::{conndef, potentials, wirenum};
 use openecraft_i18n::{tr, tr_fmt};
 use std::cmp::Ordering;
@@ -516,7 +517,7 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
         }
         ReportRoot::Cable => prj.cables.iter().map(|c| (Object::Cable(c.tag.clone()), None)).collect(),
         ReportRoot::Page => prj.pages.iter().map(|p| (Object::Page(p.id), None)).collect(),
-        _ => idx.sorted_tags().into_iter().map(|t| (Object::Device(t.clone()), None)).collect(),
+        _ => unplaced::all_devices(prj, idx).into_iter().map(|t| (Object::Device(t.clone()), None)).collect(),
     };
     let mut error = None;
     let mut own_reads = def.root == ReportRoot::Device;
@@ -614,12 +615,19 @@ pub fn update_rows(prj: &Project, idx: &Index, def: &ViewDef, rows: &mut ViewRow
             _ => "",
         }
     }
+    // Devices without a symbol are listed too; they come and go with more than their own row.
+    let unplaced: BTreeSet<&str> = unplaced::devices(prj, idx).into_iter().map(String::as_str).collect();
+    let mut tags = tags.clone();
+    tags.extend(rows.rows.iter().map(tag_of).filter(|t| !idx.devices.contains_key(*t) && !unplaced.contains(t)).map(String::from));
+    let held: BTreeSet<&str> = rows.rows.iter().map(tag_of).filter(|t| unplaced.contains(t)).collect();
+    tags.extend(unplaced.difference(&held).map(|t| t.to_string()));
     let mut evaluated = 0;
-    for tag in tags {
+    for tag in &tags {
         let at = rows.rows.partition_point(|r| tag_order(tag_of(r), tag) == Ordering::Less);
         let held = rows.rows.get(at).is_some_and(|r| tag_of(r) == tag);
-        let made = idx.devices.contains_key(tag).then(|| row(prj, def, Object::Device(tag.clone()), None, &mut rows.error, &mut rows.own_reads)).flatten();
-        evaluated += usize::from(idx.devices.contains_key(tag));
+        let listed = idx.devices.contains_key(tag) || unplaced.contains(tag.as_str());
+        let made = listed.then(|| row(prj, def, Object::Device(tag.clone()), None, &mut rows.error, &mut rows.own_reads)).flatten();
+        evaluated += usize::from(listed);
         match (held, made) {
             (true, Some((r, _))) => rows.rows[at] = r,
             (true, None) => {

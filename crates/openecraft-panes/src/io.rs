@@ -117,6 +117,8 @@ pub enum Purpose {
     PropertyLibrary,
     /// Edited subproject to insert into the project.
     Subproject,
+    /// A project to copy pages from.
+    CopyPages,
     /// A file of an ERP, PDM, PLM, ECAD, MCAD, procurement system or wiring machine.
     Integration,
     /// Ribbon customisation (JSON) exported before.
@@ -151,7 +153,7 @@ impl FileKind for Purpose {
         match self {
             Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
             Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
-            Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, "json"]),
+            Purpose::Compare | Purpose::Subproject | Purpose::CopyPages => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, "json"]),
             Purpose::RestoreArchive => (tr("OpenECraft project archive"), &[openecraft_core::archive::ARCHIVE_EXT]),
             Purpose::Rescue => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, openecraft_core::archive::ARCHIVE_EXT, "json"]),
             Purpose::OutputTarget => (tr("OpenECraft project"), &[PROJECT_EXT, "json"]),
@@ -204,7 +206,7 @@ impl Purpose {
     pub fn default_folder(self) -> Option<&'static str> {
         use openecraft_core::settings::{LIBRARIES_FOLDER, PROJECTS_FOLDER, TEMPLATES_FOLDER};
         match self {
-            Purpose::Project | Purpose::ProjectInWindow | Purpose::Rescue | Purpose::RestoreArchive | Purpose::Compare | Purpose::Subproject | Purpose::OutputTarget => Some(PROJECTS_FOLDER),
+            Purpose::Project | Purpose::ProjectInWindow | Purpose::Rescue | Purpose::RestoreArchive | Purpose::Compare | Purpose::Subproject | Purpose::CopyPages | Purpose::OutputTarget => Some(PROJECTS_FOLDER),
             Purpose::ProjectTemplate | Purpose::StructureTemplate | Purpose::PageTemplates | Purpose::Forms => Some(TEMPLATES_FOLDER),
             Purpose::Parts | Purpose::Macros | Purpose::Symbols | Purpose::RuleSets | Purpose::PropertyLibrary => Some(LIBRARIES_FOLDER),
             _ => None,

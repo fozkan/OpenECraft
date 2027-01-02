@@ -26,7 +26,7 @@ fn changes_data(cmd: Cmd) -> bool {
     matches!(
         cmd,
         C::EditSymbol | C::SyncLibrary | C::AddPluginSymbols | C::SavePageAsTemplate | C::ImportSymbols | C::ImportPageTemplates | C::ImportPlotStyles | C::ImportSettings | C::ImportKicadBoard | C::ImportParts
-            | C::NewSchematicPage | C::NewPage | C::NewSubPage | C::NewSection | C::NewDocumentPage | C::DuplicatePage | C::PastePages | C::PastePagesAdapted | C::NewTerminalStrip | C::UpdateReportBlocks
+            | C::NewSchematicPage | C::NewPage | C::NewSubPage | C::NewSection | C::NewDocumentPage | C::DuplicatePage | C::PastePages | C::PastePagesAdapted | C::NewDevice | C::NewTerminalStrip | C::UpdateReportBlocks
             | C::LayoutMountingPage | C::LayoutDrillingPage | C::LayoutModelViewPage | C::NewEnclosure | C::NewRoom
             | C::LayoutRail | C::LayoutDuct | C::LayoutBusbar | C::LayoutCutout | C::LayoutPlatePlane | C::LayoutPartition | C::LayoutBarrier | C::LayoutSwingFrame | C::LayoutRoutingPath | C::LayoutReservation
             | C::LayoutRouteByHand | C::LayoutFollowRoute | C::LayoutSlantRoute | C::LayoutRouteAutomatically

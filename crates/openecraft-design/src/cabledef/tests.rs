@@ -294,3 +294,74 @@ fn a_moved_text_turns_with_its_line_and_stays_when_the_line_is_moved() {
     def.map(|q| p(-q.y, q.x));
     assert!(def.text_offset.dist(p(4., 6.)) < 0.001 && def.shield_offset.dist(p(-8., 2.)) < 0.001, "{def:?}");
 }
+
+/// F09.10: the notations of a cable give its cores and cross-section.
+#[test]
+fn a_notation_gives_cores_and_cross_section() {
+    let of = |t: &str| core_notation(t).unwrap().unwrap_or_else(|| panic!("{t}"));
+    for (text, cores, size) in [
+        ("4x1.5", "1 2 3 4", "1.5 mm²"),
+        ("4G1.5", "1 2 3 GNYE", "1.5 mm²"),
+        ("5g2,5 mm2", "1 2 3 4 GNYE", "2.5 mm²"),
+        (" 3 x 10 mm² ", "1 2 3", "10 mm²"),
+        ("2×2×0.5", "1 2 3 4", "0.5 mm²"),
+        ("3x14 AWG", "1 2 3", "14 AWG"),
+        ("4G", "1 2 3 GNYE", ""),
+        ("2x", "1 2", ""),
+        ("4G 1.5 mm²", "1 2 3 GNYE", "1.5 mm²"),
+        ("4 G 2,5", "1 2 3 GNYE", "2.5 mm²"),
+        ("5G 16", "1 2 3 4 GNYE", "16 mm²"),
+        ("4 g 14 AWG", "1 2 3 GNYE", "14 AWG"),
+    ] {
+        assert_eq!(of(text), (cores.to_string(), size.to_string()), "{text}");
+    }
+    for list in ["", "BN BK GY GNYE", "1 2 3", "1", "1.1 1.2", "1X 2X 3X", "1x1 1x2", "1GNYE", "4PE", "GNYE", "1G 2G 3G", "1 G 2", "1G 2 3", "G 1.5"] {
+        assert_eq!(core_notation(list), Ok(None), "{list}");
+    }
+    for wrong in ["0x1.5", "99999999999999999999x1", "1001x1", "4x0", "4G1.5.2", "4x1.5kg", "3x120+70", "2x2x", "0G1.5"] {
+        let why = core_notation(wrong).unwrap_err();
+        assert!(why.starts_with(wrong), "{why}");
+    }
+}
+
+/// The connections stay on the cores at their place, and a notation refused changes nothing.
+#[test]
+fn cores_entered_as_a_notation_keep_the_wires() {
+    let mut prj = five_wires();
+    prj.pages[0].wires[1].set_cable("-W1");
+    prj.pages[0].wires[1].core = "BK".into();
+    assert_eq!(set_cores(&mut prj, 0, "4G2.5"), Ok(Vec::new()));
+    assert_eq!((prj.cables[0].cores.as_str(), prj.cables[0].cross_section.as_str(), prj.pages[0].wires[1].core.as_str()), ("1 2 3 GNYE", "2.5 mm²", "2"));
+    let before = prj.clone();
+    set_cores(&mut prj, 0, "0x4").unwrap_err();
+    assert!(prj == before);
+    // Without a cross-section the one it has stays.
+    set_cores(&mut prj, 0, "3G").unwrap();
+    assert_eq!((prj.cables[0].cores.as_str(), prj.cables[0].cross_section.as_str()), ("1 2 GNYE", "2.5 mm²"));
+}
+
+/// `2x2x0.5` says which cores are twisted with each other (roadmap F06.6).
+#[test]
+fn the_notation_of_the_cores_gives_their_pairs() {
+    let mut c = Cable::default();
+    let mut pairs = |text: &str| {
+        enter_cores(&mut c, text).unwrap();
+        c.core_pairs.clone()
+    };
+    assert_eq!(pairs("2x2x0.5"), "1 1 2 2");
+    assert_eq!(pairs("WH BN GN YE"), "1 1 2 2", "renamed cores stay twisted");
+    assert_eq!(pairs("WH BN GN"), "", "other cores");
+    assert_eq!([pairs("2 x 4 x 0,75"), pairs("3x1x1.5"), pairs("2x2x14 AWG"), pairs("4G1.5"), pairs("4x1.5")], ["1 1 1 1 2 2 2 2", "", "1 1 2 2", "", ""]);
+}
+
+/// Cores added or left out, as the cables generated from the connections do, leave the others in their pairs.
+#[test]
+fn added_and_removed_cores_keep_the_pairs_of_the_others() {
+    let mut c = Cable { cores: "1 2 3 4 GNYE".into(), core_pairs: "1 1 2 2".into(), ..Default::default() };
+    let mut of = |names: &[&str]| {
+        c.order_cores(&names.iter().map(|n| n.to_string()).collect::<Vec<_>>());
+        (c.cores.clone(), c.core_pairs.clone())
+    };
+    assert_eq!(of(&["1", "2", "3", "4", "5", "GNYE"]), ("1 2 3 4 5 GNYE".into(), "1 1 2 2".into()));
+    assert_eq!(of(&["1", "3", "4", "GNYE"]), ("1 3 4 GNYE".into(), "1 2 2".into()));
+}

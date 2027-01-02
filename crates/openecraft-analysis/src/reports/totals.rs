@@ -127,7 +127,8 @@ pub(super) fn cable_totals(prj: &Project) -> Table {
 
 /// The wiring ducts and mounting rails of the panel layout summed per part (cut
 /// lengths of all enclosures), with the bars of their stock length needed for them;
-/// the busbar systems too with [`openecraft_core::panel::PanelRules::busbars_in_totals`].
+/// the busbar systems too with [`openecraft_core::panel::PanelRules::busbars_in_totals`]; below them the
+/// cable carriers of the plant layout ([`openecraft_core::field::carriers`]).
 pub(super) fn ducts_rails_totals(prj: &Project) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Part number"), 1.4),
@@ -160,6 +161,12 @@ pub(super) fn ducts_rails_totals(prj: &Project) -> Table {
         let total: f32 = pieces.iter().sum();
         let stock = if stock > 0.0 { panel::mm_text(stock) } else { "–".into() };
         t.push(vec![part, description, pieces.len().to_string(), panel::mm_text(total), stock, bars], None);
+    }
+    for c in openecraft_core::field::carriers(prj) {
+        let description = openecraft_core::parts::shown_part(prj, &c.part).map(|p| p.description.clone()).unwrap_or_default();
+        let stock = c.stock.map_or("–".into(), panel::mm_text);
+        let bars = c.pieces().map_or("–".into(), |n| n.to_string());
+        t.push(vec![c.part.clone(), description, c.lengths.len().to_string(), panel::mm_text(c.lengths.iter().sum()), stock, bars], None);
     }
     t
 }

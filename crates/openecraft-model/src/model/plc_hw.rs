@@ -148,6 +148,22 @@ impl Subdevice {
     pub const FILE_PREFIXES: [&'static str; 4] = ["D/", "R/", "DAP/", "M/"];
 }
 
+/// A free symbolic address (E-10-040): a state of the PLC (operating state, fault, LED) with a name, but without a
+/// channel or a connection point.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FreeAddress {
+    /// The name, unique in the address space.
+    pub symbolic: String,
+    /// E.g. `M10.0` or `MW20`.
+    pub address: String,
+    /// Empty: `BOOL`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub data_type: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub comment: String,
+}
+
 /// A PLC point of a card kept without a placed symbol (F10.2, E-10-146, E-10-155): listed with the unplaced
 /// functions of the card until a point of the card with its designation is placed, which then reads the
 /// channel data it lacks from here.

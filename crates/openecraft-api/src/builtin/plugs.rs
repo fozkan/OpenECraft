@@ -347,7 +347,7 @@ fn plug_json(prj: &Project, plug: &str) -> Result<Value, String> {
     require_plug(prj, plug)?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let definition = plugs::definition(prj, plug);
-    let rows: Vec<Value> = plugs::rows(prj, plug, &nl, &open)
+    let rows: Vec<Value> = plugs::rows(prj, plug, &openecraft_core::netlist::as_drawn(prj, &nl), &open)
         .into_iter()
         .map(|r| {
             let mut v = json!({
@@ -390,7 +390,7 @@ fn get_pinout(prj: &Project, a: &Args) -> Result<Value, String> {
     let plug = a.req("plug");
     require_plug(prj, plug)?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let po = pinout::pinout(prj, plug, &nl, &open, &openecraft_core::netlist::cored(prj, &nl, &open));
+    let po = pinout::pinout(prj, plug, &openecraft_core::netlist::as_drawn(prj, &nl), &open, &openecraft_core::netlist::cored(prj, &nl, &open));
     let end = |e: &pinout::End| json!({ "targets": e.targets, "color": e.color, "core": e.core });
     let pins: Vec<Value> = po
         .pins

@@ -1,6 +1,6 @@
 use super::*;
 use openecraft_core::model::DeviceData;
-use openecraft_core::parts::{Part, PartRef};
+use openecraft_core::parts::{DrillingPattern, Part, PartRef};
 
 fn project() -> Project {
     let mut prj = Project { next_id: 100, ..Default::default() };
@@ -109,4 +109,30 @@ fn what_hangs_on_the_pointer_is_what_a_click_places() {
     let lamp = PanelItem { kind: ItemKind::Accessory, x: 20.0, y: 500.0, w: 30.0, h: 30.0, d: 10.0, ..Default::default() };
     assert_eq!(ui.place_repeated(&mut prj, 0, vec![lamp]).len(), 1);
     assert!(ui.status.contains('3'));
+}
+
+#[test]
+fn what_is_placed_is_fitted_with_the_drilling_pattern_chosen() {
+    let mut prj = project();
+    let pattern = |name: &str| DrillingPattern { name: name.into(), holes: vec![[10.0, 10.0]], ..Default::default() };
+    prj.parts[0].mounting_data.patterns = vec![pattern("REAR"), pattern("TURNED")];
+    let db = PartsDb::default();
+    let mut ui = PanelUi { place_pattern: Some("REAR".into()), ..Default::default() };
+    let of = |prj: &Project, tag: &str| prj.layout.find_device(tag).map(|(_, i)| i.pattern.clone());
+    // With and without the other options.
+    for (tag, centred) in [("-K1", false), ("-K2", true)] {
+        ui.place_options.centred = centred;
+        ui.set_tool(Tool::PlaceDevice(tag.into()));
+        let hung = ui.hang(&prj, &db, 0, Face::Plate, p(400.0, 400.0), 1.0).unwrap();
+        assert!(hung.items().iter().all(|i| i.pattern == "REAR"));
+        ui.place_device(&mut prj, 0, tag, hung.at, Face::Plate, Some(&hung));
+        assert_eq!(of(&prj, tag).as_deref(), Some("REAR"));
+    }
+    ui.place_options.centred = false;
+    ui.place_row(&mut prj, 0, &["-K3".into(), "-K4".into()], p(300.0, 600.0));
+    assert_eq!((of(&prj, "-K3"), of(&prj, "-K4")), (Some("REAR".into()), Some("REAR".into())));
+    // One the part lacks leaves it with the part's own.
+    ui.place_pattern = Some("FRONT".into());
+    ui.place_row(&mut prj, 0, &["-K5".into()], p(300.0, 200.0));
+    assert_eq!(of(&prj, "-K5").as_deref(), Some(""));
 }

@@ -542,3 +542,21 @@ fn an_edit_of_a_page_gives_the_rows_the_netlists_give() {
         assert!(quick.pages == whole.pages, "edit {i}");
     }
 }
+
+/// F09.10: the cores of a cable beside those of its part; without data of the part there is no answer, not a good one.
+#[test]
+fn the_cores_are_compared_with_those_of_the_part() {
+    let mut prj = Project::new_default();
+    for (number, data) in [("OTHER", "Cores: BN BK GY GNYE"), ("BARE", "Cross-section: 1.5 mm²"), ("SAME", "Cores: VT BK GY BK BN")] {
+        prj.parts.push(crate::parts::Part { number: number.into(), group: "Cables".into(), tech_data: data.into(), ..Default::default() });
+    }
+    let of = |part: &str| against_part(&prj, &Cable { cores: "BN BK GY VT BK".into(), part: part.into(), ..Default::default() });
+    let found = of("OTHER").unwrap();
+    assert_eq!(found.in_part, [true, true, true, false, false], "the second BK is one too many");
+    assert_eq!(found.missing, ["GNYE"]);
+    let found = of("SAME").unwrap();
+    assert!(found.in_part.iter().all(|x| *x) && found.missing.is_empty(), "in any order");
+    for part in ["", "BARE", "UNKNOWN"] {
+        assert_eq!(of(part), None, "{part}");
+    }
+}

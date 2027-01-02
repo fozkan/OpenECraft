@@ -22,6 +22,13 @@ pub struct Languages {
     /// branches that add texts merge.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub keep: BTreeMap<String, Kept>,
+    /// Kinds of texts that are not translated: the kind of the object and the field of their place
+    /// (`symbol.function_text`, `crate::translation::extent`). Keyed like `keep`.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub skip_texts: BTreeMap<String, Kept>,
+    /// Types of pages (`Project::page_type`) whose texts are not translated.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub skip_pages: BTreeMap<String, Kept>,
     /// Languages the pages show the project texts in, in this order; empty: the source language alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub display: Vec<String>,
@@ -37,6 +44,6 @@ pub struct Languages {
     pub part_texts: Vec<openecraft_parts::Part>,
 }
 
-/// An entry of [`Languages::keep`].
+/// An entry of [`Languages::keep`], [`Languages::skip_texts`] and [`Languages::skip_pages`].
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Kept {}

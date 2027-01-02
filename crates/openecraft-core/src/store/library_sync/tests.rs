@@ -979,3 +979,13 @@ fn a_read_of_a_source_nobody_wants_any_more_ends_before_its_next_file() {
         assert_eq!(until(last), Err(String::new()), "{last} of {all}");
     }
 }
+
+#[test]
+fn a_changed_further_page_of_a_macro_is_one_field_of_its_diff() {
+    let page = json!([{"clip": {"texts": [{"id": 1, "text": "a"}]}}]);
+    let m: Macro = serde_json::from_value(json!({"name": "M", "kind": "Pages", "pages": page, "variants": [{"name": "B", "pages": page}]})).unwrap();
+    let mut n = m.clone();
+    n.clips_mut().flat_map(|c| &mut c.texts).for_each(|t| t.text = "b".into());
+    let paths: Vec<String> = macro_diff(&m, &n).into_iter().map(|f| f.path).collect();
+    assert_eq!(paths, ["pages[0].clip", "variants[0].pages[0].clip"]);
+}

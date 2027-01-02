@@ -36,11 +36,13 @@ fn the_texts_of_the_structure_identifiers_are_translated_like_the_others() {
     prj.structures.define(Aspect::Function, "A1", "Conveyor");
     prj.structures.set_supplement(Aspect::Function, "A1", "First floor");
     prj.structures.define_code("document", "EFS", "Circuit diagrams", None);
+    prj.structures.code_mut("document", "EFS").unwrap().supplement = "All circuits".into();
     let de = missing_words(&prj, "de");
     let at = |text: &str| de.iter().find(|m| m.text == text).unwrap().places.iter().map(|p| (p.kind, p.object.clone(), p.field.clone())).collect::<Vec<_>>();
     assert_eq!(at("Conveyor"), [("identifier", "=A1".to_string(), "description".to_string())]);
     assert_eq!(at("First floor"), [("identifier", "=A1".to_string(), "supplement".to_string())]);
     assert_eq!(at("Circuit diagrams"), [("identifier", "EFS".to_string(), "description".to_string())]);
+    assert_eq!(at("All circuits"), [("identifier", "EFS".to_string(), "supplement".to_string())]);
     set(&mut prj, "Conveyor", "de", "Förderer");
     with_language(&prj, "de", |p| assert_eq!(p.structures.description(Aspect::Function, "A1"), "Förderer"));
     assert_eq!(prj.structures.description(Aspect::Function, "A1"), "Conveyor");

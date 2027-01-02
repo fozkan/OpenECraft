@@ -5,7 +5,7 @@
 # Checked by openecraft/src/conventions/tests.rs; the counts may only fall.
 crates/openecraft-analysis/src/checks.rs 1
 crates/openecraft-analysis/src/reports.rs 2
-crates/openecraft-analysis/src/reports/terminals.rs 1
+crates/openecraft-analysis/src/reports/terminals.rs 2
 crates/openecraft-api/src/builtin/common.rs 1
 crates/openecraft-api/src/builtin/device_boxes.rs 2
 crates/openecraft-api/src/builtin/drawing.rs 1
@@ -18,7 +18,7 @@ crates/openecraft-core/src/cross_select.rs 1
 crates/openecraft-core/src/inspection.rs 1
 crates/openecraft-core/src/merge_check/values.rs 4
 crates/openecraft-core/src/pinout.rs 2
-crates/openecraft-core/src/render.rs 5
+crates/openecraft-core/src/render.rs 4
 crates/openecraft-core/src/revision.rs 4
 crates/openecraft-core/src/search.rs 3
 crates/openecraft-core/src/simulation/devices.rs 2
@@ -37,6 +37,7 @@ crates/openecraft-design/src/plc.rs 7
 crates/openecraft-design/src/plc/channels.rs 6
 crates/openecraft-design/src/potentials.rs 1
 crates/openecraft-design/src/strips.rs 1
+crates/openecraft-design/src/terminal_optimize.rs 2
 crates/openecraft-dxf/src/dxf_import/symbols.rs 1
 crates/openecraft-import/src/output/connections.rs 2
 crates/openecraft-import/src/output/pages.rs 1

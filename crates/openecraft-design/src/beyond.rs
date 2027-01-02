@@ -78,6 +78,12 @@ impl Paths {
                     paths.join(two[0], two[1], Some((page, w.id)));
                 }
             }
+            // A conductor that runs through a device goes on behind it.
+            for (a, b) in crate::netlist::junctions::passages(prj, &prj.pages[page]) {
+                if let (Some(&a), Some(&b)) = (points.get(&(page, a.key())), points.get(&(page, b.key()))) {
+                    paths.join(a, b, None);
+                }
+            }
             for (p, q) in pins {
                 let node = paths.node(&mut points, (page, q.key()));
                 paths.pins.push((p, node));
@@ -90,8 +96,13 @@ impl Paths {
                     paths.next.push(Vec::new());
                     paths.next.len() - 1
                 });
-                if !paths.next[hub].iter().any(|n| n.0 == node) {
-                    paths.join(hub, node, None);
+                // The conductor that runs through a splice uncut has no connection point of the net on it.
+                let s = &prj.pages[p.page].symbols[p.sym];
+                let uncut = prj.symbol(&s.sym).filter(|d| d.func == Func::Splice).map_or_else(Vec::new, |d| s.passages(&d).into_iter().map(|(a, _)| d.pin_world(a, s.pos, s.rot, s.mirror)).collect());
+                for node in uncut.iter().filter_map(|q| points.get(&(p.page, q.key())).copied()).chain([node]) {
+                    if !paths.next[hub].iter().any(|n| n.0 == node) {
+                        paths.join(hub, node, None);
+                    }
                 }
             }
         }

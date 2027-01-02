@@ -1792,10 +1792,10 @@ fn every_report_of_a_code_step_gives_the_table_of_its_function_and_reads_only_wh
             without_rows.push(k);
         }
     }
-    assert_eq!(without_rows, [ReportKind::InstallationCircuits], "the others have rows on some project");
+    assert_eq!(without_rows, [ReportKind::InstallationCircuits, ReportKind::OptionsOverview], "the others have rows on some project");
 }
 
-/// The demo with a copper bar and two KNX devices, which no example has.
+/// The demo with a copper bar, two KNX devices, an assembly and a placed macro, which no example has.
 fn bars_and_bus() -> Project {
     use openecraft_core::model::{DeviceData, PartRef};
     let mut prj = demo_project();
@@ -1805,6 +1805,13 @@ fn bars_and_bus() -> Project {
         prj.devices.insert(tag.into(), DeviceData { parts: vec![PartRef { number: number.into(), count: 1, ..Default::default() }], ..Default::default() });
         openecraft_core::properties::set(&mut prj, &Object::Device(tag.to_string()), openecraft_core::knx::ADDRESS, address).unwrap();
     }
+    let components = vec![openecraft_core::parts::Component { number: "GEN.KNX-PS-320".into(), quantity: 2.0 }];
+    prj.parts.push(openecraft_core::parts::Part { number: "SET".into(), description: "Two in a set".into(), components, ..Default::default() });
+    prj.devices.get_mut("-M1").unwrap().parts.push(PartRef { number: "SET".into(), count: 1, ..Default::default() });
+    let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let items = vec![prj.pages[page].symbols[0].id];
+    prj.component_classes.push(openecraft_core::macros::Macro { name: "Pump".into(), description: "Pump drive".into(), ..Default::default() }.into());
+    prj.pages[page].macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 900_001, name: "Pump".into(), values: [("KW".to_string(), "1.5".to_string())].into(), items, ..Default::default() });
     prj
 }
 
@@ -2320,6 +2327,23 @@ fn connections_of_one_key_read_their_own_rows() {
         ..connection_list()
     };
     assert_eq!(run(&prj, &an, &def).unwrap().rows, [["1:0-2:0", "OG", "OG", "true"], ["1:0-2:0", "WH", "WH", "true"]]);
+}
+
+/// F06.15: a format of a connection gives the tightening torque its parts tell for the clamps at its ends, nothing for a
+/// clamp nothing is known of.
+#[test]
+fn a_connection_gives_the_torque_of_its_clamps() {
+    let mut prj = demo_project();
+    let mut part = openecraft_core::panel::part_by_number(&prj, &prj.devices["-K1"].parts[0].number).unwrap().into_owned();
+    part.connection_points = part.connection_points_or_default().0;
+    part.connection_points.iter_mut().for_each(|c| (c.min_torque, c.max_torque) = (0.8, 1.2));
+    prj.parts.retain(|p| p.number != part.number);
+    prj.parts.push(part);
+    let an = Analysis::build(&prj);
+    let def = ReportDef { columns: ["from", "from_torque", "to", "to_torque"].map(|f| col("X", f, 1.0)).to_vec(), ..connection_list() };
+    let rows = run(&prj, &an, &def).unwrap().rows;
+    let torque = |at: &str| rows.iter().flat_map(|r| [(&r[0], &r[1]), (&r[2], &r[3])]).find(|(p, _)| *p == at).map(|(_, t)| t.as_str());
+    assert_eq!((torque("-K1:A1"), torque("-K1:53")), (Some("0.8 – 1.2"), Some("")), "{rows:?}");
 }
 
 #[test]

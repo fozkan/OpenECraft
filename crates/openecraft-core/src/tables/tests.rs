@@ -949,7 +949,7 @@ fn edited_workbook(prj: &Project, kind: TableKind, before: &[xlsx::Sheet], edit:
 
 fn import(prj: &mut Project, kind: TableKind, bytes: &[u8]) -> Result<(usize, Vec<String>), String> {
     let (nl, open) = nets(prj);
-    apply_file(prj, &nl, &open, kind, bytes, &|_, _, _, _| None).map(|done| (done.changed, done.problems))
+    apply_file(prj, &nl, &open, kind, bytes, &|_, _, _, _| None).map(|done| (done.changed + done.created.len(), done.problems))
 }
 
 #[test]
@@ -1143,4 +1143,101 @@ fn cells_name_the_property_and_the_object_they_show() {
     assert_eq!([key(0), key(1), key(2), key(5), key(6)], [None, Some("function.function_text"), Some("device.description"), Some("user.drive_power"), None]);
     assert_eq!(cell_object(&prj, kind, &row, 1), Some(Object::Function(row.target.unwrap().1)));
     assert_eq!(cell_object(&prj, kind, &row, 5), Some(Object::Device("-K1".into())));
+}
+
+/// The table as CSV with the lines `more` after it, applied.
+fn with_lines(prj: &mut Project, kind: TableKind, more: &str) -> Imported {
+    let csv = to_csv(prj, kind, &table(prj, kind)) + more;
+    let (nl, open) = nets(prj);
+    apply_file(prj, &nl, &open, kind, csv.as_bytes(), &|_, _, _, _| None).unwrap()
+}
+
+#[test]
+fn a_new_row_makes_a_device_without_a_symbol() {
+    let mut prj = demo_project();
+    let part = prj.parts[0].number.clone();
+    let done = with_lines(&mut prj, TableKind::Devices, &format!(";-K90;;Spare relay;{part};\n-K1;-K91;;Copied;;\n;;;Nameless;;\n;-K1;;;;\n;;;;;\n"));
+    assert_eq!((done.changed, done.created), (0, vec!["-K90".to_string(), "-K91".into()]));
+    assert_eq!(done.problems.len(), 2, "{:?}", done.problems);
+    let new = &prj.devices["-K90"];
+    assert_eq!((new.description.as_str(), new.parts[0].number.as_str()), ("Spare relay", part.as_str()));
+    assert_eq!(prj.devices["-K91"].description, "Copied");
+    assert!(prj.devices.id_of("-K90") != prj.devices.id_of("-K1") && prj.all_tags().iter().any(|t| t == "-K1"), "the copied device stays");
+    // In the table it is a row like the others, without a page.
+    let row = table(&prj, TableKind::Devices).into_iter().find(|r| r.key == "-K90").unwrap();
+    assert_eq!((row.cells[4].as_str(), row.target, row.locked), ("", None, false));
+    let csv = to_csv(&prj, TableKind::Devices, &table(&prj, TableKind::Devices));
+    let (nl, open) = nets(&prj);
+    assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::Devices, &csv).unwrap(), (0, vec![]));
+    let edited = csv.replace("-K90;-K90;;Spare relay", "-K90;-K92;Text;Spare");
+    let (changed, problems) = apply_csv(&mut prj, &nl, &open, TableKind::Devices, &edited).unwrap();
+    assert_eq!((changed, problems.len()), (2, 1), "{problems:?}");
+    assert!(problems[0].contains("no symbol") && prj.devices["-K92"].description == "Spare" && !prj.devices.contains_key("-K90"));
+}
+
+#[test]
+fn the_row_with_its_own_tag_stands_for_the_device_wherever_its_copy_is() {
+    let mut prj = demo_project();
+    let csv = to_csv(&prj, TableKind::Devices, &table(&prj, TableKind::Devices));
+    let copy_first = csv.replacen("\n-K1;", "\n-K1;-K93;;First;;\n-K1;", 1);
+    let (nl, open) = nets(&prj);
+    let done = apply_file(&mut prj, &nl, &open, TableKind::Devices, copy_first.as_bytes(), &|_, _, _, _| None).unwrap();
+    assert_eq!((done.changed, done.created, done.problems), (0, vec!["-K93".to_string()], vec![]));
+    // A row alone with another tag renames, as before.
+    let done = apply_file(&mut prj, &nl, &open, TableKind::Devices, b"Key;Device tag\n-K93;-K94\n", &|_, _, _, _| None).unwrap();
+    assert_eq!((done.changed, done.created.len()), (1, 0));
+    assert!(prj.devices.contains_key("-K94"));
+}
+
+#[test]
+fn new_rows_make_cables_pages_and_parts() {
+    let mut prj = demo_project();
+    let done = with_lines(&mut prj, TableKind::Cables, ";-W90;ÖLFLEX;BK BU;1.5 mm²;12.5;;To the pump;\n");
+    assert_eq!((done.created, done.problems), (vec!["-W90".to_string()], vec![]));
+    let c = prj.cable("-W90").unwrap();
+    assert_eq!((c.cable_type.as_str(), c.cores.as_str(), c.length, c.description.as_str()), ("ÖLFLEX", "BK BU", 12.5, "To the pump"));
+
+    let (first, n) = (prj.pages[0].id, prj.pages.len());
+    prj.pages[0].function = "A1".into();
+    let csv = format!("Key;Page;Description;Page type\n{first};{};{};\n;901;Copied sheet;\n;902;Cover;Cover sheet\n;901;Twice;\n;903;Report;Report\n", prj.pages[0].name, prj.pages[0].description);
+    let (nl, open) = nets(&prj);
+    let done = apply_file(&mut prj, &nl, &open, TableKind::Pages, csv.as_bytes(), &|_, _, _, _| None).unwrap();
+    assert_eq!((done.changed, done.created, done.problems.len()), (0, vec!["901".to_string(), "902".into()], 2));
+    assert_eq!(prj.pages.len(), n + 2);
+    let new = prj.pages.iter().position(|p| p.name == "901").unwrap();
+    assert_eq!((prj.pages[new].description.as_str(), prj.pages[new].kind, prj.pages[new].function.as_str()), ("Copied sheet", PageKind::Schematic, "A1"));
+    assert_eq!(prj.pages.iter().find(|p| p.name == "902").unwrap().kind, PageKind::Cover);
+    assert_eq!(prj.pages[..3].iter().map(|p| p.name.as_str()).skip(1).collect::<Vec<_>>(), ["901", "902"], "in the order of the rows");
+
+    let taken = prj.parts[0].number.clone();
+    let done = with_lines(&mut prj, TableKind::Parts, &format!(";ACME.9;Relay;Acme;Shop;100;12.5;24 V DC;6 A;\n;{taken};;;;;;;\n"));
+    assert_eq!((done.created, done.problems.len()), (vec!["ACME.9".to_string()], 1));
+    let p = prj.parts.iter().find(|p| p.number == "ACME.9").unwrap();
+    assert_eq!((p.manufacturer.as_str(), p.price, p.voltage.as_str()), ("Acme", 12.5, "24 V DC"));
+}
+
+#[test]
+fn a_row_of_a_deleted_object_and_a_new_terminal_are_no_new_objects() {
+    let mut prj = demo_project();
+    let before = prj.to_json();
+    let done = with_lines(&mut prj, TableKind::Cables, "999999;-W99;;;;;;;\n");
+    assert_eq!((done.changed, done.created.len(), done.problems), (0, 0, vec!["Row 999999 not found".to_string()]));
+    let done = with_lines(&mut prj, TableKind::Terminals, ";-X1;99;;\n");
+    assert_eq!(done, Imported { problems: vec!["Row without a key not taken: -X1, 99".to_string()], ..Default::default() });
+    assert_eq!(prj.to_json(), before);
+}
+
+#[test]
+fn a_new_row_where_nothing_may_change_makes_nothing() {
+    let mut prj = demo_project();
+    let (first, before) = (prj.pages[0].id, prj.to_json());
+    let (nl, open) = nets(&prj);
+    // The page before the new one is read only, and so are the parts.
+    let keeps = |_: &Project, row: &Row, _: usize, _: &str| (row.key == first.to_string() || row.key == "ACME.9").then(|| "Section".to_string());
+    let pages = format!("Key;Page;Description\n{first};{};{}\n;901;New\n", prj.pages[0].name, prj.pages[0].description);
+    for (kind, file) in [(TableKind::Pages, pages.as_str()), (TableKind::Parts, "Key;Part number\n;ACME.9\n")] {
+        let done = apply_file(&mut prj, &nl, &open, kind, file.as_bytes(), &keeps).unwrap();
+        assert_eq!((done.created.len(), done.kept), (0, Some((1, "Section".to_string()))), "{kind:?}");
+    }
+    assert_eq!(prj.to_json(), before);
 }

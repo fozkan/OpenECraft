@@ -15,10 +15,10 @@ use openecraft_core::model::released::Refusal;
 use openecraft_core::model::Project;
 use openecraft_core::properties::{self, DataType, Object, ObjectClass, OverrideLevel, PropDef};
 use openecraft_core::structure::{check_identifier_in, Aspect, Dt};
-use openecraft_i18n::{lang, tr, Lang};
+use openecraft_i18n::{lang, tr, tr_fmt, Lang};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::table::{Column, Sort, Table};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 #[cfg(test)]
 thread_local! {
@@ -53,9 +53,21 @@ pub struct PageListUi {
     /// The pages last sorted: by what, as the view gave them and in their order.
     order: Option<(Sort, Vec<usize>, Vec<usize>)>,
     edit: Option<Edit>,
+    /// The ids of the pages it was opened for; none: all pages.
+    only: Option<BTreeSet<u64>>,
 }
 
 impl PageListUi {
+    /// Lists only the pages `only`, by id, or all of them.
+    pub fn list_only(&mut self, only: Option<BTreeSet<u64>>) {
+        self.only = only;
+    }
+
+    /// The ids of the pages it is limited to.
+    pub fn only(&self) -> Option<&BTreeSet<u64>> {
+        self.only.as_ref()
+    }
+
     /// Forgets the cells when the project, the language or the columns changed. A gesture on a page changes the project
     /// in every frame: the list waits for its end, but for the names and descriptions of the pages.
     fn follow(&mut self, session: &Session, def: &ViewDef, stamp: u64) {
@@ -219,7 +231,8 @@ impl Rows<'_> {
     fn table(&self, ui: &mut egui::Ui, list: &mut PageListUi, asked: &mut Asked) -> Vec<usize> {
         let heads: Vec<Column> = std::iter::once(Column::new("page", "").fixed(44.0)).chain(self.columns.iter().map(|c| Column::new(c.key.clone(), c.title.clone()))).collect();
         let mut table = Table::new(ui, "page_list", &heads);
-        let pages: Vec<usize> = self.view.tree.rows.iter().map(|&r| self.view.pages[r]).collect();
+        let listed = |i: &usize| list.only.as_ref().is_none_or(|only| only.contains(&self.prj.pages[*i].id));
+        let pages: Vec<usize> = self.view.tree.rows.iter().map(|&r| self.view.pages[r]).filter(listed).collect();
         let fitted = table.auto_size_column();
         if fitted.is_some() || table.fit_all_requested() {
             // The widths are measured at the first pages, as in Edit in table.
@@ -337,7 +350,7 @@ impl Rows<'_> {
                 }
                 ui.separator();
             }
-            asked.action = std::mem::replace(&mut asked.action, PageAction::None).or(page_menu(ui, self.prj, self.env, i));
+            asked.action = std::mem::replace(&mut asked.action, PageAction::None).or(page_menu(ui, self.prj, self.env, self.marks, i));
         });
         let hint = edits.map(|_| tr("Double-click to change the value"));
         let lines: Vec<&str> = [Some(shown), shut, hint].into_iter().flatten().filter(|l| !l.is_empty()).collect();
@@ -347,10 +360,23 @@ impl Rows<'_> {
     }
 }
 
+/// How many pages the list was opened for, and the way back to all of them.
+fn only_row(ui: &mut egui::Ui, prj: &Project, list: &mut PageListUi) {
+    let Some(only) = &list.only else { return };
+    let n = prj.pages.iter().filter(|p| only.contains(&p.id)).count();
+    ui.horizontal(|ui| {
+        ui.label(tr_fmt!("Selected pages: {}", n));
+        if ui.button(tr("Show all pages")).clicked() {
+            list.only = None;
+        }
+    });
+}
+
 /// The Pages pane with the view `def` drawn as a table ([`super::pane_views::is_page_list`]), the pages marked with
 /// `marks` as in the tree.
 pub fn page_list_pane(session: &mut Session, plugins: &Plugins, def: ViewDef, marks: &mut PageMarks, list: &mut PageListUi, env: &PagesEnv<'_>, ui: &mut egui::Ui) -> PagesOut {
     let mut out = PagesOut { action: PageAction::None, probe: page_dnd::Probe::off(), painter: ui.painter().clone(), columns: None, error: None };
+    only_row(ui, &session.prj, list);
     let can = !env.view_only && plug_sides_ui::can_store(plugins, &session.prj, &def);
     let view = match page_view(session, plugins, def, env) {
         Ok(view) => view,

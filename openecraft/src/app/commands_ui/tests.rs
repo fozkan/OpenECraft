@@ -727,6 +727,17 @@ fn pages_are_duplicated_copied_and_pasted_by_their_place() {
     }
 }
 
+/// Issue #2024: a page the list does not show, opened for other pages, is no longer marked.
+#[test]
+fn a_list_of_chosen_pages_forgets_hidden_marks() {
+    let (mut app, _ctx) = app_with(openecraft_core::sample::demo_project());
+    let rows: Vec<usize> = (0..app.session.prj.pages.len()).collect();
+    app.page_marks.click(1, 0, app.page_stamp(), &rows, true, false);
+    assert_eq!(app.page_marks.chosen(0, rows.len(), app.page_stamp()), [0, 1]);
+    app.page_list.list_only(Some([app.session.prj.pages[2].id].into()));
+    assert_eq!(app.page_marks.chosen(0, rows.len(), app.page_stamp()), [0]);
+}
+
 /// Issue #2024: a working section limits Previous and Next page, and the pages it hides are no longer marked.
 #[test]
 fn the_page_filter_limits_turning_pages_and_forgets_hidden_marks() {
@@ -983,6 +994,26 @@ fn place_in_another_representation_draws_a_terminal_in_pieces() {
     assert!(placed.is_piece() && placed.function == t.id, "{:?}", errors(&app));
 }
 
+/// Roadmap F08.9: the tool stays for the next piece until all connection points of the part are drawn.
+#[test]
+fn the_tool_stays_while_a_terminal_has_points_to_draw() {
+    use openecraft_core::parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = openecraft_core::sample::demo_project();
+    let t = openecraft_core::strips::terminals(&prj, "-X1").remove(0);
+    prj.parts.push(Part { number: "ACME.POT".into(), functions: vec![FunctionTemplate::new(FnKind::Terminal, "a b c d e")], ..Default::default() });
+    openecraft_core::strips::areas::set_part(&mut prj, "-X1", t.id, "ACME.POT").unwrap();
+    prj.pages[t.page].symbols[t.sym].pins = vec!["a".into(), "b".into()];
+    let symbol = prj.pages[t.page].symbols[t.sym].sym.clone();
+    let (mut app, ctx) = app_with(prj);
+    let place = |app: &mut App, x: f32| {
+        app.set_tool(Tool::Select);
+        app.place_function(&ctx, crate::editor::PlaceFunction { function: t.id, page: t.page, symbol: symbol.clone(), at: openecraft_core::geom::p(x, 20.0), rot: 0, mirror: false });
+        (matches!(app.editor.tool, Tool::Place(_)), app.editor.place_function)
+    };
+    assert_eq!(place(&mut app, 20.0), (true, Some(t.id)), "e is left");
+    assert_eq!(place(&mut app, 40.0), (false, None), "all are drawn");
+}
+
 #[test]
 fn place_in_another_representation_places_where_the_pointer_snapped() {
     use openecraft_core::model::{Page, PageKind, SymbolInst};
@@ -1098,6 +1129,23 @@ fn undo_the_rest_can_be_chosen_once_another_user_changed_a_part_of_the_last_step
     app.run(&ctx, Cmd::UndoRest);
     assert_eq!((app.session.prj.pages[0].name.as_str(), app.session.prj.pages[1].name.as_str()), ("Theirs", second.as_str()));
     assert!(!app.cmd_enabled(Cmd::UndoRest));
+}
+
+#[test]
+fn devices_pasted_to_number_later_have_a_question_mark_until_the_run() {
+    let (ctx, mut app) = crate::app::tests::opened_demo();
+    let (page, id) = app.session.prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| s.tag == "-Q1")?.id))).unwrap();
+    app.active_doc = Pane::Page;
+    app.session.page = page;
+    app.editor.selection = std::collections::BTreeSet::from([id]);
+    app.exec(&ctx, Cmd::Copy);
+    let (rev, before) = (app.session.history.rev, app.session.prj.all_tags().len());
+    app.exec(&ctx, Cmd::PasteNumberLater);
+    let open = |app: &App| app.session.prj.all_tags().into_iter().filter(|t| openecraft_core::structure::is_open_tag(t)).count();
+    assert_eq!((app.session.history.rev, open(&app), app.session.prj.all_tags().len()), (rev + 1, 1, before + 1), "one undo step");
+    let how = openecraft_core::numbering::DeviceNumbering { only_open: true, ..Default::default() };
+    assert_eq!(openecraft_panes::app::numbering_ui::number_devices(&mut app.session, &app.plugins, &how), Ok(1));
+    assert_eq!((app.session.history.rev, open(&app)), (rev + 2, 0));
 }
 
 #[test]

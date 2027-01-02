@@ -17,6 +17,8 @@ use serde::Serialize;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
+pub mod property_uses;
+
 /// The kinds whose use the project records: a page, an object, a format or a setting names the item.
 pub const JUDGED: [&str; 15] = [
     "symbol",
@@ -151,6 +153,11 @@ impl List<'_> {
     }
 }
 
+/// What a placeholder in a text says for the property `key` by its short name: `prop:area` for `user.area`.
+fn placeholder(key: &str) -> String {
+    format!("prop:{}", crate::schema::short_name(key))
+}
+
 /// The items of the kinds judged here and of those used by hand, in the order of the project.
 fn items(prj: &Project) -> Result<Vec<Item>, String> {
     let mut l = List { prj, items: Vec::new() };
@@ -165,7 +172,7 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     for x in &db.properties {
         // Values name the property by its ID, formats by its key or its names.
         let id = serde_json::to_value(x.id).ok().and_then(|v| v.as_str().map(str::to_string)).filter(|_| !x.id.is_none()).unwrap_or_default();
-        l.add("property", &x.key, &[&id, &x.name, &x.display_name], properties::builtin_def(&x.key).is_some(), x)?;
+        l.add("property", &x.key, &[&id, &x.name, &x.display_name, &placeholder(&x.key)], properties::builtin_def(&x.key).is_some(), x)?;
     }
     db.replacements.iter().try_for_each(|x| l.add("table", &x.name, &[], false, x))?;
     prj.layers.iter().try_for_each(|x| l.add("layer", &x.name, &[], false, x))?;
@@ -305,8 +312,13 @@ fn unescaped(text: &str) -> String {
 /// Whether `text` holds `name` as a word of its own. The keys of symbols have words joined by `-`
 /// (`user:motor-2` is not `user:motor`).
 fn holds(text: &str, name: &str, dashes: bool) -> bool {
-    let word = |c: char| c.is_alphanumeric() || c == '_' || (dashes && c == '-');
-    text.match_indices(name).any(|(at, _)| {
+    places(text, name, dashes).next().is_some()
+}
+
+/// Where `text` holds `name` as a word of its own ([`holds`]).
+fn places<'t>(text: &'t str, name: &'t str, dashes: bool) -> impl Iterator<Item = usize> + 't {
+    let word = move |c: char| c.is_alphanumeric() || c == '_' || (dashes && c == '-');
+    text.match_indices(name).map(|(at, _)| at).filter(move |&at| {
         let (before, after) = (text[..at].chars().next_back(), text[at + name.len()..].chars().next());
         let open = |edge: Option<char>, beside: Option<char>| !(edge.is_some_and(word) && beside.is_some_and(word));
         open(name.chars().next(), before) && open(name.chars().next_back(), after)
@@ -338,6 +350,12 @@ pub fn plan(prj: &Project, wanted: &dyn Fn(&str) -> bool) -> Result<Plan, String
     drawings_read(|| {
         let mut texts = Texts::default();
         texts.project(prj)?;
+        // A format may name a property by its short name alone; what a property reads is followed from its definition.
+        for (place, id) in property_uses::formats(prj) {
+            if let Some(d) = prj.property_db.properties.iter().find(|d| d.id == id && place.user != property_uses::User::Item("property")) {
+                texts.text(&d.key);
+            }
+        }
         items.iter().filter(|i| i.active).for_each(|i| {
             i.names.iter().for_each(|n| texts.text(n));
         });

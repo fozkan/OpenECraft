@@ -622,9 +622,11 @@ fn external_exporters_declare_their_characters_and_list_the_changed_names() {
             Ok(match (req["method"].as_str().unwrap(), req["name"].as_str()) {
                 ("describe", _) => json!({ "exporters": [
                     { "name": "tag_list", "extension": "txt", "accepts": { "extra": "_", "max_len": 8 } },
-                    { "name": "plain_list", "extension": "txt" }
+                    { "name": "plain_list", "extension": "txt" },
+                    { "name": "all_languages", "extension": "txt", "own_languages": true, "params": [{ "name": "languages", "kind": "str", "required": false }] }
                 ] }),
                 ("export", Some("tag_list")) => json!({ "content": "Motor_1\n", "changed": [{ "from": "Motor 1", "to": "Motor_1" }] }),
+                ("export", Some("all_languages")) => json!({ "content": req["project"]["info"]["description"] }),
                 _ => json!({ "content": "Motor 1\n" }),
             })
         }),
@@ -649,6 +651,17 @@ fn external_exporters_declare_their_characters_and_list_the_changed_names() {
     assert_eq!(got, json!({ "content": "Motor_1\n", "changed": [{ "from": "Motor 1", "to": "Motor_1" }] }));
     let plain_args = json!({ "format": "plain_list" }).as_object().unwrap().clone();
     assert_eq!((answer.run)(&p, Some(&mut prj), &Args(&plain_args), &mut files).unwrap(), json!("Motor 1\n"));
+    // One that translates by itself gets the project as it is written once it is told the languages.
+    prj.languages.source = "en".into();
+    prj.languages.targets = vec!["de".into()];
+    prj.info.description = "Pump station".into();
+    prj.languages.set("Pump station", "de", "Pumpwerk");
+    let mut exported = |options: &str| {
+        let args = json!({ "format": "all_languages", "language": "de", "options": options }).as_object().unwrap().clone();
+        (answer.run)(&p, Some(&mut prj), &Args(&args), &mut files).unwrap()
+    };
+    assert_eq!(exported(""), json!("Pumpwerk"));
+    assert_eq!(exported("languages=de, en"), json!("Pump station"));
 }
 
 #[test]

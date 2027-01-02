@@ -28,7 +28,7 @@ fn upright(w: &Wire) -> bool {
 /// points. Returns (point, horizontal wire, vertical wire).
 pub fn crossings(page: &Page, connected: &[P]) -> Vec<(P, u64, u64)> {
     let mut taken: HashSet<(i64, i64)> = page.wires.iter().flat_map(|w| [w.a.key(), w.b.key()]).collect();
-    taken.extend(page.junctions.iter().map(|j| j.pos.key()));
+    taken.extend(page.junctions.iter().filter(|j| !j.is_break()).map(|j| j.pos.key()));
     taken.extend(connected.iter().map(|q| q.key()));
     // The vertical wires from left to right, each with its place on the page.
     let mut uprights: Vec<(usize, &Wire)> = page.wires.iter().filter(|w| upright(w)).enumerate().collect();

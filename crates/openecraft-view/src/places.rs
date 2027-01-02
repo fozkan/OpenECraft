@@ -163,7 +163,7 @@ impl PlcPoint {
 pub fn plc_points(prj: &Project, an: &Analysis) -> Vec<(PlcPoint, std::sync::Arc<CardPlace>)> {
     // Linked channels are read by the ids and tags of their symbols.
     let _kept = keep_device_symbols(prj);
-    let placed = plc::points(prj, &an.netlist).into_iter().map(|p| PlcPoint::Placed(Box::new(p)));
+    let placed = plc::points(prj, an.drawn(prj)).into_iter().map(|p| PlcPoint::Placed(Box::new(p)));
     let mut all: Vec<(AddressKey, PlcPoint)> = placed.chain(unplaced::plc_channels(prj).into_iter().map(PlcPoint::Free)).map(|p| (address_key(p.address()), p)).collect();
     let with: BTreeSet<&str> = all.iter().map(|(_, p)| p.card()).collect();
     let empty: Vec<PlcPoint> = plc::cards(prj).into_iter().filter(|c| !with.contains(c.as_str())).map(PlcPoint::Card).collect();
@@ -278,7 +278,7 @@ pub fn plug_contacts(prj: &Project, an: &Analysis) -> Vec<PlugContact> {
         let connected = [r.socket.as_str(), r.pin.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" | ");
         PlugContact { plug: plug.to_string(), label: r.label, connected, place: r.pins.first().map(|p| (p.page, p.id)), symbol: plugs::pin_symbol(r.open.unwrap_or_default()) }
     };
-    plugs::all_rows(prj, &an.netlist, &an.open).into_iter().flat_map(|(plug, rows)| rows.into_iter().map(move |r| contact(&plug, r)).collect::<Vec<_>>()).collect()
+    plugs::all_rows(prj, an.drawn(prj), &an.open).into_iter().flat_map(|(plug, rows)| rows.into_iter().map(move |r| contact(&plug, r)).collect::<Vec<_>>()).collect()
 }
 
 /// One side of a pin of a plug.
@@ -343,12 +343,12 @@ pub fn side_title(side: PinSide) -> &'static str {
 
 /// The sides of the pins of the plugs `keep` takes, plug by plug in plug order ([`plugs::sides`]).
 pub fn plug_sides(prj: &Project, an: &Analysis, keep: impl Fn(&str) -> bool) -> Vec<PlugSide> {
-    with_cores(prj, an, plugs::sides(prj, &an.netlist, &an.open, keep))
+    with_cores(prj, an, plugs::sides(prj, an.drawn(prj), &an.open, keep))
 }
 
 /// The sides of the pins of `plug` and of the plug coupled with it, those of one designation together.
 pub(crate) fn pair_sides(prj: &Project, an: &Analysis, plug: &str) -> Vec<PlugSide> {
-    with_cores(prj, an, plugs::pair_sides(prj, &an.netlist, &an.open, plug))
+    with_cores(prj, an, plugs::pair_sides(prj, an.drawn(prj), &an.open, plug))
 }
 
 fn with_cores(prj: &Project, an: &Analysis, rows: Vec<plugs::SideRow>) -> Vec<PlugSide> {

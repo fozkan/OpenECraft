@@ -73,6 +73,7 @@ Function type {}	功能类型 {}
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	部件提供的功能。用于设备选择、触点映像（备用触点）、项目检查以及分配连接点标识。标识按符号连接点顺序列出，以空格分隔。
 Generate from function template	从功能模板生成
 Hides this form and takes a screenshot of the window as it is now	隐藏此表单，并按窗口当前的样子截图
+How far a conductor is stripped for the clamp (0: not known)	导线在夹紧位置处的剥线长度（0：未知）
 Identifying letter of devices using this part (K, Q, S …)	使用此部件的设备的标识字母（K、Q、S …）
 Import LDT / IES…	导入 LDT / IES…
 Import PNG / JPG…	导入 PNG / JPG…
@@ -87,6 +88,7 @@ Isometric view, everything shown	等轴测视图，显示全部
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	它仅连接到您指定的部件服务器，该服务器会收到您的请求、您的登录信息以及您保存的部件。其运营者有自己的隐私声明。
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	它只有安装在其适配的部件上才能工作；项目检查会在没有此类部件的设备上报告它
 Largest conductor the clamp takes (0: not known)	端子可接的最大导线（0：未知）
+Least and greatest tightening torque of the screw of the clamp (0: not known)	夹紧位置螺钉的最小和最大拧紧力矩（0：未知）
 Light distribution (LDT, IES)	配光 (LDT, IES)
 Links of the catalog {}	目录 {} 的链接
 Loaded the library {}	已加载库 {}
@@ -172,6 +174,7 @@ Smallest conductor the clamp takes (0: not known)	端子可接的最小导线（
 Stands on the floor of a room	立于房间地面
 Stands on the floor of a room, like pumps, tanks and compressors	立于房间地面，如泵、储罐和压缩机
 Steps to reproduce (optional)	重现步骤（可选）
+Stripping length	剥线长度
 Successor {}	后续产品 {}
 Symbol variants	符号变体
 Symbols already placed stay as they are; another import of the part does not bring the variant back	已放置的符号保持不变；再次导入部件不会恢复该变体

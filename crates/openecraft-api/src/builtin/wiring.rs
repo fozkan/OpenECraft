@@ -117,7 +117,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the scheme")),
-            optional("columns", Kind::Str, tr_const!("Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No")),
+            optional("columns", Kind::Str, tr_const!("Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description")),
             optional("separator", Kind::Str, tr_const!("Separator: semicolon, comma or tab")),
             optional("header", Kind::Bool, tr_const!("First row with the column names")),
             optional("one_row_per_label", Kind::Bool, tr_const!("One row per printed label instead of a count")),
@@ -132,7 +132,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Moves a column of a labeling scheme before another column; the order is the one of the exported marking"),
         params: &[
             optional("name", Kind::Str, tr_const!("Name of the scheme (empty: the selected one)")),
-            param("column", Kind::Str, tr_const!("Column to move: Material, Category, Text, Count, Enclosure, Group, No")),
+            param("column", Kind::Str, tr_const!("Column to move: Material, Category, Text, Count, Enclosure, Group, No, PartNumber, TypeNumber, OrderNumber, Manufacturer, Description")),
             optional("before", Kind::Str, tr_const!("Column to put it before; without it: at the end")),
         ],
         run: move_marking_column,
@@ -514,7 +514,11 @@ fn wiring_list(prj: &Project, a: &Args) -> Result<Value, String> {
         .map(|st| {
             let w = &an.wiring[st.wire];
             let behind = wiring::status_behind_lock(prj, w);
-            let ends = [end_json(&w.from, st.ends[0], st.twins[0].as_ref()), end_json(&w.to, st.ends[1], st.twins[1].as_ref())];
+            let mut ends = [end_json(&w.from, st.ends[0], st.twins[0].as_ref()), end_json(&w.to, st.ends[1], st.twins[1].as_ref())];
+            for (end, at) in ends.iter_mut().zip([&w.from, &w.to]) {
+                let [min, max] = an.ends.clamp(at).torque.map(super::panel::known);
+                (end["min_torque_nm"], end["max_torque_nm"]) = (json!(min), json!(max));
+            }
             json!({
                 "enclosure": w.enclosure_names(&prj.layout),
                 "from": w.from,

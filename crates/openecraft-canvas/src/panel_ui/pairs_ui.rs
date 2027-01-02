@@ -371,14 +371,14 @@ impl PanelUi {
         let e = &prj.layout.enclosures[ei];
         let (room, zero) = (e.is_room(), p(0.0, 0.0));
         let item = match &self.tool {
-            Tool::PlaceDevice(tag) if !room || face != Face::Bottom => panel::device_preview(prj, e, tag, zero, face),
+            Tool::PlaceDevice(tag) if !room || face != Face::Bottom => self.with_pattern(prj, panel::device_preview(prj, e, tag, zero, face)),
             Tool::Accessory(part) if !room => {
                 let mut it = panel::accessory(prj, part, face, zero);
                 // One of the parts management comes into the project when it is placed.
                 if !prj.parts.iter().any(|x| x.number == *part) {
                     [it.w, it.h, it.d] = db.get(part).and_then(|x| x.size()).unwrap_or([it.w, it.h, it.d]);
                 }
-                it
+                self.with_pattern(prj, it)
             }
             _ => return None,
         };
@@ -390,7 +390,7 @@ impl PanelUi {
         let mut aim = aim(e, &prj.parts, &item, &handle, Some(q), scale, &[]);
         let grid = p(panel::snap(at.x), panel::snap(at.y));
         let snapped = match &self.tool {
-            Tool::PlaceDevice(tag) => panel::device_preview(prj, e, tag, at, face),
+            Tool::PlaceDevice(tag) => self.with_pattern(prj, panel::device_preview(prj, e, tag, at, face)),
             _ => PanelItem { x: grid.x, y: grid.y, ..item.clone() },
         };
         aim.caught = aim.caught.filter(|c| !flush_first(&snapped, at.x, grid.x, c));
@@ -447,6 +447,7 @@ impl PanelUi {
         } else {
             let id = panel::place_device_on(prj, ei, tag, at, face);
             if let Some(id) = id {
+                self.fit_placed(prj, ei, id);
                 if let Some(hung) = hung {
                     self.mount_placed(prj, ei, id, hung);
                 }

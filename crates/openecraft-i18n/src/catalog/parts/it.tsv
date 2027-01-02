@@ -59,7 +59,6 @@ Block ball valves	Valvole a sfera monoblocco
 Body	Corpo
 Brake motor	Motore autofrenante
 Built into the part	Integrato nell'articolo
-Built-in	Predefinito
 Bundled catalogs	Cataloghi inclusi
 Bunker	Bunker
 Busbar cover	Copertura delle sbarre
@@ -363,7 +362,6 @@ PV rail connector	Giunto per guida fotovoltaica
 Part (source)	Articolo (origine)
 Part (target)	Articolo (destinazione)
 Part files (documents, images, models, macros)	File degli articoli (documenti, immagini, modelli, macro)
-Part {} exists already	L'articolo {} esiste già
 Part {} not found	Articolo {} non trovato
 Parts import failed: {}	Importazione articoli non riuscita: {}
 Parts per catalog	Articoli per catalogo
@@ -478,7 +476,6 @@ Show the dashboard with graphs of the parts	Mostra la dashboard con i grafici de
 Shut-off accumulators	Accumulatori di intercettazione
 Shut-off control valve	Valvola di intercettazione
 Shut-off flap	Valvola a farfalla di intercettazione
-Side panel	Pannello laterale
 Sifter	Classificatore
 Sight glass	Spia di livello
 Sign in as an administrator to manage the server	Accedi come amministratore per gestire il server

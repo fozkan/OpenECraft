@@ -82,6 +82,20 @@ et l'enregistrement de la boîte donne ce qui a été saisi à sa macro. Une mis
 boîtes d'une macro avec des versions différentes sont refusées à la génération. Commandes : `set_macro_box_data` (`macro_box`, `version`,
 `source_project`, `reference`, `description`) et les mêmes paramètres de `define_macro_box`, `make_macro`, `define_macro` et `save_macro`.
 
+**Poignée d'insertion** : à l'enregistrement d'une sélection comme macro, *Définir par un clic* dans le dialogue *Enregistrer comme macro* prend
+le prochain clic dans la page comme point par lequel la macro est tenue au curseur lors de l'insertion ; sans lui, c'est le coin supérieur
+gauche des éléments. La poignée appartient à la variante, reste quand une boîte de macro est enregistrée en retour et est le point que
+désignent `x` / `y` de `insert_macro`. Commandes : `handle_x` et `handle_y` (mm sur la page) de `make_macro` et `save_macro`. Le dialogue
+prend aussi la version, le projet source (rempli avec le projet ouvert) et la source.
+
+**Macros de plusieurs pages** : avec plusieurs pages marquées dans la liste des pages, *Enregistrer la page comme macro…* les enregistre
+comme une seule macro, et *➕ Insérer comme nouvelles pages* les insère toutes après la page ouverte en une étape d'annulation. Chaque page
+garde sa structure, sa description et son type de page de vue d'ensemble ; un appareil, un câble, un bornier ou un connecteur dessiné sur
+plusieurs d'entre elles reste un seul et reçoit un nouveau repère là où le projet a déjà le sien. Une telle macro est pour les pages de
+dessin, n'a ni paramètres ni composants et ne laisse pas de boîte de macro : une mise à jour n'atteint donc pas ses pages. Les
+configurations, la préplanification et les types de représentation prennent des macros d'une page et le signalent. Une version
+d'OpenECraft qui ne connaît pas ces macros refuse un fichier de bibliothèque qui en contient une. Commandes : `pages` de `make_macro` et `save_macro`.
+
 **Macros 3D** de l'implantation : un ensemble inséré à partir d'une macro 3D la retient.
 Enregistrer de nouveau une macro 3D sous son nom (*Enregistrer comme macro 3D…*) ou une *Synchroniser la bibliothèque* qui la modifie
 (*Mettre à jour les macros 3D placées*) donne à chacun de ses ensembles les nouveaux
@@ -399,12 +413,18 @@ ligne par valeur) sous forme de lignes ; filtrer, modifier les cellules sur plac
 remplir une colonne ou rechercher et remplacer dans les lignes filtrées ; export / import
 CSV pour les modifications dans un tableur (lignes par clé, seules les cellules modifiées
 sont appliquées ;
-les lignes ajoutées sans clé ne sont pas reprises et sont nommées) ; les lignes sur des pages validées restent inchangées. Renommer un
+les lignes ajoutées sans clé créent de nouveaux objets, voir plus bas ; un tableau qui ne
+peut pas en créer les nomme et ne les reprend pas) ; les lignes sur des pages validées restent inchangées. Renommer un
 appareil entraîne ses données de bornier, de connecteur et de carte API.
 Les articles du projet sont un tableau à part : textes, numéros, prix, valeurs électriques, dimensions et poids.
 L'aller-retour fonctionne aussi avec des fichiers **Excel** (`.xlsx` : exporter,
 modifier, importer), et sans l'éditeur : `table_get --table devices --path devices.xlsx`
 écrit un tableau, `table_import` applique le fichier modifié (CSV ou Excel, reconnu à son
-contenu) ; les tableaux de rapport s'exportent comme classeurs Excel depuis la
+contenu). Une **nouvelle ligne** crée un nouvel objet : une ligne sans clé, ou une ligne copiée
+avec un nouveau repère, nom ou numéro, devient un appareil sans symbole (il reste dans le
+tableau et peut être placé plus tard), un câble, une page après la page de la ligne
+précédente ou un article, avec les valeurs de ses cellules ; une ligne dont l'objet a été
+supprimé entre-temps est signalée et non appliquée. Le tout est une seule étape d'annulation.
+Les tableaux de rapport s'exportent comme classeurs Excel depuis la
 fenêtre Rapports et avec `report --format xlsx --path …` (ligne d'en-tête en gras et
 figée avec filtre, nombres comme nombres, codes tels que `007` conservés comme texte).

@@ -89,7 +89,7 @@ pub fn chapters() -> &'static [manual::Page] {
 pub fn chapter_of(pane: Pane) -> usize {
     use ToolPane as T;
     match pane {
-        Pane::Navigator(LeftTab::Pages) => 2,
+        Pane::Navigator(LeftTab::Pages) | Pane::Tool(T::PagePreview) => 2,
         Pane::Page | Pane::PageView(_) | Pane::Library | Pane::Navigator(LeftTab::Devices | LeftTab::Unplaced) | Pane::Properties => 3,
         Pane::Navigator(LeftTab::Connections | LeftTab::Cables | LeftTab::Harnesses) | Pane::Tool(T::Potentials | T::ConnectionClasses | T::Cables) => 4,
         Pane::Tool(T::Parts | T::DataPortal) => 5,

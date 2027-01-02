@@ -1,0 +1,1 @@
+- **Track nets, signals and potentials over the pages:** *Connections › Potentials › Track net*, *Track signal* and *Track potential* keep the connection of the selected wire highlighted while you turn the pages: the wires up to the next connection points, on through terminals and protective devices, or on through switching devices too. Command `track_connection`.

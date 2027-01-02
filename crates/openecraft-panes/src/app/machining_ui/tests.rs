@@ -68,7 +68,7 @@ fn assumed_and_switched_off_items_are_named() {
     assert_eq!(has(&before, "no drilling data"), assumed);
     assert!(!has(&before, "switched off"));
     let e = &mut prj.layout.enclosures[0];
-    e.items.iter_mut().for_each(|it| it.not_machined = true);
+    e.items.iter_mut().for_each(|it| it.not_machined = Some(true));
     let name = panel::item_name(e, e.items[0].id);
     let after = texts(&prj);
     assert!(after.iter().any(|t| t.contains("switched off") && t.contains(&name)), "{after:?}");
@@ -170,6 +170,33 @@ fn a_program_and_all_programs_are_saved() {
     assert!(entries.iter().any(|t| t == "Save this program"), "{entries:?}");
     let saved: Vec<(String, String)> = choose(&ctx, "Save this program", &mut pane).into_iter().filter_map(|out| out.save).collect();
     assert_eq!(saved, [(list[1].name.clone(), list[1].content.clone())]);
+}
+
+/// F26.1: the ticked faces, and the items selected in the panel layout.
+#[test]
+fn a_selection_of_faces_or_items_is_saved() {
+    let mut session = Session::new(demo_project(), None);
+    let id = session.prj.layout.enclosures[0].id;
+    let (plugins, ctx) = (plugins(), context());
+    let mut st = MachiningUi { picked: (id, ["plate".to_string(), "gone".to_string()].into()), items: [3, 5].into(), ..Default::default() };
+    settled(&ctx, &mut session, &mut st);
+    let mut pane = |ui: &mut egui::Ui| machining_pane(&mut session, &plugins, &mut st, 0, ui);
+    let out = click(&ctx, "Save ticked faces…", &mut pane);
+    assert_eq!(out.export, Some(("cnc_programs", "CAB1_faces.zip".to_string(), json!({ "enclosure": "+CAB1", "faces": "plate" }))));
+    let out = click(&ctx, "Save selected items…", &mut pane);
+    assert_eq!(out.export, Some(("cnc_programs", "selected_items.zip".to_string(), json!({ "items": "3,5" }))));
+}
+
+/// F26.1: a surface switched off is stored in one step, and the pane names it.
+#[test]
+fn a_surface_is_switched_off_in_the_strategy() {
+    let mut session = Session::new(demo_project(), None);
+    let (plugins, ctx, mut st) = (plugins(), context(), MachiningUi::default());
+    open(&ctx, &mut session, &mut st, "Machining strategy");
+    settled(&ctx, &mut session, &mut st);
+    one_step(&mut session, "machining_strategy", |s| click(&ctx, "Side panel", |ui| machining_pane(s, &plugins, &mut st, 0, ui)));
+    assert_eq!(session.prj.layout.manufacturing.strategy.by_hand, BTreeSet::from([Surface::SidePanel]));
+    assert!(settled(&ctx, &mut session, &mut st).iter().any(|t| t.contains("Made by hand") && t.contains("Side panel")));
 }
 
 /// The commands take an enclosure by its name: with two of a name they would take the first one.

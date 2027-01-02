@@ -2,7 +2,7 @@
 
 use crate::index::{DeviceEntry, Index, Loc, PlugPins};
 use crate::model::fluid::Medium;
-use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
+use crate::model::{CableDef, ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
 use crate::symbols::{BlockRow, ContactKind, Func, PinKind, Prim, SymbolDef};
@@ -442,6 +442,23 @@ pub fn at_pin<'a>(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sy
     let drawn = |s: &SymbolInst, named| if display(prj, s) == Display::Never { Vec::new() } else { mating_pins(prj, idx, page_i, s, kind, named) };
     let refs = drawn(symbol, true);
     if !refs.is_empty() && before().is_some_and(|b| !drawn(b, true).is_empty()) { drawn(symbol, false) } else { refs }
+}
+
+/// The other definition lines of the cable of the line `def` on page `page_i`, on the other pages, in
+/// schematic order (roadmap F09.1); with [`crate::model::CrossRefs::first_only`] the first of them. Lines whose
+/// references read the same are named once.
+pub fn cable_lines(prj: &Project, idx: &Index, page_i: usize, def: &CableDef) -> Vec<Reference> {
+    let Some(lines) = idx.cable_lines.get(&def.cable).filter(|_| !def.cable.is_empty()) else { return Vec::new() };
+    let mut others = per_type(prj, lines.iter().filter(|l| l.page != page_i));
+    others.sort_by_cached_key(|l| l.order(prj));
+    let mut refs: Vec<Reference> = Vec::new();
+    for loc in others {
+        let text = loc.reference_from(prj, page_i);
+        if refs.iter().all(|r| r.text != text || r.page != Some(loc.page)) {
+            refs.push(Reference { text, page: Some(loc.page), sym_id: loc.sym_id });
+        }
+    }
+    refs
 }
 
 /// The placed pins of a plug by designation: its pages are read once for all pins that refer to it.

@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Altri prezzi
 Generate from function template	Genera dal modello di funzione
 Hides this form and takes a screenshot of the window as it is now	Nasconde questo modulo e fa uno screenshot della finestra com'è ora
+How far a conductor is stripped for the clamp (0: not known)	Di quanto viene spelato un conduttore per il serraggio (0: non noto)
 Identifying letter of devices using this part (K, Q, S …)	Lettera identificativa dei dispositivi che usano questo articolo (K, Q, S …)
 Import LDT / IES…	Importa LDT / IES…
 Import PNG / JPG…	Importa PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Vista isometrica, tutto visibile
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Si collega solo al server articoli che Lei indica, il quale riceve le Sue richieste, il Suo accesso e gli articoli che Lei salva. Il suo gestore ha una propria informativa sulla privacy.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funziona solo montato su uno degli articoli con cui è compatibile; la verifica del progetto lo segnala su un dispositivo senza tale articolo
 Largest conductor the clamp takes (0: not known)	Conduttore più grande accettato dal morsetto (0: sconosciuto)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Coppia di serraggio minima e massima della vite del serraggio (0: non nota)
 Light distribution (LDT, IES)	Distribuzione luminosa (LDT, IES)
 Links of the catalog {}	Link del catalogo {}
 Loaded the library {}	Libreria {} caricata
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Conduttore più piccolo accett
 Stands on the floor of a room	Poggia sul pavimento di un locale
 Stands on the floor of a room, like pumps, tanks and compressors	Poggia sul pavimento di un locale, come pompe, serbatoi e compressori
 Steps to reproduce (optional)	Passi per riprodurlo (facoltativo)
+Stripping length	Lunghezza di spelatura
 Successor {}	Successore {}
 Symbol variants	Varianti di simbolo
 Symbols already placed stay as they are; another import of the part does not bring the variant back	I simboli già piazzati restano come sono; un'altra importazione dell'articolo non riporta la variante

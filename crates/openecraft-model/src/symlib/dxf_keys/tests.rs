@@ -1,7 +1,7 @@
 use super::*;
 use crate::model::compare::{Baseline, Stored};
 use crate::model::functions::FunctionDef;
-use crate::model::macros::MacroVariant;
+use crate::model::macros::{Macro, MacroVariant};
 use crate::model::options::{Item, SwitchedOff};
 use crate::model::page_templates::PageTemplate;
 use crate::model::revision::{Revision, Snapshot};

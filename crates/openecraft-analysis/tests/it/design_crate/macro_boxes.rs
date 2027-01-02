@@ -67,6 +67,34 @@ fn boxes_edited_on_the_page_are_saved_back() {
 }
 
 #[test]
+fn the_handle_of_a_macro_places_it_and_stays_when_its_box_is_updated_or_saved_back() {
+    let (mut prj, mut lib) = setup();
+    let pi = prj.pages.len() - 1;
+    let mut m = lib.get("Unit").unwrap().clone();
+    let corner = m.clip.bounds().min;
+    let handle = corner + p(20.0, 12.0);
+    m.clip.anchor = Some(handle);
+    lib.upsert(m.clone());
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
+    let id = prj.pages[pi].macro_boxes[0].id;
+    let drawn = |prj: &Project| {
+        let items = live_items(&prj.pages[pi], &prj.pages[pi].macro_boxes[0]);
+        openecraft_core::ops::copy(&prj.pages[pi], &items).bounds().min
+    };
+    let placed = drawn(&prj);
+    assert!((p(100.0, 100.0) - placed - p(20.0, 12.0)).len() < 4.0, "{placed:?}");
+    // A macro that draws nothing like before: the box stays where it was.
+    let text = openecraft_core::model::TextItem { id: 1, pos: corner, text: "NEW".into(), size: 3.0, ..Default::default() };
+    save_to_library(&mut prj, pi, id, &mut lib).unwrap();
+    let saved = lib.get("Unit").unwrap().clip.clone();
+    assert!((saved.anchor.expect("saving the box keeps the handle") - saved.bounds().min - p(20.0, 12.0)).len() < 0.01);
+    m.clip = Clip { texts: vec![text], anchor: Some(handle), ..Clip::new() };
+    lib.upsert(m);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    assert!((drawn(&prj) - placed).len() < 4.0, "{:?}", drawn(&prj));
+}
+
+#[test]
 fn missing_macros_locked_pages_and_empty_boxes() {
     let (mut prj, lib) = setup();
     let pi = prj.pages.len() - 1;

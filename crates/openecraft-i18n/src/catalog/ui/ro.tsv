@@ -79,6 +79,7 @@ Functions the part provides. Used for device selection, the contact image (reser
 Further prices	Alte prețuri
 Generate from function template	Generare din șablonul de funcție
 Hides this form and takes a screenshot of the window as it is now	Ascunde acest formular și face o captură a ferestrei așa cum este acum
+How far a conductor is stripped for the clamp (0: not known)	Cât se dezizolează un conductor pentru punctul de strângere (0: necunoscut)
 Identifying letter of devices using this part (K, Q, S …)	Litera de identificare a dispozitivelor care folosesc acest articol (K, Q, S …)
 Import LDT / IES…	Importă LDT / IES…
 Import PNG / JPG…	Import PNG / JPG…
@@ -94,6 +95,7 @@ Isometric view, everything shown	Vedere izometrică, totul vizibil
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Se conectează numai la serverul de articole pe care îl indicați, care primește cererile dumneavoastră, datele de conectare și articolele pe care le salvați. Operatorul acestuia are propria notificare de confidențialitate.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funcționează doar montat pe unul dintre articolele cu care se potrivește; verificarea proiectului îl semnalează la un aparat fără un astfel de articol
 Largest conductor the clamp takes (0: not known)	Cel mai mare conductor pe care îl primește clema (0: necunoscut)
+Least and greatest tightening torque of the screw of the clamp (0: not known)	Cuplul de strângere minim și maxim al șurubului punctului de strângere (0: necunoscut)
 Light distribution (LDT, IES)	Distribuția luminoasă (LDT, IES)
 Links of the catalog {}	Linkurile catalogului {}
 Loaded the library {}	Biblioteca {} a fost încărcată
@@ -183,6 +185,7 @@ Smallest conductor the clamp takes (0: not known)	Cel mai mic conductor pe care 
 Stands on the floor of a room	Stă pe pardoseala unei încăperi
 Stands on the floor of a room, like pumps, tanks and compressors	Stă pe pardoseala unei încăperi, ca pompele, rezervoarele și compresoarele
 Steps to reproduce (optional)	Pași pentru reproducere (opțional)
+Stripping length	Lungime de dezizolare
 Successor {}	Succesor {}
 Symbol variants	Variante de simbol
 Symbols already placed stay as they are; another import of the part does not bring the variant back	Simbolurile deja plasate rămân cum sunt; un nou import al articolului nu readuce varianta

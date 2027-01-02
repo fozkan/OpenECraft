@@ -56,8 +56,12 @@ pub struct EngineeringUi {
     pub numbering: super::member_numbers_ui::NumberingUi,
     /// Joined terminals take falling levels: the first one is on the top level.
     pub falling: bool,
+    /// The kind of jumper lines of the drawing become (none: saddle jumpers).
+    pub drawn_kind: Option<JumperKind>,
     /// The tag typed for a new terminal strip (New terminal strip dialog).
     pub new_strip: Option<String>,
+    /// The Optimize terminals drawn in pieces dialog.
+    pub optimize: Option<super::terminal_optimize_ui::OptimizeUi>,
     pub show_plc: bool,
     pub card: String,
     pub show_revisions: bool,
@@ -141,7 +145,7 @@ fn macro_node(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, nod
 /// A macro of the macro list; a click selects it.
 fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name: &str, pick: &mut Option<String>) {
     let Some(m) = lib.get(name) else { return };
-    let icon = if m.kind == MacroKind::Page { "🗋" } else { "☐" };
+    let icon = if m.is_page() { "🗋" } else { "☐" };
     let sel = selected == Some(name);
     if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).opens("macros", name, sel).clicked() {
         *pick = Some(m.name.clone());
@@ -149,7 +153,7 @@ fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name
 }
 
 /// The rows of a grid for the description, the version and the source of a macro.
-fn data_fields(ui: &mut egui::Ui, data: &mut macros::MacroData, description: &mut String) {
+pub fn data_fields(ui: &mut egui::Ui, data: &mut macros::MacroData, description: &mut String) {
     ui.label(tr("Description"));
     ui.text_edit_multiline(description);
     ui.end_row();
@@ -279,7 +283,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 if ui.add_enabled_ui(can_save_selection, |ui| icons::text_button(ui, Icon::Save, tr("Save selection as macro…"))).inner.clicked() {
                     out.save = Some(false);
                 }
-                if ui.button(tr("Save page as macro…")).clicked() {
+                if ui.button(tr("Save page as macro…")).on_hover_text(tr("Several pages marked in the page list become one macro")).clicked() {
                     out.save = Some(true);
                 }
                 ui.menu_button(tr("Library"), |ui| {
@@ -473,7 +477,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         number = super::symbol_inputs_ui::typed(ui, id, &m.number, ui.spacing().text_edit_width, &derived).map(|n| (m.name.clone(), n));
                         ui.end_row();
                         data_fields(ui, &mut m.data, &mut m.description);
-                        if m.kind == MacroKind::Page {
+                        if m.is_page() {
                             ui.label(tr("Page description"));
                             ui.text_edit_singleline(&mut m.page_description);
                             ui.end_row();
@@ -617,7 +621,11 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 ui.add_space(6.0);
                 let menu = row_menu::actions(ui, "macros");
                 ui.horizontal_wrapped(|ui| {
-                    let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
+                    let label = match m.kind {
+                        MacroKind::Window => tr("➕ Insert (click into the page)"),
+                        MacroKind::Page => tr("➕ Insert as new page"),
+                        MacroKind::Pages => tr("➕ Insert as new pages"),
+                    };
                     if ui.button(label).offered(label).clicked() {
                         out.action = Some(MacroAction::Insert(i));
                     }
@@ -1061,7 +1069,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
     if let Some((id, text)) = pending_number(ui, egui::Id::unique("strip_number"), |id| strips::terminals(&session.prj, &strip).iter().any(|t| t.id == id)) {
         out.errors.extend(steps::number_terminal(session, id, &text).err());
     }
-    let rows = strips::rows(&session.prj, &strip, &session.analysis.netlist, &session.analysis.open);
+    let rows = strips::rows(&session.prj, &strip, session.analysis.drawn(&session.prj), &session.analysis.open);
     let scope = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Items(rows.iter().filter_map(|r| r.terminal.as_ref()).map(|t| (t.page, t.id)).collect()), ..Default::default() };
     let mut check = false;
     let ids: Vec<u64> = rows.iter().filter_map(|r| r.terminal.as_ref()).map(|t| t.id).collect();
@@ -1109,6 +1117,11 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 if let Some(by) = super::member_numbers_ui::sort_menu(ui, &SortBy::ALL, commands, no_sort) {
                     out.steps.push(Step::Sort { strip: strip.clone(), by });
                 }
+                let no_optimize = marked.map(str::to_string).or_else(|| shut.renumber.clone());
+                let optimize = ui.add_enabled(commands && no_optimize.is_none(), egui::Button::new(tr("Optimize pieces…")));
+                if optimize.on_hover_text(tr("Collects the drawings of terminals drawn in pieces into complete terminals; the marked rows, or all of the strip")).on_disabled_hover_text(why(&no_optimize)).clicked() {
+                    st.optimize = Some(super::terminal_optimize_ui::OptimizeUi::new(&session.prj, &strip, st.numbering.ids()));
+                }
                 if let Some(to) = super::member_numbers_ui::ends_buttons(ui, &st.numbering, &ids, marked.or((!commands).then_some(off.as_str()))) {
                     out.steps.push(Step::MoveMarked { strip: strip.clone(), ids: st.numbering.ids(), to });
                 }
@@ -1140,6 +1153,16 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     let hint = tr("A main terminal begins an area of the strip that reaches to the next one: a device on the rail that can have a part of its own");
                     if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
                         out.steps.push(Step::SetMain { strip: strip.clone(), ids: st.numbering.ids(), main });
+                    }
+                }
+                if !st.numbering.marked.is_empty() {
+                    let chosen: Vec<&strips::Terminal> = rows.iter().filter_map(|r| r.terminal.as_ref()).filter(|t| st.numbering.marked.contains(&t.id)).collect();
+                    let kept_state = chosen.iter().find_map(|t| kept(sections, |l| l.terminal_state(&session.prj, t)));
+                    let open = !chosen.iter().any(|t| session.prj.pages[t.page].symbols[t.sym].opened);
+                    let button = ui.add_enabled(commands && kept_state.is_none(), egui::Button::new(if open { tr("Open terminals") } else { tr("Close terminals") }));
+                    let hint = tr("The sides of an open terminal are separate nets in the drawing and the lists; protection, cable sizing, loads and short circuit are calculated with it closed");
+                    if button.on_hover_text(hint).on_disabled_hover_text(kept_state.unwrap_or(&off)).clicked() {
+                        out.steps.push(Step::SetOpen { strip: strip.clone(), ids: st.numbering.ids(), open });
                     }
                 }
                 ui.separator();
@@ -1256,6 +1279,33 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     });
                 }
             });
+            let drawn = openecraft_core::drawn_jumpers::drawn(&session.prj, &session.analysis.connections, &strip, st.drawn_kind.unwrap_or(JumperKind::Saddle));
+            if !drawn.is_empty() {
+                egui::CollapsingHeader::new(tr_fmt!("Lines drawn between terminals: {}", drawn.len())).id_salt("strip_drawn").show(ui, |ui| {
+                    for d in &drawn {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new(d.title()).monospace());
+                            match &d.why {
+                                Some(why) => ui.weak(tr_fmt!("stays a wire: {}", why.text())),
+                                None => ui.label(tr("a jumper fits")),
+                            };
+                        });
+                    }
+                    ui.horizontal(|ui| {
+                        let kind = st.drawn_kind.get_or_insert(JumperKind::Saddle);
+                        egui::ComboBox::from_id_salt("drawn_kind").selected_text(strips::jumper_kind_title(*kind)).show_ui(ui, |ui| {
+                            for k in [JumperKind::Saddle, JumperKind::PlugIn, JumperKind::Busbar] {
+                                ui.selectable_value(kind, k, strips::jumper_kind_title(k));
+                            }
+                        });
+                        let fits = drawn.iter().any(|d| d.why.is_none());
+                        let off = if settings { tr("No line can become a jumper").to_string() } else { why(&shut.data) };
+                        if ui.add_enabled(settings && fits, egui::Button::new(tr("Make jumpers of the lines"))).on_disabled_hover_text(off).clicked() {
+                            out.steps.push(Step::DrawnJumpers { strip: strip.clone(), kind: *kind });
+                        }
+                    });
+                });
+            }
             // The findings of the last check that are about a terminal of the strip.
             let covers = scope.covering(&session.prj);
             let findings: Vec<_> = session.analysis.issues.iter().filter(|i| !i.accepted && covers(i)).collect();
@@ -1310,7 +1360,12 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         let jumpers: Vec<String> = rows.iter().map(|r| if r.terminal.is_some() { r.jumper.to_string() } else { String::new() }).collect();
         let ext_texts: Vec<&str> = rows.iter().map(|r| if r.terminal.is_some() { r.external.as_str() } else { tr("spare") }).collect();
         let fn_texts: Vec<&str> = rows.iter().map(|r| r.function_text.as_str()).collect();
-        let types: Vec<&str> = rows.iter().map(|r| r.terminal.as_ref().map_or("", |t| tr(strips::terminal_type(&session.prj, &session.prj.pages[t.page].symbols[t.sym])))).collect();
+        let type_of = |t: &strips::Terminal| {
+            let symbol = &session.prj.pages[t.page].symbols[t.sym];
+            let kind = tr(strips::terminal_type(&session.prj, symbol));
+            if symbol.opened { tr_fmt!("{} (open)", kind) } else { kind.to_string() }
+        };
+        let types: Vec<String> = rows.iter().map(|r| r.terminal.as_ref().map_or_else(String::new, type_of)).collect();
         if table.fit_all_requested() {
             table.fit_all_content(ui, |col| -> Vec<&str> {
                 match col {
@@ -1322,7 +1377,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     6 => rows.iter().take(500).map(|r| r.potential.as_str()).collect(),
                     7 => fn_texts.iter().take(500).copied().collect(),
                     8 => rows.iter().take(500).map(|r| r.location.as_str()).collect(),
-                    9 => types.iter().take(500).copied().collect(),
+                    9 => types.iter().take(500).map(String::as_str).collect(),
                     _ => Vec::new(),
                 }
             });
@@ -1336,7 +1391,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 6 => table.fit_content(ui, col, rows.iter().map(|r| r.potential.as_str())),
                 7 => table.fit_content(ui, col, fn_texts.iter().copied()),
                 8 => table.fit_content(ui, col, rows.iter().map(|r| r.location.as_str())),
-                9 => table.fit_content(ui, col, types.iter().copied()),
+                9 => table.fit_content(ui, col, types.iter().map(String::as_str)),
                 _ => {}
             }
         }
@@ -1353,7 +1408,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     6 => rows[i].potential.as_str(),
                     7 => fn_texts[i],
                     8 => rows[i].location.as_str(),
-                    9 => types[i],
+                    9 => types[i].as_str(),
                     _ => "",
                 };
                 sort.compare(cell(a), cell(b))
@@ -1366,7 +1421,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
                 let r = &rows[i];
-                [(4, ext_texts[i]), (5, r.internal.as_str()), (6, r.potential.as_str()), (7, fn_texts[i]), (8, r.location.as_str()), (9, types[i])]
+                [(4, ext_texts[i]), (5, r.internal.as_str()), (6, r.potential.as_str()), (7, fn_texts[i]), (8, r.location.as_str()), (9, types[i].as_str())]
                     .into_iter()
                     .fold(base_height, |h, (c, txt)| {
                         let Some(&w) = widths.get(c) else { return h };
@@ -1469,7 +1524,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     out.jump = Some((t.page, t.id));
                 }
             });
-            row.col(|ui| cell_label(ui, types[i]));
+            row.col(|ui| cell_label(ui, &types[i]));
             menu.end_at(row_ui, &[row.response().rect]);
         });
     });
@@ -1515,7 +1570,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
     }
     let card = st.card.clone();
     let points: Vec<plc::Point> =
-        plc::points(&session.prj, &session.analysis.netlist).into_iter().filter(|p| card.is_empty() || p.card == card).collect();
+        plc::points(&session.prj, session.analysis.drawn(&session.prj)).into_iter().filter(|p| card.is_empty() || p.card == card).collect();
     // Addresses used more than once, with the message of the check.
     let mut duplicates = std::collections::HashMap::new();
     for (addr, list) in plc::duplicate_addresses(&session.prj, &session.analysis.netlist) {

@@ -102,7 +102,8 @@ ci-dessous peuvent y être essayées.
 - Le *Centre d'insertion*, à droite (*Insertion › Centre d'insertion*, Ins), trouve les
   symboles de toutes les bibliothèques (IEC 60617, NFPA, fluidique, P&ID, plan
   d'installation, …), les macros, les appareils issus d'articles et les fonctions non
-  placées ; `*` et `?` sont des caractères génériques. Cliquez sur une entrée, puis
+  placées ; `*` et `?` sont des caractères génériques, et `AND`, `OR`, `NOT` et les
+  textes entre guillemets affinent la recherche (`contact NOT nc`). Cliquez sur une entrée, puis
   cliquez dans la page pour la placer. Le placement continue jusqu'à Esc ou un clic
   droit. L'étoile garde une entrée parmi les favoris ; les dernières utilisées viennent
   en premier. *Monter* et *Descendre* dans le menu contextuel d'un favori changent leur

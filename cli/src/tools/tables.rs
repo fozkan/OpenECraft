@@ -14,7 +14,7 @@ use openecraft_api::builtin::tables::{KIND, kind};
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "table_import",
-        help: tr_const!("Applies a CSV or Excel file (.xlsx) exported with table_get (and changed in a spreadsheet): the changed cells are set"),
+        help: tr_const!("Applies a CSV or Excel file (.xlsx) exported with table_get (and changed in a spreadsheet): the changed cells are set, and a row without a key, or a copied row with a new designation, makes a new device, cable, page or part"),
         params: &[KIND, param("path", Kind::Str, tr_const!("CSV or Excel file"))],
         needs_project: true,
         run: table_import,
@@ -31,7 +31,7 @@ fn table_import(s: &mut Session, a: &Args) -> Result<Value, String> {
         let sections = held::read_only(prj);
         let keeps = |prj: &Project, row: &tables::Row, column: usize, value: &str| sections.entry(prj, &open, kind, row, column, value).map(str::to_string);
         let done = tables::apply_file(prj, &nl, &open, kind, &bytes, &keeps)?;
-        let mut out = json!({ "changed": done.changed, "problems": done.problems });
+        let mut out = json!({ "changed": done.changed, "created": done.created, "problems": done.problems });
         if let Some((n, why)) = done.kept {
             out["kept_by_working_sections"] = json!(n);
             out["kept_because"] = json!(why);

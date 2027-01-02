@@ -222,6 +222,7 @@ impl MacroClassExt for Macro {
     }
 
     fn placed(&self, prj: &Project, given: &Values) -> Result<Placed, String> {
+        self.one_drawing()?;
         if !self.is_class() {
             return Ok(Placed { clip: self.resolve(given), page_description: fill(&self.page_description, given), variant: self.main_variant().into(), children: all_children(&self.clip, &self.children) });
         }
@@ -249,6 +250,9 @@ impl MacroClassExt for Macro {
         }
         let parameters = self.parameter_list();
         let mut out = Vec::new();
+        if self.kind == crate::macros::MacroKind::Pages {
+            out.push(crate::macros::several_with_parameters(self));
+        }
         for (i, p) in self.parameters.iter().enumerate() {
             if !inputs::valid_name(&p.name) || p.name == PART {
                 out.push(tr_fmt!("{} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language", p.name));
