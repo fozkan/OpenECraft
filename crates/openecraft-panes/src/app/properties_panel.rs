@@ -52,6 +52,8 @@ pub struct PropertiesState<'a> {
     pub outside: Option<(String, bool)>,
     /// What new mounting layout pages get (Settings › Mounting layout).
     pub mounting_defaults: &'a openecraft_core::model::MountingDefaults,
+    /// What new 3D model view pages get (Settings › Model view).
+    pub model_defaults: &'a openecraft_core::model::MountingDefaults,
     /// The page can be edited by this user now.
     pub editable: bool,
     /// The project in front may only be viewed here.
@@ -362,9 +364,10 @@ impl PropertiesState<'_> {
                     if let Some(n) = view_list(ui, prj, pg, &mut views) {
                         self.editor.select_view(Some((pg.id, n)));
                     }
-                    if let Some((id, face)) = ui.menu_button(tr("Add view"), |ui| add_view_menu(ui, prj, pg.kind)).inner.flatten() {
+                    if let Some((id, face, door_inside)) = ui.menu_button(tr("Add view"), |ui| add_view_menu(ui, prj, pg.kind)).inner.flatten() {
                         if let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) {
-                            let next = openecraft_core::render::next_face_view(prj, pg.kind, &views, e, face);
+                            let mut next = openecraft_core::render::next_face_view(prj, pg.kind, &views, e, face);
+                            next.door_inside = door_inside;
                             openecraft_core::render::face_views::add(prj, pg.kind, &pg.mounting_defaults, &mut views, next);
                             self.editor.select_view(Some((pg.id, views.len() - 1)));
                         }
@@ -382,6 +385,109 @@ impl PropertiesState<'_> {
             opens.push(Open::MountingPage { page, shows: Box::new(shows), views });
         } else if views != before {
             opens.push(Open::MountingViews { page, views });
+        }
+        selected.is_some()
+    }
+
+    /// The settings of a 3D model view page: of the dimension or the view selected, else its views and what it writes.
+    /// Whether something of the page is selected.
+    #[allow(clippy::too_many_lines)]
+    fn model_properties(&mut self, ui: &mut egui::Ui, pi: usize, opens: &mut Vec<Open>) -> bool {
+        use super::model_views_ui::{add_view_menu, dimension_card, give_to_dimensions, give_to_views, page_options, view_card, view_list};
+        use super::mounting_views_ui::{Ask, PageShows};
+        let prj = &self.session.prj;
+        let pg = &prj.pages[pi];
+        let page = PageRef { index: pi, id: pg.id };
+        let before = openecraft_core::render::model_views::model_views(prj, pi);
+        if before.is_empty() && pg.model.placed.is_empty() {
+            return false;
+        }
+        let mut views = before.clone();
+        let mut shows = PageShows::of_model(pg);
+        let selected = self.editor.selected_view(prj, pi);
+        let items = self.editor.selected_items(prj, pi);
+        let others = items.get(1..).unwrap_or_default();
+        if let Some((n, dim)) = self.editor.selected_dimension(prj, pi) {
+            ui_kit::card(ui, |ui| {
+                match dimension_card(ui, &pg.model.defaults, &mut views[n], dim, items.len()) {
+                    Some(Ask::Default) => {
+                        if let Some(look) = views[n].dim_look_mut(dim) {
+                            shows.defaults.take_look(look);
+                        }
+                    }
+                    Some(Ask::All) => give_to_dimensions(&mut views, (n, dim), others, None),
+                    Some(_) => {
+                        views = self.editor.model_views_without_selected(prj, pi).unwrap_or_default();
+                        self.editor.after_view_deleted();
+                    }
+                    None if views[n] != before[n] => give_to_dimensions(&mut views, (n, dim), others, Some(&before[n])),
+                    None => {}
+                }
+                if ui.link(tr("Settings of the view")).clicked() {
+                    self.editor.select_view(Some((pg.id, n)));
+                }
+            });
+        } else if let Some(n) = selected {
+            ui_kit::card(ui, |ui| {
+                match view_card(ui, prj, pg, &mut views, n, items.len()) {
+                    Some(Ask::Delete) => {
+                        views = self.editor.model_views_without_selected(prj, pi).unwrap_or_default();
+                        self.editor.after_view_deleted();
+                    }
+                    Some(Ask::All) => give_to_views(prj, pg, &mut views, n, others, None),
+                    Some(Ask::Default) => {
+                        shows.defaults.take_model_view(&mut views[n]);
+                        for i in openecraft_core::model::ViewPlace::group(&views, n) {
+                            views[i].gaps = views[n].gaps;
+                        }
+                    }
+                    Some(Ask::Dimension(dim)) => self.editor.select_view_items(pg.id, &[(n, Some(dim))]),
+                    None if views[n] != before[n] => give_to_views(prj, pg, &mut views, n, others, Some(&before[n])),
+                    None => {}
+                }
+                if !others.is_empty() {
+                    return;
+                }
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    if ui.selectable_label(self.editor.measures_view(), tr("Add dimension")).clicked() {
+                        self.editor.measure_view(prj, pi);
+                    }
+                    let tips = [tr("Draw a rectangle: this part is added as a new, larger view"), tr("Draw a rectangle: the view shows only this part of the model")];
+                    for ((detail, text), tip) in [(true, tr("Add detail view")), (false, tr("Crop view"))].into_iter().zip(tips) {
+                        if ui.selectable_label(self.editor.picks_region() == Some(detail), text).on_hover_text(tip).clicked() {
+                            self.editor.pick_region(prj, pi, detail);
+                        }
+                    }
+                });
+            });
+        } else {
+            ui_kit::card(ui, |ui| {
+                ui_kit::fold_group(ui, "modelviewlist", tr("Views"), &views.len().to_string(), false, true, |ui| {
+                    if let Some(n) = view_list(ui, prj, pg, &mut views) {
+                        self.editor.select_view(Some((pg.id, n)));
+                    }
+                    if let Some((id, dir, doors)) = ui.menu_button(tr("Add view"), |ui| add_view_menu(ui, prj, pg.kind)).inner.flatten() {
+                        if let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) {
+                            let mut next = openecraft_core::render::model_views::next_model_view(prj, pg.kind, &views, e, dir);
+                            next.doors = doors;
+                            openecraft_core::render::model_views::add(prj, pg.kind, &pg.model.defaults, &mut views, next);
+                            self.editor.select_view(Some((pg.id, views.len() - 1)));
+                        }
+                    }
+                });
+                page_options(ui, &mut shows, self.model_defaults);
+            });
+            ui.add_space(6.0);
+        }
+        if shows.defaults.gaps != pg.model.defaults.gaps && !pg.model.placed.is_empty() {
+            openecraft_core::render::model_views::arrange_all(prj, pg.kind, &shows.defaults, &mut views);
+        }
+        if shows != PageShows::of_model(pg) {
+            let views = (views != before).then_some(views);
+            opens.push(Open::ModelPage { page, shows: Box::new(shows), views });
+        } else if views != before {
+            opens.push(Open::ModelViews { page, views });
         }
         selected.is_some()
     }
@@ -436,7 +542,11 @@ impl PropertiesState<'_> {
                 self.asked.page_props = Some(pi);
             }
             ui.add_space(6.0);
-            if matches!(pg.kind, PageKind::Mounting(_)) && self.editor.selection.is_empty() && self.mounting_properties(ui, pi, &mut out.opens) {
+            let kind = pg.kind;
+            if matches!(kind, PageKind::Mounting(_)) && self.editor.selection.is_empty() && self.mounting_properties(ui, pi, &mut out.opens) {
+                return;
+            }
+            if matches!(kind, PageKind::Model(_)) && self.editor.selection.is_empty() && self.model_properties(ui, pi, &mut out.opens) {
                 return;
             }
             if matches!(self.editor.tool, Tool::Junction(_)) {

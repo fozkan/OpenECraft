@@ -441,7 +441,12 @@ impl App {
             T::PageProperties => {
                 let (folder, editable) = (self.ref_folder(), self.page_editable());
                 let read_only = self.page_read_only(self.session.page);
-                let out = super::windows::page_properties_pane(&mut self.session, folder.as_deref(), editable, read_only.as_deref(), &self.shell.mounting_defaults, ui);
+                let defaults = if matches!(self.session.prj.pages.get(self.session.page).map(|p| p.kind), Some(PageKind::Model(_))) {
+                    &self.shell.model_defaults
+                } else {
+                    &self.shell.mounting_defaults
+                };
+                let out = super::windows::page_properties_pane(&mut self.session, folder.as_deref(), editable, read_only.as_deref(), defaults, ui);
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
@@ -1356,8 +1361,18 @@ impl App {
         } else {
             if self.deletes_of_views() {
                 if self.editor.selected_dimension(&self.session.prj, self.session.page).is_none() {
-                    for c in [Cmd::MountingIndependent, Cmd::MountingViewDimension, Cmd::MountingDetail, Cmd::MountingCrop, Cmd::MountingTags] {
+                    let cmds = if self.model_page().is_some() {
+                        [Cmd::ModelViewIndependent, Cmd::ModelViewDimension, Cmd::ModelViewDetail, Cmd::ModelViewCrop, Cmd::ModelViewTags]
+                    } else {
+                        [Cmd::MountingIndependent, Cmd::MountingViewDimension, Cmd::MountingDetail, Cmd::MountingCrop, Cmd::MountingTags]
+                    };
+                    for c in cmds {
                         self.cmd_button(ui, c);
+                    }
+                    if self.model_page().is_some() {
+                        self.cmd_button(ui, Cmd::ModelViewDoors);
+                        self.cmd_button(ui, Cmd::ModelViewSection);
+                        self.cmd_button(ui, Cmd::ModelViewExplode);
                     }
                 }
                 self.cmd_button(ui, Cmd::Delete);

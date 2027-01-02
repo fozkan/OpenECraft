@@ -267,6 +267,7 @@ Documentation	Dokumentation	Documentation	Documentación
 Documents	Dokumente	Documents	Documentos
 Done	Erledigt	Terminé	Hecho
 Door	Tür	Porte	Puerta
+Door (inside)	Tür (Innenseite)	Porte (face intérieure)	Puerta (interior)
 Door cutout	Türausschnitt	Découpe de porte	Recorte de puerta
 Download	Herunterladen	Télécharger	Descargar
 Download the report as an Excel workbook	Das Protokoll als Excel-Arbeitsmappe herunterladen	Télécharger le rapport comme classeur Excel	Descargar el informe como libro de Excel
@@ -570,6 +571,7 @@ Minimum digits of the counter (leading zeros)	Mindestanzahl Stellen des Zählers
 Missing parameter: {}	Fehlender Parameter: {}	Paramètre manquant : {}	Falta el parámetro: {}
 Missing value for --{}	Fehlender Wert für --{}	Valeur manquante pour --{}	Falta el valor de --{}
 Model import failed: {}	Modellimport fehlgeschlagen: {}	Échec de l'import du modèle : {}	Error al importar el modelo: {}
+Model view	Modellansicht	Vue du modèle	Vista del modelo
 Model view {}	Modellansicht {}	Vue du modèle {}	Vista del modelo {}
 Module	Modul	Module	Módulo
 Modules	Module	Modules	Módulos
@@ -1148,12 +1150,14 @@ The doors shown closed (otherwise they are left out and the inside shows)	Die T�
 The drawing has more than {} objects	Die Zeichnung hat mehr als {} Objekte	Le dessin a plus de {} objets	El dibujo tiene más de {} objetos
 The first {} of {} rows	Die ersten {} von {} Zeilen	Les {} premières lignes sur {}	Las primeras {} de {} filas
 The freestanding PV array {} stands outside the plot boundary	Die Freiflächenanlage {} steht außerhalb der Grundstücksgrenze	Le champ au sol {} se trouve hors de la limite du terrain	El campo sobre suelo {} está fuera del límite de la parcela
+The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places	Links die Vorderansicht, daneben die Ansicht von oben über der von unten; von Hand platzierte Ansichten gehen an ihre automatischen Plätze zurück	L'avant à gauche, à côté le dessus au-dessus du dessous ; ces vues placées à la main reviennent à leur place automatique	El frente a la izquierda y, al lado, la vista de arriba sobre la de abajo; las vistas colocadas a mano vuelven a su lugar automático
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Die Blendung wird an angenommenen Sitzplätzen bewertet: in einem Raster, sitzend, mit Blick entlang beider Achsen des Raums	L'éblouissement est évalué à des places supposées : sur une grille, assis, regardant le long des deux axes de la salle	El deslumbramiento se evalúa en asientos supuestos: sobre una retícula, sentado, mirando a lo largo de ambos ejes de la sala
 The glare rating UGR {} is above its limit of {}	Die Blendungsbewertung UGR {} liegt über ihrem Grenzwert von {}	L'indice d'éblouissement UGR {} dépasse sa limite de {}	El índice de deslumbramiento UGR {} supera su límite de {}
 The history of the project folder cannot be written: {}	Der Verlauf des Projektordners kann nicht geschrieben werden: {}	L'historique du dossier de projet ne peut pas être écrit : {}	No se puede escribir el historial de la carpeta del proyecto: {}
 The history segment {} fails its hash chain or cannot be read; project_history lists the details	Das Verlaufssegment {} verletzt seine Hash-Kette oder kann nicht gelesen werden; project_history listet die Einzelheiten	Le segment d'historique {} rompt sa chaîne de hachage ou ne peut pas être lu ; project_history en donne le détail	El segmento del historial {} rompe su cadena de hash o no se puede leer; project_history muestra los detalles
 The identifier must not be empty	Das Kennzeichen darf nicht leer sein	L'identificateur ne doit pas être vide	El identificador no debe estar vacío
 The import {} takes no import scheme	Der Import {} verwendet kein Importschema	L'import {} n'utilise pas de schéma d'importation	La importación {} no usa ningún esquema de importación
+The inside of the door, mirrored, with its cable ducts shown solid	Die Innenseite der Tür, gespiegelt, mit voll dargestellten Kabelkanälen	La face intérieure de la porte, en miroir, avec ses goulottes en trait plein	El interior de la puerta, en espejo, con sus canaletas en trazo continuo
 The key of this computer cannot be kept, so it is another one in each run: {}	Der Schlüssel dieses Computers kann nicht gespeichert werden und ist daher bei jedem Programmlauf ein anderer: {}	La clé de cet ordinateur ne peut pas être conservée, elle est donc différente à chaque exécution : {}	No se puede guardar la clave de este equipo, por lo que es otra en cada ejecución: {}
 The line crosses no wire	Die Linie kreuzt keine Verbindung	La ligne ne croise aucun fil	La línea no cruza ningún cable
 The long side of the modules along the rows	Die lange Seite der Module entlang der Reihen	Le grand côté des modules le long des rangées	El lado largo de los módulos a lo largo de las filas
@@ -1347,6 +1351,7 @@ another program changed it	ein anderes Programm hat ihn geändert	un autre progr
 approved	genehmigt	approuvé	aprobado
 bonded	angeschlossen	relié	conectado
 deleted	gelöscht	supprimé	eliminado
+doors closed	Türen geschlossen	portes fermées	puertas cerradas
 female	Buchse	femelle	hembra
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
 git {} failed: {}	git {} ist fehlgeschlagen: {}	git {} a échoué : {}	git {} ha fallado: {}

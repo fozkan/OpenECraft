@@ -839,7 +839,7 @@ impl PageKind {
 
     /// Pages that take texts, graphics and pictures by hand, if no symbols and wires.
     pub fn takes_graphics(self) -> bool {
-        self.is_drawing() || matches!(self, PageKind::Mounting(_))
+        self.is_drawing() || matches!(self, PageKind::Mounting(_) | PageKind::Model(_))
     }
 }
 
@@ -1412,6 +1412,8 @@ impl Axis3 {
 #[serde(rename_all = "snake_case")]
 pub enum ViewDir {
     Front,
+    /// The inside of the front door (mirrored, seen from inside the enclosure).
+    DoorInside,
     Right,
     Top,
     #[default]
@@ -1422,12 +1424,13 @@ pub enum ViewDir {
 }
 
 impl ViewDir {
-    pub const ALL: [ViewDir; 7] = [ViewDir::Front, ViewDir::Back, ViewDir::Left, ViewDir::Right, ViewDir::Top, ViewDir::Bottom, ViewDir::Iso];
+    pub const ALL: [ViewDir; 8] = [ViewDir::Front, ViewDir::DoorInside, ViewDir::Back, ViewDir::Left, ViewDir::Right, ViewDir::Top, ViewDir::Bottom, ViewDir::Iso];
 
     /// Name shown (English, translate with `tr`).
     pub fn title(self) -> &'static str {
         match self {
             ViewDir::Front => tr_const!("Front"),
+            ViewDir::DoorInside => tr_const!("Door (inside)"),
             ViewDir::Back => tr_const!("Rear"),
             ViewDir::Left => tr_const!("Left side"),
             ViewDir::Right => tr_const!("Right side"),
@@ -1440,6 +1443,7 @@ impl ViewDir {
     pub fn key(self) -> &'static str {
         match self {
             ViewDir::Front => "front",
+            ViewDir::DoorInside => "door_inside",
             ViewDir::Back => "back",
             ViewDir::Left => "left",
             ViewDir::Right => "right",
@@ -1449,7 +1453,7 @@ impl ViewDir {
         }
     }
 
-    /// The direction of a key (`front`, `back`, `left`, `right`, `top`, `bottom`, `iso`), any case.
+    /// The direction of a key (`front`, `door_inside`, `back`, `left`, `right`, `top`, `bottom`, `iso`), any case.
     pub fn of_key(key: &str) -> Option<ViewDir> {
         ViewDir::ALL.into_iter().find(|d| d.key().eq_ignore_ascii_case(key.trim()))
     }
@@ -1689,6 +1693,9 @@ pub struct MountingDefaults {
     pub tag_min: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_orientation: Option<TagOrientation>,
+    /// Filled background behind device tags; none: filled on mounting layout, transparent on 3D model view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_background: Option<bool>,
     /// The room between the views of a group, as [`FaceView::gaps`].
     #[serde(skip_serializing_if = "is_default")]
     pub gaps: [Option<Gap>; 2],
@@ -1731,6 +1738,7 @@ impl MountingDefaults {
         v.tag_height = Some(v.tag_height.or(self.tag_height).unwrap_or(0.0));
         v.tag_min = Some(v.tag_min.or(self.tag_min).unwrap_or(MountingDefaults::TAG_MIN));
         v.tag_orientation = Some(v.tag_orientation.or(self.tag_orientation).unwrap_or_default());
+        v.tag_background = Some(v.tag_background.or(self.tag_background).unwrap_or(true));
         v
     }
 
@@ -1752,6 +1760,7 @@ impl MountingDefaults {
         take(&mut self.tag_height, &mut view.tag_height);
         take(&mut self.tag_min, &mut view.tag_min);
         take(&mut self.tag_orientation, &mut view.tag_orientation);
+        take(&mut self.tag_background, &mut view.tag_background);
         for (page, own) in [(&mut self.overall_width, &mut view.overall_width), (&mut self.overall_height, &mut view.overall_height)] {
             take(&mut page.side, &mut own.side);
             take(&mut page.offset, &mut own.offset);
@@ -1770,6 +1779,64 @@ impl MountingDefaults {
         let own = DimLook { text: String::new(), ..look.clone() };
         self.look = own.or(&self.look);
         *look = DimLook { text: std::mem::take(&mut look.text), ..DimLook::default() };
+    }
+
+    /// A [`ViewPlace`] with everything it leaves to the page and the application filled in.
+    pub fn applied_model(&self, view: &ViewPlace) -> ViewPlace {
+        let mut v = view.clone();
+        let place = |of: &mut OverallDim, page: &OverallDim| {
+            of.side = Some(of.side.or(page.side).unwrap_or_default());
+            of.offset = Some(of.offset.or(page.offset).unwrap_or(OverallDim::OFFSET));
+            of.look = of.look.or(&self.look);
+        };
+        place(&mut v.overall_width, &self.overall_width);
+        place(&mut v.overall_height, &self.overall_height);
+        for dim in &mut v.dims {
+            dim.look = dim.look.or(&self.look);
+        }
+        v.gaps = [0, 1].map(|axis| Some(v.gaps[axis].or(self.gaps[axis]).unwrap_or_default()));
+        v.title = v.title.or_else(|| self.title.clone());
+        v.title_height = Some(v.title_height.or(self.title_height).unwrap_or(0.0));
+        v.title_color = v.title_color.or(self.title_color);
+        v.below_height = Some(v.below_height.or(self.below_height).unwrap_or(MountingDefaults::BELOW_HEIGHT));
+        v.tag_height = Some(v.tag_height.or(self.tag_height).unwrap_or(0.0));
+        v.tag_min = Some(v.tag_min.or(self.tag_min).unwrap_or(MountingDefaults::TAG_MIN));
+        v.tag_orientation = Some(v.tag_orientation.or(self.tag_orientation).unwrap_or_default());
+        v.tag_background = Some(v.tag_background.or(self.tag_background).unwrap_or(false));
+        v.plate_height = Some(v.plate_height.or(self.plate_height).unwrap_or(MountingDefaults::PLATE_HEIGHT));
+        v
+    }
+
+    /// Takes what `view` sets itself for the model view page; the view then leaves it to the page.
+    pub fn take_model_view(&mut self, view: &mut ViewPlace) {
+        fn take<T>(page: &mut Option<T>, own: &mut Option<T>) {
+            if own.is_some() {
+                *page = own.take();
+            }
+        }
+        take(&mut self.title, &mut view.title);
+        for (page, own) in self.gaps.iter_mut().zip(&mut view.gaps) {
+            take(page, own);
+        }
+        take(&mut self.title_height, &mut view.title_height);
+        take(&mut self.below_height, &mut view.below_height);
+        take(&mut self.title_color, &mut view.title_color);
+        take(&mut self.tag_height, &mut view.tag_height);
+        take(&mut self.tag_min, &mut view.tag_min);
+        take(&mut self.tag_orientation, &mut view.tag_orientation);
+        take(&mut self.tag_background, &mut view.tag_background);
+        take(&mut self.plate_height, &mut view.plate_height);
+        for (page, own) in [(&mut self.overall_width, &mut view.overall_width), (&mut self.overall_height, &mut view.overall_height)] {
+            take(&mut page.side, &mut own.side);
+            take(&mut page.offset, &mut own.offset);
+        }
+    }
+
+    /// Whether the model view sets something itself that [`MountingDefaults::take_model_view`] would take.
+    pub fn takes_from_model(&self, view: &ViewPlace) -> bool {
+        let mut left = view.clone();
+        self.clone().take_model_view(&mut left);
+        left != *view
     }
 }
 
@@ -1892,6 +1959,9 @@ pub struct FaceView {
     /// The door and its devices are drawn dashed over the mounting plate.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub door_outline: bool,
+    /// When showing `Face::Door`, draw its inside surface (mirrored, with cable ducts solid).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub door_inside: bool,
     /// Small devices show their own tag, made to fit, instead of a number of the legend.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub own_tags: bool,
@@ -1904,11 +1974,14 @@ pub struct FaceView {
     pub tag_min: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_orientation: Option<TagOrientation>,
+    /// Filled background behind device tags; none: filled on mounting layout, transparent on 3D model view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_background: Option<bool>,
 }
 
 impl Default for FaceView {
     fn default() -> Self {
-        FaceView { enclosure: None, face: panel::Face::default(), at: [0.0; 2], scale: 10.0, independent: false, region: None, overall: false, overall_width: OverallDim::default(), overall_height: OverallDim::default(), dims: Vec::new(), gaps: [None; 2], title: None, title_below: String::new(), title_height: None, below_height: None, title_color: None, detail: String::new(), hide_devices: false, hide_profiles: false, hide_tags: false, hide_plates: false, plate_height: None, door_outline: false, own_tags: false, tag_height: None, tag_min: None, tag_orientation: None }
+        FaceView { enclosure: None, face: panel::Face::default(), at: [0.0; 2], scale: 10.0, independent: false, region: None, overall: false, overall_width: OverallDim::default(), overall_height: OverallDim::default(), dims: Vec::new(), gaps: [None; 2], title: None, title_below: String::new(), title_height: None, below_height: None, title_color: None, detail: String::new(), hide_devices: false, hide_profiles: false, hide_tags: false, hide_plates: false, plate_height: None, door_outline: false, door_inside: false, own_tags: false, tag_height: None, tag_min: None, tag_orientation: None, tag_background: None }
     }
 }
 
@@ -1917,6 +1990,9 @@ impl FaceView {
     pub fn show(&mut self, enclosure: Option<u64>, face: panel::Face) {
         if (enclosure, face) != (self.enclosure, self.face) {
             (self.enclosure, self.face, self.region) = (enclosure, face, None);
+            if face != panel::Face::Door {
+                self.door_inside = false;
+            }
             self.dims.clear();
             self.detail.clear();
         }
@@ -1939,9 +2015,12 @@ impl FaceView {
             ($($field:ident$(.$inner:ident)?),*) => { $(take_changed(&mut self.$field$(.$inner)?, before.map(|b| &b.$field$(.$inner)?), &of.$field$(.$inner)?);)* };
         }
         take!(title, title_height, below_height, title_color, hide_devices, hide_profiles, hide_tags, hide_plates, own_tags, plate_height);
-        take!(tag_height, tag_min, tag_orientation, overall, overall_width.side, overall_width.offset, overall_height.side, overall_height.offset);
+        take!(tag_height, tag_min, tag_orientation, tag_background, overall, overall_width.side, overall_width.offset, overall_height.side, overall_height.offset);
         if of.face == panel::Face::Plate && self.face == panel::Face::Plate {
             take!(door_outline);
+        }
+        if of.face == panel::Face::Door && self.face == panel::Face::Door {
+            take!(door_inside);
         }
         if before.is_some_and(|b| b.title_below != of.title_below) {
             self.title_below.clone_from(&of.title_below);
@@ -2029,11 +2108,15 @@ impl FaceView {
     }
 }
 
-/// One view of a model view page: the direction it looks from, the doors, the overall
-/// dimensions and where it stands on the page.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// One view of a model view page: the direction it looks from, optional enclosure, scale,
+/// section, explosion, crop/detail region, dimensions, titles, tags and where it stands on
+/// the page.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ViewPlace {
+    /// The enclosure shown; none: that of the page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enclosure: Option<u64>,
     pub dir: ViewDir,
     /// The doors shown closed; otherwise they are left out and the inside shows.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2042,10 +2125,209 @@ pub struct ViewPlace {
     /// isometric view.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub overall: bool,
+    /// The overall width and height settings, where `overall` is set.
+    #[serde(skip_serializing_if = "is_default")]
+    pub overall_width: OverallDim,
+    #[serde(skip_serializing_if = "is_default")]
+    pub overall_height: OverallDim,
     /// The middle of the view on the page in mm from the top left corner of the drawing
     /// area; `None`: beside the other views.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[f32; 2]>,
+    /// Real length per millimetre on the page (10: 1 : 10); `None`: the page scale.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f32>,
+    /// Stands for itself. The other views of an enclosure are a group: they are dragged
+    /// together and share one scale.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub independent: bool,
+    /// The room between the views of the group side by side and one above the other; none:
+    /// as the page has it.
+    #[serde(skip_serializing_if = "is_default")]
+    pub gaps: [Option<Gap>; 2],
+    /// The whole line-up the enclosure is bayed in.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub lineup: bool,
+    /// Per-view section plane (optional).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub section: Option<SectionPlane>,
+    /// Per-view exploded view factor (0: not exploded).
+    #[serde(skip_serializing_if = "is_zero_f32")]
+    pub explode: f32,
+    #[serde(skip_serializing_if = "is_default")]
+    pub explode_axis: Axis3,
+    /// Cropped region in projected view mm from the solid's top-left: x, y, width, height.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region: Option<[f32; 4]>,
+    /// The letter of a detail: the region it shows is framed with it in other views of the
+    /// same enclosure and direction.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub detail: String,
+    /// Dimensions between two points in projected view coordinates (real mm from the solid's
+    /// top-left corner).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dims: Vec<FaceDim>,
+    /// The title above the view, with `{default}`, `{view}`, `{enclosure}`, `{scale}`;
+    /// none: as the page has it, empty: no title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// The description below the view.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub title_below: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub below_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_color: Option<[u8; 3]>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_devices: bool,
+    /// Without rails, ducts and busbars.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_profiles: bool,
+    /// Without device tags on the 3D view.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_tags: bool,
+    /// Without legend plates under devices with `device.legend`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_plates: bool,
+    /// Small devices show their own tag, made to fit, instead of a number of the legend.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub own_tags: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plate_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_min: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_orientation: Option<TagOrientation>,
+    /// Filled background behind device tags; none: filled on mounting layout, transparent on 3D model view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag_background: Option<bool>,
+}
+
+impl ViewPlace {
+    pub fn scale_value(&self) -> f32 {
+        self.scale.unwrap_or(10.0).max(0.1)
+    }
+
+    pub fn at_value(&self) -> [f32; 2] {
+        self.at.unwrap_or([150.0, 100.0])
+    }
+
+    /// Shows `enclosure` and `dir`; a crop and dimensions of another view go with it.
+    pub fn show(&mut self, enclosure: Option<u64>, dir: ViewDir) {
+        if self.enclosure != enclosure || self.dir != dir {
+            (self.region, self.detail) = (None, String::new());
+            self.dims.clear();
+        }
+        (self.enclosure, self.dir) = (enclosure, dir);
+    }
+
+    /// The look of a dimension; none for one the view does not have.
+    pub fn dim_look_mut(&mut self, dim: DimRef) -> Option<&mut DimLook> {
+        match dim {
+            DimRef::Width => Some(&mut self.overall_width.look),
+            DimRef::Height => Some(&mut self.overall_height.look),
+            DimRef::Own(n) => self.dims.get_mut(n).map(|d| &mut d.look),
+        }
+    }
+
+    /// Takes the settings of `of` that differ from `before`: its title, what it shows, its tags,
+    /// doors/lineup/section/explosion and the places of its overall dimensions; without `before`
+    /// all of them except the text below. The direction, place, scale and group stay.
+    pub fn take_settings(&mut self, of: &ViewPlace, before: Option<&ViewPlace>) {
+        macro_rules! take {
+            ($($field:ident$(.$inner:ident)?),*) => { $(take_changed(&mut self.$field$(.$inner)?, before.map(|b| &b.$field$(.$inner)?), &of.$field$(.$inner)?);)* };
+        }
+        take!(title, title_height, below_height, title_color, hide_devices, hide_profiles, hide_tags, hide_plates, own_tags, plate_height);
+        take!(tag_height, tag_min, tag_orientation, tag_background, overall, overall_width.side, overall_width.offset, overall_height.side, overall_height.offset);
+        take!(doors, lineup, section, explode, explode_axis);
+        if before.is_some_and(|b| b.title_below != of.title_below) {
+            self.title_below.clone_from(&of.title_below);
+        }
+    }
+
+    /// Gives dimension `dim` the settings of dimension `from` of `of` that differ from `before`; without one its look.
+    pub fn take_dim_settings(&mut self, dim: DimRef, of: &mut ViewPlace, from: DimRef, before: Option<&mut ViewPlace>) {
+        let mut before = before;
+        if let (Some(before), DimRef::Own(b), DimRef::Own(n), DimRef::Own(i)) = (before.as_deref(), from, from, dim) {
+            if let (Some(was), Some(is), Some(own)) = (before.dims.get(b), of.dims.get(n), self.dims.get_mut(i)) {
+                if was.offset != is.offset {
+                    own.offset = is.offset.abs().copysign(own.offset);
+                }
+            }
+        }
+        if let (Some(before), true) = (before.as_deref(), dim == from) {
+            for (own, was, is) in [(&mut self.overall_width, &before.overall_width, &of.overall_width), (&mut self.overall_height, &before.overall_height, &of.overall_height)] {
+                take_changed(&mut own.side, Some(&was.side), &is.side);
+                take_changed(&mut own.offset, Some(&was.offset), &is.offset);
+            }
+        }
+        let was = before.as_mut().and_then(|b| b.dim_look_mut(from)).cloned();
+        if let (Some(own), Some(look)) = (self.dim_look_mut(dim), of.dim_look_mut(from)) {
+            own.take_settings(look, was.as_ref());
+        }
+    }
+
+    /// Deletes a dimension of the view (an overall one is switched off).
+    pub fn remove_dim(&mut self, which: DimRef) {
+        match which {
+            DimRef::Width => self.overall_width.side = Some(DimSide::None),
+            DimRef::Height => self.overall_height.side = Some(DimSide::None),
+            DimRef::Own(n) if n < self.dims.len() => {
+                self.dims.remove(n);
+            }
+            DimRef::Own(_) => {}
+        }
+    }
+
+    /// Puts view `i` alone at `at`; the gaps of its group no longer hold.
+    pub fn move_alone(page: &MountingDefaults, views: &mut [ViewPlace], i: usize, at: [f32; 2]) {
+        let gaps = page.applied_model(&views[i]).gaps;
+        for n in ViewPlace::group(views, i) {
+            for (own, gap) in views[n].gaps.iter_mut().zip(gaps) {
+                if gap != Some(Gap::Placed) {
+                    *own = Some(Gap::Placed);
+                }
+            }
+        }
+        views[i].at = Some(at);
+    }
+
+    /// The views of the group of view `i`, itself among them.
+    pub fn group(views: &[ViewPlace], i: usize) -> Vec<usize> {
+        let of = &views[i];
+        (0..views.len()).filter(|n| *n == i || !of.independent && !views[*n].independent && views[*n].enclosure == of.enclosure).collect()
+    }
+
+    /// Moves view `i` with its group.
+    pub fn move_by(views: &mut [ViewPlace], i: usize, by: [f32; 2]) {
+        for n in ViewPlace::group(views, i) {
+            let at = views[n].at_value();
+            views[n].at = Some([at[0] + by[0], at[1] + by[1]]);
+        }
+    }
+
+    /// Gives the group of view `i` the scale `scale`; its views keep their arrangement around view `i`.
+    pub fn scale_to(views: &mut [ViewPlace], i: usize, scale: f32) {
+        let scale = scale.max(0.1);
+        let (middle, by) = (views[i].at_value(), views[i].scale_value() / scale);
+        for n in ViewPlace::group(views, i) {
+            let at = views[n].at_value();
+            views[n].at = Some([middle[0] + (at[0] - middle[0]) * by, middle[1] + (at[1] - middle[1]) * by]);
+            views[n].scale = Some(scale);
+        }
+    }
+
+    /// Shows another enclosure in the group of view `i`.
+    pub fn show_enclosure(views: &mut [ViewPlace], i: usize, enclosure: Option<u64>) {
+        for n in ViewPlace::group(views, i) {
+            let dir = views[n].dir;
+            views[n].show(enclosure, dir);
+        }
+    }
 }
 
 /// The plane a model view is cut at: what lies beyond `at` (mm, along `axis`) is left
@@ -2105,6 +2387,13 @@ pub struct ModelView {
     /// The whole line-up the enclosure is bayed in, not the enclosure alone.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lineup: bool,
+    /// Model views placed by hand with independent scales, crops, details, dimensions and
+    /// titles; empty: automatic layout from `dir`/`views`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub placed: Vec<ViewPlace>,
+    /// Page-level defaults for placed model views and their dimensions.
+    #[serde(skip_serializing_if = "is_default")]
+    pub defaults: MountingDefaults,
 }
 
 fn is_zero_f32(v: &f32) -> bool {
@@ -2131,16 +2420,26 @@ impl ModelView {
 
     /// The views of the page, the first one first.
     pub fn places(&self) -> Vec<ViewPlace> {
-        std::iter::once(self.first()).chain(self.views.iter().copied()).collect()
+        std::iter::once(self.first()).chain(self.views.iter().cloned()).collect()
     }
 
     pub fn first(&self) -> ViewPlace {
-        ViewPlace { dir: self.dir, doors: self.doors, overall: self.overall, at: self.at }
+        ViewPlace {
+            dir: self.dir,
+            doors: self.doors,
+            overall: self.overall,
+            at: self.at,
+            section: self.section,
+            explode: self.explode,
+            explode_axis: self.explode_axis,
+            ..ViewPlace::default()
+        }
     }
 
     /// The first view from the front, with the top and the bottom among the further ones, none of the three placed by
     /// hand: the page then draws the front on the left and the top above the bottom beside it.
     pub fn front_top_bottom(&mut self) {
+        self.placed.clear();
         (self.dir, self.at) = (ViewDir::Front, None);
         for dir in [ViewDir::Top, ViewDir::Bottom] {
             match self.views.iter_mut().find(|v| v.dir == dir) {
@@ -2154,6 +2453,9 @@ impl ModelView {
     pub fn set_place(&mut self, i: usize, v: ViewPlace) {
         if i == 0 {
             (self.dir, self.doors, self.overall, self.at) = (v.dir, v.doors, v.overall, v.at);
+            self.section = v.section;
+            self.explode = v.explode;
+            self.explode_axis = v.explode_axis;
         } else if let Some(x) = self.views.get_mut(i - 1) {
             *x = v;
         }

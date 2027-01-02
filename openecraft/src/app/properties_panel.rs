@@ -91,6 +91,7 @@ impl App {
             limits: PageLimits { shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN), sections },
             outside,
             mounting_defaults: &self.shell.mounting_defaults,
+            model_defaults: &self.shell.model_defaults,
             editable,
             view_only,
             commands,

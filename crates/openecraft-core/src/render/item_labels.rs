@@ -169,7 +169,7 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
                 }
                 _ => centre,
             };
-            Some(Auto { centre: centre + lift, text, size, angle, plate: labelled, kind: ItemLabelKind::Tag })
+            Some(Auto { centre: centre + lift, text, size, angle, plate: labelled && (!tags.short || tags.tag_background), kind: ItemLabelKind::Tag })
         }
         ItemKind::Accessory => {
             let size = (it.w.min(it.h) * 0.18).clamp(2.0, 7.0) * k;

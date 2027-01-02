@@ -536,6 +536,47 @@ fn the_model_view_commands_are_one_named_step_each() {
 }
 
 #[test]
+fn a_view_is_added_to_a_model_view_page_from_the_ribbon() {
+    use openecraft_core::model::ViewDir;
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let at = prj.pages.len();
+    let page = ops::add_page(&mut prj, PageKind::Model(id), at);
+    let (mut app, ctx) = app_with(prj);
+    app.session.page = page;
+    assert!(app.cmd_enabled(Cmd::ModelViewAdd) && !app.cmd_enabled(Cmd::ModelViewDimension));
+    one_named_step(&mut app, "set_model_view", |app| app.add_model_view(id, ViewDir::Top, false).unwrap());
+    let views = app.session.prj.pages[page].model.placed.clone();
+    assert!(views.len() > 1 && views.last().unwrap().dir == ViewDir::Top);
+    assert_eq!(app.editor.selected_view(&app.session.prj, page), Some(views.len() - 1));
+    app.exec(&ctx, Cmd::ModelViewDimension);
+    assert!(app.editor.measures_view());
+    one_named_step(&mut app, "set_model_view", |app| app.exec(&ctx, Cmd::ModelViewAutomatic));
+    assert!(app.session.prj.pages[page].model.placed.is_empty());
+    app.editor.view_selected = None;
+    one_named_step(&mut app, "set_model_view", |app| app.exec(&ctx, Cmd::ModelViewTagLegend));
+    assert!(app.session.prj.pages[page].model.placed.iter().all(|v| v.own_tags));
+    app.editor.view_selected = Some((app.session.prj.pages[page].id, 0));
+    app.exec(&ctx, Cmd::ModelViewDetail);
+    assert_eq!(app.editor.picks_region(), Some(true));
+    one_named_step(&mut app, "set_model_view", |app| app.exec(&ctx, Cmd::ModelViewTags));
+    assert!(app.session.prj.pages[page].model.placed[0].hide_tags && !app.command_state(Cmd::ModelViewTags).on);
+    one_named_step(&mut app, "set_model_view", |app| app.exec(&ctx, Cmd::ModelViewIndependent));
+    assert!(app.session.prj.pages[page].model.placed[0].independent && app.command_state(Cmd::ModelViewIndependent).on);
+    while !app.session.prj.pages[page].model.placed.is_empty() {
+        app.active_doc = Pane::Page;
+        app.editor.select_view(Some((app.session.prj.pages[page].id, 0)));
+        assert!(app.cmd_enabled(Cmd::Delete));
+        one_named_step(&mut app, "set_model_view", |app| app.exec(&ctx, Cmd::Delete));
+    }
+    assert!(!app.cmd_enabled(Cmd::Delete));
+    // New model view pages receive model_defaults, separate from mounting_defaults.
+    app.shell.model_defaults.tag_min = Some(1.5);
+    app.add_page(PageKind::Model(id));
+    assert_eq!(app.session.prj.pages[app.session.page].model.defaults.tag_min, Some(1.5));
+}
+
+#[test]
 fn a_view_is_added_to_a_mounting_layout_page_from_the_ribbon() {
     use openecraft_core::panel::Face;
     let prj = openecraft_core::sample::demo_project();
@@ -544,7 +585,7 @@ fn a_view_is_added_to_a_mounting_layout_page_from_the_ribbon() {
     app.session.page = page;
     assert!(app.cmd_enabled(Cmd::MountingViewAdd) && !app.cmd_enabled(Cmd::MountingViewDimension));
     let id = app.mounting_page().unwrap().id;
-    one_named_step(&mut app, "set_mounting_view", |app| app.add_mounting_view(id, Face::Roof).unwrap());
+    one_named_step(&mut app, "set_mounting_view", |app| app.add_mounting_view(id, Face::Roof, false).unwrap());
     let views = app.session.prj.pages[page].mounting_views.clone();
     assert!(views.len() > 1 && views.last().unwrap().face == Face::Roof, "beside the views the page showed");
     assert_eq!(app.editor.selected_view(&app.session.prj, page), Some(views.len() - 1));

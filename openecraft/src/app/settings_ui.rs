@@ -98,6 +98,7 @@ impl App {
                         Node::Import => self.import_settings(ui),
                         Node::PartsFolders => self.parts_folders_settings(ui),
                         Node::MountingLayout => self.mounting_layout_settings(ui),
+                        Node::ModelView => self.model_view_settings(ui),
                     }
                 });
             });
@@ -109,6 +110,13 @@ impl App {
         ui_kit::card(ui, |ui| {
             ui.weak(tr("New mounting layout pages get these defaults; pages that exist keep theirs, so that a project is drawn the same on every computer."));
             openecraft_panes::app::mounting_views_ui::defaults_editor(ui, &mut self.shell.mounting_defaults, true);
+        });
+    }
+
+    fn model_view_settings(&mut self, ui: &mut egui::Ui) {
+        ui_kit::card(ui, |ui| {
+            ui.weak(tr("New model view pages get these defaults; pages that exist keep theirs, so that a project is drawn the same on every computer."));
+            openecraft_panes::app::mounting_views_ui::defaults_editor_for(ui, &mut self.shell.model_defaults, true, true);
         });
     }
 

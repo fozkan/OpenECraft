@@ -10,8 +10,8 @@ use openecraft_ui::table::{Column, Table};
 use openecraft_ui::ui_kit::fold_group;
 
 /// The width of the box of a setting, and of one of two beside each other.
-const BOX: f32 = 168.0;
-const HALF: f32 = 80.0;
+pub(super) const BOX: f32 = 168.0;
+pub(super) const HALF: f32 = 80.0;
 
 /// What the card of a view asks the pane to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,7 +106,7 @@ impl Above {
                 ui.label(tr("Custom"));
                 let none = special(now).is_some();
                 let mut v = if none { START } else { now };
-                let mut field = egui::DragValue::new(&mut v).speed(0.1).range(of.range.clone()).clamp_existing_to_range(false).max_decimals(1);
+                let mut field = egui::DragValue::new(&mut v).speed(0.1).range(of.range.clone()).clamp_existing_to_range(false).max_decimals(1).update_while_editing(false);
                 field = if none { field.custom_formatter(|_, _| String::new()) } else { field.suffix(" mm") };
                 if ui.add_sized([64.0, ui.spacing().interact_size.y], field).changed() {
                     *own = Some((v * 10.0).round() / 10.0);
@@ -134,10 +134,14 @@ impl PageShows {
     pub fn of(pg: &Page) -> PageShows {
         PageShows { hide_enclosure_info: pg.hide_enclosure_info, hide_scale: pg.hide_scale, legend_at: pg.tag_legend_at, defaults: pg.mounting_defaults.clone() }
     }
+
+    pub fn of_model(pg: &Page) -> PageShows {
+        PageShows { hide_enclosure_info: pg.hide_enclosure_info, hide_scale: pg.hide_scale, legend_at: pg.tag_legend_at, defaults: pg.model.defaults.clone() }
+    }
 }
 
-fn mm<'a>(v: &'a mut f32, name: &str) -> egui::DragValue<'a> {
-    egui::DragValue::new(v).speed(1.0).max_decimals(1).prefix(name).suffix(" mm")
+pub(super) fn mm<'a>(v: &'a mut f32, name: &str) -> egui::DragValue<'a> {
+    egui::DragValue::new(v).speed(1.0).max_decimals(1).prefix(name).suffix(" mm").update_while_editing(false)
 }
 
 /// The place of view `i`, which then stands apart from the gaps of its group.
@@ -151,13 +155,13 @@ fn place(ui: &mut egui::Ui, page: &MountingDefaults, views: &mut [FaceView], i: 
 
 fn scale(ui: &mut egui::Ui, prj: &Project, kind: PageKind, page: &MountingDefaults, views: &mut [FaceView], i: usize) {
     let mut scale = views[i].scale;
-    if ui.add(egui::DragValue::new(&mut scale).speed(0.1).range(0.1..=1000.0).clamp_existing_to_range(false).max_decimals(1).prefix("1 : ")).changed() {
+    if ui.add(egui::DragValue::new(&mut scale).speed(0.1).range(0.1..=1000.0).clamp_existing_to_range(false).max_decimals(1).prefix("1 : ").update_while_editing(false)).changed() {
         face_views::scale_to(prj, kind, page, views, i, scale);
     }
 }
 
 /// The rows of a group of settings: names of one width, so that the boxes of all groups stand below each other.
-fn rows(ui: &mut egui::Ui, id: &str, body: impl FnOnce(&mut egui::Ui)) {
+pub(super) fn rows(ui: &mut egui::Ui, id: &str, body: impl FnOnce(&mut egui::Ui)) {
     egui::Grid::new(id).num_columns(2).min_col_width(96.0).show(ui, body);
 }
 
@@ -211,11 +215,11 @@ pub fn view_card(ui: &mut egui::Ui, prj: &Project, pg: &Page, views: &mut [FaceV
     let v = &mut views[i];
     let plates = v.region.is_some() && !v.hide_plates;
     if (!v.hide_tags || plates) && !v.hide_devices {
-        let own = v.tag_height.is_some() || v.tag_min.is_some() || v.tag_orientation.is_some() || v.plate_height.is_some();
+        let own = v.tag_height.is_some() || v.tag_min.is_some() || v.tag_orientation.is_some() || v.tag_background.is_some() || v.plate_height.is_some();
         fold_group(ui, "mounttags", tr("Tags"), &tag_summary(&shown), own, false, |ui| {
             rows(ui, "mounttagrows", |ui| {
                 if !v.hide_tags {
-                    tags(ui, Tags { height: &mut v.tag_height, least: &mut v.tag_min, orientation: &mut v.tag_orientation }, &above, Above::Page);
+                    tags(ui, Tags { height: &mut v.tag_height, least: &mut v.tag_min, orientation: &mut v.tag_orientation, background: &mut v.tag_background }, &above, Above::Page, true);
                 }
                 if plates {
                     plate_height(ui, &mut v.plate_height, &above, Above::Page);
@@ -244,7 +248,7 @@ pub fn view_card(ui: &mut egui::Ui, prj: &Project, pg: &Page, views: &mut [FaceV
 }
 
 /// What the card of several views or dimensions says of them; whether all are to have what it shows.
-fn for_all(ui: &mut egui::Ui, tip: &str) -> bool {
+pub(super) fn for_all(ui: &mut egui::Ui, tip: &str) -> bool {
     ui.weak(tr("Shows the one clicked last; a change applies to all of them"));
     ui.button(tr("Apply to all")).on_hover_text(tip).clicked()
 }
@@ -277,7 +281,7 @@ pub fn give_to_dimensions(views: &mut [FaceView], (n, dim): (usize, DimRef), oth
 }
 
 /// The title of a card with the button that deletes what it shows.
-fn header(ui: &mut egui::Ui, title: &str, delete: &str, ask: &mut Option<Ask>) {
+pub(super) fn header(ui: &mut egui::Ui, title: &str, delete: &str, ask: &mut Option<Ask>) {
     let clicked = openecraft_ui::ui_kit::card_header_with(ui, title, |ui| openecraft_ui::icons::button(ui, openecraft_ui::icons::Icon::Delete, delete).clicked());
     if clicked {
         *ask = Some(Ask::Delete);
@@ -332,26 +336,26 @@ fn view_rows(ui: &mut egui::Ui, prj: &Project, kind: PageKind, page: &MountingDe
     }
 }
 
-fn default_button(ui: &mut egui::Ui, tip: &str) -> bool {
+pub(super) fn default_button(ui: &mut egui::Ui, tip: &str) -> bool {
     ui.button(tr("Use as page default")).on_hover_text(tip).clicked()
 }
 
-const DEFAULT: &str = "{default}";
-const FIELDS: &str = "{default}, {view}, {enclosure}, {scale}";
+pub(super) const DEFAULT: &str = "{default}";
+pub(super) const FIELDS: &str = "{default}, {view}, {enclosure}, {scale}";
 
 /// The names offered above a view, with their formats.
 fn title_choices() -> [(&'static str, &'static str); 5] {
     [(tr("Automatic"), DEFAULT), (tr("Face name"), "{view}"), (tr("Enclosure and face name"), "{enclosure} - {view}"), (tr("Face name and scale"), "{view} - {scale}"), (tr("No title"), "")]
 }
 
-fn title_name(format: Option<&str>) -> String {
+pub(super) fn title_name(format: Option<&str>) -> String {
     let format = format.unwrap_or(DEFAULT);
     title_choices().iter().find(|(_, f)| *f == format).map_or(format, |(name, _)| *name).to_string()
 }
 
 /// The name above a view, typed or chosen, or left to the level above, which has `value`; `example`: what a format makes
 /// of it.
-fn name(ui: &mut egui::Ui, own: &mut Option<String>, value: Option<&str>, above: Above, example: &dyn Fn(&str) -> String) {
+pub(super) fn name(ui: &mut egui::Ui, own: &mut Option<String>, value: Option<&str>, above: Above, example: &dyn Fn(&str) -> String) {
     ui.label(tr("View name"));
     let shown = title_name(own.as_deref().or(value));
     let combo = egui::ComboBox::from_id_salt("mountname").width(BOX).truncate().selected_text(boxed(&shown, own.is_some()));
@@ -390,14 +394,14 @@ fn description(ui: &mut egui::Ui, v: &mut FaceView) {
     ui.end_row();
 }
 
-fn name_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
+pub(super) fn name_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
     ui.label(tr("Name height"));
     let tip = tr("Text height of the name above the view on the page; Automatic: made to fit the view");
     above.size(ui, "mountnameheight", BOX, own, value.title_height.unwrap_or_default(), &Sizes { presets: TEXT_SIZES, range: 0.5..=20.0, special: Some((0.0, tr("Automatic"))), tip });
     ui.end_row();
 }
 
-fn below_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
+pub(super) fn below_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
     ui.label(tr("Description height"));
     let tip = tr("Text height of the description below the view on the page");
     above.size(ui, "mountbelowheight", BOX, own, value.below_height.unwrap_or(MountingDefaults::BELOW_HEIGHT), &Sizes { presets: TEXT_SIZES, range: 0.5..=20.0, special: None, tip });
@@ -405,13 +409,13 @@ fn below_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, abov
 }
 
 /// The colour of the name and of the description.
-fn title_color(ui: &mut egui::Ui, own: &mut Option<[u8; 3]>, value: Option<[u8; 3]>) {
+pub(super) fn title_color(ui: &mut egui::Ui, own: &mut Option<[u8; 3]>, value: Option<[u8; 3]>) {
     ui.label(tr("Colour"));
     color_button(ui, own, value);
     ui.end_row();
 }
 
-fn plate_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
+pub(super) fn plate_height(ui: &mut egui::Ui, own: &mut Option<f32>, value: &FaceView, above: Above) {
     ui.label(tr("Legend plates"));
     let tip = tr("Text height of the legend plates under the devices on the page");
     above.size(ui, "mountplateheight", BOX, own, value.plate_height.unwrap_or(MountingDefaults::PLATE_HEIGHT), &Sizes { presets: PLATE_SIZES, range: 0.5..=20.0, special: None, tip });
@@ -447,10 +451,12 @@ fn visibility(ui: &mut egui::Ui, v: &mut FaceView, above: &FaceView) {
         }
         if v.face == Face::Plate {
             ui.checkbox(&mut v.door_outline, tr("Door outline")).on_hover_text(tr("The door and its devices dashed over the mounting plate"));
+        } else if v.face == Face::Door {
+            ui.checkbox(&mut v.door_inside, tr("Inside")).on_hover_text(tr("The inside of the door, mirrored, with its cable ducts shown solid"));
         }
         ui.end_row();
         // Only a part of a face is large enough for them.
-        if v.region.is_some() {
+        if v.region.is_some() && !(v.face == Face::Door && v.door_inside) {
             ui.add_enabled_ui(!v.hide_devices, |ui| {
                 hidden(ui, &mut v.hide_plates, tr("Legend plates"), tr("The labels under the devices with their property Legend plate text"));
             });
@@ -460,14 +466,19 @@ fn visibility(ui: &mut egui::Ui, v: &mut FaceView, above: &FaceView) {
 }
 
 /// How the device tags are written.
-struct Tags<'a> {
-    height: &'a mut Option<f32>,
-    least: &'a mut Option<f32>,
-    orientation: &'a mut Option<TagOrientation>,
+pub(super) struct Tags<'a> {
+    pub(super) height: &'a mut Option<f32>,
+    pub(super) least: &'a mut Option<f32>,
+    pub(super) orientation: &'a mut Option<TagOrientation>,
+    pub(super) background: &'a mut Option<bool>,
 }
 
 fn orientations() -> [(TagOrientation, &'static str); 3] {
     [(TagOrientation::Automatic, tr("Automatic")), (TagOrientation::Horizontal, tr("Horizontal")), (TagOrientation::Vertical, tr("Vertical"))]
+}
+
+fn backgrounds() -> [(bool, &'static str); 2] {
+    [(false, tr("Transparent")), (true, tr("Filled"))]
 }
 
 /// A length on the page as its box shows it.
@@ -475,13 +486,17 @@ fn size_text(v: Option<f32>, special: &str) -> String {
     v.filter(|v| *v > 0.0).map_or_else(|| special.to_string(), |v| format!("{v} mm"))
 }
 
+pub(super) fn tag_summary_of(height: Option<f32>, orientation: Option<TagOrientation>) -> String {
+    let turn = orientations().into_iter().find(|(o, _)| Some(*o) == orientation).map_or("", |(_, name)| name);
+    format!("{}, {turn}", size_text(height, tr("Automatic")))
+}
+
 fn tag_summary(v: &FaceView) -> String {
-    let turn = orientations().into_iter().find(|(o, _)| Some(*o) == v.tag_orientation).map_or("", |(_, name)| name);
-    format!("{}, {turn}", size_text(v.tag_height, tr("Automatic")))
+    tag_summary_of(v.tag_height, v.tag_orientation)
 }
 
 /// The settings of the device tags; `value`: those of the level above.
-fn tags(ui: &mut egui::Ui, own: Tags, value: &FaceView, above: Above) {
+pub(super) fn tags(ui: &mut egui::Ui, own: Tags, value: &FaceView, above: Above, default_bg: bool) {
     ui.label(tr("Height"));
     let tip = tr("Text height of the device tags on the page; Automatic: by the size of the device");
     above.size(ui, "mounttagheight", BOX, own.height, value.tag_height.unwrap_or_default(), &Sizes { presets: TEXT_SIZES, range: 0.5..=20.0, special: Some((0.0, tr("Automatic"))), tip });
@@ -494,9 +509,13 @@ fn tags(ui: &mut egui::Ui, own: Tags, value: &FaceView, above: Above) {
     let r = above.choice(ui, "mounttagturn", BOX, own.orientation, value.tag_orientation.unwrap_or_default(), &orientations());
     r.on_hover_text(tr("Automatic: horizontal where the tag fits its device, else vertical, else a number of the legend"));
     ui.end_row();
+    ui.label(tr("Tag background"));
+    let r = above.choice(ui, "mounttagbg", BOX, own.background, value.tag_background.unwrap_or(default_bg), &backgrounds());
+    r.on_hover_text(tr("Transparent: tag text directly over the device; Filled: white plate behind the tag"));
+    ui.end_row();
 }
 
-fn gap_summary(gaps: [Option<Gap>; 2]) -> String {
+pub(super) fn gap_summary(gaps: [Option<Gap>; 2]) -> String {
     let text = |gap: Option<Gap>| match gap {
         Some(Gap::Mm(mm)) => format!("{mm} mm"),
         _ => tr("As placed").to_string(),
@@ -505,7 +524,7 @@ fn gap_summary(gaps: [Option<Gap>; 2]) -> String {
 }
 
 /// The room between the views of an enclosure; `value`: that of the level above.
-fn gaps(ui: &mut egui::Ui, own: &mut [Option<Gap>; 2], value: [Option<Gap>; 2], above: Above) {
+pub(super) fn gaps(ui: &mut egui::Ui, own: &mut [Option<Gap>; 2], value: [Option<Gap>; 2], above: Above) {
     let tip = tr("Room between the views of the enclosure on the page, the same at every scale; As placed: they stand where they were put");
     for (axis, (name, id)) in [(tr("Horizontal gap"), "mountgapx"), (tr("Vertical gap"), "mountgapy")].into_iter().enumerate() {
         ui.label(name);
@@ -518,22 +537,26 @@ fn gaps(ui: &mut egui::Ui, own: &mut [Option<Gap>; 2], value: [Option<Gap>; 2], 
 }
 
 /// The names of the sides of the overall width and height.
-fn sides() -> [[&'static str; 2]; 2] {
+pub(super) fn sides() -> [[&'static str; 2]; 2] {
     [[tr("Bottom"), tr("Top")], [tr("Left"), tr("Right")]]
 }
 
-fn overall_summary(v: &FaceView) -> String {
+pub(super) fn overall_summary_of(w: &OverallDim, h: &OverallDim) -> String {
     let side = |of: &OverallDim, names: [&'static str; 2]| match of.side {
         Some(DimSide::Far) => names[1],
         Some(DimSide::None) => tr("None"),
         _ => names[0],
     };
     let [width, height] = sides();
-    format!("{}, {}", side(&v.overall_width, width), side(&v.overall_height, height))
+    format!("{}, {}", side(w, width), side(h, height))
+}
+
+fn overall_summary(v: &FaceView) -> String {
+    overall_summary_of(&v.overall_width, &v.overall_height)
 }
 
 /// The side and the distance of an overall dimension beside each other; `value`: those of the level above.
-fn overall(ui: &mut egui::Ui, title: &str, id: &str, own: &mut OverallDim, value: &OverallDim, above: Above, names: [&str; 2]) {
+pub(super) fn overall(ui: &mut egui::Ui, title: &str, id: &str, own: &mut OverallDim, value: &OverallDim, above: Above, names: [&str; 2]) {
     ui.label(title);
     ui.horizontal(|ui| {
         let choices = [(DimSide::Near, names[0]), (DimSide::Far, names[1]), (DimSide::None, tr("None"))];
@@ -547,7 +570,7 @@ fn overall(ui: &mut egui::Ui, title: &str, id: &str, own: &mut OverallDim, value
     ui.end_row();
 }
 
-fn overalls(ui: &mut egui::Ui, width: &mut OverallDim, height: &mut OverallDim, value: &FaceView, above: Above) {
+pub(super) fn overalls(ui: &mut egui::Ui, width: &mut OverallDim, height: &mut OverallDim, value: &FaceView, above: Above) {
     let names = sides();
     overall(ui, tr("Width"), "mountwidth", width, &value.overall_width, above, names[0]);
     overall(ui, tr("Height"), "mountheight", height, &value.overall_height, above, names[1]);
@@ -611,7 +634,12 @@ fn look(ui: &mut egui::Ui, own: &mut DimLook, value: &DimLook, above: Above) {
 
 /// What the views and dimensions of a page take without a setting of their own.
 pub fn defaults_editor(ui: &mut egui::Ui, own: &mut MountingDefaults, open: bool) {
-    let value = MountingDefaults::default().applied(&FaceView::default());
+    defaults_editor_for(ui, own, open, false);
+}
+
+pub fn defaults_editor_for(ui: &mut egui::Ui, own: &mut MountingDefaults, open: bool, is_model: bool) {
+    let mut value = MountingDefaults::default().applied(&FaceView::default());
+    value.tag_background = Some(!is_model);
     let shown = own.applied(&FaceView::default());
     let above = Above::Program;
     let summary = format!("{}, {}", title_name(own.title.as_deref()), gap_summary(shown.gaps));
@@ -624,10 +652,10 @@ pub fn defaults_editor(ui: &mut egui::Ui, own: &mut MountingDefaults, open: bool
             gaps(ui, &mut own.gaps, value.gaps, above);
         });
     });
-    let set = own.tag_height.is_some() || own.tag_min.is_some() || own.tag_orientation.is_some() || own.plate_height.is_some();
+    let set = own.tag_height.is_some() || own.tag_min.is_some() || own.tag_orientation.is_some() || own.tag_background.is_some() || own.plate_height.is_some();
     fold_group(ui, "mountdefaulttags", tr("Default: tags"), &tag_summary(&shown), set, open, |ui| {
         rows(ui, "mountdefaulttagrows", |ui| {
-            tags(ui, Tags { height: &mut own.tag_height, least: &mut own.tag_min, orientation: &mut own.tag_orientation }, &value, above);
+            tags(ui, Tags { height: &mut own.tag_height, least: &mut own.tag_min, orientation: &mut own.tag_orientation, background: &mut own.tag_background }, &value, above, !is_model);
             plate_height(ui, &mut own.plate_height, &value, above);
         });
     });
@@ -686,8 +714,16 @@ fn dimensions(ui: &mut egui::Ui, v: &mut FaceView, ask: &mut Option<Ask>) {
     }
 }
 
-/// The settings of a dimension of a view; what the user asks for beside them.
-pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceView, which: DimRef, count: usize) -> Option<Ask> {
+/// Shared dimension card body for both mounting layout and 3D model view dimensions.
+pub(super) fn dimension_card_for(
+    ui: &mut egui::Ui,
+    page: &MountingDefaults,
+    overall_width: &mut OverallDim,
+    overall_height: &mut OverallDim,
+    dims: &mut [openecraft_core::model::FaceDim],
+    which: DimRef,
+    count: usize,
+) -> Option<Ask> {
     let mut ask = None;
     let title = match which {
         DimRef::Width => tr("Overall width"),
@@ -705,10 +741,10 @@ pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceVi
         rows(ui, "mountdimensionrows", |ui| {
             let [width, height] = sides();
             match which {
-                DimRef::Width => overall(ui, tr("Side"), "mountwidth", &mut v.overall_width, &above.overall_width, Above::Page, width),
-                DimRef::Height => overall(ui, tr("Side"), "mountheight", &mut v.overall_height, &above.overall_height, Above::Page, height),
+                DimRef::Width => overall(ui, tr("Side"), "mountwidth", overall_width, &above.overall_width, Above::Page, width),
+                DimRef::Height => overall(ui, tr("Side"), "mountheight", overall_height, &above.overall_height, Above::Page, height),
                 DimRef::Own(n) => {
-                    let Some(dim) = v.dims.get_mut(n) else { return };
+                    let Some(dim) = dims.get_mut(n) else { return };
                     if !several {
                         ui.label(tr("Direction"));
                         let kinds = [(DimKind::Horizontal, tr("Horizontal")), (DimKind::Vertical, tr("Vertical")), (DimKind::Aligned, tr("Aligned"))];
@@ -717,14 +753,13 @@ pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceVi
                             for (kind, name) in kinds {
                                 let mut turned = dim.clone();
                                 turned.kind = kind;
-                                // Two points above each other have no width.
                                 ui.add_enabled_ui(face_dims::length(&turned) > 0.0, |ui| ui.selectable_value(&mut dim.kind, kind, name));
                             }
                         });
                         ui.end_row();
                     }
                     ui.label(tr("Distance"));
-                    ui.add(egui::DragValue::new(&mut dim.offset).speed(0.5).max_decimals(1).suffix(" mm")).on_hover_text(tr("Distance of the dimension line on the page"));
+                    ui.add(egui::DragValue::new(&mut dim.offset).speed(0.5).max_decimals(1).suffix(" mm").update_while_editing(false)).on_hover_text(tr("Distance of the dimension line on the page"));
                     ui.end_row();
                     if !several {
                         ui.label(tr("Length"));
@@ -733,13 +768,23 @@ pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceVi
                     }
                 }
             }
-            let Some(own) = v.dim_look_mut(which) else { return };
+            let own = match which {
+                DimRef::Width => Some(&mut overall_width.look),
+                DimRef::Height => Some(&mut overall_height.look),
+                DimRef::Own(n) => dims.get_mut(n).map(|d| &mut d.look),
+            };
+            let Some(own) = own else { return };
             ui.label(tr("Text"));
             ui.add(egui::TextEdit::singleline(&mut own.text).id_salt("mountdimtext").desired_width(BOX)).on_hover_text(tr("Shown instead of the length; empty: the length"));
             ui.end_row();
         });
     });
-    let Some(own) = v.dim_look_mut(which) else { return ask };
+    let own = match which {
+        DimRef::Width => Some(&mut overall_width.look),
+        DimRef::Height => Some(&mut overall_height.look),
+        DimRef::Own(n) => dims.get_mut(n).map(|d| &mut d.look),
+    };
+    let Some(own) = own else { return ask };
     let set = |l: &DimLook| *l != DimLook { text: l.text.clone(), ..DimLook::default() };
     let shown = DimLook { height: own.height.or(page.look.height), unit: own.unit.or(page.look.unit), ..DimLook::default() };
     fold_group(ui, "mountdimstyle", tr("Style"), &look_summary(&shown), set(own), true, |ui| {
@@ -751,8 +796,13 @@ pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceVi
     ask
 }
 
-/// The faces a view can be added of, the enclosure of the page first; what was chosen: enclosure and face.
-pub fn add_view_menu(ui: &mut egui::Ui, prj: &Project, kind: PageKind) -> Option<(u64, Face)> {
+/// The settings of a dimension of a view; what the user asks for beside them.
+pub fn dimension_card(ui: &mut egui::Ui, page: &MountingDefaults, v: &mut FaceView, which: DimRef, count: usize) -> Option<Ask> {
+    dimension_card_for(ui, page, &mut v.overall_width, &mut v.overall_height, &mut v.dims, which, count)
+}
+
+/// The faces a view can be added of, the enclosure of the page first; what was chosen: enclosure, face and door inside.
+pub fn add_view_menu(ui: &mut egui::Ui, prj: &Project, kind: PageKind) -> Option<(u64, Face, bool)> {
     let mut all: Vec<_> = prj.layout.enclosures.iter().collect();
     all.sort_by_key(|e| Some(e.id) != kind.enclosure());
     let several = all.len() > 1;
@@ -761,7 +811,11 @@ pub fn add_view_menu(ui: &mut egui::Ui, prj: &Project, kind: PageKind) -> Option
         let mut entries = |ui: &mut egui::Ui| {
             for face in e.faces() {
                 if ui.button(e.face_title(face)).clicked() {
-                    add = Some((e.id, face));
+                    add = Some((e.id, face, false));
+                    ui.close();
+                }
+                if face == Face::Door && ui.button(tr("Door (inside)")).clicked() {
+                    add = Some((e.id, Face::Door, true));
                     ui.close();
                 }
             }
@@ -788,7 +842,10 @@ pub fn view_list(ui: &mut egui::Ui, prj: &Project, pg: &Page, views: &mut [FaceV
     let mut table = Table::new(ui, "mountviews", &cols).max_height(240.0);
     let names: Vec<String> = (0..views.len()).map(|i| {
         let e = render::view_enclosure(prj, kind, &views[i]);
-        let mut name = e.map_or_else(|| tr("Enclosure not found").to_string(), |e| format!("{} {}", e.name, e.face_title(views[i].face)));
+        let mut name = e.map_or_else(|| tr("Enclosure not found").to_string(), |e| {
+            let face = if views[i].face == Face::Door && views[i].door_inside { tr("Door (inside)").to_string() } else { e.face_title(views[i].face) };
+            format!("{} {face}", e.name)
+        });
         if !views[i].detail.is_empty() {
             name = format!("{} - {name}", views[i].detail);
         }
@@ -872,6 +929,10 @@ pub fn page_settings(ui: &mut egui::Ui, prj: &Project, pg: &mut Page, applicatio
 
 /// What the page writes, where its legend stands and what its views take from it; `application`: what new pages get.
 pub fn page_options(ui: &mut egui::Ui, shows: &mut PageShows, application: &MountingDefaults) {
+    page_options_for(ui, shows, application, false);
+}
+
+pub(super) fn page_options_for(ui: &mut egui::Ui, shows: &mut PageShows, application: &MountingDefaults, is_model: bool) {
     fold_group(ui, "mountpage", tr("Page"), "", false, true, |ui| {
         let texts = [
             (&mut shows.hide_enclosure_info, tr("Enclosure info"), tr("The line at the bottom with the name, part and size of the enclosures")),
@@ -886,9 +947,13 @@ pub fn page_options(ui: &mut egui::Ui, shows: &mut PageShows, application: &Moun
             shows.legend_at = None;
         }
     });
-    defaults_editor(ui, &mut shows.defaults, false);
+    defaults_editor_for(ui, &mut shows.defaults, false, is_model);
     ui.horizontal_wrapped(|ui| {
-        let tip = tr("Takes the defaults of new mounting layout pages from Settings › Mounting layout");
+        let tip = if is_model {
+            tr("Takes the defaults of new model view pages from Settings › Model view")
+        } else {
+            tr("Takes the defaults of new mounting layout pages from Settings › Mounting layout")
+        };
         if ui.add_enabled(shows.defaults != *application, egui::Button::new(tr("Apply application defaults"))).on_hover_text(tip).clicked() {
             shows.defaults = application.clone();
         }

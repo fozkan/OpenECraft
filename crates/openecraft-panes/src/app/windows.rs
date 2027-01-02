@@ -1227,6 +1227,8 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                 }).inner);
                 if matches!(pg.kind, PageKind::Mounting(_)) {
                     ui.add_enabled_ui(read_only.is_none(), |ui| mounting_views_ui::page_settings(ui, prj, pg, mounting_defaults));
+                } else if matches!(pg.kind, PageKind::Model(_)) {
+                    ui.add_enabled_ui(read_only.is_none(), |ui| model_views_ui::page_settings(ui, prj, pg, mounting_defaults));
                 }
                 if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) || prj.own_cover_layout(pg) {
                     openecraft_ui::ui_kit::hairline(ui);

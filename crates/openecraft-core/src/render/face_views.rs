@@ -123,7 +123,7 @@ impl Titles {
 
     /// `format` with its fields filled in for view `v` of `e`.
     pub fn fill(&self, format: &str, e: &Enclosure, v: &FaceView) -> String {
-        let face = face_heading(e, v.face);
+        let face = face_heading(e, v.face, v.door_inside);
         let scale = if self.hide_scale { String::new() } else { tr_fmt!("Scale 1:{}", v.scale) };
         let mut default = if self.enclosure { format!("{}  -  {face}", e.name) } else { face.clone() };
         if self.scale && !scale.is_empty() {

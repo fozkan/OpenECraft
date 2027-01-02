@@ -34,7 +34,7 @@ fn texts(view: ModelView) -> Vec<(P, String)> {
     prj.pages[at].model = view;
     let frame = crate::frame::of_page(&prj, at);
     let mut t = Texts::default();
-    draw_page(&mut t, &prj, id, &prj.pages[at], &frame);
+    draw_page(&mut t, &prj, id, at, &frame);
     t.0
 }
 
@@ -139,7 +139,68 @@ fn overall_dimensions_measure_the_view_and_not_an_isometric_one() {
 fn closed_doors_cover_the_inside() {
     let open = page_with(ModelView { dir: ViewDir::Front, ..ModelView::default() });
     let closed = page_with(ModelView { dir: ViewDir::Front, doors: true, ..ModelView::default() });
-    assert!(polygons(&closed) > polygons(&open), "{} {}", polygons(&closed), polygons(&open));
+    assert_ne!(open, closed);
+    // Interior devices behind the opaque door leaf are culled in closed-door front views.
+    assert!(polygons(&closed) < polygons(&open), "{} < {}", polygons(&closed), polygons(&open));
+    assert!(polygons(&closed) > 0);
+}
+
+#[test]
+fn closed_doors_keep_protruding_roof_items_visible() {
+    use crate::panel::{Face, ItemKind, PanelItem};
+    let mut prj = demo_project();
+    let e = &mut prj.layout.enclosures[0];
+    let id = e.id;
+    let without = {
+        let mut p = prj.clone();
+        let at = crate::ops::add_page(&mut p, PageKind::Model(id), p.pages.len());
+        p.pages[at].model = ModelView { dir: ViewDir::Front, doors: true, ..ModelView::default() };
+        crate::svg::page_svg_with(&p, &Analysis::build(&p), at)
+    };
+    let fan_id = prj.new_id();
+    // Roof fan extending above the roof (negative z protrudes outside the roof face).
+    prj.layout.enclosures[0].items.push(PanelItem {
+        id: fan_id,
+        kind: ItemKind::Accessory,
+        part: "GEN.ROOF-FAN".into(),
+        face: Face::Roof,
+        x: 100.0,
+        y: 100.0,
+        z: -60.0,
+        w: 160.0,
+        h: 160.0,
+        d: 80.0,
+        ..Default::default()
+    });
+    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    prj.pages[at].model = ModelView { dir: ViewDir::Front, doors: true, ..ModelView::default() };
+    let with_fan = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at);
+    assert!(polygons(&with_fan) > polygons(&without), "protruding roof fan must stay visible with doors closed");
+}
+
+#[test]
+fn door_inside_and_lineup_outlines_render() {
+    let mut prj = demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    prj.pages[at].model = ModelView { dir: ViewDir::DoorInside, ..ModelView::default() };
+    let inside = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at);
+    assert!(inside.contains("Door (inside)"), "door inside caption rendered");
+    assert!(polygons(&inside) > 0, "door leaf and door items rendered");
+
+    // A bayed line-up draws crisp outline lines separating adjacent cabinets.
+    let mut second = prj.layout.enclosures[0].clone();
+    (second.id, second.name) = (prj.new_id(), "+B2".into());
+    prj.layout.enclosures.push(second);
+    let n = prj.layout.enclosures.len();
+    assert!(crate::panel::bay_right_of(&mut prj, n - 1, 0));
+    let at2 = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    prj.pages[at2].model = ModelView { dir: ViewDir::Front, lineup: true, ..ModelView::default() };
+    let open_lu = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at2);
+    assert!(open_lu.matches("<line").count() >= 8, "open lineup draws cabinet front outlines");
+    prj.pages[at2].model.doors = true;
+    let closed_lu = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at2);
+    assert!(closed_lu.matches("<line").count() >= 8, "closed lineup draws cabinet door feature edges");
 }
 
 #[test]
@@ -191,4 +252,41 @@ fn the_top_stands_above_the_bottom_beside_the_front() {
     assert!(front.x + 20.0 < top.x, "{front:?} {top:?}");
     assert!((top.x - bottom.x).abs() < 0.1, "{top:?} {bottom:?}");
     assert!(top.y + 10.0 < bottom.y, "{top:?} {bottom:?}");
+}
+
+#[test]
+fn placed_model_views_render_crops_details_custom_titles_and_tags() {
+    let mut prj = demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let at = prj.pages.len();
+    let pi = crate::ops::add_page(&mut prj, PageKind::Model(id), at);
+    prj.pages[pi].model.placed = vec![
+        ViewPlace {
+            dir: ViewDir::Front,
+            at: Some([110.0, 120.0]),
+            scale: Some(10.0),
+            overall: true,
+            title: Some("Main {view}".into()),
+            title_below: "Cabinet front".into(),
+            ..ViewPlace::default()
+        },
+        ViewPlace {
+            dir: ViewDir::Front,
+            at: Some([260.0, 120.0]),
+            scale: Some(4.0),
+            independent: true,
+            region: Some([100.0, 100.0, 200.0, 200.0]),
+            detail: "A".into(),
+            ..ViewPlace::default()
+        },
+    ];
+    let svg = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), pi);
+    assert!(svg.contains("Main Front"), "custom title rendered");
+    assert!(svg.contains("Cabinet front"), "description below rendered");
+    assert!(svg.contains("A  -  Front"), "detail title rendered");
+    assert!(svg.contains(">A<"), "detail callout letter rendered on parent view");
+    // Hide enclosure info removes the bottom caption.
+    prj.pages[pi].hide_enclosure_info = true;
+    let hidden = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), pi);
+    assert_ne!(svg, hidden);
 }

@@ -177,6 +177,9 @@ impl App {
             Cmd::MountingViewAdd | Cmd::MountingTags | Cmd::MountingTagLegend | Cmd::MountingTagHeight => self.mounting_views_open(),
             Cmd::MountingViewDimension | Cmd::MountingDetail | Cmd::MountingCrop | Cmd::MountingIndependent => self.mounting_views_open() && self.editor.selected_view(&self.session.prj, page).is_some(),
             Cmd::MountingViewsAutomatic => self.mounting_views_open() && !self.session.prj.pages[page].mounting_views.is_empty(),
+            Cmd::ModelViewAdd | Cmd::ModelViewFrontTopBottom | Cmd::ModelViewTags | Cmd::ModelViewTagLegend | Cmd::ModelViewTagHeight | Cmd::ModelViewDoors | Cmd::ModelViewSection | Cmd::ModelViewExplode => self.model_views_open(),
+            Cmd::ModelViewDimension | Cmd::ModelViewDetail | Cmd::ModelViewCrop | Cmd::ModelViewIndependent => self.model_views_open() && self.editor.selected_view(&self.session.prj, page).is_some(),
+            Cmd::ModelViewAutomatic => self.model_views_open() && !self.session.prj.pages[page].model.placed.is_empty(),
             Cmd::LayoutPlatePlane | Cmd::LayoutPartition | Cmd::LayoutBarrier | Cmd::LayoutSwingFrame => !self.panel_ui.in_room,
             Cmd::LayoutRouteAutomatically => self.panel_ui.route_selected() && self.panel_ui.view != crate::panel_ui::View::Plan,
             Cmd::LayoutRouteByHand | Cmd::LayoutFollowRoute => self.panel_ui.can_lay(),
@@ -232,14 +235,68 @@ impl App {
         self.session.prj.layout.enclosures.iter().find(|e| e.id == id)
     }
 
+    /// The enclosure of the 3D model view page shown.
+    pub(super) fn model_page(&self) -> Option<&openecraft_core::panel::Enclosure> {
+        let PageKind::Model(id) = self.session.prj.pages.get(self.session.page)?.kind else { return None };
+        self.session.prj.layout.enclosures.iter().find(|e| e.id == id)
+    }
+
     /// Whether the views of the page shown can be changed: a mounting layout page whose texts and graphics can be too.
     fn mounting_views_open(&self) -> bool {
         self.mounting_page().is_some() && self.page_takes_graphics()
     }
 
-    /// Whether Delete takes the view or the dimension selected on the mounting layout page shown.
+    /// Whether the views of the 3D model view page shown can be changed.
+    fn model_views_open(&self) -> bool {
+        self.model_page().is_some() && self.page_takes_graphics()
+    }
+
+    /// Whether Delete takes the view or the dimension selected on the mounting layout or model view page shown.
     pub(super) fn deletes_of_views(&self) -> bool {
-        self.active_doc == Pane::Page && !self.closed && self.editor.selection.is_empty() && self.mounting_views_open() && self.editor.selected_view(&self.session.prj, self.session.page).is_some()
+        self.active_doc == Pane::Page
+            && !self.closed
+            && self.editor.selection.is_empty()
+            && (self.mounting_views_open() || self.model_views_open())
+            && self.editor.selected_view(&self.session.prj, self.session.page).is_some()
+    }
+
+    /// A setting of the view selected on the 3D model view page shown, else of its first one.
+    fn model_view_state<T>(&self, of: impl Fn(&openecraft_core::model::ViewPlace) -> T) -> Option<T> {
+        let page = self.session.page;
+        let n = self.editor.selected_view(&self.session.prj, page).unwrap_or(0);
+        let pg = self.session.prj.pages.get(page)?;
+        openecraft_core::render::model_views::model_views(&self.session.prj, page).get(n).map(|v| of(&pg.model.defaults.applied_model(v)))
+    }
+
+    /// Changes the views selected on the 3D model view page shown, else all its views.
+    fn change_model_views(&mut self, change: impl Fn(&mut openecraft_core::model::ViewPlace)) -> Result<(), String> {
+        let page = self.session.page;
+        let selected = self.editor.selected_items(&self.session.prj, page);
+        step(&mut self.session, "set_model_view", |prj| {
+            let mut views = openecraft_core::render::model_views::model_views(prj, page);
+            views.iter_mut().enumerate().filter(|(i, _)| selected.is_empty() || selected.iter().any(|(n, _)| n == i)).for_each(|(_, v)| change(v));
+            prj.pages[page].model.placed = views;
+            Ok(())
+        })
+    }
+
+    /// Adds a 3D view of `dir` of the enclosure `id` to the model view page shown and selects it.
+    fn add_model_view(&mut self, id: u64, dir: openecraft_core::model::ViewDir, doors: bool) -> Result<(), String> {
+        use openecraft_core::render::model_views;
+        let page = self.session.page;
+        let Some(e) = self.session.prj.layout.enclosures.iter().find(|e| e.id == id).cloned() else { return Ok(()) };
+        step(&mut self.session, "set_model_view", |prj| {
+            let mut views = model_views::model_views(prj, page);
+            let kind = prj.pages[page].kind;
+            let mut next = model_views::next_model_view(prj, kind, &views, &e, dir);
+            next.doors = doors;
+            model_views::add(prj, kind, &prj.pages[page].model.defaults, &mut views, next);
+            prj.pages[page].model.placed = views;
+            Ok(())
+        })?;
+        let pg = &self.session.prj.pages[page];
+        self.editor.select_view(Some((pg.id, pg.model.placed.len() - 1)));
+        Ok(())
     }
 
     /// A setting of the view selected on the mounting layout page shown, else of its first one; none for a page without
@@ -264,14 +321,15 @@ impl App {
     }
 
     /// Adds a view of `face` of the enclosure `id` to the mounting layout page shown and selects it.
-    fn add_mounting_view(&mut self, id: u64, face: openecraft_core::panel::Face) -> Result<(), String> {
+    fn add_mounting_view(&mut self, id: u64, face: openecraft_core::panel::Face, door_inside: bool) -> Result<(), String> {
         use openecraft_core::render::{mounting_views, next_face_view};
         let page = self.session.page;
         let Some(e) = self.session.prj.layout.enclosures.iter().find(|e| e.id == id).cloned() else { return Ok(()) };
         step(&mut self.session, "set_mounting_view", |prj| {
             let mut views = mounting_views(prj, page);
             let kind = prj.pages[page].kind;
-            let next = next_face_view(prj, kind, &views, &e, face);
+            let mut next = next_face_view(prj, kind, &views, &e, face);
+            next.door_inside = door_inside;
             openecraft_core::render::face_views::add(prj, kind, &prj.pages[page].mounting_defaults, &mut views, next);
             prj.pages[page].mounting_views = views;
             Ok(())
@@ -296,9 +354,12 @@ impl App {
             && self.page_id().is_none_or(|id| !self.is_page_outside(id))
     }
 
-    /// Whether the page allows `cmd`: a mounting layout page takes the commands of texts and graphics only.
+    /// Whether the page allows `cmd`: mounting layout and model view pages take texts, graphics and their own commands.
     pub(super) fn may_change_page(&self, cmd: Cmd) -> bool {
-        !commands::changes_page(cmd) || self.page_editable() || (commands::draws(cmd) && self.page_takes_graphics())
+        !commands::changes_page(cmd)
+            || self.page_editable()
+            || (commands::draws(cmd) && self.page_takes_graphics())
+            || (matches!(cmd, Cmd::ModelViewSection | Cmd::ModelViewExplode) && self.model_views_open())
     }
 
     /// [`App::page_editable`] but for what working sections keep.
@@ -452,14 +513,21 @@ impl App {
             Cmd::TabletMode => self.shell.tablet(),
             Cmd::CrossSelect => self.shell.cross_select,
             Cmd::MainWorkingWindow => self.shell.windows.is_main(self.window_in_use()),
-            Cmd::MountingViewDimension => self.editor.measures_view(),
-            Cmd::MountingDetail => self.editor.picks_region() == Some(true),
-            Cmd::MountingCrop => self.editor.picks_region() == Some(false),
+            Cmd::MountingViewDimension => self.mounting_page().is_some() && self.editor.measures_view(),
+            Cmd::MountingDetail => self.mounting_page().is_some() && self.editor.picks_region() == Some(true),
+            Cmd::MountingCrop => self.mounting_page().is_some() && self.editor.picks_region() == Some(false),
             Cmd::MountingTags => self.mounting_page().is_some() && self.mounting_view_state(|v| !v.hide_tags).is_none_or(|shown| shown),
-            Cmd::MountingIndependent => self.editor.selected_view(&self.session.prj, self.session.page).is_some() && self.mounting_view_state(|v| v.independent) == Some(true),
+            Cmd::MountingIndependent => self.mounting_page().is_some() && self.editor.selected_view(&self.session.prj, self.session.page).is_some() && self.mounting_view_state(|v| v.independent) == Some(true),
             Cmd::MountingTagLegend => self.mounting_page().is_some() && self.mounting_view_state(|v| !v.own_tags).is_none_or(|numbers| numbers),
-            Cmd::ModelViewSection => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.section.is_some()),
-            Cmd::ModelViewExplode => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.explode != 0.0),
+            Cmd::ModelViewDimension => self.model_page().is_some() && self.editor.measures_view(),
+            Cmd::ModelViewDetail => self.model_page().is_some() && self.editor.picks_region() == Some(true),
+            Cmd::ModelViewCrop => self.model_page().is_some() && self.editor.picks_region() == Some(false),
+            Cmd::ModelViewTags => self.model_page().is_some() && self.model_view_state(|v| !v.hide_tags).is_none_or(|shown| shown),
+            Cmd::ModelViewIndependent => self.model_page().is_some() && self.editor.selected_view(&self.session.prj, self.session.page).is_some() && self.model_view_state(|v| v.independent) == Some(true),
+            Cmd::ModelViewTagLegend => self.model_page().is_some() && self.model_view_state(|v| !v.own_tags).is_none_or(|numbers| numbers),
+            Cmd::ModelViewSection => self.model_page().is_some() && self.model_view_state(|v| v.section.is_some()) == Some(true),
+            Cmd::ModelViewExplode => self.model_page().is_some() && self.model_view_state(|v| v.explode != 0.0) == Some(true),
+            Cmd::ModelViewDoors => self.model_page().is_some() && self.model_view_state(|v| v.doors) == Some(true),
             Cmd::ToggleLeftPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Left),
             Cmd::ToggleBottomPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Bottom),
             Cmd::ToggleRightPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Right),
@@ -939,6 +1007,17 @@ impl App {
                 }
             }
             Cmd::Delete if self.deletes_of_views() => {
+                if let Some(views) = self.editor.model_views_without_selected(&self.session.prj, page) {
+                    let changed = step(&mut self.session, "set_model_view", |prj| {
+                        prj.pages[page].model.placed = views;
+                        Ok(())
+                    });
+                    match changed {
+                        Ok(()) => self.editor.after_view_deleted(),
+                        Err(e) => self.notify_error(ctx, e),
+                    }
+                    return;
+                }
                 let Some(views) = self.editor.views_without_selected(&self.session.prj, page) else { return };
                 let changed = step(&mut self.session, "set_mounting_view", |prj| {
                     prj.pages[page].mounting_views = views;
@@ -1397,22 +1476,107 @@ impl App {
                 });
                 match enc {
                     Some(e) => {
-                        let changed = step(&mut self.session, "set_model_view", |prj| {
-                            let view = &mut prj.pages[page].model;
-                            if cmd == Cmd::ModelViewSection {
-                                // Cut through the middle and look at the inside from the right.
-                                view.section = if view.section.is_some() { None } else { Some(SectionPlane::through_middle(Axis3::X, &e)) };
+                        let selected = self.editor.selected_items(&self.session.prj, page);
+                        let has_placed = !self.session.prj.pages[page].model.placed.is_empty();
+                        let changed = if has_placed || selected.iter().any(|(n, _)| *n > 0) {
+                            let on = if cmd == Cmd::ModelViewSection {
+                                self.model_view_state(|v| v.section.is_some()) != Some(true)
                             } else {
-                                view.explode = if view.explode == 0.0 { 0.5 } else { 0.0 };
-                                view.explode_axis = Axis3::Z;
-                            }
-                            Ok(())
-                        });
+                                self.model_view_state(|v| v.explode != 0.0) != Some(true)
+                            };
+                            step(&mut self.session, "set_model_view", |prj| {
+                                let kind = prj.pages[page].kind;
+                                let mut views = openecraft_core::render::model_views::model_views(prj, page);
+                                for (_, v) in views.iter_mut().enumerate().filter(|(i, _)| selected.is_empty() || selected.iter().any(|(n, _)| n == i)) {
+                                    if cmd == Cmd::ModelViewSection {
+                                        let enc = openecraft_core::render::model_views::view_enclosure(prj, kind, v).unwrap_or(&e);
+                                        v.section = on.then(|| SectionPlane::through_middle(Axis3::X, enc));
+                                    } else {
+                                        v.explode = if on { 0.5 } else { 0.0 };
+                                        v.explode_axis = Axis3::Z;
+                                    }
+                                }
+                                prj.pages[page].model.placed = views;
+                                Ok(())
+                            })
+                        } else {
+                            step(&mut self.session, "set_model_view", |prj| {
+                                let view = &mut prj.pages[page].model;
+                                if cmd == Cmd::ModelViewSection {
+                                    view.section = if view.section.is_some() { None } else { Some(SectionPlane::through_middle(Axis3::X, &e)) };
+                                } else {
+                                    view.explode = if view.explode == 0.0 { 0.5 } else { 0.0 };
+                                    view.explode_axis = Axis3::Z;
+                                }
+                                Ok(())
+                            })
+                        };
                         if let Err(e) = changed {
                             self.notify_error(ctx, e);
                         }
                     }
                     None => self.notify(ctx, tr("Open a model view page first")),
+                }
+            }
+            Cmd::ModelViewDoors => {
+                let closed = self.model_view_state(|v| v.doors) != Some(true);
+                if let Err(e) = self.change_model_views(|v| v.doors = closed) {
+                    self.notify_error(ctx, e);
+                }
+            }
+            Cmd::ModelViewFrontTopBottom => {
+                let changed = step(&mut self.session, "set_model_view", |prj| {
+                    prj.pages[page].model.front_top_bottom();
+                    Ok(())
+                });
+                match changed {
+                    Ok(()) => self.editor.select_view(None),
+                    Err(e) => self.notify_error(ctx, e),
+                }
+            }
+            Cmd::ModelViewDimension => {
+                self.set_tool(Tool::Select);
+                self.editor.measure_view(&self.session.prj, page);
+            }
+            Cmd::ModelViewDetail | Cmd::ModelViewCrop => {
+                self.set_tool(Tool::Select);
+                self.editor.pick_region(&self.session.prj, page, cmd == Cmd::ModelViewDetail);
+            }
+            Cmd::ModelViewTags => {
+                let hide = self.model_view_state(|v| !v.hide_tags).is_none_or(|shown| shown);
+                if let Err(e) = self.change_model_views(|v| v.hide_tags = hide) {
+                    self.notify_error(ctx, e);
+                }
+            }
+            Cmd::ModelViewIndependent => {
+                let Some(n) = self.editor.selected_view(&self.session.prj, page) else { return };
+                let selected = self.editor.selected_items(&self.session.prj, page);
+                let changed = step(&mut self.session, "set_model_view", |prj| {
+                    let mut views = openecraft_core::render::model_views::model_views(prj, page);
+                    let on = !views[n].independent;
+                    for (i, _) in selected {
+                        openecraft_core::render::model_views::set_independent(prj, prj.pages[page].kind, &prj.pages[page].model.defaults, &mut views, i, on);
+                    }
+                    prj.pages[page].model.placed = views;
+                    Ok(())
+                });
+                if let Err(e) = changed {
+                    self.notify_error(ctx, e);
+                }
+            }
+            Cmd::ModelViewTagLegend => {
+                let own = self.model_view_state(|v| !v.own_tags).is_none_or(|numbers| numbers);
+                if let Err(e) = self.change_model_views(|v| v.own_tags = own) {
+                    self.notify_error(ctx, e);
+                }
+            }
+            Cmd::ModelViewAutomatic => {
+                let changed = step(&mut self.session, "set_model_view", |prj| {
+                    prj.pages[page].model.placed.clear();
+                    Ok(())
+                });
+                if let Err(e) = changed {
+                    self.notify_error(ctx, e);
                 }
             }
             Cmd::MountingViewDimension => {
@@ -1880,8 +2044,29 @@ impl App {
             Cmd::MountingViewAdd => {
                 let Some(kind) = self.session.prj.pages.get(page).map(|pg| pg.kind) else { return };
                 let add = openecraft_panes::app::mounting_views_ui::add_view_menu(ui, &self.session.prj, kind);
-                if let Some((id, face)) = add {
-                    if let Err(e) = self.add_mounting_view(id, face) {
+                if let Some((id, face, door_inside)) = add {
+                    if let Err(e) = self.add_mounting_view(id, face, door_inside) {
+                        self.notify_error(&ctx, e);
+                    }
+                }
+            }
+            Cmd::ModelViewTagHeight => {
+                let now = self.model_view_state(|v| v.tag_height).flatten().unwrap_or(0.0);
+                for h in [0.0, 1.5, 1.8, 2.5, 3.5, 5.0] {
+                    let title = if h == 0.0 { tr("Automatic").to_string() } else { format!("{h} mm") };
+                    if ui.selectable_label(now == h, title).clicked() {
+                        if let Err(e) = self.change_model_views(|v| v.tag_height = Some(h)) {
+                            self.notify_error(&ctx, e);
+                        }
+                        ui.close();
+                    }
+                }
+            }
+            Cmd::ModelViewAdd => {
+                let Some(kind) = self.session.prj.pages.get(page).map(|pg| pg.kind) else { return };
+                let add = openecraft_panes::app::model_views_ui::add_view_menu(ui, &self.session.prj, kind);
+                if let Some((id, dir, doors)) = add {
+                    if let Err(e) = self.add_model_view(id, dir, doors) {
                         self.notify_error(&ctx, e);
                     }
                 }

@@ -30,6 +30,7 @@ impl App {
             TabId::Wiring => self.workspace.is_workshop() || [Pane::WiringChecklist, Pane::WiringWorkbench].iter().any(|p| self.pane_shown(*p)),
             TabId::Simulation => self.workspace == Workspace::Simulation || self.simulation.sim.running() || self.pane_shown(Pane::Tool(crate::dock::ToolPane::Simulation)),
             TabId::MountingPage => !self.closed && self.mounting_page().is_some(),
+            TabId::ModelPage => !self.closed && self.model_page().is_some(),
             TabId::Lighting => self.workspace == Workspace::Lighting || self.pane_shown(Pane::LightingView),
             _ => true,
         }

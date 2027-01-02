@@ -46,6 +46,7 @@ pub mod dock_ui;
 pub mod edge_tabs_ui;
 pub mod monitored_ui;
 pub mod monitors_ui;
+pub mod model_views_ui;
 pub mod mounting_views_ui;
 pub mod page_views_ui;
 pub mod pane_windows_ui;
@@ -259,6 +260,8 @@ pub struct ShellState {
     pub updates: crate::updater::Policy,
     /// What new mounting layout pages get as their defaults (Settings › Mounting layout).
     pub mounting_defaults: openecraft_core::model::MountingDefaults,
+    /// What new 3D model view pages get as their defaults (Settings › Model view).
+    pub model_defaults: openecraft_core::model::MountingDefaults,
     /// The release the user skipped: a check at start passes it over.
     pub skipped_version: String,
     /// The title bar shows the button of the Discord server.
@@ -336,6 +339,7 @@ impl Default for ShellState {
             update_check: true,
             updates: crate::updater::Policy::default(),
             mounting_defaults: Default::default(),
+            model_defaults: Default::default(),
             skipped_version: String::new(),
             discord_button: true,
             system_title_bar: false,

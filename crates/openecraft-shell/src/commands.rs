@@ -434,6 +434,17 @@ pub enum Cmd {
     LayoutModelViewPage,
     ModelViewSection,
     ModelViewExplode,
+    ModelViewDoors,
+    ModelViewAdd,
+    ModelViewFrontTopBottom,
+    ModelViewDimension,
+    ModelViewAutomatic,
+    ModelViewDetail,
+    ModelViewCrop,
+    ModelViewTagLegend,
+    ModelViewTags,
+    ModelViewIndependent,
+    ModelViewTagHeight,
     MountingViewAdd,
     MountingViewDimension,
     MountingViewsAutomatic,
@@ -1474,6 +1485,29 @@ pub static ALL: &[Def] = &[
     d(C::LayoutModelViewPage, "layout_model_view_page", tr_const!("New model view page"), I::FileNew),
     d(C::ModelViewSection, "model_view_section", tr_const!("Section view on or off"), I::Cut).toggle(),
     d(C::ModelViewExplode, "model_view_explode", tr_const!("Exploded view on or off"), I::Distribute).toggle(),
+    d(C::ModelViewDoors, "model_view_doors", tr_const!("Doors closed"), I::Door)
+        .toggle()
+        .tip(tr_const!("The doors shown closed (otherwise they are left out and the inside shows)")),
+    d(C::ModelViewAdd, "model_view_add", tr_const!("Add view"), I::Plus)
+        .menu()
+        .tip(tr_const!("Adds a 3D view of an enclosure to the model view page: drag it to its place, click it for its settings in the Properties pane")),
+    d(C::ModelViewFrontTopBottom, "model_view_front_top_bottom", tr_const!("Front, top and bottom"), I::Grid)
+        .tip(tr_const!("The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places")),
+    d(C::ModelViewDimension, "model_view_dimension", tr_const!("Add dimension"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Dimensions the view selected on the model view page")),
+    d(C::ModelViewDetail, "model_view_detail", tr_const!("Add detail view"), I::Region)
+        .toggle()
+        .tip(tr_const!("Draw a rectangle on the view selected: this part is added as a new, larger view, framed with its letter")),
+    d(C::ModelViewCrop, "model_view_crop", tr_const!("Crop view"), I::Cut).toggle().tip(tr_const!("Draw a rectangle on the view selected: it shows only this part of the model")),
+    d(C::ModelViewTagHeight, "model_view_tag_height", tr_const!("Tag height"), I::Text).menu().tip(tr_const!("Text height of the device tags on the page (0: by the size of the device)")),
+    d(C::ModelViewTagLegend, "model_view_tag_legend", tr_const!("Legend"), I::Report).toggle().tip(tr_const!("Devices too small for their tag show a number, listed in a legend at the right; off: they show the tag itself, made to fit")),
+    d(C::ModelViewTags, "model_view_tags", tr_const!("Tags"), I::LabelField).toggle().tip(tr_const!("The device tags of the view selected, else of all views of the page")),
+    d(C::ModelViewIndependent, "model_view_independent", tr_const!("Independent"), I::Lock)
+        .toggle()
+        .tip(tr_const!("The views of an enclosure are dragged together and have one scale and enclosure; this one stands for itself")),
+    d(C::ModelViewAutomatic, "model_view_automatic", tr_const!("Automatic places"), I::Align)
+        .tip(tr_const!("The views side by side at one scale again; the places and scales set by hand are lost")),
     d(C::MountingViewAdd, "mounting_view_add", tr_const!("Add view"), I::Plus)
         .menu()
         .tip(tr_const!("Adds a view of a face to the mounting layout page: drag it to its place, click it for its settings in the Properties pane")),

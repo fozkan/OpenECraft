@@ -284,6 +284,10 @@ pub fn page_json(prj: &Project, pg: &Page) -> Value {
     }
     if let PageKind::Model(_) = pg.kind {
         let m = &pg.model;
+        v["tag_legend_at"] = json!(pg.tag_legend_at);
+        v["enclosure_info"] = json!(!pg.hide_enclosure_info);
+        v["show_scale"] = json!(!pg.hide_scale);
+        v["model_defaults"] = mounting_defaults_json(&m.defaults);
         v["model"] = json!({
             "dir": m.dir.key(),
             "section": m.section.map(|p| json!({ "axis": p.axis.key(), "at": p.at, "flip": p.flip })),
@@ -291,7 +295,11 @@ pub fn page_json(prj: &Project, pg: &Page) -> Value {
             "explode_axis": m.explode_axis.key(),
             "dimensions": m.dimensions.iter().map(|d| json!({ "a": d.a, "b": d.b })).collect::<Vec<_>>(),
             "lineup": m.lineup,
-            "views": model_views_json(m),
+            "views": if m.placed.is_empty() {
+                model_views_json(m)
+            } else {
+                m.placed.iter().map(|x| model_view_place_json(x, "enclosure_id", json!(x.enclosure.or(pg.kind.enclosure())))).collect()
+            },
         });
     }
     v
@@ -324,7 +332,7 @@ fn unit_key(u: openecraft_core::model::DimUnit) -> &'static str {
 /// What the views and dimensions of a mounting layout page take from it; null: as the program has it.
 pub fn mounting_defaults_json(d: &openecraft_core::model::MountingDefaults) -> Value {
     json!({
-        "title": d.title, "name_height": d.title_height, "description_height": d.below_height, "name_color": d.title_color.map(hex_key), "plate_height": d.plate_height, "horizontal_gap": gap_json(d.gaps[0]), "vertical_gap": gap_json(d.gaps[1]), "tag_height": d.tag_height, "smallest_tag": d.tag_min, "tag_orientation": d.tag_orientation.map(|o| o.key()),
+        "title": d.title, "name_height": d.title_height, "description_height": d.below_height, "name_color": d.title_color.map(hex_key), "plate_height": d.plate_height, "horizontal_gap": gap_json(d.gaps[0]), "vertical_gap": gap_json(d.gaps[1]), "tag_height": d.tag_height, "smallest_tag": d.tag_min, "tag_orientation": d.tag_orientation.map(|o| o.key()), "tag_background": d.tag_background,
         "overall_width": overall_json(&d.overall_width, ["bottom", "top"]), "overall_height": overall_json(&d.overall_height, ["left", "right"]),
         "dimensions": dim_look_json(&d.look),
     })
@@ -366,8 +374,8 @@ fn face_view_json(v: &openecraft_core::model::FaceView, key: &str, enclosure: Va
         "overall_width": overall_json(&v.overall_width, ["bottom", "top"]), "overall_height": overall_json(&v.overall_height, ["left", "right"]),
         "horizontal_gap": gap_json(v.gaps[0]), "vertical_gap": gap_json(v.gaps[1]), "title": v.title, "title_below": v.title_below,
         "name_height": v.title_height, "description_height": v.below_height, "name_color": v.title_color.map(hex_key), "plate_height": v.plate_height,
-        "hide": hidden, "door_outline": v.door_outline, "numbers": !v.own_tags, "tag_height": v.tag_height,
-        "smallest_tag": v.tag_min, "tag_orientation": v.tag_orientation.map(|o| o.key()),
+        "hide": hidden, "door_outline": v.door_outline, "door_inside": v.door_inside, "numbers": !v.own_tags, "tag_height": v.tag_height,
+        "smallest_tag": v.tag_min, "tag_orientation": v.tag_orientation.map(|o| o.key()), "tag_background": v.tag_background,
     });
     out[key] = enclosure;
     out
@@ -386,6 +394,33 @@ pub fn face_views_json(prj: &Project, kind: PageKind, views: &[openecraft_core::
 /// The views of a model view page, the first one first.
 pub fn model_views_json(m: &openecraft_core::model::ModelView) -> Value {
     m.places().iter().map(|v| json!({ "dir": v.dir.key(), "doors": v.doors, "overall_dimensions": v.overall, "at": v.at })).collect()
+}
+
+/// One placed 3D model view, its enclosure given as `key`.
+fn model_view_place_json(v: &openecraft_core::model::ViewPlace, key: &str, enclosure: Value) -> Value {
+    let hidden: Vec<&str> = [(v.hide_devices, "devices"), (v.hide_profiles, "rails"), (v.hide_tags, "tags"), (v.hide_plates, "plates")].into_iter().filter(|h| h.0).map(|h| h.1).collect();
+    let mut out = json!({
+        "dir": v.dir.key(), "doors": v.doors, "lineup": v.lineup,
+        "section": v.section.map(|p| json!({ "axis": p.axis.key(), "at": p.at, "flip": p.flip })),
+        "explode": v.explode, "explode_axis": v.explode_axis.key(),
+        "at": v.at, "scale": v.scale, "independent": v.independent, "region": v.region, "detail": v.detail,
+        "overall_dimensions": v.overall, "dimensions": face_dims_json(&v.dims),
+        "overall_width": overall_json(&v.overall_width, ["bottom", "top"]), "overall_height": overall_json(&v.overall_height, ["left", "right"]),
+        "horizontal_gap": gap_json(v.gaps[0]), "vertical_gap": gap_json(v.gaps[1]), "title": v.title, "title_below": v.title_below,
+        "name_height": v.title_height, "description_height": v.below_height, "name_color": v.title_color.map(hex_key), "plate_height": v.plate_height,
+        "hide": hidden, "numbers": !v.own_tags, "tag_height": v.tag_height,
+        "smallest_tag": v.tag_min, "tag_orientation": v.tag_orientation.map(|o| o.key()), "tag_background": v.tag_background,
+    });
+    out[key] = enclosure;
+    out
+}
+
+pub fn model_placed_views_json(prj: &Project, kind: PageKind, views: &[openecraft_core::model::ViewPlace]) -> Value {
+    let one = |v: &openecraft_core::model::ViewPlace| {
+        let e = openecraft_core::render::model_views::view_enclosure(prj, kind, v);
+        model_view_place_json(v, "enclosure", json!(e.map(|e| &e.name)))
+    };
+    views.iter().map(one).collect()
 }
 
 /// No upper bound for [`num_in`].

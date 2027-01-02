@@ -205,26 +205,60 @@ fn enclosure_sources(prj: &Project, e: &Enclosure) -> Vec<(Source, Solid)> {
 /// Colour of the crossings at the hinges of a door.
 pub const CROSSING: [u8; 3] = [64, 132, 214];
 
-/// The solids of an enclosure as a 3D view shows them: with the crossings at the hinges of its door, which are places
-/// and no parts, so that the exchange files leave them out. They go with the door: like it they are see-through solids,
+/// One solid of a 3D view with which enclosure and panel item it shows (`None` for
+/// enclosure components, copper bars, drives and door crossings).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ItemSolid {
+    pub enclosure: u64,
+    pub item: Option<u64>,
+    pub kind: Option<ItemKind>,
+    /// Belongs to the door (the door leaf, door crossings, or an item mounted on Face::Door).
+    pub on_door: bool,
+    /// The door leaf or crossing itself (not an item mounted on the door).
+    pub is_door_leaf: bool,
+    pub solid: Solid,
+}
+
+/// The solids of an enclosure as a 3D view shows them, with their enclosure and panel item:
+/// with the crossings at the hinges of its door, which are places and no parts, so that the
+/// exchange files leave them out. They go with the door: like it they are see-through solids,
 /// which a view without doors leaves out.
-fn shown_solids(prj: &Project, e: &Enclosure) -> Vec<Solid> {
+fn shown_item_solids(prj: &Project, e: &Enclosure) -> Vec<ItemSolid> {
     let up = |y: f32| e.height - y;
-    let mut out = enclosure_solids(prj, e);
+    let mut out: Vec<ItemSolid> = enclosure_sources(prj, e)
+        .into_iter()
+        .map(|(from, solid)| {
+            let item = from.item.and_then(|id| e.items.iter().find(|i| i.id == id));
+            let kind = item.map(|i| i.kind);
+            let is_door_leaf = from.item.is_none() && from.role == kind_role(Role::Door);
+            let bar_on_door = from.role == "copper bar"
+                && prj.layout.manufacturing.bars.iter().any(|b| b.id == from.object && b.place.as_ref().is_some_and(|p| p.face == panel::Face::Door));
+            let on_door = is_door_leaf || item.is_some_and(|i| i.face == panel::Face::Door) || bar_on_door;
+            ItemSolid { enclosure: e.id, item: from.item, kind, on_door, is_door_leaf, solid }
+        })
+        .collect();
     out.extend(e.door_crossings.iter().filter_map(|c| {
         let (lo, hi) = panel::crossings::place(e, c)?;
         let triangles = box_triangles([lo[0], up(hi[1]), lo[2]], [hi[0], up(lo[1]), hi[2]]);
-        Some(Solid { name: format!("Door crossing {}", c.name), color: CROSSING, transparent: true, triangles, colors: Vec::new() })
+        Some(ItemSolid {
+            enclosure: e.id,
+            item: None,
+            kind: None,
+            on_door: true,
+            is_door_leaf: true,
+            solid: Solid { name: format!("Door crossing {}", c.name), color: CROSSING, transparent: true, triangles, colors: Vec::new() },
+        })
     }));
     out
 }
 
-/// The solids of an enclosure in the coordinates of its 3D view, with its door crossings; with
-/// `lineup` those of the enclosures bayed with it beside it, as they stand in the line-up.
-pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
+/// The solids of an enclosure in the coordinates of its 3D view, each with its enclosure and
+/// panel item, and with its door crossings; with `lineup` those of the enclosures bayed with
+/// it beside it, as they stand in the line-up.
+pub fn lineup_item_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<ItemSolid> {
     let layout = &prj.layout;
     let Some(ei) = layout.enclosures.iter().position(|x| x.id == e.id).filter(|_| lineup) else {
-        return shown_solids(prj, e);
+        return shown_item_solids(prj, e);
     };
     let pos = panel::positions(layout);
     let base = [pos[ei][0], e.build.plinth, pos[ei][2]];
@@ -232,14 +266,20 @@ pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
     for i in panel::lineup_of(layout, ei) {
         let x = &layout.enclosures[i];
         let o = [pos[i][0] - base[0], x.build.plinth - base[1], pos[i][2] - base[2]];
-        for mut s in shown_solids(prj, x) {
-            for t in &mut s.triangles {
+        for mut s in shown_item_solids(prj, x) {
+            for t in &mut s.solid.triangles {
                 *t = t.map(|q| [q[0] + o[0], q[1] + o[1], q[2] + o[2]]);
             }
             out.push(s);
         }
     }
     out
+}
+
+/// The solids of an enclosure in the coordinates of its 3D view, with its door crossings; with
+/// `lineup` those of the enclosures bayed with it beside it, as they stand in the line-up.
+pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
+    lineup_item_solids(prj, e, lineup).into_iter().map(|s| s.solid).collect()
 }
 
 /// Name of a component in the exported scene (machine data, not translated); part of the

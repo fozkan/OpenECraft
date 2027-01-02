@@ -1,261 +1,260 @@
-//! 3D model view pages: an enclosure (or its line-up) with its parts in parallel
-//! projections (front, back, sides, top or isometric) side by side at one scale, the
-//! first view optionally cut open at a section plane or exploded, with hand dimensions
-//! between points of the model and the overall dimensions of a view.
+//! 3D model view pages: enclosures (or their line-ups) with their parts in parallel
+//! projections (front, back, sides, top, bottom or isometric), placed automatically or
+//! arranged freely with per-view scale, grouping, cropping, detail views, section planes,
+//! exploded views, overall and custom 2D dimensions, legacy 3D hand dimensions, and
+//! projected 3D device tags with a numbered tag legend.
 
+use super::model_dims;
+use super::model_views::{self, cached_view, flat, placed_model_numbers, view_enclosure, view_part, visible_items_cached, CachedView, Titles};
 use super::*;
-use crate::model::{Page, ViewPlace};
-use crate::modelview::{length, project, shown, Shown};
+use crate::model::ViewPlace;
+use crate::modelview::length;
 
-/// Room around the drawing for the title and the dimensions (mm on the page).
-const LEFT: f32 = 25.0;
-const RIGHT: f32 = 25.0;
-const TOP: f32 = 14.0;
-const BOTTOM: f32 = 22.0;
-/// How far a dimension line stands off the points it measures.
-const OFFSET: f32 = 6.0;
-/// Room between two views, for the overall dimensions of a view and for its caption
-/// (mm on the page).
-const GAP: f32 = 10.0;
-const DIM_ROOM: f32 = 16.0;
-const CAPTION: f32 = 8.0;
+/// How far a legacy 3D hand dimension line stands off the points it measures.
+const HAND_DIM_OFFSET: f32 = 6.0;
 
-/// One view as it is drawn: what it shows and its extent in view coordinates (mm, y
-/// down), with and without the hand dimensions.
-struct View {
-    place: ViewPlace,
-    parts: Vec<Shown>,
-    solid: R,
-    bounds: R,
-}
-
-impl View {
-    /// The overall dimensions are drawn: asked for, in a view along an axis.
-    fn overall(&self) -> bool {
-        self.place.overall && self.place.dir != ViewDir::Iso && self.solid.is_valid()
-    }
-
-    /// The room on the page beside and below the drawing (mm).
-    fn room(&self) -> (f32, f32) {
-        if self.overall() {
-            (DIM_ROOM, DIM_ROOM + CAPTION)
-        } else {
-            (0.0, CAPTION)
-        }
-    }
-}
-
-/// A point of the model in a view, flat (mm, y down).
-fn flat(dir: ViewDir, q: [f32; 3]) -> P {
-    let v = project(dir, q);
-    p(v[0], -v[1])
-}
-
-fn bounds_of(pts: impl Iterator<Item = P>) -> R {
-    let mut b = R::nothing();
-    for q in pts {
-        b.extend(q);
-    }
-    b
-}
-
-pub(super) fn draw_page(d: &mut dyn Draw, prj: &Project, id: u64, page: &Page, frame: &crate::frame::PlotFrame) {
+pub(super) fn draw_page(d: &mut dyn Draw, prj: &Project, id: u64, page_i: usize, frame: &crate::frame::PlotFrame) {
     let a = frame.area();
-    let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) else {
+    let page = &prj.pages[page_i];
+    if page.model.placed.is_empty() && !prj.layout.enclosures.iter().any(|e| e.id == id) {
         let msg = tr("Enclosure not found - choose another one in the page properties");
         d.text(a.min + p(15.0, 25.0), msg, 4.0, Anchor::Left, VAnchor::Middle, Ink::Error);
         return;
-    };
-    let model = &page.model;
-    let all = crate::export3d::lineup_solids(prj, e, model.lineup);
-    // Only the first view is cut open and exploded.
-    let plain = ModelView::default();
-    let views: Vec<View> = model
-        .places()
-        .into_iter()
-        .enumerate()
-        .map(|(i, place)| {
-            let parts = shown(&all, if i == 0 { model } else { &plain }, place.doors);
-            let solid = bounds_of(parts.iter().flat_map(|s| s.triangles.iter().flatten()).map(|q| flat(place.dir, *q)));
-            let mut bounds = solid;
-            if i == 0 {
-                for q in model.dimensions.iter().flat_map(|m| [m.a, m.b]) {
-                    bounds.extend(flat(place.dir, q));
-                }
-            }
-            View { place, parts, solid, bounds }
-        })
-        .collect();
-    if views.iter().all(|v| !v.bounds.is_valid()) {
+    }
+    let raw_views = model_views::model_views(prj, page_i);
+    if raw_views.is_empty() {
         d.text(a.min + p(15.0, 25.0), tr("Nothing to show in this model view"), 4.0, Anchor::Left, VAnchor::Middle, Ink::Text);
         return;
     }
-    let space = R::from_points(p(a.min.x + LEFT, a.min.y + TOP), p(a.max.x - RIGHT, a.max.y - BOTTOM));
-    let shown: Vec<usize> = (0..views.len()).filter(|&i| views[i].bounds.is_valid()).collect();
-    let auto: Vec<usize> = shown.iter().copied().filter(|&i| views[i].place.at.is_none()).collect();
-    let (needed, rows) = arrange(&views, if auto.is_empty() { &shown } else { &auto }, &space);
-    let n = if page.scale > 1.0 { page.scale } else { drawing_scale((needed, 1.0), (1.0, 1.0)) };
-    let k = 1.0 / n;
-    // Where the top left corner of each drawing goes on the page.
-    let mut corner: Vec<Option<P>> = views.iter().map(|_| None).collect();
-    let cell_h = |c: &Cell| c.iter().map(|&i| views[i].bounds.height() * k).sum::<f32>() + inner_room(&views, c);
-    let row_h = |row: &[Cell]| row.iter().map(cell_h).fold(0.0, f32::max);
-    let row_room = |row: &[Cell]| row.iter().map(|c| tail_room(&views, c)).fold(0.0, f32::max);
-    if !auto.is_empty() {
-        let total = rows.iter().map(|r| row_h(r) + row_room(r)).sum::<f32>() + GAP * (rows.len() - 1) as f32;
-        let mut y = space.min.y + ((space.height() - total) / 2.0).max(0.0);
-        for row in &rows {
-            let width = row.iter().map(|c| cell_width(&views, c) * k + side_room(&views, c)).sum::<f32>() + GAP * (row.len() - 1) as f32;
-            let mut x = space.min.x + ((space.width() - width) / 2.0).max(0.0);
-            let h = row_h(row);
-            for cell in row {
-                let w = cell_width(&views, cell) * k;
-                let mut top = y + (h - cell_h(cell)) / 2.0;
-                for &i in cell {
-                    let b = &views[i].bounds;
-                    corner[i] = Some(p(x + (w - b.width() * k) / 2.0, top));
-                    top += b.height() * k + views[i].room().1 + GAP;
-                }
-                x += w + side_room(&views, cell) + GAP;
+    let views: Vec<ViewPlace> = raw_views.iter().map(|v| page.model.defaults.applied_model(v)).collect();
+    let shown: Vec<(usize, &ViewPlace, &Enclosure)> = views
+        .iter()
+        .enumerate()
+        .filter_map(|(i, v)| Some((i, v, view_enclosure(prj, page.kind, v)?)))
+        .collect();
+    let one_scale = views.iter().all(|v| (v.scale_value() - views[0].scale_value()).abs() < 1e-4);
+    let titles = Titles::of_page(prj, page, &views);
+    let (numbers, legend) = placed_model_numbers(prj, page, &views);
+    if !legend.is_empty() {
+        let (at, rows, columns) = legend_place(page, frame, legend.len());
+        draw_tag_legend(d, &legend, at, rows, columns);
+    }
+    for v in views.iter().filter(|v| view_enclosure(prj, page.kind, v).is_none()) {
+        let at = v.at_value();
+        d.text(a.min + p(at[0], at[1]), tr("Enclosure not found"), 3.0, Anchor::Center, VAnchor::Middle, Ink::Error);
+    }
+    let mut drew_any = false;
+    for &(i, v, e) in &shown {
+        let cached = cached_view(prj, e, v);
+        let full = cached.full;
+        if !full.is_valid() {
+            continue;
+        }
+        drew_any = true;
+        let part = view_part(full, v);
+        let k = 1.0 / v.scale_value();
+        let (w, h) = (part.width() * k, part.height() * k);
+        let at = v.at_value();
+        let o = a.min + p(at[0] - w / 2.0, at[1] - h / 2.0);
+        let placed = model_dims::Placed::new(prj, raw_views[i].clone(), v.clone(), e, &cached, o, &titles);
+        let title = titles.title(e, v);
+        if !title.is_empty() {
+            let fitted = (3.0 * (w - 2.0) / text_width(&title, 3.0)).clamp(1.8, 3.0);
+            let size = v.title_height.filter(|h| *h > 0.0).unwrap_or(fitted);
+            d.text(p(o.x + w / 2.0, o.y - 3.0), &title, size, Anchor::Center, VAnchor::Bottom, v.title_color.map_or(Ink::Text, Ink::Color));
+        }
+        if !v.title_below.is_empty() {
+            d.text(
+                p(o.x + w / 2.0, o.y + h + placed.room_below().max(1.0) + 2.0),
+                &titles.fill(&v.title_below, e, v),
+                v.below_height.unwrap_or(crate::model::MountingDefaults::BELOW_HEIGHT),
+                Anchor::Center,
+                VAnchor::Top,
+                v.title_color.map_or(Ink::Text, Ink::Color),
+            );
+        }
+        let window = v.region.map(|_| R::from_points(o, o + p(w, h)));
+        let tags = PageTags { window, ..PageTags::of_model_view(v, &numbers) };
+        let details: Vec<&ViewPlace> = shown
+            .iter()
+            .filter(|(_, x, of)| of.id == e.id && x.dir == v.dir && v.detail.is_empty() && !x.detail.is_empty() && x.region.is_some())
+            .map(|(_, x, _)| *x)
+            .collect();
+        let draw_body = |d: &mut dyn Draw, origin: P| {
+            draw_solids(d, &cached, origin, k);
+            draw_device_tags(d, prj, &cached, v, part, origin, k, &tags);
+            if !v.hide_plates && !v.hide_devices && v.dir != crate::model::ViewDir::DoorInside {
+                draw_model_legend_plates(d, prj, &cached, v, part, origin, k, v.plate_height.unwrap_or(LEGEND_TEXT));
             }
-            y += h + row_room(row) + GAP;
+            for detail in &details {
+                let r = view_part(full, detail);
+                let (da, db) = (origin + r.min * k, origin + r.max * k);
+                draw_dashed_rect(d, da, db, 0.35, Ink::Line);
+                draw_tag_label(d, da + p(3.0, 3.0), &detail.detail, 3.0, Ink::Text);
+            }
+        };
+        if v.region.is_some() {
+            let to = o + p(w, h);
+            draw_body(&mut Window { d, r: R::from_points(o, to) }, o - part.min * k);
+            draw_dashed_rect(d, o, to, 0.25, Ink::Frame);
+        } else {
+            draw_body(d, o);
+        }
+        if i == 0 && !page.model.dimensions.is_empty() {
+            let origin = o - part.min * k;
+            let place = |q: [f32; 3]| origin + (flat(v.dir, q) - full.min) * k;
+            for dim in &page.model.dimensions {
+                draw_hand_dimension(d, place(dim.a), place(dim.b), length(dim));
+            }
+        }
+        for (_, dim) in placed.dims() {
+            model_dims::draw(d, &placed, &dim);
         }
     }
-    for &i in shown.iter().filter(|&&i| views[i].place.at.is_some()) {
-        let (b, at) = (&views[i].bounds, views[i].place.at.unwrap_or_default());
-        corner[i] = Some(p(a.min.x + at[0] - b.width() * k / 2.0, a.min.y + at[1] - b.height() * k / 2.0));
+    if !drew_any {
+        d.text(a.min + p(15.0, 25.0), tr("Nothing to show in this model view"), 4.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+        return;
     }
-    for (i, v) in views.iter().enumerate() {
-        if let Some(c) = corner[i] {
-            draw_view(d, v, if i == 0 { Some(model) } else { None }, c, k);
+    if page.hide_enclosure_info {
+        return;
+    }
+    let mut listed = Vec::new();
+    let mut names = Vec::new();
+    for &(_, v, e) in &shown {
+        let encs: Vec<&Enclosure> = match prj.layout.enclosures.iter().position(|x| x.id == e.id).filter(|_| v.lineup) {
+            Some(ei) => crate::panel::lineup_of(&prj.layout, ei).into_iter().map(|idx| &prj.layout.enclosures[idx]).collect(),
+            None => vec![e],
+        };
+        for enc in encs {
+            if !listed.contains(&enc.id) {
+                listed.push(enc.id);
+                names.push(enc.name.as_str());
+            }
         }
     }
-    let names: Vec<&str> = match prj.layout.enclosures.iter().position(|x| x.id == e.id).filter(|_| model.lineup) {
-        Some(ei) => crate::panel::lineup_of(&prj.layout, ei).into_iter().map(|i| prj.layout.enclosures[i].name.as_str()).collect(),
-        None => vec![e.name.as_str()],
+    let caption = if one_scale && !page.hide_scale {
+        format!("{} (1:{})", names.join(", "), views[0].scale_value())
+    } else {
+        names.join(", ")
     };
-    let title = format!("{} (1:{})", names.join(", "), n);
-    d.text(p(a.min.x + 8.0, a.max.y - 7.0), &title, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+    d.text(p(a.min.x + 8.0, a.max.y - 7.0), &caption, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
 }
 
-/// Views one above the other, a place in a row: one view, or the top above the bottom.
-type Cell = Vec<usize>;
-
-/// The width of the widest view of a cell (real mm).
-fn cell_width(views: &[View], c: &Cell) -> f32 {
-    c.iter().map(|&i| views[i].bounds.width()).fold(0.0, f32::max)
-}
-
-/// The room on the page beside a cell.
-fn side_room(views: &[View], c: &Cell) -> f32 {
-    c.iter().map(|&i| views[i].room().0).fold(0.0, f32::max)
-}
-
-/// The room on the page between the views of a cell.
-fn inner_room(views: &[View], c: &Cell) -> f32 {
-    c.iter().rev().skip(1).map(|&i| views[i].room().1 + GAP).sum()
-}
-
-/// The room on the page below the last view of a cell.
-fn tail_room(views: &[View], c: &Cell) -> f32 {
-    c.last().map_or(0.0, |&i| views[i].room().1)
-}
-
-/// The cells of the views: a top and a bottom view share one, at the place of the first of them.
-fn cells(views: &[View], which: &[usize]) -> Vec<Cell> {
-    let of = |dir: ViewDir| which.iter().copied().find(|&i| views[i].place.dir == dir);
-    let (Some(top), Some(bottom)) = (of(ViewDir::Top), of(ViewDir::Bottom)) else {
-        return which.iter().map(|&i| vec![i]).collect();
-    };
-    let (first, second) = (top.min(bottom), top.max(bottom));
-    which.iter().filter(|&&i| i != second).map(|&i| if i == first { vec![top, bottom] } else { vec![i] }).collect()
-}
-
-/// The scale the views need (real mm per mm on the page, not yet rounded) and their rows:
-/// the number of rows that gives the largest drawing, one with a top above a bottom view.
-fn arrange(views: &[View], which: &[usize], space: &R) -> (f32, Vec<Vec<Cell>>) {
-    let cells = cells(views, which);
-    let most = if cells.len() < which.len() { 1 } else { cells.len().max(1) };
-    let mut best: Option<(f32, Vec<Vec<Cell>>)> = None;
-    for r in 1..=most {
-        let rows: Vec<Vec<Cell>> = cells.chunks(cells.len().div_ceil(r).max(1)).map(<[Cell]>::to_vec).collect();
-        let mut needed = 0.0f32;
-        for row in &rows {
-            let real: f32 = row.iter().map(|c| cell_width(views, c)).sum();
-            let room = row.iter().map(|c| side_room(views, c)).sum::<f32>() + GAP * (row.len() - 1) as f32;
-            needed = needed.max(real / (space.width() - room).max(1.0));
-        }
-        let real: f32 = rows.iter().map(|row| row.iter().map(|c| c.iter().map(|&i| views[i].bounds.height()).sum()).fold(0.0, f32::max)).sum();
-        let room = rows.iter().map(|row| row.iter().map(|c| inner_room(views, c) + tail_room(views, c)).fold(0.0, f32::max)).sum::<f32>() + GAP * (rows.len() - 1) as f32;
-        needed = needed.max(real / (space.height() - room).max(1.0));
-        if best.as_ref().is_none_or(|b| needed < b.0) {
-            best = Some((needed, rows));
+/// Renders the pre-sorted, pre-lit faces (with sharp feature-edge outlines), open-front
+/// enclosure frames and section cut edges of a cached 3D view; `origin` is view-local `(0, 0)`
+/// on the page.
+fn draw_solids(d: &mut dyn Draw, cached: &CachedView, origin: P, k: f32) {
+    let place = |q: P| origin + q * k;
+    for &(pts, color, edges) in &cached.faces {
+        let q = pts.map(place);
+        d.poly(&q, true, 0.05, Ink::Color(color), true);
+        if edges != 0 {
+            let line_color = Ink::Color(color.map(|c| (c as f32 * 0.50) as u8));
+            let w = if (edges & 0b1000) != 0 { 0.16 } else { 0.11 };
+            for i in 0..3 {
+                if (edges & (1 << i)) != 0 {
+                    d.line(q[i], q[(i + 1) % 3], w, line_color, false);
+                }
+            }
         }
     }
-    best.unwrap_or((1.0, Vec::new()))
+    for &[a, b] in &cached.outlines {
+        d.line(place(a), place(b), 0.18, Ink::Color([95, 100, 108]), false);
+    }
+    for &[a, b] in &cached.cuts {
+        d.line(place(a), place(b), 0.35, Ink::Line, false);
+    }
 }
 
-/// One view with its top left corner at `corner`: the faces, the section lines and the
-/// hand dimensions of the first view (`first`), the overall dimensions and the caption.
-fn draw_view(d: &mut dyn Draw, v: &View, first: Option<&ModelView>, corner: P, k: f32) {
-    let dir = v.place.dir;
-    let at = |q: [f32; 3]| project(dir, q);
-    let page = |q: P| p(corner.x + (q.x - v.bounds.min.x) * k, corner.y + (q.y - v.bounds.min.y) * k);
-    let place = |q: [f32; 3]| page(flat(dir, q));
-    // Painter's algorithm, furthest first; a face is lit the more it faces the viewer.
-    let mut faces: Vec<(f32, [P; 3], [u8; 3])> = Vec::new();
-    for s in &v.parts {
-        for t in &s.triangles {
-            let q = t.map(at);
-            let u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]];
-            let w = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
-            let nz = (u[0] * w[1] - u[1] * w[0]).abs();
-            let len = ((u[1] * w[2] - u[2] * w[1]).powi(2) + (u[2] * w[0] - u[0] * w[2]).powi(2) + nz * nz).sqrt();
-            let light = if len > 0.0 { 0.55 + 0.45 * nz / len } else { 1.0 };
-            faces.push(((q[0][2] + q[1][2] + q[2][2]) / 3.0, t.map(place), s.color.map(|c| (c as f32 * light) as u8)));
+/// Draws projected 3D device tags (or numbered tags linking to the page legend) and accessory labels
+/// on visible items.
+#[allow(clippy::too_many_arguments)]
+fn draw_device_tags(d: &mut dyn Draw, prj: &Project, cached: &CachedView, v: &ViewPlace, part: R, origin: P, k: f32, tags: &PageTags) {
+    if tags.hide_tags || tags.hide_devices {
+        return;
+    }
+    let bg = tags.tag_background;
+    for dev in visible_items_cached(prj, cached, v, part, true) {
+        let on_page = (dev.rect.width() * k, dev.rect.height() * k);
+        if on_page.0 < 1.0 && on_page.1 < 1.0 {
+            continue;
+        }
+        if dev.item.kind == ItemKind::Accessory {
+            let text = dev.item.part.trim_start_matches("GEN.");
+            let size = (dev.rect.width().min(dev.rect.height()) * 0.18).clamp(2.0, 7.0) * k;
+            let centre = origin + dev.rect.center() * k;
+            if bg {
+                draw_tag_label(d, centre, text, size.max(1.3), Ink::Text);
+            } else {
+                d.text(centre, text, size.max(1.3), Anchor::Center, VAnchor::Middle, Ink::Text);
+            }
+            continue;
+        }
+        let wanted = tags.size((dev.rect.width().min(dev.rect.height()) * 0.22).clamp(3.0, 9.0) * k * 0.8);
+        let tag = tags.text(prj, dev.enclosure, dev.item);
+        let fits = tags.numbers.and_then(|_| tags.placed(&tag, wanted, on_page));
+        let number = tags.numbers.and_then(|n| n.get(&dev.item.id)).copied().filter(|_| fits.is_none());
+        let text = number.map_or(tag, |n| n.number.to_string());
+        let (size, angle) = if tags.fit { tags.fitted(&text, wanted, on_page) } else { fits.unwrap_or((wanted, 0.0)) };
+        let mut centre = origin + dev.rect.center() * k;
+        if let Some(n) = number {
+            let lift = (n.rank % 3) as f32 * size * 1.4 - size * 1.4;
+            if text_width(&text, size) + size * 0.4 > on_page.0 && lift.abs() + size * 0.7 <= on_page.1 / 2.0 {
+                centre.y += lift;
+            }
+        }
+        if let Some(r) = tags.window {
+            let (long, high) = (text_width(&text, size) / 2.0 + size * 0.3, size * 0.65);
+            let (hw, hh) = if angle == 0.0 { (long, high) } else { (high, long) };
+            let clamp_in = |val: f32, half: f32, lo: f32, hi: f32| if hi - lo > 2.0 * half { val.clamp(lo + half, hi - half) } else { (lo + hi) / 2.0 };
+            centre = p(clamp_in(centre.x, hw, r.min.x, r.max.x), clamp_in(centre.y, hh, r.min.y, r.max.y));
+        }
+        if angle == 0.0 {
+            if bg {
+                draw_tag_label(d, centre, &text, size, Ink::Text);
+            } else {
+                d.text(centre, &text, size, Anchor::Center, VAnchor::Middle, Ink::Text);
+            }
+        } else {
+            let style = TextStyle { angle, ..TextStyle::plain(size, Anchor::Center, VAnchor::Middle) };
+            if bg {
+                let hw = text_width(&text, size) / 2.0 + size * 0.2;
+                let hh = size * 0.6;
+                let corners = [p(-hw, -hh), p(hw, -hh), p(hw, hh), p(-hw, hh)].map(|q| centre + text::rotate(q, angle));
+                d.poly(&corners, true, 0.0, Ink::Plate, true);
+            }
+            d.styled_text(centre, &text, &style, Ink::Text);
         }
     }
-    faces.sort_by(|x, y| x.0.total_cmp(&y.0));
-    for (_, pts, color) in &faces {
-        d.poly(pts, true, 0.05, Ink::Color(*color), true);
-    }
-    for c in v.parts.iter().flat_map(|s| &s.cuts) {
-        d.line(place(c[0]), place(c[1]), 0.35, Ink::Line, false);
-    }
-    let mut caption = tr(dir.title()).to_string();
-    if let Some(m) = first {
-        for dim in &m.dimensions {
-            draw_dimension(d, place(dim.a), place(dim.b), length(dim));
-        }
-        if let Some(s) = &m.section {
-            caption = format!("{caption}, {}", tr_fmt!("section at {} = {} mm", s.axis.key(), s.at.round()));
-        }
-        if m.explode != 0.0 {
-            caption = format!("{caption}, {}", tr("exploded"));
-        }
-    }
-    let s = v.solid;
-    let bottom = page(p(s.min.x, v.bounds.max.y)).y;
-    let mut below = bottom;
-    if v.overall() {
-        // The width below the view, the height (the depth in a top view) right of it.
-        let (lo, hi) = (page(s.min), page(s.max));
-        let base = bottom.max(hi.y);
-        draw_dimension(d, p(hi.x, base), p(lo.x, base), s.width());
-        draw_dimension(d, p(hi.x, lo.y), p(hi.x, hi.y), s.height());
-        below = base + DIM_ROOM;
-    }
-    let mid = (page(v.bounds.min).x + page(v.bounds.max).x) / 2.0;
-    d.text(p(mid, below + CAPTION / 2.0), &caption, 3.0, Anchor::Center, VAnchor::Middle, Ink::Text);
 }
 
-/// A dimension line standing off the measured points with extension lines, ticks and the
-/// length beside it.
-fn draw_dimension(d: &mut dyn Draw, a: P, b: P, len: f32) {
+/// Draws framed legend plates (`device.legend`) below visible devices on a 3D model view,
+/// matching the 2D mounting layout appearance.
+#[allow(clippy::too_many_arguments)]
+fn draw_model_legend_plates(d: &mut dyn Draw, prj: &Project, cached: &CachedView, v: &ViewPlace, part: R, origin: P, k: f32, size: f32) {
+    let pitch = LEGEND_LINE * size / LEGEND_TEXT;
+    for dev in visible_items_cached(prj, cached, v, part, false) {
+        let Some(lines) = legend_lines(prj, dev.item) else {
+            continue;
+        };
+        let widest = lines.iter().map(|l| crate::text::drawn_width(l, size, false)).fold(0.0, f32::max) + 2.0;
+        let (w, h) = ((LEGEND_PLATE.0 * k).max(widest), (LEGEND_PLATE.1 * k).max(pitch * lines.len() as f32 + 0.6));
+        let top = origin + p(dev.rect.center().x, dev.rect.max.y + LEGEND_GAP) * k;
+        d.rect(top - p(w / 2.0, 0.0), top + p(w / 2.0, h), 0.0, Ink::Plate, true);
+        d.rect(top - p(w / 2.0, 0.0), top + p(w / 2.0, h), 0.18, Ink::Frame, false);
+        let first = top.y + (h - pitch * lines.len() as f32) / 2.0 + pitch / 2.0;
+        for (n, l) in lines.iter().enumerate() {
+            d.text(p(top.x, first + n as f32 * pitch), l, size, Anchor::Center, VAnchor::Middle, Ink::Text);
+        }
+    }
+}
+
+/// A legacy 3D hand dimension line standing off the measured points with extension lines and ticks.
+fn draw_hand_dimension(d: &mut dyn Draw, a: P, b: P, len: f32) {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
     let l = dx.hypot(dy);
     let (nx, ny) = if l > 0.01 { (dy / l, -dx / l) } else { (0.0, -1.0) };
-    let (a2, b2) = (p(a.x + nx * OFFSET, a.y + ny * OFFSET), p(b.x + nx * OFFSET, b.y + ny * OFFSET));
+    let (a2, b2) = (p(a.x + nx * HAND_DIM_OFFSET, a.y + ny * HAND_DIM_OFFSET), p(b.x + nx * HAND_DIM_OFFSET, b.y + ny * HAND_DIM_OFFSET));
     for (from, to) in [(a, a2), (b, b2)] {
         d.line(from, p(to.x + nx * 1.5, to.y + ny * 1.5), 0.13, Ink::Frame, false);
         d.line(p(to.x - nx - ny, to.y - ny + nx), p(to.x + nx + ny, to.y + ny - nx), 0.25, Ink::Frame, false);
@@ -263,7 +262,6 @@ fn draw_dimension(d: &mut dyn Draw, a: P, b: P, len: f32) {
     d.line(a2, b2, 0.18, Ink::Frame, false);
     let m = p((a2.x + b2.x) / 2.0, (a2.y + b2.y) / 2.0);
     let text = format!("{len:.0}");
-    // Beside a line that runs up or down, above one that runs across.
     if nx.abs() > ny.abs() {
         let h = if nx > 0.0 { Anchor::Left } else { Anchor::Right };
         d.text(p(m.x + nx, m.y), &text, 2.5, h, VAnchor::Middle, Ink::Text);

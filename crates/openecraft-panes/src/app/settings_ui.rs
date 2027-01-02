@@ -55,11 +55,12 @@ pub enum Node {
     Import,
     PartsFolders,
     MountingLayout,
+    ModelView,
 }
 
 impl Node {
     pub const PROJECT: [Node; 9] = [Node::WireNumbering, Node::DeviceTags, Node::CrossReferences, Node::Wires, Node::Checks, Node::Marking, Node::Plc, Node::Scheme, Node::ProjectTools];
-    pub const USER: [Node; 13] = [Node::General, Node::Environment, Node::Paths, Node::PartsFolders, Node::Import, Node::MountingLayout, Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
+    pub const USER: [Node; 14] = [Node::General, Node::Environment, Node::Paths, Node::PartsFolders, Node::Import, Node::MountingLayout, Node::ModelView, Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
 
     /// The node shown: the settings of the project wait for one (greyed out while none
     /// is open), the dialog shows the appearance instead.
@@ -92,6 +93,7 @@ impl Node {
             Node::Import => "import",
             Node::PartsFolders => "parts_folders",
             Node::MountingLayout => "mounting_layout",
+            Node::ModelView => "model_view",
         }
     }
 
@@ -124,6 +126,7 @@ impl Node {
             Node::Import => tr("Import of 3D data"),
             Node::PartsFolders => tr("Parts database"),
             Node::MountingLayout => tr("Mounting layout"),
+            Node::ModelView => tr("Model view"),
         }
     }
 }

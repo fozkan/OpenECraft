@@ -228,6 +228,7 @@ Documentation	Dokümantasyon
 Documents	Belgeler
 Done	Tamamlandı
 Door	Kapı
+Door (inside)	Kapı (iç)
 Door cutout	Kapı kesimi
 Download	İndir
 Download the report as an Excel workbook	Raporu Excel çalışma kitabı olarak indir
@@ -984,9 +985,11 @@ The doors shown closed (otherwise they are left out and the inside shows)	Kapıl
 The drawing has more than {} objects	Çizimde {} nesneden fazlası var
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
+The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places	Solda ön görünüş, yanında üst görünüş alt görünüşün üstünde; elle yerleştirilen görünüşler otomatik yerlerine döner
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Kamaşma varsayılan oturma yerlerinde değerlendirilir: ızgara üzerinde, oturarak, odanın her iki ekseni boyunca bakarak
 The glare rating UGR {} is above its limit of {}	Kamaşma değerlendirmesi UGR {}, {} sınırının üzerinde
 The identifier must not be empty	Tanımlayıcı boş olamaz
+The inside of the door, mirrored, with its cable ducts shown solid	Kapağın iç yüzeyi, aynalanmış, kablo kanalları dolu çizgiyle
 The line crosses no wire	Çizgi hiçbir teli kesmiyor
 The long side of the modules along the rows	Modüllerin uzun kenarı sıralar boyunca
 The macro needs a name	Makronun bir ada ihtiyacı var
@@ -1133,6 +1136,7 @@ access denied	erişim reddedildi
 and {} more parts	ve {} parça daha
 approved	onaylandı
 bonded	kuşaklandı
+doors closed	kapaklar kapalı
 female	dişi
 file or folder not found	dosya veya klasör bulunamadı
 git {} failed: {}	git {} başarısız oldu: {}

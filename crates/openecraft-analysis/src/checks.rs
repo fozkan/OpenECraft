@@ -1136,8 +1136,13 @@ fn poles_of_one_device(prj: &Project, tag: &str, mains: &[openecraft_core::index
 fn check_layout(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        // A mounting layout page can show further enclosures in its views.
-        let views = pg.mounting_views.iter().filter(|_| matches!(pg.kind, PageKind::Mounting(_))).filter_map(|x| x.enclosure);
+        // A mounting layout or model view page can show further enclosures in its views.
+        let views = pg
+            .mounting_views
+            .iter()
+            .filter(|_| matches!(pg.kind, PageKind::Mounting(_)))
+            .filter_map(|x| x.enclosure)
+            .chain(pg.model.placed.iter().filter(|_| matches!(pg.kind, PageKind::Model(_))).filter_map(|x| x.enclosure));
         let shown: BTreeSet<u64> = pg.kind.enclosure().into_iter().chain(views).collect();
         for id in shown {
             if !prj.layout.enclosures.iter().any(|e| e.id == id) {

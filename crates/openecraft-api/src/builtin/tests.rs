@@ -1203,3 +1203,75 @@ fn the_dimensions_and_gaps_of_mounting_views_are_set() {
         go(&mut s, "set_mounting_view", serde_json::json!({ "view": 1, "remove": true })).unwrap();
     }
 }
+
+#[test]
+fn model_view_pages_support_placed_views_dimensions_and_defaults() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::{DimEnd, DimKind, DimSide, DimUnit, Gap, PageKind, ViewDir};
+    let mut s = with_project(demo_project());
+    let prj = s.project_mut().unwrap();
+    let id = prj.layout.enclosures[0].id;
+    let pid = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(pid, "MV2", "", PageKind::Model(id)));
+    let page = |s: &Session| s.project().unwrap().pages.iter().find(|p| p.name == "MV2").unwrap().clone();
+    let go = |s: &mut Session, cmd: &str, mut a: serde_json::Value| {
+        a["page"] = serde_json::json!("MV2");
+        run(s, cmd, a)
+    };
+    go(&mut s, "set_model_view", serde_json::json!({ "view": 1, "dir": "front", "scale": 10.0, "overall_dimensions": true, "dimension": "0,0,300,0", "overall_width": "top,8", "overall_height": "right" })).unwrap();
+    assert_eq!(page(&s).model.placed.len(), 1);
+    assert_eq!(page(&s).model.placed[0].dir, ViewDir::Front);
+    assert_eq!(page(&s).model.placed[0].dims.len(), 1);
+    go(&mut s, "set_model_dimension", serde_json::json!({ "view": 1, "dimension": "1", "points": "0,0,300,400", "direction": "vertical", "unit": "mm", "line_end": "dot" })).unwrap();
+    let dim = page(&s).model.placed[0].dims[0].clone();
+    assert_eq!((dim.kind, dim.look.unit, dim.look.end), (DimKind::Vertical, Some(DimUnit::Mm), Some(DimEnd::Dot)));
+    go(&mut s, "set_model_dimension", serde_json::json!({ "view": 1, "dimension": "width", "remove": true })).unwrap();
+    go(&mut s, "set_model_dimension", serde_json::json!({ "view": 1, "dimension": "1", "remove": true })).unwrap();
+    assert!(page(&s).model.placed[0].overall_width.side == Some(DimSide::None) && page(&s).model.placed[0].dims.is_empty());
+    go(&mut s, "set_model_view", serde_json::json!({ "dir": "top", "region": "10,10,200,200", "detail": "A", "hide": "tags", "numbers": false, "title": "{view}" })).unwrap();
+    assert_eq!(page(&s).model.placed.len(), 2);
+    let second = &page(&s).model.placed[1];
+    assert!(second.independent && second.detail == "A" && second.hide_tags && second.own_tags && second.title.as_deref() == Some("{view}"));
+    go(&mut s, "set_model_view", serde_json::json!({ "view": 1, "horizontal_gap": "20", "vertical_gap": "10" })).unwrap();
+    assert_eq!(page(&s).model.placed[0].gaps, [Some(Gap::Mm(20.0)), Some(Gap::Mm(10.0))]);
+    go(&mut s, "set_model_defaults", serde_json::json!({ "title": "{enclosure}", "smallest_tag": "1.2", "unit": "cm", "horizontal_gap": "15" })).unwrap();
+    let d = page(&s).model.defaults;
+    assert_eq!((d.title.as_deref(), d.tag_min, d.look.unit, d.gaps[0]), (Some("{enclosure}"), Some(1.2), Some(DimUnit::Cm), Some(Gap::Mm(15.0))));
+    go(&mut s, "set_page", serde_json::json!({ "enclosure_info": false, "show_scale": false, "tag_legend_at": "25,30" })).unwrap();
+    assert!(page(&s).hide_enclosure_info && page(&s).hide_scale && page(&s).tag_legend_at == Some([25.0, 30.0]));
+    // Texts and graphics work over model views, but not wires.
+    go(&mut s, "add_text", serde_json::json!({ "x": 50, "y": 50, "text": "3D Note" })).unwrap();
+    assert_eq!(page(&s).texts.len(), 1);
+    assert!(go(&mut s, "add_wire", serde_json::json!({ "x1": 0, "y1": 0, "x2": 10, "y2": 0 })).is_err());
+    // Automatic resets placed views.
+    go(&mut s, "set_model_view", serde_json::json!({ "automatic": true })).unwrap();
+    assert!(page(&s).model.placed.is_empty());
+}
+
+#[test]
+fn door_inside_and_tag_background_work_through_api() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::{PageKind, ViewDir};
+    let mut s = with_project(demo_project());
+    let prj = s.project_mut().unwrap();
+    let id = prj.layout.enclosures[0].id;
+    let (mpid, mlpid) = (prj.new_id(), prj.new_id());
+    prj.pages.push(openecraft_core::model::Page::new(mpid, "MV_DI", "", PageKind::Model(id)));
+    prj.pages.push(openecraft_core::model::Page::new(mlpid, "ML_DI", "", PageKind::Mounting(id)));
+
+    run(&mut s, "set_model_view", serde_json::json!({ "page": "MV_DI", "view": 1, "dir": "door_inside", "tag_background": "filled" })).unwrap();
+    let mv = s.project().unwrap().pages.iter().find(|p| p.name == "MV_DI").unwrap().clone();
+    assert_eq!(mv.model.placed[0].dir, ViewDir::DoorInside);
+    assert_eq!(mv.model.placed[0].tag_background, Some(true));
+    run(&mut s, "set_model_defaults", serde_json::json!({ "page": "MV_DI", "tag_background": "transparent" })).unwrap();
+    assert_eq!(s.project().unwrap().pages.iter().find(|p| p.name == "MV_DI").unwrap().model.defaults.tag_background, Some(false));
+    run(&mut s, "set_model_view", serde_json::json!({ "page": "MV_DI", "view": 1, "tag_background": "default" })).unwrap();
+    assert_eq!(s.project().unwrap().pages.iter().find(|p| p.name == "MV_DI").unwrap().model.placed[0].tag_background, None);
+
+    run(&mut s, "set_mounting_view", serde_json::json!({ "page": "ML_DI", "face": "door", "door_inside": true, "tag_background": "transparent" })).unwrap();
+    let ml = s.project().unwrap().pages.iter().find(|p| p.name == "ML_DI").unwrap().clone();
+    let added = ml.mounting_views.last().unwrap();
+    assert!(added.door_inside && added.tag_background == Some(false));
+    run(&mut s, "set_mounting_defaults", serde_json::json!({ "page": "ML_DI", "tag_background": "filled" })).unwrap();
+    assert_eq!(s.project().unwrap().pages.iter().find(|p| p.name == "ML_DI").unwrap().mounting_defaults.tag_background, Some(true));
+}

@@ -667,6 +667,20 @@ fn what_a_mounting_layout_page_writes_is_one_undo_step() {
 }
 
 #[test]
+fn what_a_model_view_page_writes_is_one_undo_step() {
+    let mut session = session();
+    let page = PageRef::of(&session.prj, 1);
+    let before = project(&session);
+    let shows = crate::app::mounting_views_ui::PageShows { hide_enclosure_info: true, hide_scale: true, legend_at: Some([12.0, 24.0]), defaults: openecraft_core::model::MountingDefaults { tag_min: Some(1.4), ..Default::default() } };
+    open_edit(&mut session, Open::ModelPage { page, shows: Box::new(shows.clone()), views: Some(vec![Default::default()]) }).unwrap();
+    assert!(session.commit(true));
+    assert_eq!(crate::app::mounting_views_ui::PageShows::of_model(&session.prj.pages[1]), shows);
+    assert_eq!(session.prj.pages[1].model.placed.len(), 1);
+    session.undo();
+    assert_eq!(project(&session), before);
+}
+
+#[test]
 fn a_shield_point_gets_its_cable_and_shield_in_one_step() {
     let mut s = session();
     let at = s.prj.pages.iter().position(|p| p.wires.iter().any(|w| w.cable == "-W1")).unwrap();

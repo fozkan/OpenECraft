@@ -176,17 +176,95 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "set_model_view",
-        help: tr_const!("Changes, adds or removes a view of a model view page: direction, doors, overall dimensions and place on the page (all views at the scale of the page, set_page --scale)"),
+        help: tr_const!("Changes, adds or removes a view of a model view page: enclosure, direction, doors, line-up, section, explosion, crop, detail, dimensions, tags, titles, scale and place on the page"),
         params: &[
             PAGE,
-            optional("view", Kind::Int, tr_const!("Number of the view: 1 is the first one, with the section, the explosion and the hand dimensions; none: a new view")),
+            optional("view", Kind::Int, tr_const!("Number of the view (1 is the first one); none: a new view")),
+            optional("enclosure", Kind::Str, tr_const!("Tag of the enclosure the view shows (default: that of the page); a page can show several")),
             optional("dir", Kind::Str, tr_const!("The direction the view looks from: front, back, left, right, top, bottom or iso")),
             optional("doors", Kind::Bool, tr_const!("The doors shown closed (otherwise they are left out and the inside shows)")),
-            optional("overall_dimensions", Kind::Bool, tr_const!("The overall width and height dimensioned (the depth in a top view; not in an isometric view)")),
+            optional("lineup", Kind::Bool, tr_const!("Model view: the whole line-up the enclosure is bayed in instead of the enclosure alone")),
+            optional("section_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) of the plane the model is cut at; none: no section")),
+            optional("section_at", Kind::Num, tr_const!("Model view: where the section plane cuts its axis in mm (what lies beyond is left out)")),
+            optional("section_flip", Kind::Bool, tr_const!("Model view: leave out what lies before the section plane instead")),
+            optional("explode", Kind::Num, tr_const!("Model view: how far the parts move apart (0: not exploded, 1: twice as far from the middle)")),
+            optional("explode_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) the parts move apart along")),
             optional("at", Kind::Str, tr_const!("The middle of the view on the page in mm from the top left corner of the drawing area: x,y; auto: beside the other views")),
-            optional("remove", Kind::Bool, tr_const!("Removes the view (not the first one)")),
+            optional("scale", Kind::Num, tr_const!("Scale of the view and of the others of its enclosure: real length per millimetre on the page, e.g. 10 for 1 : 10")),
+            optional("independent", Kind::Bool, tr_const!("The view stands for itself: the scale and the enclosure of the others of its enclosure do not change with it")),
+            optional("region", Kind::Str, tr_const!("Only this part of the view, in real mm from its top left corner: x,y,width,height; all: the whole view")),
+            optional("overall_dimensions", Kind::Bool, tr_const!("The overall width and height dimensioned (the depth in a top view; not in an isometric view)")),
+            OVERALL_WIDTH,
+            OVERALL_HEIGHT,
+            HORIZONTAL_GAP,
+            VERTICAL_GAP,
+            optional("dimension", Kind::Str, tr_const!("Adds a dimension between two points of the view, in real mm from its top left corner: x1,y1,x2,y2 and optionally the distance of its line in mm on the page; none removes the dimensions of the view")),
+            optional("detail", Kind::Str, tr_const!("Letter of a detail: its region is framed with it in the other views of the same direction; none: no detail. A new view with a letter is independent")),
+            optional("hide", Kind::Str, tr_const!("What the view leaves out, separated by commas: devices, rails (with ducts and busbars), tags, plates (the legend plates under devices); none: shows all")),
+            optional("numbers", Kind::Bool, tr_const!("Devices too small for their tag show a number of the legend (default: true); false: they show the tag itself, made to fit")),
+            TAG_HEIGHT,
+            SMALLEST_TAG,
+            TAG_ORIENTATION,
+            TAG_BACKGROUND,
+            NAME_HEIGHT,
+            DESCRIPTION_HEIGHT,
+            NAME_COLOR,
+            PLATE_HEIGHT,
+            optional("title", Kind::Str, tr_const!("Name above the view, in which fields in braces are filled in: default, view, enclosure, scale; default: as the page has it, auto: the view direction, empty: no title")),
+            optional("title_below", Kind::Str, tr_const!("Description below the view, with the fields of the title")),
+            optional("front_top_bottom", Kind::Bool, tr_const!("The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places")),
+            optional("automatic", Kind::Bool, tr_const!("Places the views automatically side by side at one scale again; the places and scales set by hand are lost")),
+            optional("remove", Kind::Bool, tr_const!("Removes the view; without the last placed one the page places its views automatically again")),
         ],
         run: set_model_view,
+    },
+    CtxSpec {
+        name: "set_model_dimension",
+        help: tr_const!("Changes or removes a dimension of a view of a model view page: its points, line, text and colour (set_model_view --dimension adds one)"),
+        params: &[
+            PAGE,
+            param("view", Kind::Int, tr_const!("Number of the view (1 is the first one)")),
+            param("dimension", Kind::Str, tr_const!("Number of the dimension of the view (1 is the first one), or width or height: the overall one")),
+            optional("points", Kind::Str, tr_const!("The two points of the view it measures between, in real mm from its top left corner: x1,y1,x2,y2")),
+            optional("direction", Kind::Str, tr_const!("horizontal, vertical or aligned with its points")),
+            optional("offset", Kind::Num, tr_const!("Distance of the dimension line in mm on the page")),
+            optional("text", Kind::Str, tr_const!("Shown instead of the length; empty: the length")),
+            TEXT_HEIGHT,
+            DECIMALS,
+            UNIT,
+            LINE_END,
+            LINE_END_SIZE,
+            COLOR,
+            optional("remove", Kind::Bool, tr_const!("Removes the dimension")),
+        ],
+        run: set_model_dimension,
+    },
+    CtxSpec {
+        name: "set_model_defaults",
+        help: tr_const!("Sets what the views of a model view page and their dimensions take without a setting of their own (set_model_view, set_model_dimension); default: as the program has it"),
+        params: &[
+            PAGE,
+            optional("title", Kind::Str, tr_const!("Name above the views, in which fields in braces are filled in: default, view, enclosure, scale; empty: no title")),
+            HORIZONTAL_GAP,
+            VERTICAL_GAP,
+            TAG_HEIGHT,
+            SMALLEST_TAG,
+            TAG_ORIENTATION,
+            TAG_BACKGROUND,
+            NAME_HEIGHT,
+            DESCRIPTION_HEIGHT,
+            NAME_COLOR,
+            PLATE_HEIGHT,
+            OVERALL_WIDTH,
+            OVERALL_HEIGHT,
+            TEXT_HEIGHT,
+            DECIMALS,
+            UNIT,
+            LINE_END,
+            LINE_END_SIZE,
+            COLOR,
+        ],
+        run: set_model_defaults,
     },
     CtxSpec {
         name: "set_mounting_view",
@@ -209,10 +287,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("detail", Kind::Str, tr_const!("Letter of a detail: its region is framed with it in the other views of the face; none: no detail. A new view with a letter is independent")),
             optional("hide", Kind::Str, tr_const!("What the view leaves out, separated by commas: devices, rails (with ducts and busbars), tags, plates (the legend plates a region shows); none: shows all")),
             optional("door_outline", Kind::Bool, tr_const!("The door and its devices dashed over the mounting plate")),
+            optional("door_inside", Kind::Bool, tr_const!("The inside of the door, mirrored, with its cable ducts shown solid")),
             optional("numbers", Kind::Bool, tr_const!("Devices too small for their tag show a number of the legend (default: true); false: they show the tag itself, made to fit")),
             TAG_HEIGHT,
             SMALLEST_TAG,
             TAG_ORIENTATION,
+            TAG_BACKGROUND,
             NAME_HEIGHT,
             DESCRIPTION_HEIGHT,
             NAME_COLOR,
@@ -255,6 +335,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             TAG_HEIGHT,
             SMALLEST_TAG,
             TAG_ORIENTATION,
+            TAG_BACKGROUND,
             NAME_HEIGHT,
             DESCRIPTION_HEIGHT,
             NAME_COLOR,
@@ -367,6 +448,7 @@ const LINE_END_SIZE: crate::params::Param = optional("line_end_size", Kind::Str,
 const TAG_HEIGHT: crate::params::Param = optional("tag_height", Kind::Str, tr_const!("Text height of the device tags in mm on the page (0: by the size of the device); default: as the level above has it"));
 const SMALLEST_TAG: crate::params::Param = optional("smallest_tag", Kind::Str, tr_const!("A tag that does not fit its device is made as small as this, in mm on the page, before a number takes its place; default: as the level above has it"));
 const TAG_ORIENTATION: crate::params::Param = optional("tag_orientation", Kind::Str, tr_const!("automatic (horizontal where the tag fits its device, else vertical, else a number of the legend), horizontal, vertical; default: as the level above has it"));
+const TAG_BACKGROUND: crate::params::Param = optional("tag_background", Kind::Str, tr_const!("Filled background behind device tags: true, false or default (as the level above has it)"));
 const OVERALL_WIDTH: crate::params::Param = optional("overall_width", Kind::Str, tr_const!("Where the overall width stands: bottom, top or none, and optionally the distance of its line in mm on the page: top,8; default: as the level above has it"));
 const OVERALL_HEIGHT: crate::params::Param = optional("overall_height", Kind::Str, tr_const!("Where the overall height stands: left, right or none, and optionally the distance of its line in mm on the page: right,8; default: as the level above has it"));
 const TEXT_HEIGHT: crate::params::Param = optional("text_height", Kind::Str, tr_const!("Text height of the dimension in mm on the page (0: the usual one); default: as the level above has it"));
@@ -674,52 +756,292 @@ fn view_dir(t: &str) -> Result<ViewDir, String> {
     ViewDir::of_key(t).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown view: {} (front, back, left, right, top, bottom or iso)", t)))
 }
 
+/// Parameters of `set_model_view` that work on placed views (`ModelView::placed`).
+const MODEL_PLACED_KEYS: &[&str] = &[
+    "enclosure", "scale", "independent", "region", "overall_width", "overall_height", "horizontal_gap", "vertical_gap",
+    "dimension", "detail", "hide", "lineup", "section_axis", "section_at", "section_flip", "explode", "explode_axis",
+    "numbers", "tag_height", "smallest_tag", "tag_orientation", "tag_background", "name_height", "description_height", "name_color", "plate_height",
+    "title", "title_below",
+];
+
 fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::render::model_views;
+    let i = unlocked(ctx.project(), a.req("page"))?;
+    let prj = ctx.project();
+    let pg = &prj.pages[i];
+    if !matches!(pg.kind, PageKind::Model(_)) {
+        return Err(tr_fmt!("Page {} is no model view", pg.name));
+    }
+    let (id, kind, mut m) = (pg.id, pg.kind, pg.model.clone());
+    if a.value("automatic").and_then(Value::as_bool) == Some(true) {
+        m.placed.clear();
+        let views = model_views_json(&m);
+        ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
+        return Ok(json!({ "page": ctx.project().pages[i].name, "views": views }));
+    }
+    if a.value("front_top_bottom").and_then(Value::as_bool) == Some(true) {
+        m.front_top_bottom();
+        let views = model_views_json(&m);
+        ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
+        return Ok(json!({ "page": ctx.project().pages[i].name, "views": views }));
+    }
+    let use_placed = !m.placed.is_empty() || MODEL_PLACED_KEYS.iter().any(|k| a.value(k).is_some());
+    if !use_placed {
+        let count = m.views.len() + 1;
+        let n = int_in(a, "view", 1, count as i64)?.map_or(count + 1, |n| n as usize);
+        if a.value("remove").and_then(Value::as_bool) == Some(true) {
+            match n {
+                1 => return Err(tr("The first view of a model view page cannot be removed").to_string()),
+                n if n > count => return Err(tr("Name the view to remove (view)").to_string()),
+                n => {
+                    m.views.remove(n - 2);
+                }
+            }
+        } else {
+            let mut v = match m.places().get(n - 1) {
+                Some(v) => v.clone(),
+                None => ViewPlace { dir: view_dir(a.str("dir").ok_or_else(|| tr("A new view needs its direction (dir)").to_string())?)?, ..ViewPlace::default() },
+            };
+            if let Some(t) = a.str("dir") {
+                v.dir = view_dir(t)?;
+            }
+            if let Some(on) = a.value("doors").and_then(Value::as_bool) {
+                v.doors = on;
+            }
+            if let Some(on) = a.value("overall_dimensions").and_then(Value::as_bool) {
+                v.overall = on;
+            }
+            if let Some(t) = a.str("at") {
+                v.at = match t.trim().to_ascii_lowercase().as_str() {
+                    "" | "auto" => None,
+                    _ => Some(two_numbers(t)?),
+                };
+            }
+            if n > count {
+                m.views.push(v);
+            } else {
+                m.set_place(n - 1, v);
+            }
+        }
+        let views = model_views_json(&m);
+        ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
+        return Ok(json!({ "page": ctx.project().pages[i].name, "views": views }));
+    }
+    let mut views = model_views::model_views(prj, i);
+    let n = int_in(a, "view", 1, views.len() as i64)?.map(|n| n as usize - 1);
+    if a.value("remove").and_then(Value::as_bool) == Some(true) {
+        views.remove(n.ok_or_else(|| tr("Name the view to remove (view)").to_string())?);
+    } else {
+        let named = a.str("enclosure").map(|t| enclosure_index(prj, t)).transpose()?.map(|idx| prj.layout.enclosures[idx].id);
+        let shown = named.or(n.and_then(|n| views[n].enclosure)).or(kind.enclosure());
+        let e = prj.layout.enclosures.iter().find(|e| Some(e.id) == shown).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr("Enclosure not found").to_string()))?;
+        let dir = match (a.str("dir"), n) {
+            (Some(t), _) => view_dir(t)?,
+            (None, Some(n)) => views[n].dir,
+            (None, None) => return Err(tr("A new view needs its direction (dir)").to_string()),
+        };
+        let n = n.unwrap_or_else(|| {
+            let mut next = model_views::next_model_view(prj, kind, &views, e, dir);
+            next.independent = a.str("detail").is_some_and(|t| t.trim() != "none");
+            model_views::add(prj, kind, &m.defaults, &mut views, next);
+            views.len() - 1
+        });
+        if let Some(on) = a.value("independent").and_then(Value::as_bool) {
+            model_views::set_independent(prj, kind, &m.defaults, &mut views, n, on);
+        }
+        let enclosure = Some(e.id).filter(|id| Some(*id) != kind.enclosure());
+        if enclosure != views[n].enclosure {
+            ViewPlace::show_enclosure(&mut views, n, enclosure);
+        }
+        views[n].show(enclosure, dir);
+        if let Some(on) = a.value("doors").and_then(Value::as_bool) {
+            views[n].doors = on;
+        }
+        if let Some(on) = a.value("lineup").and_then(Value::as_bool) {
+            views[n].lineup = on;
+        }
+        if let Some(t) = a.str("section_axis") {
+            views[n].section = match t.trim().to_ascii_lowercase().as_str() {
+                "" | "none" => None,
+                _ => {
+                    let ax = axis(t)?;
+                    Some(match views[n].section {
+                        Some(s) => SectionPlane { axis: ax, ..s },
+                        None => SectionPlane::through_middle(ax, e),
+                    })
+                }
+            };
+        }
+        if let Some(at) = num_in(a, "section_at", -100_000.0, 100_000.0)? {
+            views[n].section.as_mut().ok_or_else(|| tr("Set section_axis first").to_string())?.at = at;
+        }
+        if let Some(flip) = a.value("section_flip").and_then(Value::as_bool) {
+            views[n].section.as_mut().ok_or_else(|| tr("Set section_axis first").to_string())?.flip = flip;
+        }
+        if let Some(x) = num_in(a, "explode", 0.0, 10.0)? {
+            views[n].explode = x;
+        }
+        if let Some(t) = a.str("explode_axis") {
+            views[n].explode_axis = axis(t)?;
+        }
+        if let Some(t) = a.str("region") {
+            views[n].region = if t.trim() == "all" { None } else { Some(region(t)?) };
+            if views[n].region.is_none() {
+                views[n].detail.clear();
+            }
+        }
+        if let Some(t) = a.str("detail") {
+            let letter = if t.trim() == "none" { "" } else { t.trim() };
+            if !letter.is_empty() && views[n].region.is_none() {
+                return Err(tr("A detail needs its region (region)").to_string());
+            }
+            views[n].detail = letter.to_string();
+        }
+        if let Some(t) = a.str("hide") {
+            let named: Vec<&str> = t.split(',').map(str::trim).filter(|k| !k.is_empty() && *k != "none").collect();
+            if let Some(k) = named.iter().find(|k| !["devices", "rails", "tags", "plates"].contains(k)) {
+                return Err(tr_fmt!("Nothing a view can hide: {} (devices, rails, tags, plates)", k));
+            }
+            let v = &mut views[n];
+            (v.hide_devices, v.hide_profiles, v.hide_tags, v.hide_plates) = (named.contains(&"devices"), named.contains(&"rails"), named.contains(&"tags"), named.contains(&"plates"));
+        }
+        if let Some(on) = a.value("numbers").and_then(Value::as_bool) {
+            views[n].own_tags = !on;
+        }
+        let v = &mut views[n];
+        tag_settings(a, &mut v.tag_height, &mut v.tag_min, &mut v.tag_orientation, &mut v.tag_background)?;
+        setting(a, "name_color", &mut v.title_color, hex_color)?;
+        text_heights(a, &mut v.title_height, &mut v.below_height, &mut v.plate_height)?;
+        if let Some(t) = a.str("title") {
+            v.title = match t.trim() {
+                "default" => None,
+                "auto" => Some("{default}".to_string()),
+                t => Some(t.to_string()),
+            };
+        }
+        if let Some(t) = a.str("title_below") {
+            views[n].title_below = t.trim().to_string();
+        }
+        if let Some(on) = a.value("overall_dimensions").and_then(Value::as_bool) {
+            views[n].overall = on;
+        }
+        let v = &mut views[n];
+        overall_sides(a, &mut v.overall_width, &mut v.overall_height)?;
+        if let Some(t) = a.str("dimension") {
+            if t.trim() == "none" {
+                views[n].dims.clear();
+            } else {
+                views[n].dims.push(face_dimension(t)?);
+            }
+        }
+        if let Some(x) = num_in(a, "scale", 0.1, 1000.0)? {
+            model_views::scale_to(prj, kind, &m.defaults, &mut views, n, x);
+        }
+        let mut gaps = views[n].gaps;
+        gap_settings(a, &mut gaps)?;
+        if gaps != views[n].gaps {
+            model_views::set_gaps(prj, kind, &m.defaults, &mut views, n, gaps);
+        }
+        if let Some(t) = a.str("at") {
+            let at = two_numbers(t)?;
+            ViewPlace::move_alone(&m.defaults, &mut views, n, at);
+        }
+    }
+    let shown = model_placed_views_json(prj, kind, &views);
+    m.placed = views;
+    ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
+    Ok(json!({ "page": ctx.project().pages[i].name, "views": shown }))
+}
+
+fn set_model_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let i = unlocked(ctx.project(), a.req("page"))?;
     let pg = &ctx.project().pages[i];
     if !matches!(pg.kind, PageKind::Model(_)) {
         return Err(tr_fmt!("Page {} is no model view", pg.name));
     }
-    let (id, mut m) = (pg.id, pg.model.clone());
-    let count = m.views.len() + 1;
-    let n = int_in(a, "view", 1, count as i64)?.map_or(count + 1, |n| n as usize);
+    let (id, name, mut m) = (pg.id, pg.name.clone(), pg.model.clone());
+    let old_gaps = m.defaults.gaps;
+    setting(a, "title", &mut m.defaults.title, |t| Ok(t.to_string()))?;
+    tag_settings(a, &mut m.defaults.tag_height, &mut m.defaults.tag_min, &mut m.defaults.tag_orientation, &mut m.defaults.tag_background)?;
+    overall_sides(a, &mut m.defaults.overall_width, &mut m.defaults.overall_height)?;
+    look_settings(a, &mut m.defaults.look)?;
+    gap_settings(a, &mut m.defaults.gaps)?;
+    setting(a, "name_color", &mut m.defaults.title_color, hex_color)?;
+    text_heights(a, &mut m.defaults.title_height, &mut m.defaults.below_height, &mut m.defaults.plate_height)?;
+    if m.defaults.gaps != old_gaps && !m.placed.is_empty() {
+        let mut views = m.placed.clone();
+        openecraft_core::render::model_views::arrange_all(ctx.project(), pg.kind, &m.defaults, &mut views);
+        m.placed = views;
+    }
+    let shown = mounting_defaults_json(&m.defaults);
+    ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
+    Ok(json!({ "page": name, "model_defaults": shown }))
+}
+
+fn set_model_dimension(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::render::{face_dims, model_views};
+    let i = unlocked(ctx.project(), a.req("page"))?;
+    let prj = ctx.project();
+    let pg = &prj.pages[i];
+    if !matches!(pg.kind, PageKind::Model(_)) {
+        return Err(tr_fmt!("Page {} is no model view", pg.name));
+    }
+    let (id, kind, mut m) = (pg.id, pg.kind, pg.model.clone());
+    let mut views = model_views::model_views(prj, i);
+    let n = int_in(a, "view", 1, views.len() as i64)?.unwrap_or(1) as usize - 1;
+    let v = &mut views[n];
+    let named = a.req("dimension").trim();
+    let which = match named {
+        "width" => DimRef::Width,
+        "height" => DimRef::Height,
+        t => {
+            let n = t.parse::<usize>().ok().filter(|n| (1..=v.dims.len()).contains(n));
+            DimRef::Own(n.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The view has no dimension {}", t)))? - 1)
+        }
+    };
     if a.value("remove").and_then(Value::as_bool) == Some(true) {
-        match n {
-            1 => return Err(tr("The first view of a model view page cannot be removed").to_string()),
-            n if n > count => return Err(tr("Name the view to remove (view)").to_string()),
-            n => {
-                m.views.remove(n - 2);
+        v.remove_dim(which);
+    } else {
+        let offset = num_in(a, "offset", -1000.0, 1000.0)?;
+        match which {
+            DimRef::Width | DimRef::Height => {
+                if a.str("points").is_some() || a.str("direction").is_some() {
+                    return Err(tr("An overall dimension measures the whole view: it has no points and no direction").to_string());
+                }
+                let of = if which == DimRef::Width { &mut v.overall_width } else { &mut v.overall_height };
+                of.offset = offset.or(of.offset);
+            }
+            DimRef::Own(n) => {
+                let dim = &mut v.dims[n];
+                if let Some(t) = a.str("points") {
+                    let read = face_dimension(t)?;
+                    (dim.kind, dim.a, dim.b) = (read.kind, read.a, read.b);
+                }
+                if let Some(t) = a.str("direction") {
+                    dim.kind = match t.trim() {
+                        "horizontal" => DimKind::Horizontal,
+                        "vertical" => DimKind::Vertical,
+                        "aligned" => DimKind::Aligned,
+                        _ => return Err(tr_fmt!("Not a direction of a dimension: {} (horizontal, vertical, aligned)", t)),
+                    };
+                }
+                if face_dims::length(dim) <= 0.0 {
+                    return Err(tr("The dimension has no length in this direction").to_string());
+                }
+                dim.offset = offset.unwrap_or(dim.offset);
             }
         }
-    } else {
-        let mut v = match m.places().get(n - 1) {
-            Some(v) => *v,
-            None => ViewPlace { dir: view_dir(a.str("dir").ok_or_else(|| tr("A new view needs its direction (dir)").to_string())?)?, ..ViewPlace::default() },
-        };
-        if let Some(t) = a.str("dir") {
-            v.dir = view_dir(t)?;
-        }
-        if let Some(on) = a.value("doors").and_then(Value::as_bool) {
-            v.doors = on;
-        }
-        if let Some(on) = a.value("overall_dimensions").and_then(Value::as_bool) {
-            v.overall = on;
-        }
-        if let Some(t) = a.str("at") {
-            v.at = match t.trim().to_ascii_lowercase().as_str() {
-                "" | "auto" => None,
-                _ => Some(two_numbers(t)?),
-            };
-        }
-        if n > count {
-            m.views.push(v);
-        } else {
-            m.set_place(n - 1, v);
+        if let Some(look) = v.dim_look_mut(which) {
+            if let Some(t) = a.str("text") {
+                look.text = t.trim().to_string();
+            }
+            look_settings(a, look)?;
         }
     }
-    let views = model_views_json(&m);
+    let shown = model_placed_views_json(prj, kind, &views);
+    m.placed = views;
     ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
-    Ok(json!({ "page": ctx.project().pages[i].name, "views": views }))
+    Ok(json!({ "page": ctx.project().pages[i].name, "views": shown }))
 }
 
 fn set_mounting_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -786,11 +1108,14 @@ fn set_mounting_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(on) = a.value("door_outline").and_then(Value::as_bool) {
             views[n].door_outline = on;
         }
+        if let Some(on) = a.value("door_inside").and_then(Value::as_bool) {
+            views[n].door_inside = on && views[n].face == openecraft_core::panel::Face::Door;
+        }
         if let Some(on) = a.value("numbers").and_then(Value::as_bool) {
             views[n].own_tags = !on;
         }
         let v = &mut views[n];
-        tag_settings(a, &mut v.tag_height, &mut v.tag_min, &mut v.tag_orientation)?;
+        tag_settings(a, &mut v.tag_height, &mut v.tag_min, &mut v.tag_orientation, &mut v.tag_background)?;
         setting(a, "name_color", &mut v.title_color, hex_color)?;
         text_heights(a, &mut v.title_height, &mut v.below_height, &mut v.plate_height)?;
         if let Some(t) = a.str("title") {
@@ -853,11 +1178,16 @@ fn gap_settings(a: &Args, gaps: &mut [Option<Gap>; 2]) -> Result<(), String> {
     Ok(())
 }
 
-fn tag_settings(a: &Args, height: &mut Option<f32>, least: &mut Option<f32>, orientation: &mut Option<TagOrientation>) -> Result<(), String> {
+fn tag_settings(a: &Args, height: &mut Option<f32>, least: &mut Option<f32>, orientation: &mut Option<TagOrientation>, background: &mut Option<bool>) -> Result<(), String> {
     setting(a, "tag_height", height, |t| number_between("tag_height", t, 0.0, 20.0))?;
     setting(a, "smallest_tag", least, |t| number_between("smallest_tag", t, 0.5, 20.0))?;
     setting(a, "tag_orientation", orientation, |t| {
         TagOrientation::ALL.into_iter().find(|o| o.key() == t).ok_or_else(|| tr_fmt!("Not an orientation of tags: {} (automatic, horizontal, vertical)", t))
+    })?;
+    setting(a, "tag_background", background, |t| match t {
+        "true" | "filled" => Ok(true),
+        "false" | "transparent" => Ok(false),
+        _ => Err(tr_fmt!("Not a tag background: {} (true, false, default)", t)),
     })
 }
 
@@ -921,7 +1251,7 @@ fn set_mounting_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     let (id, name, mut d) = (pg.id, pg.name.clone(), pg.mounting_defaults.clone());
     setting(a, "title", &mut d.title, |t| Ok(t.to_string()))?;
-    tag_settings(a, &mut d.tag_height, &mut d.tag_min, &mut d.tag_orientation)?;
+    tag_settings(a, &mut d.tag_height, &mut d.tag_min, &mut d.tag_orientation, &mut d.tag_background)?;
     overall_sides(a, &mut d.overall_width, &mut d.overall_height)?;
     look_settings(a, &mut d.look)?;
     gap_settings(a, &mut d.gaps)?;
@@ -1079,14 +1409,14 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     for (name, prop) in [("enclosure_info", PropRef::PageHideEnclosureInfo), ("show_scale", PropRef::PageHideScale)] {
         if let Some(on) = a.value(name).and_then(Value::as_bool) {
-            if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_)) {
+            if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_) | PageKind::Model(_)) {
                 return Err(tr_fmt!("Page {} is no mounting layout", ctx.project().pages[i].name));
             }
             ctx.set(id, prop, Prop::Flag(!on))?;
         }
     }
     if let Some(t) = a.str("tag_legend_at") {
-        if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_)) {
+        if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_) | PageKind::Model(_)) {
             return Err(tr_fmt!("Page {} is no mounting layout", ctx.project().pages[i].name));
         }
         let at = if t.trim() == "auto" { None } else { Some(two_numbers(t)?) };

@@ -33,6 +33,8 @@ pub enum TabId {
     Lighting,
     /// Context tab of a mounting layout page.
     MountingPage,
+    /// Context tab of a 3D model view page.
+    ModelPage,
 }
 
 /// An entry of a group.
@@ -310,7 +312,7 @@ pub static TABS: &[Tab] = &[
             g("show", tr_const!("Show"), &[S(C::LayoutWires), S(C::LayoutDuctFill), S(C::LayoutNetwork), S(C::LayoutHeat), S(C::LayoutLineup), S(C::LayoutDoorOpen), S(C::LayoutFramesOpen), S(C::LayoutSite), S(C::LayoutBuilding), S(C::LayoutHideFrontWalls), S(C::LayoutHideCeiling), S(C::LayoutHidePvModules), S(C::LayoutSeeThroughPv), S(C::LayoutHideHarnesses), S(C::LayoutOpenDucts), S(C::LayoutSection), S(C::LayoutCoversOff), S(C::LayoutZones), S(C::LayoutPaperPlan), S(C::LayoutOpenWalls)])
                 .icon(openecraft_ui::icons::Icon::Eye),
             g("site", tr_const!("Site"), &[S(C::LayoutPlotBoundary), S(C::LayoutReferencePoint), S(C::LayoutMeasure), S(C::LayoutMoveBuildings), S(C::LayoutEarthing)]),
-            g("production", tr_const!("Production"), &[L(C::LayoutNcData), L(C::Machining), S(C::LayoutReports), S(C::LayoutMountingPage), S(C::LayoutDrillingPage), S(C::LayoutModelViewPage), S(C::ModelViewSection), S(C::ModelViewExplode)]),
+            g("production", tr_const!("Production"), &[L(C::LayoutNcData), L(C::Machining), S(C::LayoutReports), S(C::LayoutMountingPage), S(C::LayoutDrillingPage), S(C::LayoutModelViewPage)]),
         ],
     },
     Tab {
@@ -363,6 +365,17 @@ pub static TABS: &[Tab] = &[
         key_tip: 'B',
         context: true,
         groups: &[g("views", tr_const!("Views"), &[L(C::MountingViewAdd), L(C::MountingDetail), S(C::MountingCrop), L(C::MountingViewDimension), L(C::MountingViewsAutomatic), L(C::MountingTags), L(C::MountingTagLegend), L(C::MountingTagHeight), S(C::MountingIndependent)])],
+    },
+    Tab {
+        id: TabId::ModelPage,
+        key: "model_page",
+        title: tr_const!("Model view"),
+        key_tip: 'O',
+        context: true,
+        groups: &[
+            g("views", tr_const!("Views"), &[L(C::ModelViewAdd), S(C::ModelViewFrontTopBottom), L(C::ModelViewDetail), S(C::ModelViewCrop), L(C::ModelViewDimension), L(C::ModelViewAutomatic), L(C::ModelViewTags), L(C::ModelViewTagLegend), L(C::ModelViewTagHeight), S(C::ModelViewIndependent)]),
+            g("model", tr_const!("3D"), &[L(C::ModelViewDoors), L(C::ModelViewSection), L(C::ModelViewExplode)]),
+        ],
     },
 ];
 

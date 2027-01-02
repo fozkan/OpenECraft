@@ -296,12 +296,22 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   *Juxtaposition entière* les armoires juxtaposées avec elle, dessinée en 3D en polygones
   à ombrage plat, pour que le PDF, le SVG et le DXF montrent l'armoire construite. Une
   page porte plusieurs vues côte à côte à une même échelle (celle de la page ou la plus
-  grande qui tient) : avant, arrière, côté gauche ou droit, dessus, dessous ou isométrique,
-  chacune avec les portes fermées ou omises (*Portes fermées*), la largeur et la hauteur
-  hors tout cotées (*Cotes hors tout*) et, si on le souhaite, placée en un point de la
-  page (*Placé*). La première vue peut être coupée, éclatée et porter des cotes
-  manuelles. Commandes : `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  grande qui tient), ou disposées librement par glisser-déposer d'un cadre aperçu avec
+  la poignée de déplacement ou aux touches fléchées (avec Maj une seule vue, avec Alt
+  sans magnétisme, Échap annule) : avant, intérieur de porte (*Porte (intérieur)*, aussi
+  sur les plans d'implantation), arrière, côté gauche ou droit, dessus, dessous ou
+  isométrique, chacune avec sa propre armoire, échelle, portes (*Portes fermées* avec
+  repères et plaques de légende encadrées en façade), juxtaposition (*Juxtaposition
+  entière* avec contours d'armoires), plan de coupe, vue éclatée, recadrage (*Recadrer
+  la vue*) ou vue de détail (*Ajouter une vue de détail*), cotes hors tout et cotes 2D
+  personnalisées (*Ajouter une cote*), titres et descriptions ainsi que repères
+  d'appareils 3D projetés (fond transparent ou rempli) avec légende déplaçable.
+  L'onglet contextuel *Vue modèle* et le volet Propriétés offrent tous les réglages de vue,
+  de cote et de page ; *Paramètres › Vue modèle* fixe ce que reçoivent les nouvelles pages.
+  Textes, graphismes, images et cotes de dessin peuvent être tracés par-dessus les vues.
+  Commandes : `add_page --kind model_view`,
+  `set_page --view --lineup --scale --enclosure_info --show_scale --tag_legend_at`,
+  `set_model_view`, `set_model_dimension`, `set_model_defaults`.
   *Avant, dessus et dessous* crée ces trois vues : l'avant à gauche, à côté le dessus
   au-dessus du dessous.
 - Saut entre un appareil du schéma et son emplacement dans l'implantation d'armoire.

@@ -291,12 +291,22 @@ los muestran.
   *Fila completa* las envolventes acopladas a ella, dibujada en 3D como polígonos de
   sombreado plano, para que el PDF, el SVG y el DXF muestren el armario construido. Una
   página lleva varias vistas una junto a otra a una misma escala (la de la página o la
-  mayor que cabe): frente, atrás, lado izquierdo o derecho, superior, inferior o isométrica, cada
-  una con las puertas cerradas u omitidas (*Puertas cerradas*), el ancho y el alto
-  totales acotados (*Dimensiones totales*) y, si se quiere, colocada en un punto de la
-  página (*Colocado*). La primera vista puede seccionarse, explosionarse y llevar cotas
-  manuales. Comandos: `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  mayor que cabe), o dispuestas libremente arrastrando un marco preliminar desde el asa
+  de movimiento o con las teclas de flecha (con Mayús una sola vista, con Alt sin ajuste,
+  Esc cancela): frente, interior de puerta (*Puerta (interior)*, también en planos de
+  montaje), atrás, lado izquierdo o derecho, superior, inferior o isométrica, cada una
+  con su propia envolvente, escala, puertas (*Puertas cerradas* con etiquetas exteriores
+  y placas de leyenda enmarcadas), fila (*Fila completa* con contornos de armarios),
+  plano de corte, vista explosionada, recorte (*Recortar vista*) o vista de detalle
+  (*Añadir vista de detalle*), dimensiones totales y cotas 2D propias (*Añadir cota*),
+  títulos y descripciones, y etiquetas 3D proyectadas de dispositivos (fondo transparente
+  o relleno) con leyenda arrastrable.
+  La pestaña contextual *Vista de modelo* y el panel Propiedades ofrecen todos los ajustes
+  de vista, cota y página; *Ajustes › Vista de modelo* fija lo que reciben las páginas
+  nuevas. Textos, gráficos, imágenes y cotas de dibujo se pueden dibujar sobre las vistas.
+  Comandos: `add_page --kind model_view`,
+  `set_page --view --lineup --scale --enclosure_info --show_scale --tag_legend_at`,
+  `set_model_view`, `set_model_dimension`, `set_model_defaults`.
   *Frente, arriba y abajo* crea estas tres vistas: el frente a la izquierda y, al lado, la
   superior sobre la inferior.
 - Salto entre un dispositivo en el esquema y su posición en el diseño del armario.

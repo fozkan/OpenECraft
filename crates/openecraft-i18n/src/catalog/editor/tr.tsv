@@ -198,6 +198,7 @@ Additional power loss	Ek güç kaybı
 Address scheme	Adres şeması
 Addresses and sign-in of the servers are set in their panes:	Sunucuların adresleri ve oturum açma bilgileri kendi panellerinde ayarlanır:
 Adds / replaces all parts of the local database on the server	Yerel veritabanındaki tüm parçaları sunucuya ekler / sunucudakilerle değiştirir
+Adds a 3D view of an enclosure to the model view page: drag it to its place, click it for its settings in the Properties pane	Model görünümü sayfasına bir panonun 3B görünümünü ekler: yerine sürükleyin, Özellikler bölmesindeki ayarları için tıklayın
 Adds a point one metre beyond the exit: the new exit	Çıkışın bir metre ötesine bir nokta ekler: yeni çıkış
 Adds a task area on its top, as large as it; it moves with it	Üst yüzüne kendisi kadar büyük bir görev alanı ekler; onunla birlikte hareket eder
 Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Aydınlatma görünümünde seçilen odaya, seçilen mobilya parçasının üstüne bir görev alanı ekler: ışığın ayrıca hesaplandığı ve kullanımının değerlerine ulaşması gereken bir dikdörtgen
@@ -965,6 +966,7 @@ Dimension	Ölçü
 Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki yüksekliği ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
 Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki düz uzaklığı ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
 Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki genişliği ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
+Dimensions the view selected on the model view page	Model görünümü sayfasında seçili görünümü ölçülendirir
 Dimensions the view selected on the mounting layout page	Montaj planı sayfasında seçili görünüşü ölçülendirir
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Yönlü T parçası: üç telin birleştiği yerde bağlantının iki telinin çıktığı cihazı ve hedeflerinin sırasını belirler
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Yönlü kesişme: orada kesişen iki teli bağlar; çizgisinin her ucu önce düz, sonra enine bağlanır
@@ -1007,7 +1009,6 @@ Does not offer this release of OpenECraft again; a newer one is offered as befor
 Done ones too	Tamamlananlar da
 Done.	Bitti.
 Door (front)	Kapı (ön)
-Door (inside)	Kapı (iç)
 Door NC data (DWG)	Kapı NC verileri (DWG)
 Door NC data (DXF)	Kapı NC verileri (DXF)
 Door clearance	Kapı boşluğu
@@ -1052,8 +1053,10 @@ Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · 
 Draw	Çiz
 Draw a line across the wires that are cores of this cable	Bu kablonun damarları olan tellerin üzerinden bir çizgi çizin
 Draw a rectangle on the view selected: it shows only this part of the face	Seçili görünümde dikdörtgen çizin: yüzün yalnız bu bölümünü gösterir
+Draw a rectangle on the view selected: it shows only this part of the model	Seçili görünüm üzerinde bir dikdörtgen çizin: modelin yalnızca bu bölümünü gösterir
 Draw a rectangle on the view selected: this part is added as a new, larger view, framed with its letter	Seçili görünümde dikdörtgen çizin: bu bölüm harfiyle çerçevelenip yeni, daha büyük bir görünüm olarak eklenir
 Draw a rectangle: the view shows only this part of the face	Dikdörtgen çizin: görünüm yüzün yalnız bu bölümünü gösterir
+Draw a rectangle: the view shows only this part of the model	Bir dikdörtgen çizin: görünüm modelin yalnızca bu bölümünü gösterir
 Draw a rectangle: this part is added as a new, larger view	Dikdörtgen çizin: bu bölüm yeni, daha büyük bir görünüm olarak eklenir
 Draw another line for this cable	Bu kablo için başka bir çizgi çiz
 Draw cable definition	Kablo tanımı çiz
@@ -1320,6 +1323,7 @@ Forward	İleri
 Found in	Bulunduğu yer
 Frame of all pages that do not choose one	Kendi çerçevesini seçmeyen tüm sayfaların çerçevesi
 Frames the region with this letter in the other views of the face; empty: no frame	Yüzün diğer görünüşlerinde bölgeyi bu harfle çerçeveler; boş: çerçeve yok
+Frames the region with this letter in the other views of the same direction; empty: no frame	Aynı yöndeki diğer görünümlerde bölgeyi bu harfle çerçeveler; boş: çerçeve yok
 Free air	Serbest havada
 Free air factor	Serbest hava faktörü
 Free space in front of every device on the plate up to the door; parts add theirs (Service space)	Plakadaki her cihazın önünde kapıya kadar boş alan; parçalar kendi alanlarını ekler (Service space)
@@ -1350,6 +1354,7 @@ From the start to the exit, in the floor plan of the building; in the lighting v
 From the top left corner of the drawing area	Çizim alanının sol üst köşesinden
 From – to	Başlangıç – bitiş
 From: {}	Kaynak: {}
+Front (doors closed)	Ön (kapaklar kapalı)
 Front, top and bottom	Ön, üst ve alt
 Full screen	Tam ekran
 Fullest stretch	En dolu bölüm
@@ -1598,6 +1603,7 @@ Insert {} pages	{} sayfa ekle
 Inserted as	Eklenen ad
 Inserted {}	Eklendi {}
 Inserts a point in the middle of the segment	Segmentin ortasına bir nokta ekler
+Inside	İç yüzey
 Inside temperature	İç sıcaklık
 Inside without cooling	Soğutmasız iç sıcaklık
 Install OpenECraft {}	OpenECraft {} sürümünü yükle
@@ -1621,6 +1627,7 @@ Invert the direction of panning by scrolling	Kaydırmayla görünüm kaydırma y
 Invert vertically	Dikey olarak ters çevir
 Inverter or charge controller (devices with PV input data)	İnvertör veya şarj kontrol cihazı (PV giriş verisi olan cihazlar)
 Isolines	İzoçizgiler
+Isometric (doors closed)	İzometrik (kapaklar kapalı)
 It stands through the working plane: the points in it are no part of the plane	Çalışma düzleminden geçer: içindeki noktalar düzlemin parçası değildir
 It takes the place of the bundled template of this name.	Bu adlı birlikte gelen şablonun yerini alır.
 Items copied: {}	Kopyalanan öğeler: {}
@@ -1882,6 +1889,7 @@ Measure	Ölç
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Vaziyet planında ölçün: mesafe, doğu ve kuzeye uzaklık ve kuzeyden yön için iki noktaya tıklayın
 Measured	Ölçülen
 Measured in real mm from the top left corner of the face	Yüzün sol üst köşesinden gerçek mm olarak ölçülür
+Measured in real mm from the top left corner of the view	Görünümün sol üst köşesinden gerçek mm cinsinden ölçülür
 Measures against common cause failure (at least 65 points)	Ortak nedenli arızalara karşı önlemler (en az 65 puan)
 Median illuminance outside	Dış aydınlık şiddetinin medyanı
 Medium grid	Orta ızgara
@@ -1911,6 +1919,7 @@ Mixed	Karışık
 Mode	Mod
 Model	Model
 Model of a part (2D / 3D)	Bir parçanın modeli (2D / 3D)
+Model view – drag a view to move those of its enclosure, with Shift this one alone, with Alt without snapping; click a view or a dimension for its settings in the Properties pane	Model görünümü – panosuna ait görünümleri taşımak için bir görünümü sürükleyin, Shift ile yalnızca bunu, Alt ile yakalamadan; Özellikler bölmesindeki ayarları için bir görünüme veya ölçülendirmeye tıklayın
 Modifier keys	Değiştirici tuşlar
 Module area	Modül alanı
 Module part; its size comes from the part	Modül parçası; boyutu parçadan gelir
@@ -2016,6 +2025,7 @@ New exception	Yeni istisna
 New graphics page	Yeni grafik sayfası
 New harness	Yeni kablo demeti
 New items go onto this layer	Yeni öğeler bu katmana eklenir
+New model view pages get these defaults; pages that exist keep theirs, so that a project is drawn the same on every computer.	Yeni model görünümü sayfaları bu varsayılanları alır; mevcut sayfalar kendilerininkini korur, böylece proje her bilgisayarda aynı şekilde çizilir.
 New motion	Yeni hareket
 New mounting layout page	Yeni montaj planı sayfası
 New mounting layout pages get these defaults; pages that exist keep theirs, so that a project is drawn the same on every computer.	Yeni montaj planı sayfaları bu varsayılanları alır; var olan sayfalar kendilerininkini korur, böylece proje her bilgisayarda aynı çizilir.
@@ -3415,6 +3425,7 @@ T-connections	T bağlantıları
 Tab	Sekme
 Table import failed: {}	Tablo içe aktarma başarısız oldu: {}
 Tablet mode	Tablet modu
+Tag background	Etiket arka planı
 Tag field	Etiket alanı
 Tag height	Etiket yüksekliği
 Tag placed by hand	Etiket elle yerleştirildi
@@ -3449,6 +3460,7 @@ Taken over: {} mounting plates and planes, {} items changed	Devralınan montaj p
 Takes over the layers of a settings scheme, e.g. exported from another project	Bir ayar şemasının katmanlarını alır, ör. başka bir projeden dışa aktarılmış
 Takes the comments as function texts (matched by address)	Açıklamaları fonksiyon metni olarak alır (adrese göre eşleştirilir)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Bu cihazın tüm fonksiyonlarının bağlantı noktası tanımlarını parçalarının fonksiyon şablonlarından alır
+Takes the defaults of new model view pages from Settings › Model view	Yeni model görünümü sayfalarının varsayılanlarını Ayarlar › Model görünümü bölümünden alır
 Takes the defaults of new mounting layout pages from Settings › Mounting layout	Yeni montaj planı sayfalarının varsayılanlarını Ayarlar › Montaj planı bölümünden alır
 Takes the point out of the route	Noktayı yoldan çıkarır
 Takes the rights of the role away, whatever other grants give	Diğer atamalar ne verirse versin rolün haklarını geri alır
@@ -3568,7 +3580,6 @@ The folder holds several project folders: choose the folder of one of them.	Klas
 The form comes from the standard {}: make a new scheme of it to change it	Form {} standardından geliyor: değiştirmek için ondan yeni bir düzen oluşturun
 The format changed while this dialog was open. Reopen it to edit the format.	Bu pencere açıkken biçim değişti. Biçimi düzenlemek için pencereyi yeniden açın.
 The format is empty: add its first part.	Biçim boş: ilk parçasını ekleyin.
-The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places	Solda ön görünüş, yanında üst görünüş alt görünüşün üstünde; elle yerleştirilen görünüşler otomatik yerlerine döner
 The glare rating of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki kamaşma değerlendirmesi
 The history could not be read: {}	Geçmiş okunamadı: {}
 The horizontal wire	Yatay tel
@@ -3805,7 +3816,9 @@ The values are texts in the source language: the dictionary translates them and 
 The vertical wire	Dikey tel
 The view keeps its angle, zoom and place while you go from one to the next	Birinden diğerine geçerken görünüm açısını, yakınlaştırmasını ve yerini korur
 The view shows the whole face again	Görünüm yeniden yüzün tamamını gösterir
+The view shows the whole model again	Görünüm yeniden tüm modeli gösterir
 The views of an enclosure are dragged together and have one scale and enclosure; this one stands for itself	Bir panonun görünüşleri birlikte sürüklenir, ölçekleri ve panoları ortaktır; bu görünüş tek başınadır
+The views side by side at one scale again; the places and scales set by hand are lost	Görünümler yeniden tek ölçekte yan yana; elle ayarlanan konum ve ölçekler kaybolur
 The web version is updated on its server.	Web sürümü kendi sunucusunda güncellenir.
 The wire is as it was before it was locked	Tel, kilitlenmeden önceki durumuna döner
 The wire tool routes around symbols and other wires	Tel aracı sembollerin ve diğer tellerin etrafından yönlendirir
@@ -3887,6 +3900,8 @@ Translate the project texts; documentation per language	Proje metinlerini çevir
 Translate the values	Değerleri çevir
 Translation	Çeviri
 Transmittance	Geçirgenlik
+Transparent	Saydam
+Transparent: tag text directly over the device; Filled: white plate behind the tag	Saydam: etiket metni doğrudan cihaz üzerinde; Dolgulu: etiketin arkasında beyaz arka plan
 Trust and start	Güven ve başlat
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Yalnızca kimin yaptığını biliyorsanız güvenin. Ardından sonraki oturumlar için saklanır; başka bir sürümünde yeniden sorulur.
 Trust this plugin?	Bu eklentiye güvenilsin mi?

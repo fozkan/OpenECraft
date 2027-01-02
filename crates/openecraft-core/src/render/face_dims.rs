@@ -100,8 +100,16 @@ impl<'a> Placed<'a> {
     pub fn snap(&self, q: P, tol: f32) -> ([f32; 2], Option<SnapKind>) {
         let [x, y] = self.to_face(q);
         let (at, tol) = (p(x, y), tol / self.k());
+        let inside = self.view.face == crate::panel::Face::Door && self.view.door_inside;
+        let vw = self.e.view_size(self.view.face).0;
         let m = self.e.face_offset(self.view.face);
-        let items = self.e.items.iter().filter(|i| i.face == self.view.face).map(|i| R::from_points(p(i.x + m.x, i.y + m.y), p(i.x + m.x + i.w, i.y + m.y + i.h)));
+        let items = self.e.items.iter().filter(|i| i.face == self.view.face).map(|i| {
+            if inside {
+                R::from_points(p(vw - (i.x + m.x + i.w), i.y + m.y), p(vw - (i.x + m.x), i.y + m.y + i.h))
+            } else {
+                R::from_points(p(i.x + m.x, i.y + m.y), p(i.x + m.x + i.w, i.y + m.y + i.h))
+            }
+        });
         let rects: Vec<R> = items.chain([self.part]).collect();
         let points = rects.iter().flat_map(|r| {
             let c = r.center();
@@ -253,12 +261,12 @@ impl<'a> Placed<'a> {
     }
 }
 
-fn text_height(look: &DimLook) -> f32 {
+pub(super) fn text_height(look: &DimLook) -> f32 {
     look.height.filter(|h| *h > 0.0).unwrap_or(super::TAG_SIZE)
 }
 
 /// Middle and angle of the text of a dimension: along its line, above it, read from below or from the right.
-fn text_place(dm: &Dimension, look: &DimLook) -> (P, f32) {
+pub(super) fn text_place(dm: &Dimension, look: &DimLook) -> (P, f32) {
     let (a, b) = graphics::dim_geom(dm).line;
     let u = b - a;
     let mut angle = (-u.y.atan2(u.x).to_degrees() * 100.0).round() / 100.0;
@@ -273,7 +281,7 @@ fn text_place(dm: &Dimension, look: &DimLook) -> (P, f32) {
 
 /// The lines of a dimension with the ends `look` gives them. Where two arrows do not fit between the extension lines
 /// they point at them from outside.
-fn draw_lines(d: &mut dyn Draw, g: &graphics::DimGeom, look: &DimLook, ink: Ink) {
+pub(super) fn draw_lines(d: &mut dyn Draw, g: &graphics::DimGeom, look: &DimLook, ink: Ink) {
     let w = super::SYMBOL_W * 0.7;
     let (end, size) = (look.end.unwrap_or_default(), look.end_size.unwrap_or(DimLook::END_SIZE));
     let (a, b) = g.line;
@@ -318,23 +326,27 @@ pub(super) fn draw_end(d: &mut dyn Draw, end: DimEnd, head: [P; 3], u: P, size: 
     }
 }
 
-/// Draws a dimension of a view of a mounting layout page.
-pub(super) fn draw(d: &mut dyn Draw, view: &Placed, dim: &FaceDim) {
-    let dm = view.dimension(dim);
+/// Draws a placed dimension with `dm` and `dim` formatting.
+pub(super) fn draw_dim(d: &mut dyn Draw, dm: &Dimension, dim: &FaceDim, units: crate::panel::LayoutUnits) {
     let ink = dim.look.color.map_or(Ink::Line, Ink::Color);
     let look = &dim.look;
-    draw_lines(d, &graphics::dim_geom(&dm), look, ink);
+    draw_lines(d, &graphics::dim_geom(dm), look, ink);
     let unit = look.unit.unwrap_or_default();
     let text = if !look.text.is_empty() {
         look.text.clone()
-    } else if unit == crate::model::DimUnit::None && view.units != crate::panel::LayoutUnits::Millimetres {
-        view.units.dimension(length(dim))
+    } else if unit == crate::model::DimUnit::None && units != crate::panel::LayoutUnits::Millimetres {
+        units.dimension(length(dim))
     } else {
         unit.text(length(dim), look.decimals.unwrap_or_default())
     };
-    let (at, angle) = text_place(&dm, &dim.look);
+    let (at, angle) = text_place(dm, &dim.look);
     let style = TextStyle { angle, ..TextStyle::plain(text_height(&dim.look), Anchor::Center, VAnchor::Middle) };
     d.styled_text(at, &text, &style, if ink == Ink::Line { Ink::Text } else { ink });
+}
+
+/// Draws a dimension of a view of a mounting layout page.
+pub(super) fn draw(d: &mut dyn Draw, view: &Placed, dim: &FaceDim) {
+    draw_dim(d, &view.dimension(dim), dim, view.units);
 }
 
 /// The dimension between `a` and `b` along the longer way, its line at `offset` mm from `a`.

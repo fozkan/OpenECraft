@@ -299,13 +299,23 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Anreihung* die daran angereihten Gehäuse, in 3D als flach schattierte Polygone
   gezeichnet, so dass PDF, SVG und DXF den gebauten Schaltschrank zeigen. Eine Seite
   trägt mehrere Ansichten nebeneinander in einem Maßstab (dem der Seite oder dem
-  größten, der passt): vorne, hinten, linke oder rechte Seite, oben, unten oder isometrisch,
-  jede mit geschlossenen oder weggelassenen Türen (*Türen geschlossen*), bemaßter
-  Gesamtbreite und -höhe (*Gesamtmaße*) und, falls gewünscht, an einen Punkt der Seite
-  gesetzt (*Platziert*). Die erste Ansicht kann geschnitten, explodiert und mit
-  Handbemaßungen versehen werden. Befehle: `add_page --kind model_view`,
-  `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  größten, der passt) oder frei per Ziehen eines Vorschaurahmens über den Anfasser oder
+  mit den Pfeiltasten angeordnet (mit Shift nur eine Ansicht, mit Alt ohne Ausrichten,
+  Esc bricht ab): vorne, Türinnenseite (*Tür (innen)*, auch auf Aufbauplänen), hinten,
+  linke oder rechte Seite, oben, unten oder isometrisch, jede mit eigenem Schaltschrank,
+  Maßstab, Türen (*Türen geschlossen* mit außen liegenden Tür-BMK und gerahmten
+  Bezeichnungsschildern), Anreihung (*Ganze Anreihung* mit Schrankkonturen),
+  Schnittebene, Explosionsdarstellung, Ausschnitt (*Ansicht zuschneiden*) oder
+  Detailansicht (*Detailansicht hinzufügen*), Gesamt- und eigenen 2D-Bemaßungen
+  (*Bemaßung hinzufügen*), Titeln und Beschreibungen sowie projizierten
+  3D-Betriebsmittelkennzeichen (transparenter oder gefüllter Hintergrund) mit
+  verschiebbarer Legende.
+  Der Kontextreiter *Modellansicht* und das Eigenschaften-Fenster bieten alle Ansichts-,
+  Bemaßungs- und Seitenvoreinstellungen; *Einstellungen › Modellansicht* legt fest, was
+  neue Seiten erhalten. Texte, Grafik, Bilder und Zeichnungsmaße lassen sich über den
+  Ansichten zeichnen. Befehle: `add_page --kind model_view`,
+  `set_page --view --lineup --scale --enclosure_info --show_scale --tag_legend_at`,
+  `set_model_view`, `set_model_dimension`, `set_model_defaults`.
   *Vorne, oben und unten* legt diese drei Ansichten an: links die Vorderansicht, daneben
   oben über unten.
 - Sprung zwischen einem Betriebsmittel im Schaltplan und seinem Platz im
