@@ -5,7 +5,7 @@
 
 use crate::export3d::{ItemSolid, Solid};
 use crate::model::{Axis3, HandDim, ModelView, SectionPlane, ViewDir};
-use crate::panel::ItemKind;
+use crate::model::panel::ItemKind;
 
 pub type Tri = [[f32; 3]; 3];
 
