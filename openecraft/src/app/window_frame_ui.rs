@@ -86,8 +86,10 @@ impl App {
         let r = ui.interact(rect, egui::Id::unique("title_bar"), egui::Sense::click_and_drag());
         let ctx = ui.ctx();
         if r.double_clicked() {
-            let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+            let (maximized, fullscreen) = ctx.input(|i| (i.viewport().maximized.unwrap_or(false), i.viewport().fullscreen.unwrap_or(false)));
+            for cmd in maximize_or_restore(maximized, fullscreen) {
+                ctx.send_viewport_cmd(cmd);
+            }
         } else if r.drag_started_by(egui::PointerButton::Primary) {
             ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
         }
@@ -100,14 +102,16 @@ impl App {
             return;
         }
         let ctx = ui.ctx().clone();
-        let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+        let (maximized, fullscreen) = ctx.input(|i| (i.viewport().maximized.unwrap_or(false), i.viewport().fullscreen.unwrap_or(false)));
         // Closing asks about unsaved changes, as the close button of the system did.
         if icons::caption_button(ui, Icon::Close, tr("Close"), true).clicked() {
             self.run(&ctx, Cmd::Quit);
         }
-        let (icon, label) = if maximized { (Icon::WindowRestore, tr("Restore down")) } else { (Icon::WindowMaximize, tr("Maximize")) };
+        let (icon, label) = if maximized || fullscreen { (Icon::WindowRestore, tr("Restore down")) } else { (Icon::WindowMaximize, tr("Maximize")) };
         if icons::caption_button(ui, icon, label, false).clicked() {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+            for cmd in maximize_or_restore(maximized, fullscreen) {
+                ctx.send_viewport_cmd(cmd);
+            }
         }
         if icons::caption_button(ui, Icon::WindowMinimize, tr("Minimize"), false).clicked() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
