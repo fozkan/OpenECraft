@@ -23,7 +23,7 @@ fn a_model_view_dimension_states_the_real_length_at_every_scale() {
         let (prj, pi) = model_page(ViewDir::Front, scale);
         let v = placed(&prj, pi, 0).unwrap();
         let (a, b) = ([v.part.min.x, v.part.min.y], [v.part.max.x, v.part.min.y]);
-        assert_eq!(v.snap(v.to_page(a) + p(0.3, -0.3), 1.0), (a, Some(SnapKind::Endpoint)), "1:{scale}");
+        assert_eq!(v.snap(v.to_page(a) + p(-0.3, -0.3), 1.0), (a, Some(SnapKind::Endpoint)), "1:{scale}");
         let dim = v.through(a, b, v.to_page(a) + p(1.0, -12.0));
         assert_eq!((dim.kind, dim.offset), (DimKind::Horizontal, 12.0));
         assert!((face_dims::length(&dim) - v.part.width()).abs() < 0.1);

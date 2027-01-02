@@ -238,7 +238,7 @@ fn new_view_settings_are_kept_and_old_pages_stay_as_they_were() {
     let back: ModelView = serde_json::from_value(serde_json::to_value(&m).unwrap()).unwrap();
     assert_eq!(back, m);
     let old: ModelView = serde_json::from_str(r#"{"dir":"front","explode_axis":"x"}"#).unwrap();
-    assert_eq!(old.places(), vec![ViewPlace { dir: ViewDir::Front, ..ViewPlace::default() }]);
+    assert_eq!(old.places(), vec![ViewPlace { dir: ViewDir::Front, explode_axis: Axis3::X, ..ViewPlace::default() }]);
     assert_eq!(serde_json::to_value(ModelView::default()).unwrap(), serde_json::json!({ "dir": "iso", "explode_axis": "y" }));
 }
 
