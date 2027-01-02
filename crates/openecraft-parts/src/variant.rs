@@ -374,6 +374,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         portal_id,
         licence,
         drive_device_type,
+        class,
     } = own_part;
     let mut out = Part {
         number: number.clone(),
@@ -444,6 +445,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         portal_id: portal_id.clone(),
         licence: pick(licence, &base.licence, &d.licence),
         drive_device_type: pick(drive_device_type, &base.drive_device_type, &d.drive_device_type),
+        class: pick(class, &base.class, &d.class),
     };
     // Those the variant took away of its base.
     out.drop_removed_eplan_variants();

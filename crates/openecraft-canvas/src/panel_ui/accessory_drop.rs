@@ -2,7 +2,8 @@
 //! 3D view of an enclosure: the places they fit are highlighted ([`fit::places`]: the
 //! free fields of a meter cabinet for its distribution panels, the faces for other
 //! accessories of the enclosure, the devices whose part they fit), dropped onto one
-//! they go there.
+//! they go there. Another part that is a device becomes one without a symbol
+//! ([`part_devices`]), on any face (roadmap F16.2).
 
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::EnclosureExt;
@@ -13,6 +14,8 @@ use openecraft_core::geom::{p, P};
 use openecraft_core::model::Project;
 use openecraft_core::panel::fit::{self, Place};
 use openecraft_core::panel::{self, Enclosure, Face, PanelItem, SitePose};
+use openecraft_core::part_devices;
+use openecraft_core::parts::accessory::list_positions;
 use openecraft_core::parts::vec3::V3;
 use openecraft_core::parts::{Part, PartsDb};
 use openecraft_i18n::tr_fmt;
@@ -20,7 +23,7 @@ use openecraft_ui::part_editor::PartDrag;
 
 /// The part being dragged: its number, the part when a parts list of the editor has it (looked
 /// up once per drag, a variant with the fields of its bases) and the part as it is stored with
-/// its bases, to copy into the project (roadmap 2.22).
+/// its bases, to copy into the project (roadmap 2.22), and the accessories it requires.
 pub(super) type Dragged = Option<(String, Option<Part>, Vec<Part>)>;
 
 /// Colour of the places an accessory fits.
@@ -36,7 +39,16 @@ impl PanelUi {
             Some(d) if self.dragged.as_ref().is_some_and(|x| x.0 == d.number) => {}
             Some(d) => {
                 let mut stored = Vec::new();
-                openecraft_core::parts::variant::push_with_bases(&mut stored, &d.number, &|n| find_part(prj, db, n).cloned());
+                let stored_as = |n: &str| find_part(prj, db, n).cloned();
+                openecraft_core::parts::variant::push_with_bases(&mut stored, &d.number, &stored_as);
+                // For a part that becomes a device: what it requires, and what is in a list of that.
+                for _ in 0..2 {
+                    let needed = |p: &Part| -> Vec<String> { p.required_accessories.iter().cloned().chain(list_positions(p).map(|(n, _)| n.to_string())).collect() };
+                    let numbers: Vec<String> = stored.iter().flat_map(needed).collect();
+                    for n in &numbers {
+                        openecraft_core::parts::variant::push_with_bases(&mut stored, n, &stored_as);
+                    }
+                }
                 let part = stored.first().map(|p| openecraft_core::parts::variant::resolve(p, &|n| stored.iter().find(|x| x.number == n)).into_owned());
                 self.dragged = Some((d.number.clone(), part, stored));
             }
@@ -93,6 +105,32 @@ impl PanelUi {
         };
     }
 
+    /// Makes a device of the dropped part and puts it with its middle at `at` on a face of enclosure `ei`.
+    fn drop_device(&mut self, prj: &mut Project, ei: usize, number: &str, face: Face, at: P) {
+        let stored = PartsDb::new(self.dragged.as_ref().map(|d| d.2.clone()).unwrap_or_default());
+        let tag = match part_devices::create(prj, &stored, ei, number, None) {
+            Ok(tag) => tag,
+            Err(e) => {
+                self.status = e;
+                return;
+            }
+        };
+        let e = &prj.layout.enclosures[ei];
+        let size = panel::device_preview(prj, e, &tag, P::default(), face);
+        let item = panel::device_preview(prj, e, &tag, at - p(size.w / 2.0, size.h / 2.0), face);
+        let (ids, _) = openecraft_core::part_macros::place_devices(prj, ei, vec![item]);
+        ids.into_iter().for_each(|id| self.select_item(id));
+        self.status = tr_fmt!("Device {} with part {} placed in {}", tag, number, prj.layout.enclosures[ei].name);
+    }
+
+    /// Drops the part onto a place: as a new `device` or as an accessory.
+    fn drop_part_on(&mut self, prj: &mut Project, ei: usize, part: &Part, place: &Place, at: P, device: bool) {
+        match place {
+            Place::Face(face) if device => self.drop_device(prj, ei, &part.number, *face, at),
+            _ => self.drop_accessory(prj, ei, part, place, at),
+        }
+    }
+
     /// A part dragged over the 2D view of enclosure `ei`: the places it fits on the face
     /// shown highlighted; dropped onto one it goes there. `at` is the pointer in face
     /// coordinates, `to_screen` maps face coordinates to the view.
@@ -105,7 +143,7 @@ impl PanelUi {
             self.status = tr_fmt!("{} is not in the parts database yet: import it, then drag it here", number);
             return;
         };
-        let places = fit::places(prj, ei, &part);
+        let (places, device) = drop_places(prj, ei, &part);
         let e = &prj.layout.enclosures[ei];
         let hit = at.and_then(|q| fit::place_at(e, &places, self.face, q)).cloned();
         let painter = ui.painter_at(resp.rect);
@@ -118,10 +156,13 @@ impl PanelUi {
         }
         let full = places.is_empty() && fit::fits_enclosure(prj, ei, &part);
         self.status = self.drag_status(e, &number, &places, hit.as_ref(), Some(self.face), full);
+        if device && hit.is_some() {
+            self.status = tr_fmt!("Drop {} here as a new device", number);
+        }
         ui.ctx().set_cursor_icon(if hit.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::NoDrop });
         if crate::dropped::<PartDrag>(resp).is_some() {
             if let (Some(pl), Some(q)) = (hit, at) {
-                self.drop_accessory(prj.write(), ei, &part, &pl, q);
+                self.drop_part_on(prj.write(), ei, &part, &pl, q, device);
             }
         }
     }
@@ -137,7 +178,7 @@ impl PanelUi {
             self.status = tr_fmt!("{} is not in the parts database yet: import it, then drag it here", number);
             return;
         };
-        let places = fit::places(prj, ei, &part);
+        let (places, device) = drop_places(prj, ei, &part);
         let e = &prj.layout.enclosures[ei];
         let outlines: Vec<(usize, Vec<Pos2>)> = places.iter().enumerate().filter_map(|(k, pl)| Some((k, outline_3d(e, pl, pose, project_view)?))).collect();
         let ptr = ui.input(|i| i.pointer.hover_pos());
@@ -150,6 +191,9 @@ impl PanelUi {
         }
         let full = places.is_empty() && fit::fits_enclosure(prj, ei, &part);
         self.status = self.drag_status(e, &number, &places, hit.map(|k| &places[k]), None, full);
+        if device && hit.is_some() {
+            self.status = tr_fmt!("Drop {} here as a new device", number);
+        }
         ui.ctx().set_cursor_icon(if hit.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::NoDrop });
         // The status beside the pointer: the 3D view shows other things in the status bar.
         if let Some(q) = ptr {
@@ -162,10 +206,21 @@ impl PanelUi {
             if let (Some(k), Some(q)) = (hit, ptr) {
                 let at = point_on_face(e, &places[k], pose, project_view, q);
                 let place = places[k].clone();
-                self.drop_accessory(prj.write(), ei, &part, &place, at);
+                self.drop_part_on(prj.write(), ei, &part, &place, at, device);
             }
         }
     }
+}
+
+/// The places a dragged part goes to in enclosure `ei`, and whether it becomes a device there: one that fits nothing as an
+/// accessory and is a device by its product group goes on every face of a cabinet.
+fn drop_places(prj: &Project, ei: usize, part: &Part) -> (Vec<Place>, bool) {
+    let places = fit::places(prj, ei, part);
+    let e = &prj.layout.enclosures[ei];
+    if !places.is_empty() || e.is_room() || fit::fits_enclosure(prj, ei, part) || part_devices::definition(part).is_none() {
+        return (places, false);
+    }
+    (e.faces().into_iter().map(Place::Face).collect(), true)
 }
 
 /// The box of a place in enclosure coordinates: a slot or a face flat on its face, a

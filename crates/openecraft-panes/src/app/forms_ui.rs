@@ -300,7 +300,16 @@ pub fn drag(ui: &mut egui::Ui, v: &mut f32, dv: impl FnOnce(egui::DragValue<'_>)
 
 /// Title of a column stored in a form (its key, or the name of an older file).
 pub fn title_of<'a>(column: &'a str, headers: &[&str], titles: &[&'a str]) -> &'a str {
-    headers.iter().position(|h| *h == column).map(|i| titles[i]).unwrap_or(column)
+    headers.iter().position(|h| *h == column || openecraft_core::table::other_unit(h) == Some(column)).map(|i| titles[i]).unwrap_or(column)
+}
+
+/// The name the form keeps something of the column `header` under, as `kept` tells: its own, or that of the column in the
+/// other unit of cable lengths.
+fn stored_as(header: &str, kept: impl Fn(&str) -> bool) -> &str {
+    match openecraft_core::table::other_unit(header) {
+        Some(other) if !kept(header) && kept(other) => other,
+        _ => header,
+    }
 }
 
 /// Shown columns in their order, then the hidden ones; with their widths. `headers`
@@ -326,7 +335,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
             if ui.add_enabled_ui(pos + 1 < n, |ui| icons::button(ui, Icon::Download, tr("Move down"))).inner.clicked() {
                 step = Some((pos, false));
             }
-            let h = headers[*c];
+            let h = stored_as(headers[*c], |n| form.widths.contains_key(n));
             let mut w = form.widths.get(h).copied().unwrap_or(widths[*c]);
             if drag(ui, &mut w, |d| d.speed(0.05).range(0.1..=10.0).clamp_existing_to_range(false)).on_hover_text(tr("Relative column width")).changed() {
                 edit.changed(true);
@@ -341,6 +350,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                 Anchor::Center => tr("Centre"),
                 Anchor::Right => tr("Right"),
             };
+            let h = stored_as(headers[*c], |n| form.align.contains_key(n));
             let mut align = form.align.get(h).copied().unwrap_or(Anchor::Left);
             let mut aligned = false;
             egui::ComboBox::from_id_salt(("rfalign", *c)).selected_text(title(align)).width(72.0).show_ui(ui, |ui| {
@@ -356,6 +366,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
                     form.align.insert(h.to_string(), align);
                 }
             }
+            let h = stored_as(headers[*c], |n| form.totals.iter().any(|t| t == n));
             let mut total = form.totals.iter().any(|t| t == h);
             if ui.checkbox(&mut total, tr("Total")).on_hover_text(tr("Sums the column in a row below the last row of the report")).changed() {
                 edit.changed(true);
@@ -478,6 +489,34 @@ pub fn sort_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], t
     if icons::text_button(ui, Icon::Plus, tr("Add sort key")).clicked() {
         form.sort.push(forms::SortKey { column: headers.first().map(|h| h.to_string()).unwrap_or_default(), descending: false });
         edit.clicked(true, "add_sort_key");
+    }
+    edit
+}
+
+/// The columns that stand in headings above the rows, outermost first.
+pub fn headings_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], titles: &[&str]) -> Edit {
+    ui.label(RichText::new(tr("Headings")).strong()).on_hover_text(tr("Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them"));
+    let mut edit = Edit::None;
+    let mut remove = None;
+    for (i, h) in form.headings.iter_mut().enumerate() {
+        ui.horizontal(|ui| {
+            edit.changed(column_combo(ui, ("rfheading", i), h, headers, titles));
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                remove = Some(i);
+            }
+        });
+    }
+    if let Some(i) = remove {
+        form.headings.remove(i);
+        edit.clicked(true, "remove_report_heading");
+    }
+    let free = headers.iter().find(|h| !form.headings.iter().any(|x| x == **h));
+    if let (Some(free), true) = (free, icons::text_button(ui, Icon::Plus, tr("Add heading")).clicked()) {
+        form.headings.push(free.to_string());
+        edit.clicked(true, "add_report_heading");
+    }
+    if !form.headings.is_empty() {
+        edit.changed(ui.checkbox(&mut form.subtotals, tr("Subtotals")).on_hover_text(tr("The sums of the total row below the rows of every heading")).changed());
     }
     edit
 }
@@ -1547,6 +1586,9 @@ fn report_form_tab(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, e
                 ui.label("");
                 edit.changed(ui.checkbox(&mut form.shade_rows, tr("Shade every second row")).changed());
                 ui.end_row();
+                ui.label("");
+                edit.changed(ui.checkbox(&mut form.carry, tr("Carry the sums over to the next page")).on_hover_text(tr("The sums so far below the last row of a page that continues and above the first row of the next one")).changed());
+                ui.end_row();
                 if kind == ReportId::from(ReportKind::BillOfMaterials) || table.sum_rows > 0 {
                     ui.label("");
                     let mut sums = !form.hide_sums;
@@ -1604,6 +1646,7 @@ fn report_form_tab(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, e
                 edit.and(sort_editor(ui, &mut form, &all_headers, &all_titles));
                 ui.add_space(8.0);
                 edit.and(new_page_editor(ui, &mut form, &all_headers, &all_titles));
+                edit.and(headings_editor(ui, &mut form, &all_headers, &all_titles));
             });
         });
         ui.add_space(6.0);
@@ -1642,3 +1685,6 @@ pub fn column_move(kind: ReportId, scheme: &str, form: &mut ReportForm, table: &
     let _ = forms::move_report_column(form, table, &column, before.as_deref());
     None
 }
+
+#[cfg(test)]
+mod tests;

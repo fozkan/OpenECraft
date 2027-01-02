@@ -38,6 +38,7 @@ mod dimensions_ui;
 pub(crate) mod faces3d;
 mod gpu3d;
 mod instancing;
+mod links_ui;
 mod grips_ui;
 mod follow_ui;
 mod hand_ui;
@@ -725,6 +726,9 @@ pub struct PanelUi {
     pub show_fill: bool,
     /// The routing network is drawn over the mounting plate and in the 3D view.
     pub show_network: bool,
+    /// What is moved or placed has lines to the devices it is connected with.
+    pub show_links: bool,
+    links: std::cell::RefCell<Option<links_ui::Links>>,
     /// The next cable duct or routing path clicked becomes a step of a routing rule.
     rule_pick: Option<rules_ui::RulePick>,
     kept: rules_ui::Kept,
@@ -1084,6 +1088,8 @@ impl Default for PanelUi {
             prefs_3d: Prefs3d::default(),
             show_fill: true,
             show_network: false,
+            show_links: false,
+            links: Default::default(),
             rule_pick: None,
             kept: Default::default(),
             show_heat: false,
@@ -2329,6 +2335,8 @@ impl PanelUi {
             let mut pair = None;
             // A panel of the field grid: its plastic cover can be taken off.
             let insert = prj.layout.enclosures[ei].item(id).is_some_and(|it| panel::fit::is_insert(prj, it));
+            let part_size = prj.layout.enclosures[ei].item(id).and_then(|it| panel::size_from_part(prj, it));
+            let of_part = prj.layout.enclosures[ei].item(id).map(|it| panel::item_clearances(prj, &PanelItem { clearances: Default::default(), ..it.clone() })).unwrap_or_default();
             let e = &mut prj.layout.enclosures[ei];
             let Some(idx) = e.items.iter().position(|i| i.id == id) else {
                 self.selection.clear();
@@ -2395,8 +2403,18 @@ impl PanelUi {
                     ui.horizontal(|ui| {
                         ui.add(egui::DragValue::new(&mut it.w).speed(0.5).range(1.0..=5000.0).clamp_existing_to_range(false));
                         ui.add(egui::DragValue::new(&mut it.h).speed(0.5).range(1.0..=5000.0).clamp_existing_to_range(false));
+                        let by_hand = |size: &[f32; 3]| (0..3).any(|k| (size[k] - [it.w, it.h, it.d][k]).abs() > 0.05);
+                        if let Some(size) = part_size.filter(by_hand) {
+                            if ui.button(tr("Size of the part")).on_hover_text(tr("Width, height and depth of its part again")).clicked() {
+                                [it.w, it.h, it.d] = size;
+                                if it.seated_on_rail {
+                                    panel::snap_to_rail(e, &mut it);
+                                }
+                            }
+                        }
                     });
                     ui.end_row();
+                    place_row::clearance_row(ui, of_part, &mut it.clearances);
                     ui.label(tr("Mounted on"));
                     let before = it.face;
                     // Every face that takes items, with the sides of the mounting planes; an
@@ -3814,6 +3832,7 @@ impl PanelUi {
             Cmd::LayoutWires => self.show_wires,
             Cmd::LayoutDuctFill => self.show_fill,
             Cmd::LayoutNetwork => self.show_network,
+            Cmd::LayoutConnections => self.show_links,
             Cmd::LayoutHeat => self.show_heat,
             Cmd::LayoutLineup => self.show_lineup,
             Cmd::LayoutDoorOpen => self.door_open,
@@ -3851,6 +3870,7 @@ impl PanelUi {
             Cmd::LayoutWires => &mut self.show_wires,
             Cmd::LayoutDuctFill => &mut self.show_fill,
             Cmd::LayoutNetwork => &mut self.show_network,
+            Cmd::LayoutConnections => &mut self.show_links,
             Cmd::LayoutHeat => &mut self.show_heat,
             Cmd::LayoutDoorOpen => &mut self.door_open,
             Cmd::LayoutFramesOpen => &mut self.frames_open,
@@ -3876,7 +3896,7 @@ impl PanelUi {
         if self.in_room || self.site {
             &[C::LayoutWires, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideCeiling, C::LayoutOpenWalls, C::LayoutZones, C::LayoutHidePvModules, C::LayoutSeeThroughPv, C::LayoutHideHarnesses, C::LayoutBuilding, C::LayoutSite]
         } else {
-            &[C::LayoutDoorOpen, C::LayoutFramesOpen, C::LayoutWires, C::LayoutDuctFill, C::LayoutNetwork, C::LayoutHeat, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideHarnesses, C::LayoutLineup, C::LayoutSite]
+            &[C::LayoutDoorOpen, C::LayoutFramesOpen, C::LayoutWires, C::LayoutDuctFill, C::LayoutNetwork, C::LayoutConnections, C::LayoutHeat, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideHarnesses, C::LayoutLineup, C::LayoutSite]
         }
     }
 
@@ -5406,6 +5426,7 @@ impl PanelUi {
         // Previews
         let mut g = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: Some(Ink::Ghost), mirror, textures: None, links: Vec::new() };
         let (m, units) = (fm, prj.layout.units);
+        let mut placing = Vec::new();
         match (&self.tool, snapped, plate) {
             (Tool::RoutingPath, Some(sn), _) => {
                 let mut pts: Vec<Pos2> = self.path_points.iter().map(|q| to_screen(*q)).collect();
@@ -5472,12 +5493,14 @@ impl PanelUi {
                 let ghost = hung.as_ref().map_or_else(|| panel::device_preview(prj, e, tag, p(q.x - w / 2.0, q.y - h / 2.0), self.face), |h| h.items()[0].clone());
                 g.rect(p(ghost.x, ghost.y) + m, p(ghost.x + ghost.w, ghost.y + ghost.h) + m, 0.6, Ink::Ghost, false);
                 g.text(ghost.center() + m, tag, (w.min(h) * 0.22).clamp(3.0, 9.0), openecraft_core::symbols::Anchor::Center, render::VAnchor::Middle, Ink::Ghost);
+                placing.push(ghost);
             }
             (Tool::PlaceRow(tags), _, Some(q)) => {
                 for ghost in self.row_at(prj, ei, tags, q).items {
                     let r = ghost.rect();
                     g.rect(r.min + m, r.max + m, 0.6, Ink::Ghost, false);
                     g.text(r.center() + m, &ghost.tag, (ghost.w.min(ghost.h) * 0.22).clamp(3.0, 9.0), openecraft_core::symbols::Anchor::Center, render::VAnchor::Middle, Ink::Ghost);
+                    placing.push(ghost);
                 }
             }
             (Tool::Paste, _, Some(q)) => {
@@ -5491,6 +5514,7 @@ impl PanelUi {
             }
             _ => {}
         }
+        self.draw_links_2d(&painter, prj, an, ei, placing, &to_screen);
         let aim = self.draw_aim_2d(&painter, prj, ei, hung.as_ref(), &to_screen);
         if let Some(q) = plate {
             if self.start.is_none() && self.dimension_ends.is_empty() && self.grip_drag.is_none() && !resp.clicked() {

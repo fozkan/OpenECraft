@@ -95,6 +95,10 @@ bash installer/linux/build.sh flatpak snap           # sandboxed packages
 | Toute distribution | `openecraft_<version>_amd64.snap` | `sudo snap install --dangerous openecraft_*.snap` | `snapcraft` |
 | Toute distribution | `OpenECraft-<version>-linux-x86_64.tar.gz` | `./install.sh` (dans `~/.local`) | `tar` |
 
+Une version publiée contient aussi le deb, le rpm, l'AppImage et le tar.gz pour les
+ordinateurs ARM64 comme le Raspberry Pi 5, avec `arm64` (deb) ou `aarch64` dans le nom au
+lieu de `amd64` ou `x86_64` ; le Flatpak et le snap n'existent que pour x86_64.
+
 Le snap est aussi dans le [Snap Store](https://snapcraft.io/openecraft), qui installe
 lui-même les nouvelles versions ; le fichier du tableau est destiné à un snap téléchargé ou
 construit soi-même :

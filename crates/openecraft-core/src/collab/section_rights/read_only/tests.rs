@@ -128,7 +128,7 @@ fn lists_agree(prj: &Project, found: &ReadOnly, check: &impl Fn(String, bool, &d
             });
         }
         if !strips::renumbered(&list).is_empty() {
-            check(format!("renumber {strip}"), found.renumbers(prj, &list).is_some(), &|n| _ = strips::renumber(n, strip));
+            check(format!("renumber {strip}"), found.renumbers(prj, strip).is_some(), &|n| _ = strips::renumber(n, strip));
         }
         for (i, (t, why)) in list.iter().zip(found.moves_terminals(prj, strip, &list)).enumerate() {
             for (terminal, before) in [true, false].iter().filter_map(|up| strips::step(prj, strip, i, *up)) {

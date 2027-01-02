@@ -110,9 +110,18 @@ jobs:
 
   # Built on Debian 12, so the programs run on distributions with glibc 2.36 or newer:
   # in every Linux package and in the images of the servers, which also take the
-  # third-party licenses from here.
+  # third-party licenses from here. For x86_64 (artifact programs-linux) and ARM64
+  # (programs-linux-aarch64).
   build-linux:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            suffix: ''
+          - os: ubuntu-24.04-arm
+            suffix: -aarch64
+    runs-on: ${{ matrix.os }}
     container: debian:bookworm
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -132,7 +141,7 @@ jobs:
       - run: cargo about generate --fail -c installer/about.toml -o target/release/THIRD-PARTY-LICENSES.html installer/about.hbs
       - uses: actions/upload-artifact@v7
         with:
-          name: programs-linux
+          name: programs-linux${{ matrix.suffix }}
           path: |
             target/release/openecraft
             target/release/openecraft-parts-manager
@@ -222,9 +231,19 @@ jobs:
             target/installer/*.mcpb
 
   # In Debian 12 as the programs: dpkg-shlibdeps and the AppImage take its libraries.
+  # On a machine of the packages' architecture, which build.sh packs for; the MCP bundle
+  # starts the program.
   linux-packages:
     needs: build-linux
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            suffix: ''
+          - os: ubuntu-24.04-arm
+            suffix: -aarch64
+    runs-on: ${{ matrix.os }}
     container: debian:bookworm
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -243,7 +262,7 @@ jobs:
           tool: cargo-about@0.9.3
       - uses: actions/download-artifact@v8
         with:
-          name: programs-linux
+          name: programs-linux${{ matrix.suffix }}
           path: programs
       # Artifacts do not keep the permissions of their files.
       - run: chmod 755 programs/openecraft*
@@ -251,7 +270,7 @@ jobs:
       - run: python3 installer/mcp/build.py bundle --binary programs/openecraft-cli --notices target/installer/THIRD-PARTY-LICENSES.html
       - uses: actions/upload-artifact@v7
         with:
-          name: openecraft-linux-packages
+          name: openecraft-linux-packages${{ matrix.suffix }}
           path: |
             target/installer/*.mcpb
             target/installer/*.tar.gz

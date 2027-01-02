@@ -8,6 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::structure::{Aspect, Dt, Structures};
+use crate::symbols::{Func, SymbolDef, DEVICE_BOX};
 
 use openecraft_i18n::{tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -315,6 +316,116 @@ impl Insertion {
     }
 }
 
+/// The tags of pasted devices that the target has already (roadmap F25.8).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PasteTags {
+    /// They are devices of their own with the next free tags.
+    #[default]
+    New,
+    /// They keep their tags: the functions join the device of the target, whose main function, parts
+    /// and data stay; a pasted main function of it is an auxiliary one. Cables get tags of their own
+    /// all the same, as a core is there only once.
+    Keep,
+    /// They are devices of their own with a tag to be numbered later: a free number and `?`
+    /// (`-K1?`, [`crate::structure::is_open_tag`]). No counter moves on.
+    Later,
+}
+
+impl PasteTags {
+    pub const ALL: [PasteTags; 3] = [PasteTags::New, PasteTags::Keep, PasteTags::Later];
+    pub const KEYS: [&'static str; 3] = ["new", "keep", "later"];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            PasteTags::New => "new",
+            PasteTags::Keep => "keep",
+            PasteTags::Later => "later",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<PasteTags> {
+        PasteTags::ALL.into_iter().find(|t| t.key() == key)
+    }
+
+    fn is_default(&self) -> bool {
+        *self == PasteTags::default()
+    }
+}
+
+/// How a paste gives tags: the choice, and whether the groups the project does not number keep theirs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PasteRule {
+    pub tags: PasteTags,
+    /// The devices of [`DeviceTags::not_numbered`] keep their tags; a choice made for the one paste goes before them.
+    pub by_group: bool,
+}
+
+impl From<PasteTags> for PasteRule {
+    fn from(tags: PasteTags) -> PasteRule {
+        PasteRule { tags, by_group: false }
+    }
+}
+
+/// The groups of devices whose automatic numbering can be switched off (roadmap F25.8).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeviceGroup {
+    General,
+    Fluid,
+    Boxes,
+    Terminals,
+    Plugs,
+    Plc,
+}
+
+impl DeviceGroup {
+    pub const ALL: [DeviceGroup; 6] = [DeviceGroup::General, DeviceGroup::Fluid, DeviceGroup::Boxes, DeviceGroup::Terminals, DeviceGroup::Plugs, DeviceGroup::Plc];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DeviceGroup::General => "general",
+            DeviceGroup::Fluid => "fluid",
+            DeviceGroup::Boxes => "boxes",
+            DeviceGroup::Terminals => "terminals",
+            DeviceGroup::Plugs => "plugs",
+            DeviceGroup::Plc => "plc",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            DeviceGroup::General => tr("General devices"),
+            DeviceGroup::Fluid => tr("Fluid devices"),
+            DeviceGroup::Boxes => tr("Device boxes"),
+            DeviceGroup::Terminals => tr("Terminal strips"),
+            DeviceGroup::Plugs => tr("Plugs"),
+            DeviceGroup::Plc => tr("PLC cards"),
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<DeviceGroup> {
+        DeviceGroup::ALL.into_iter().find(|g| g.key() == key)
+    }
+
+    /// The group of a device drawn with the symbol `def`.
+    pub fn of(def: &SymbolDef) -> DeviceGroup {
+        match def.func {
+            _ if def.key == DEVICE_BOX => DeviceGroup::Boxes,
+            Func::Terminal => DeviceGroup::Terminals,
+            Func::Plug(_) => DeviceGroup::Plugs,
+            Func::Plc => DeviceGroup::Plc,
+            _ if def.is_fluid() => DeviceGroup::Fluid,
+            _ => DeviceGroup::General,
+        }
+    }
+
+    /// Whether its devices can do without a tag; the points of the others need their device.
+    fn untagged(self) -> bool {
+        matches!(self, DeviceGroup::General | DeviceGroup::Fluid)
+    }
+}
+
 /// How the tags of new devices are made (roadmap F25.7 and F25.8).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(from = "StoredTags")]
@@ -330,6 +441,15 @@ pub struct DeviceTags {
     pub reuse: Reuse,
     #[serde(skip_serializing_if = "Insertion::is_default")]
     pub insertion: Insertion,
+    /// The tags of pasted devices when neither the user nor the command says it.
+    #[serde(skip_serializing_if = "PasteTags::is_default")]
+    pub paste: PasteTags,
+    /// A copy with a tag of its own counts the number before the letters when its tag has one (`-2K5` → `-3K5`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub paste_prefix: bool,
+    /// The groups whose devices get no number when they are placed or pasted.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub not_numbered: BTreeSet<DeviceGroup>,
 }
 
 /// The settings as stored: formats of the syntax of #952 are converted into expressions when read ([`upgrade`]), in
@@ -344,19 +464,22 @@ struct StoredTags {
     step: u32,
     reuse: Reuse,
     insertion: Insertion,
+    paste: PasteTags,
+    paste_prefix: bool,
+    not_numbered: BTreeSet<DeviceGroup>,
 }
 
 impl Default for StoredTags {
     fn default() -> StoredTags {
         let d = DeviceTags::default();
-        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse, insertion: d.insertion }
+        StoredTags { by_format: d.by_format, format: d.format, letters: d.letters, start: d.start, step: d.step, reuse: d.reuse, insertion: d.insertion, paste: d.paste, paste_prefix: d.paste_prefix, not_numbered: d.not_numbered }
     }
 }
 
 impl From<StoredTags> for DeviceTags {
     fn from(s: StoredTags) -> DeviceTags {
         let up = |f: String| upgrade(&f).unwrap_or(f);
-        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse, insertion: s.insertion }
+        DeviceTags { by_format: s.by_format, format: up(s.format), letters: s.letters.into_iter().map(|(l, f)| (l, up(f))).collect(), start: s.start, step: s.step, reuse: s.reuse, insertion: s.insertion, paste: s.paste, paste_prefix: s.paste_prefix, not_numbered: s.not_numbered }
     }
 }
 
@@ -368,13 +491,30 @@ pub const BY_PLACE: &str = "letter & page & \".\" & column & row";
 
 impl Default for DeviceTags {
     fn default() -> DeviceTags {
-        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never, insertion: Insertion::Number }
+        DeviceTags { by_format: false, format: BY_PLACE.into(), letters: BTreeMap::new(), start: 1, step: 1, reuse: Reuse::Never, insertion: Insertion::Number, paste: PasteTags::New, paste_prefix: false, not_numbered: BTreeSet::new() }
     }
 }
 
 impl DeviceTags {
     pub fn is_default(&self) -> bool {
         *self == DeviceTags::default()
+    }
+
+    /// The tag a device drawn with `def` gets when it is placed: [`DeviceTags::insertion`], in a group that is not
+    /// numbered one that uses up no number. A splice and a device placed for a
+    /// part (`of_part`) always have a tag.
+    pub fn insertion_of(&self, def: &SymbolDef, of_part: bool) -> Insertion {
+        let group = DeviceGroup::of(def);
+        match self.not_numbered.contains(&group) {
+            false => self.insertion,
+            true if self.insertion == Insertion::Empty && group.untagged() && def.func != Func::Splice && !of_part => Insertion::Empty,
+            true => Insertion::Later,
+        }
+    }
+
+    /// The tags of pasted devices and of macros when neither the user nor the command says it.
+    pub fn paste_rule(&self) -> PasteRule {
+        PasteRule { tags: self.paste, by_group: true }
     }
 
     /// The format of the identifying letters `letter` as written ([`PLAIN`] when tags are not made by format).

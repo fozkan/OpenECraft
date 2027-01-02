@@ -191,6 +191,48 @@ fn a_core_of_a_hose_line_is_offered_hoses() {
     assert!(hose_choices(&s.prj, &hoses, "-H1", "2").iter().all(|h| h.0 != key), "another core carries it");
 }
 
+/// F09.10: missing data reads as not verified, never as enough.
+#[test]
+fn the_pane_says_whether_the_rated_voltage_suffices() {
+    openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || {
+        let carried = cable_voltage::Carried { stated: Some(400.0), between: Some(400.0), connections: 1, ..Default::default() };
+        let of = |rated: Option<f32>, open: usize| CableVoltage { cable: 1, tag: "-W1".into(), text: "U".into(), of_part: false, rated, carried: cable_voltage::Carried { open, ..carried.clone() } };
+        assert_eq!(voltage_text(&of(Some(500.0), 0)).unwrap(), "Rated voltage U: enough for 400 V");
+        assert_eq!(voltage_text(&of(Some(300.0), 1)).unwrap(), "Rated voltage U: too low for 400 V");
+        assert!(voltage_text(&of(Some(500.0), 1)).unwrap().contains("not verified"));
+        assert!(voltage_text(&of(None, 0)).unwrap().contains("not verified"));
+        assert_eq!(voltage_text(&CableVoltage { carried: Default::default(), ..of(None, 0) }), None);
+    });
+}
+
+/// F09.10: the text of the filter box keeps the cables whose tag, type or part contains it, in the grouped views too.
+#[test]
+fn the_filter_box_keeps_the_cables_that_contain_its_text() {
+    let mut s = Session::new(sample::demo_project(), None);
+    for args in [json!({ "tag": "=T1-W901", "cable_type": "XYZ-J 5x1.5" }), json!({ "tag": "=T1-W902" }), json!({ "tag": "=T2-W903" })] {
+        super::super::plugins_ui::run_named(&mut s, &plugins(), "add_cable", args).unwrap();
+    }
+    s.edit(Origin::default(), "part", |p| p.cables.iter_mut().find(|c| c.tag == "=T1-W902").unwrap().part = "MAKER.xyz".into());
+    let expected = std::collections::BTreeSet::from(["=T1-W901", "=T1-W902"].map(String::from));
+    let mut pane = CablesPane { filter: "xyz".into(), ..Default::default() };
+    let shown = |pane: &mut CablesPane, s: &mut Session, views: &PaneViews| {
+        pane.shown = true;
+        pane.update(s, &plugins(), views);
+        assert!(pane.error.is_none(), "{:?}", pane.error);
+        pane.tags().cloned().collect::<std::collections::BTreeSet<_>>()
+    };
+    let mut views = PaneViews::default();
+    for name in ["cables", "cables_by_structure", "cables_by_type", "cables_by_part"] {
+        views.choose(&ReportRoot::Cable, name);
+        assert_eq!(shown(&mut pane, &mut s, &views), expected, "{name}");
+    }
+    pane.filter = "w903".into();
+    assert!(!pane.is_current(&s), "another text asks the view again");
+    assert_eq!(shown(&mut pane, &mut s, &views), std::collections::BTreeSet::from(["=T2-W903".to_string()]));
+    pane.filter.clear();
+    assert_eq!(shown(&mut pane, &mut s, &views).len(), s.prj.cables.len());
+}
+
 /// F09.10: a part that states no cores is said to be not verified; one the cable matches says nothing.
 #[test]
 fn the_pane_names_what_the_cable_lacks_of_its_part() {

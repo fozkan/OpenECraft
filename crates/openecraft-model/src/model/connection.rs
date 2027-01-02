@@ -252,8 +252,10 @@ pub struct Values {
     pub wire_type: Value,
     pub part: Value,
     pub layer: Value,
+    pub pair: Value,
     pub cable: Value,
     pub core: Value,
+    pub group: Value,
 }
 
 /// The values of the points `points` ([`definition_points_of`]): each from the first
@@ -270,8 +272,10 @@ pub fn values_of(points: &[&ConnDef]) -> Values {
         wire_type: first(|c| &c.wire_type),
         part: first(|c| &c.part),
         layer: first(|c| &c.layer),
+        pair: first(|c| &c.pair),
         cable: first(|c| &c.cable),
         core: first(|c| &c.core),
+        group: first(|c| &c.group),
     }
 }
 

@@ -138,7 +138,8 @@ utilisateur détient et sur des pages qu'une section de travail retient restent 
 **Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
 demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
 d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,
-un dessin ses lignes, formes et textes ; le coin supérieur gauche est le point
+un dessin ses lignes, formes et textes à la taille du fichier (un dessin SVG selon `width`, `height` et `viewBox`,
+sans unité en pixels de 1/96 pouce) ; le coin supérieur gauche est le point
 d'insertion, et les points de connexion se placent ensuite dessus. La commande
 `create_symbol_from_image` fait de même (sauf pour DWG) avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y

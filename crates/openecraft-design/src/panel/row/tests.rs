@@ -122,3 +122,25 @@ fn a_device_placed_before_that_finds_no_room_is_in_the_way_of_the_others() {
     assert_eq!((xs(&prj, &ids), left), (vec![250.0], vec!["-K2".to_string(), "-K3".to_string()]));
     assert_eq!(xs(&prj, &there), [290.0]);
 }
+
+#[test]
+fn a_row_keeps_the_clearances_of_its_devices() {
+    use crate::panel::OwnClearances;
+    let laid = |prj: &Project, tags: &[String], x: f32, opt: PlaceOptions| row(prj, 0, tags, p(x, 80.0), Face::Plate, opt).items;
+    let at = |items: Vec<PanelItem>| items.iter().map(|i| i.x).collect::<Vec<_>>();
+    let (mut prj, tags) = project(3);
+    // By hand: the larger one of the two beside each other, or the gap where that is more.
+    let clearances = OwnClearances { left: Some(5.0), right: Some(15.0), ..Default::default() };
+    let opt = PlaceOptions { gap: 10.0, clearances, ..Default::default() };
+    let items = laid(&prj, &tags, 60.0, opt);
+    assert!(items.iter().all(|i| i.clearances == clearances));
+    assert_eq!(at(items), [60.0, 115.0, 170.0]);
+    assert_eq!(at(laid(&prj, &tags, 300.0, PlaceOptions { to: End::Left, ..opt })), [300.0, 245.0, 190.0]);
+    // In the middle of the rail from 50 to 350 the row is 150 mm long.
+    assert_eq!(at(laid(&prj, &tags, 60.0, PlaceOptions { centred: true, ..opt })), [125.0, 180.0, 235.0]);
+    // That of the part, until one is given by hand.
+    prj.parts[0].tech_data = "Clearance right: 20 mm".into();
+    assert_eq!(at(laid(&prj, &tags, 60.0, PlaceOptions::default())), [60.0, 120.0, 180.0]);
+    let none = PlaceOptions { clearances: OwnClearances { right: Some(0.0), ..Default::default() }, ..Default::default() };
+    assert_eq!(at(laid(&prj, &tags, 60.0, none)), [60.0, 100.0, 140.0]);
+}

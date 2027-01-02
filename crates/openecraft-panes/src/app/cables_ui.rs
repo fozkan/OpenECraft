@@ -12,7 +12,7 @@ use openecraft_api::Plugins;
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::engine::{self, FieldValue, Op, TypedOp};
 use openecraft_core::model::*;
-use openecraft_core::{ops, parts::{self, PartsDb}, structure, wirenum};
+use openecraft_core::{cable_voltage, ops, parts::{self, PartsDb}, structure, wirenum};
 use std::sync::Arc;
 
 /// Example format of the wire numbering (a format, not a text to translate).
@@ -43,6 +43,20 @@ fn typed(ui: &mut egui::Ui, key: egui::Id, now: &str, edit: impl FnOnce(&mut egu
         return (text.trim() != now).then(|| text.trim().to_string());
     }
     None
+}
+
+/// The rated voltage entered at the cable; without one that of its part shows faintly.
+fn rated_voltage(ui: &mut egui::Ui, c: &mut Cable, ratings: &cable_voltage::Ratings) {
+    let mut text = c.values.get(cable_voltage::PROPERTY).cloned().unwrap_or_default();
+    let of_part = if text.is_empty() { ratings.of(c).0.to_string() } else { String::new() };
+    let field = egui::TextEdit::singleline(&mut text).hint_text(of_part);
+    if ui.add(field.desired_width(ui.available_width().max(40.0))).on_hover_text(tr("Rated voltage of the cable where it is not that of its part, e.g. 300/500 V; empty: that of the part")).changed() {
+        if text.trim().is_empty() {
+            c.values.remove(cable_voltage::PROPERTY);
+        } else {
+            c.values.insert(cable_voltage::PROPERTY.into(), text);
+        }
+    }
 }
 
 pub fn cable_tag_input(ui: &mut egui::Ui, cable: &Cable) -> Option<String> {
@@ -156,6 +170,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                 Column::new("bus", tr("Bus")),
                 Column::new("cores", tr("Cores")),
                 Column::new("cross_section", tr("Cross-section")),
+                Column::new("rated_voltage", tr("Rated voltage")),
                 Column::new("length", tr("Length")),
                 Column::new("part", tr("Part")),
                 Column::new("description", tr("Description")),
@@ -163,7 +178,10 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                 Column::new("actions", "").fixed(32.0),
             ];
             let mut table = Table::new(ui, "cables", &cols);
-            let lengths: Vec<String> = cables.iter().map(|c| format!("{} m", c.length)).collect();
+            let ratings = cable_voltage::Ratings::new(prj);
+            let unit = prj.wire_settings.cable_length_unit;
+            let suffix = format!(" {}", unit.key());
+            let lengths: Vec<String> = cables.iter().map(|c| format!("{}{suffix}", unit.from_metres(c.length))).collect();
             let used_texts: Vec<String> = cables.iter().map(|c| {
                 let links = bus_links.get(&c.tag).copied().unwrap_or(0);
                 if links > 0 {
@@ -181,10 +199,11 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         2 => cables.iter().take(500).map(|c| c.bus.map_or("–", |b| b.title())).collect(),
                         3 => cables.iter().take(500).map(|c| c.cores.as_str()).collect(),
                         4 => cables.iter().take(500).map(|c| c.cross_section.as_str()).collect(),
-                        5 => lengths.iter().take(500).map(String::as_str).collect(),
-                        6 => cables.iter().take(500).map(|c| c.part.as_str()).collect(),
-                        7 => cables.iter().take(500).map(|c| c.description.as_str()).collect(),
-                        8 => used_texts.iter().take(500).map(String::as_str).collect(),
+                        5 => cables.iter().take(500).map(|c| ratings.of(c).0).collect(),
+                        6 => lengths.iter().take(500).map(String::as_str).collect(),
+                        7 => cables.iter().take(500).map(|c| c.part.as_str()).collect(),
+                        8 => cables.iter().take(500).map(|c| c.description.as_str()).collect(),
+                        9 => used_texts.iter().take(500).map(String::as_str).collect(),
                         _ => Vec::new(),
                     }
                 });
@@ -195,10 +214,11 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                     2 => table.fit_content(ui, col, cables.iter().map(|c| c.bus.map_or("–", |b| b.title()))),
                     3 => table.fit_content(ui, col, cables.iter().map(|c| c.cores.as_str())),
                     4 => table.fit_content(ui, col, cables.iter().map(|c| c.cross_section.as_str())),
-                    5 => table.fit_content(ui, col, lengths.iter().map(String::as_str)),
-                    6 => table.fit_content(ui, col, cables.iter().map(|c| c.part.as_str())),
-                    7 => table.fit_content(ui, col, cables.iter().map(|c| c.description.as_str())),
-                    8 => table.fit_content(ui, col, used_texts.iter().map(String::as_str)),
+                    5 => table.fit_content(ui, col, cables.iter().map(|c| ratings.of(c).0)),
+                    6 => table.fit_content(ui, col, lengths.iter().map(String::as_str)),
+                    7 => table.fit_content(ui, col, cables.iter().map(|c| c.part.as_str())),
+                    8 => table.fit_content(ui, col, cables.iter().map(|c| c.description.as_str())),
+                    9 => table.fit_content(ui, col, used_texts.iter().map(String::as_str)),
                     _ => {}
                 }
             }
@@ -211,10 +231,11 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         2 => cables[i].bus.map_or("–", |b| b.title()),
                         3 => cables[i].cores.as_str(),
                         4 => cables[i].cross_section.as_str(),
-                        5 => lengths[i].trim_end_matches(" m"),
-                        6 => cables[i].part.as_str(),
-                        7 => cables[i].description.as_str(),
-                        8 => used_texts[i].as_str(),
+                        5 => ratings.of(&cables[i]).0,
+                        6 => lengths[i].trim_end_matches(suffix.as_str()),
+                        7 => cables[i].part.as_str(),
+                        8 => cables[i].description.as_str(),
+                        9 => used_texts[i].as_str(),
                         _ => "",
                     };
                     sort.compare(cell(a), cell(b))
@@ -239,7 +260,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                     });
                 });
                 if let Some(why) = locked_row {
-                    for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &lengths[i], &c.part, &c.description] {
+                    for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, ratings.of(c).0, &lengths[i], &c.part, &c.description] {
                         row.col(|ui| {
                             ui.add(egui::Label::new(text).truncate()).on_hover_text(why);
                         });
@@ -275,8 +296,14 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         });
                     });
                     row.col(|ui| {
+                        ui.push_id(c.id, |ui| rated_voltage(ui, c, &ratings));
+                    });
+                    row.col(|ui| {
                         ui.push_id(c.id, |ui| {
-                            ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
+                            let mut length = unit.from_metres(c.length);
+                            if super::forms_ui::drag(ui, &mut length, |d| d.speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(&suffix)).changed() {
+                                c.length = unit.to_metres(length);
+                            }
                         });
                     });
                     row.col(|ui| {
@@ -395,9 +422,9 @@ pub fn open_numbering(session: &mut Session, after: WireNumbering) -> Result<(),
 }
 
 /// Numbers the wires by the command `renumber_wires` of the wiring plugin, as one undo step after an edit still
-/// open. Gives how many connections or wires were numbered.
-pub fn number_wires(session: &mut Session, plugins: &Plugins, overwrite: bool) -> Result<usize, String> {
-    let answer = super::plugins_ui::run_named(session, plugins, "renumber_wires", serde_json::json!({ "overwrite_fixed": overwrite }))?;
+/// open: those the filter of the scheme `filter` keeps, all when it is empty. Gives how many connections or wires were numbered.
+pub fn number_wires(session: &mut Session, plugins: &Plugins, overwrite: bool, filter: &str) -> Result<usize, String> {
+    let answer = super::plugins_ui::run_named(session, plugins, "renumber_wires", serde_json::json!({ "overwrite_fixed": overwrite, "filter": filter }))?;
     Ok(answer["renumbered"].as_u64().unwrap_or(0) as usize)
 }
 

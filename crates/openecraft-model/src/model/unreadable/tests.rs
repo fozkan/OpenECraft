@@ -191,7 +191,7 @@ fn a_null_in_an_optional_field_is_never_silent() {
 /// Every optional number of the data is a limit ([`LIMITS`]) or listed here, as one no check misses when it is told.
 #[test]
 fn every_optional_number_is_known() {
-    const TOLD: [&str; 36] = ["weight", "zone", "transmittance", "frame", "offset", "stock", "ordered", "margin_y", "latitude", "longitude", "mounting_origin", "mounting_size", "elevation", "angle", "size", "at", "line_weight", "column", "row", "key", "bend", "text_size", "tighter", "x", "y", "z", "below_height", "end_size", "height", "plate_height", "region", "tag_height", "tag_legend_at", "tag_min", "title_height", "row_strip"];
+    const TOLD: [&str; 37] = ["weight", "zone", "transmittance", "frame", "offset", "stock", "ordered", "margin_y", "latitude", "longitude", "mounting_origin", "mounting_size", "elevation", "angle", "size", "at", "line_weight", "column", "row", "key", "bend", "text_size", "tighter", "x", "y", "z", "below_height", "end_size", "height", "plate_height", "region", "tag_height", "tag_legend_at", "tag_min", "title_height", "row_strip", "scale"];
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut dirs = vec![src.join("model"), src.join("props"), src.join("../../openecraft-parts/src")];
     let mut files = vec![src.join("model.rs"), src.join("symbols.rs")];

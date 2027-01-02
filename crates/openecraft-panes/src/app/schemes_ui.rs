@@ -6,6 +6,7 @@ use crate::session::Session;
 use egui::RichText;
 use openecraft_api::scheme_kinds::{self, Edit, Field, SchemeKind, KINDS};
 use openecraft_api::Plugins;
+use openecraft_core::model::designation_schemes::GroupDevice;
 use openecraft_core::model::standards::GENERAL;
 use openecraft_core::model::workflow_bundle::Named;
 use openecraft_core::model::Project;
@@ -213,15 +214,15 @@ pub fn schemes_pane(session: &mut Session, plugins: &Plugins, st: &mut SchemesUi
             if d.of.is_some() && ui.add_enabled(changed, egui::Button::new(tr("Revert"))).clicked() {
                 d.scheme = d.chosen.clone();
             }
-            if let (Some(command), Some(name)) = (kind.uses, &d.of) {
-                if ui.add_enabled(!changed, egui::Button::new(tr("Use schemes"))).on_hover_text(tr("The project uses the schemes it names")).clicked() {
-                    used = Some((command, name.clone()));
+            if let (Some(u), Some(name)) = (kind.uses, &d.of) {
+                if ui.add_enabled(!changed, egui::Button::new(tr(u.button))).on_hover_text(tr(u.help)).clicked() {
+                    used = Some((u.command, name.clone()));
                 }
             }
         });
     });
     if let Some((command, name)) = used {
-        st.run(session, plugins, (command, json!({ "name": name })), tr_fmt!("The project uses the schemes of {}", name));
+        st.run(session, plugins, (command, json!({ "name": name })), tr_fmt!("Scheme {} applied", name));
     }
     if apply {
         st.apply(session, plugins);
@@ -270,6 +271,18 @@ fn fields_ui(ui: &mut egui::Ui, prj: &Project, fields: &[Field], v: &mut Value) 
             Edit::Group(inner) => {
                 help(ui.label(RichText::new(tr(f.title)).strong()));
                 ui.indent(f.key, |ui| fields_ui(ui, prj, inner, v));
+            }
+            Edit::Choices(all) => {
+                ui.horizontal_wrapped(|ui| {
+                    help(ui.label(tr(f.title)));
+                    for (value, title) in all {
+                        let mut on = v.as_array().is_some_and(|l| l.iter().any(|x| x == value));
+                        if ui.checkbox(&mut on, tr(title)).changed() {
+                            let has = |x: &str| if x == *value { on } else { v.as_array().is_some_and(|l| l.iter().any(|y| y == x)) };
+                            *v = all.iter().map(|(x, _)| *x).filter(|x| has(x)).collect();
+                        }
+                    }
+                });
             }
             Edit::List(inner) => {
                 help(ui.label(RichText::new(tr(f.title)).strong()));
@@ -334,6 +347,7 @@ fn value_ui(ui: &mut egui::Ui, prj: &Project, f: &Field, v: &mut Value) -> egui:
                 })
                 .response
         }
+        Edit::Device => device_ui(ui, prj, v),
         Edit::Texts | Edit::Map => lines_ui(ui, f, v),
         _ => {
             let mut text = v.as_str().unwrap_or_default().to_string();
@@ -344,6 +358,41 @@ fn value_ui(ui: &mut egui::Ui, prj: &Project, f: &Field, v: &mut Value) -> egui:
             r
         }
     }
+}
+
+/// The devices of the project by their tags; the scheme keeps the ID of the one chosen.
+fn device_ui(ui: &mut egui::Ui, prj: &Project, v: &mut Value) -> egui::Response {
+    let chosen: Option<GroupDevice> = serde_json::from_value(v.clone()).ok();
+    let tag = chosen.as_ref().map(|d| d.tag(prj));
+    let shown = match tag {
+        None => tr("No device"),
+        Some(None) => tr("(not in this project)"),
+        Some(Some(tag)) => tag,
+    };
+    let shown = shown.to_string();
+    let r = egui::ComboBox::from_id_salt(ui.next_auto_id())
+        .selected_text(shown)
+        .width(280.0)
+        .show_ui(ui, |ui| {
+            for tag in prj.device_tags() {
+                match GroupDevice::of(prj, tag) {
+                    Ok(device) => {
+                        if ui.selectable_label(chosen.as_ref() == Some(&device), tag).clicked() {
+                            *v = json!(device);
+                        }
+                    }
+                    Err(why) => {
+                        ui.label(why);
+                        break;
+                    }
+                }
+            }
+        })
+        .response;
+    if tag == Some(None) {
+        ui.colored_label(crate::style::lock(), tr("This group numbers nothing: choose its device in this project"));
+    }
+    r
 }
 
 /// Texts one per line. What is typed is kept while the field has the focus: a blank line or a name without a value

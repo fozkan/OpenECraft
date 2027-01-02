@@ -129,7 +129,8 @@ Benutzer hält, und auf Seiten, die ein Arbeitsabschnitt behält, bleiben, wie s
 **Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
 fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
 benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
-wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
+wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten in der Größe der Datei (eine SVG-Zeichnung
+nach `width`, `height` und `viewBox`, ohne Einheit in Pixeln von 1/96 Zoll); die linke obere
 Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. Der Befehl
 `create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach

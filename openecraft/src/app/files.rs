@@ -1233,6 +1233,7 @@ impl App {
                 PartsAction::ImportForms(text) => self.import_forms(ctx, &text),
                 PartsAction::Message(m) => self.notify(ctx, m),
                 PartsAction::EditSymbol(key) => self.edit_symbol(key),
+                PartsAction::ChooseClass { number, in_project } => self.choose_class(vec![number], !in_project, in_project),
                 PartsAction::ResetDatabase => self.reset_parts_database(ctx),
             }
         }
@@ -1530,13 +1531,18 @@ impl App {
                 }
                 Ok(Done::Export { out: Err(err), .. } | Done::Upload { out: Err(err), .. }) => self.notify_error(ctx, tr_fmt!("Export failed: {}", err)),
                 Ok(Done::Model { name, model }) => self.model_read(ctx, &name, model),
-                Ok(Done::Parts { list, merge, source, found }) => {
+                Ok(Done::Parts { list, merge, source, found, mut catalog }) => {
                     self.add_found(ctx, &found);
-                    self.add_parts(ctx, list, merge, source);
+                    self.add_parts(ctx, list, merge, source, catalog.as_deref());
+                    if let Some(tree) = catalog.as_mut().and_then(|c| c.tree.take()) {
+                        self.set_classes(tree);
+                    }
                     if let Some(import) = &mut self.parts_import {
                         import.found = found;
+                        import.catalog = catalog;
                     }
                 }
+                Ok(Done::Classes(read)) => self.classes_read(ctx, read),
                 Ok(Done::FloorPlan { level, name, sheets: Ok(sheets) }) => {
                     let msg = self.buildings_ui.floor.read(&mut self.session, &self.plugins, level, name, sheets);
                     self.notify(ctx, msg);
@@ -1918,6 +1924,7 @@ impl App {
                 Err(e) => self.notify_failure(ctx, tr_fmt!("{} is not an OpenECraft project template.", io::short_name(&loaded.name)), e),
             },
             Purpose::Parts => self.import_parts(ctx, &loaded.name, &loaded.bytes),
+            Purpose::Classes => self.read_classes(ctx, loaded.bytes),
             Purpose::Model(kind) => {
                 // STEP, IGES and Parasolid files are tessellated on another thread.
                 let (name, bytes) = (loaded.name.clone(), loaded.bytes.clone());
@@ -1940,6 +1947,7 @@ impl App {
             Purpose::Symbols | Purpose::Macros if loaded.name.to_ascii_lowercase().ends_with(".ema") || openecraft_edz::is_macro(&loaded.bytes) => {
                 self.import_ema(ctx, &loaded);
             }
+            Purpose::Macros if is_drawing(&loaded) => self.load_drawing(ctx, &loaded),
             Purpose::Macros => self.import_macros(ctx, &loaded.text()),
             Purpose::Symbols if openecraft_kicad::kicad::is_kind(&loaded.text(), "kicad_symbol_lib") => self.import_kicad_symbols(ctx, &loaded),
             Purpose::Symbols | Purpose::SymbolImage if is_drawing(&loaded) => self.import_drawing_symbol(ctx, &loaded.name, &loaded.bytes),
@@ -2452,7 +2460,7 @@ impl App {
                     let (file, tracked, seen) = if copy { (None, None, None) } else { (file, tracked, seen) };
                     if copy {
                         // Saved elsewhere it is a project of its own, as with Save as.
-                        prj.info.id.clear();
+                        prj.set_id(String::new());
                     }
                     (app.opened, app.opened_file) = (tracked, seen);
                     if let Some(file) = &file {
@@ -2503,11 +2511,19 @@ impl App {
         let mappings: Vec<_> = self.session.prj.symbols.iter().filter(|s| s.key.starts_with("user:eplan-lib:")).cloned().collect();
         let master = self.master_data.as_ref().map(|(_, m)| m.clone());
         let makers = self.parts_db.manufacturers.clone();
+        let schemes: Vec<_> = openecraft_core::model::parts_import_scheme::schemes(&self.session.prj).into_iter().cloned().collect();
         self.jobs.push(Job::start(tr("Reading the parts file").to_string(), ctx, move || {
             let mut found = openecraft_edz::master_data::Found::default();
             let source = openecraft_edz::report::Source::read(&path, &bytes);
             // A reader that stops on a file is a failed import its dialog reports.
-            let package = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut catalog = None;
+            let list = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<Vec<parts::Part>, String> {
+                if source.kind == openecraft_edz::report::Kind::Bmecat {
+                    let mut read = parts::read_catalog(&openecraft_edz::decode_text(&bytes), parts::CatalogOptions { schemes: &schemes, ..Default::default() })?;
+                    let list = std::mem::take(&mut read.parts);
+                    catalog = Some(Box::new(read));
+                    return Ok(list);
+                }
                 let mut guard = master.as_ref().and_then(|m| m.lock().ok());
                 let read = |mappings: &[openecraft_core::symlib::UserSymbol]| {
                     if openecraft_edz::package::is_zip(&bytes) {
@@ -2518,7 +2534,7 @@ impl App {
                 };
                 openecraft_edz::master_data::read_with(&mappings, guard.as_deref_mut(), read).map(|(package, f)| {
                     found = f;
-                    package
+                    package.parts
                 })
             }))
             .unwrap_or_else(|panic| {
@@ -2526,14 +2542,14 @@ impl App {
                 Err(format!("the reader stopped with an error: {text}"))
             });
             let merge = openecraft_edz::is_edz(&bytes) || openecraft_edz::package::is_zip(&bytes) || parts::is_eplan_xml(&openecraft_edz::decode_text(&bytes));
-            Done::Parts { list: package.map(|package| package.parts), merge, source, found }
+            Done::Parts { list, merge, source, found, catalog }
         }));
     }
 
     /// Adds the parts read from a parts file to the database; EPLAN data (`merge`)
     /// merged into the parts of the database and of the shipped catalogs they are
-    /// ([`parts::merge`]). The dialog of the import tells what each part got.
-    pub(super) fn add_parts(&mut self, ctx: &egui::Context, list: Result<Vec<parts::Part>, String>, merge: bool, source: openecraft_edz::report::Source) {
+    /// ([`parts::merge`]). `catalog`: what a BMEcat catalog was read with. The dialog of the import tells what each part got.
+    pub(super) fn add_parts(&mut self, ctx: &egui::Context, list: Result<Vec<parts::Part>, String>, merge: bool, source: openecraft_edz::report::Source, catalog: Option<&parts::CatalogParts>) {
         use openecraft_edz::report::{PartFacts, Report};
         match list.and_then(|list| if list.is_empty() { Err("the file contains no parts".to_string()) } else { Ok(list) }) {
             Ok(list) => {
@@ -2543,7 +2559,17 @@ impl App {
                 } else {
                     parts::merge::Merged { parts: list, ..Default::default() }
                 };
-                let list = merged.parts;
+                let mut list = merged.parts;
+                // A class chosen for a part stays with its product group when the catalog brings none.
+                for part in list.iter_mut().filter(|p| catalog.is_some() && p.class.is_empty()) {
+                    if let Some(known) = self.parts_db.get(&part.number).filter(|k| !k.class.is_empty()) {
+                        part.class.clone_from(&known.class);
+                        if part.group.is_empty() {
+                            part.group.clone_from(&known.group);
+                            part.subgroup.clone_from(&known.subgroup);
+                        }
+                    }
+                }
                 let front_views = openecraft_core::symlib::front_views();
                 let facts = list.iter().map(|p| PartFacts::of(p, source.kind, &front_views)).collect();
                 // The database before, taken back when the project refuses the parts: both keep the same parts.
@@ -2553,8 +2579,13 @@ impl App {
                 // A part the project has already takes what the import brings, as one undo step.
                 let db = &self.parts_db;
                 let refreshed = step(&mut self.session, "import_parts", |prj| {
+                    let scheme = catalog.and_then(|c| prj.library_parts_import_scheme(&c.scheme)).cloned();
                     for p in &list {
-                        parts::refresh_in_project(prj, p);
+                        // With a scheme the values go where it says, not only to what every import brings.
+                        match catalog.filter(|_| scheme.is_some()) {
+                            Some(c) => parts::refresh_from_catalog(prj, p, scheme.as_ref(), c.tree.as_ref()),
+                            None => parts::refresh_in_project(prj, p),
+                        };
                     }
                     parts::link_unassigned_plc_parts(prj, db, None);
                     prj.refresh_rail_mounts();

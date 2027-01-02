@@ -34,7 +34,7 @@ fn tool(p: &Plugins, prj: &Project, name: &str, args: Value) -> Value {
 fn a_defined_view_is_stored_listed_run_and_undone() {
     let (p, prj) = setup();
     let names = |prj: &Project| tool(&p, prj, "list_views", json!({})).as_array().unwrap().iter().map(|v| (v["name"].as_str().unwrap().to_string(), v["project"] == true)).collect::<Vec<_>>();
-    let shipped = ["devices_by_structure", "devices_by_type", "pages", "pages_by_structure", "page_list", "connections", "connections_by_device", "connections_by_potential", "connections_by_class", "connections_by_cable", "connections_by_page", "cables", "messages", "comments", "plc", "plc_by_type", "terminal_strips", "plugs", "plug_sides", "unplaced", "harness_items"].map(|n| (n.to_string(), false));
+    let shipped = ["devices_by_structure", "devices_by_type", "pages", "pages_by_structure", "page_list", "connections", "connections_by_device", "connections_by_potential", "connections_by_class", "connections_by_cable", "connections_by_page", "cables", "cables_by_structure", "cables_by_type", "cables_by_part", "messages", "comments", "plc", "plc_by_type", "terminal_strips", "plugs", "plug_sides", "unplaced", "harness_items"].map(|n| (n.to_string(), false));
     assert_eq!(names(&prj), shipped);
 
     // `step` also undoes and redoes the command.

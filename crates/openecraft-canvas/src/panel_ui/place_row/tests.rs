@@ -136,3 +136,18 @@ fn what_is_placed_is_fitted_with_the_drilling_pattern_chosen() {
     ui.place_row(&mut prj, 0, &["-K5".into()], p(300.0, 200.0));
     assert_eq!(of(&prj, "-K5").as_deref(), Some(""));
 }
+
+#[test]
+fn what_is_placed_gets_the_clearances_typed_in() {
+    let mut prj = project();
+    let db = PartsDb::default();
+    let clearances = OwnClearances { left: Some(10.0), ..Default::default() };
+    let mut ui = PanelUi::default();
+    ui.place_options.clearances = clearances;
+    ui.set_tool(Tool::PlaceDevice("-K1".into()));
+    let hung = ui.hang(&prj, &db, 0, Face::Plate, p(400.0, 400.0), 1.0).unwrap();
+    ui.place_device(&mut prj, 0, "-K1", hung.at, Face::Plate, Some(&hung));
+    assert_eq!(prj.layout.find_device("-K1").unwrap().1.clearances, clearances);
+    let row = ui.row_at(&prj, 0, &["-K2".into(), "-K3".into()], p(300.0, 600.0)).items;
+    assert_eq!(row[1].x - row[0].x, 50.0);
+}

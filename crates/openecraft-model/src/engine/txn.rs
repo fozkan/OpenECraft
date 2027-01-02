@@ -114,7 +114,7 @@ fn library_differs(before: &FieldValue, after: &FieldValue) -> bool {
         (FieldValue::languages(a), FieldValue::languages(b)) => a.dictionary != b.dictionary,
         (FieldValue::marking(a), FieldValue::marking(b)) => a.schemes != b.schemes,
         (FieldValue::scheme_bundles(a), FieldValue::scheme_bundles(b)) => a.bundles != b.bundles,
-        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts" | "numbering_schemes" | "comparison_schemes" | "macro_update_schemes" | "component_classes" | "member_numberings"),
+        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts" | "numbering_schemes" | "comparison_schemes" | "macro_update_schemes" | "component_classes" | "member_numberings" | "designation_schemes" | "parts_import_schemes"),
     }
 }
 

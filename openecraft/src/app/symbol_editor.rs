@@ -90,18 +90,14 @@ impl App {
         }
     }
 
-    /// Imports an SVG drawing: one of a symbol as the whole symbol in its size, any other in the size asked for.
+    /// Imports an SVG drawing: one of a symbol as the whole symbol, any other at the scale asked for.
     fn import_svg_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
         match openecraft_core::symbol_svg::symbol_parts(text) {
-            Ok(mut parts) => {
+            Ok(parts) => {
                 if parts.skipped > 0 {
                     self.notify(ctx, tr_fmt!("Not imported: {} objects", parts.skipped));
                 }
                 let whole = !parts.settings.is_empty();
-                let width = parts.size().x;
-                if !whole && width > 0.0 {
-                    parts.scale(openecraft_core::symbol_image::WIDTH / width);
-                }
                 let ask = DrawingAsk::new(name, self.open_symbol_with_objects(), parts, "create_symbol_from_image");
                 if ask.open.is_some() || !whole {
                     self.symed.open = true;
@@ -134,7 +130,8 @@ impl App {
         match openecraft_core::symbol_image::symbol(&self.session.prj.symbols, name, file, bytes, openecraft_core::symbol_image::WIDTH, None, Vec::new()) {
             Ok(u) => {
                 self.symed.open = true;
-                self.symed.drawing_ask = Some(DrawingAsk::new(name, self.open_symbol_with_objects(), openecraft_core::dxf_geometry::SymbolParts::of(u.prims), "create_symbol_from_image"));
+                let parts = openecraft_core::dxf_geometry::SymbolParts::of(u.prims);
+                self.symed.drawing_ask = Some(DrawingAsk { picture: true, ..DrawingAsk::new(name, self.open_symbol_with_objects(), parts, "create_symbol_from_image") });
             }
             Err(e) => self.notify_error(ctx, e),
         }

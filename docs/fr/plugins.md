@@ -264,7 +264,7 @@ Un niveau groupe selon la structure (`LevelKey::Structure`, en JSON
 objet sous forme de format, `sorts` donnent l'ordre, et chacune des `inputs` est un texte
 qui garde les objets dont l'un de ses formats (`of`) le contient. Le plugin intégré
 `project_views` apporte `devices_by_structure` et `devices_by_type`, pour les pages
-`pages` et `pages_by_structure` (niveaux `section`, `page_tree` et `panel_layout`), le tableau `page_list`, ainsi que `connections` et `cables`. La
+`pages` et `pages_by_structure` (niveaux `section`, `page_tree` et `panel_layout`), le tableau `page_list`, ainsi que `connections` et `cables` (les câbles aussi par `structure` : `cables_by_structure`). La
 racine `wire_unit` liste les unités de numérotation des liaisons, issues de l'analyse ; une unité est
 l'objet `wire:<id>` de son premier fil et ses formats lisent `wire.number`, `wire.points`,
 `wire.name`, `wire.source`, `wire.target` (les appareils de sa première liaison), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` et `wire.page`. Les vues `messages` (racine `issue` : les messages de la vérification par la catégorie de
@@ -1027,7 +1027,7 @@ perdent la classe et reprennent leurs valeurs du potentiel ou de la valeur par d
 aucune ; un nom inconnu est refusé).
 
 La fonctionnalité `physical_wire_routes` annonce un suivi des conducteurs qui tient compte
-des contacts. `list_connections` comprend `route_traced`, `kind`, `administration`, `part`, `length`, `color_name`, `description` et `wires` (identifiant de page
+des contacts. `list_connections` comprend `route_traced`, `kind`, `administration`, `part`, `length`, `color_name`, `description`, `group` et `wires` (identifiant de page
 natif et identifiant de fil). Chaque liaison a aussi une `key`, ses deux points de
 connexion triés, écrite `<id de symbole>:<broche>-<id de symbole>:<broche>` (indice de
 broche à partir de 0) : échanger les extrémités, renommer ou déplacer la conserve, reconnecter
@@ -1081,7 +1081,8 @@ qu'il porte là où ses fils n'en fixent pas (vide : la couleur que nomme sa dé
 section du câble). `set_core_pairs` dit quels conducteurs sont torsadés entre eux : `pairs` donne l'indice de paire de chaque
 conducteur dans leur ordre (`1 1 2 2`, `-` pour aucun), `size` les groupe (2 pour des paires, 4 pour des quartes étoile ; les
 conducteurs de protection et ceux qui restent ne sont dans aucune). `list_cable_cores` et `list_connections` le donnent comme
-`pair`, et `cable_cores` signale une paire d'un seul conducteur. `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
+`pair`, et `cable_cores` signale une paire d'un seul conducteur. Un point de définition de liaison demande une paire avec `pair` (`ConnDef.pair`) : `reassign_cores` donne `pair`
+comme `reason` là où aucun conducteur n'en fait partie, et `list_connections` donne ce qui est demandé comme `pair_asked`. `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
 `select_line` choisit l'article d'un câble dans une liste de présélection (`parts`, dans l'ordre ;
 sans elle les articles de câble ayant au moins la section du câble, la plus proche puis le moins
 de conducteurs d'abord) : le premier ayant assez
@@ -1105,9 +1106,14 @@ d'elles sont seulement comptées (`connections_on_released_pages`).
 `manual_first`, `by_ends`, `cables`, `dry_run`) ; les câbles des pages libérées gardent le leur (`released`). `cable_selection` montre et règle la liste de présélection du projet (`list` d'objets avec `part`
 et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `select_cable_parts` y choisit les articles
 des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
-pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `generate_lines` numérote et
+pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `cable_end_rules` montre et définit les règles qui disent quelle
+extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
+`end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`.
+`generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
+`cable_length_unit` (`unit` : `m` ou `ft`) affiche et définit l'unité des longueurs dans la fenêtre *Câbles* et les rapports de câbles ; les commandes prennent et donnent des mètres.
+`voltage` de `add_cable` et `set_cable` est la tension assignée d'un câble ; `list_cable_voltages` la compare aux potentiels de ses liaisons (`status` : `pass`, `fail`, `not_verified`), comme la vérification `cable_voltage`.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
 `busbar`). Les conducteurs d'une tuyauterie ou d'une ligne de flexibles portent des flexibles, par la `key` de
 `list_hoses`, et refusent une liaison électrique, comme un câble refuse un flexible ; un flexible porté par un
@@ -1978,7 +1984,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle`, `macro_update_scheme`, `member_numbering` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle`, `macro_update_scheme`, `member_numbering`, `designation_scheme`, `parts_import_scheme` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à

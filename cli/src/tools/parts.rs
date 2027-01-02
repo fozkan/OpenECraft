@@ -6,6 +6,7 @@ use super::{edit_copy, optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_client::{Endpoint, PortalKind};
 use openecraft_core::fsys;
+use openecraft_core::model::parts_import_scheme::{schemes, PartsImportScheme};
 use openecraft_core::store::parts_folder;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_parts::access::{Grant, Policy, Right, Role as DefinedRole, Subject, SERVER};
@@ -281,6 +282,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts"),
         params: &[
             param("path", Kind::Str, tr_const!("CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file")),
+            optional("scheme", Kind::Str, tr_const!("For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)")),
             optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder")).no_file(),
             optional("master_data", Kind::Str, tr_const!("Folders or files of EPLAN symbol library exports (.esl), separated by ;: the definitions of the symbols the macros only name are taken from them")),
         ],
@@ -1010,6 +1012,9 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
             add_found(&mut found, f);
             import_package(s, edz, &makers)?
         } else if !openecraft_edz::is_edz(&content) {
+            if let Some(result) = import_catalog(s, a, &content)? {
+                return Ok(result);
+            }
             let result = s.server.import(content)?;
             return Ok(json!({ "imported": result.imported, "revision": result.revision }));
         } else {
@@ -1026,6 +1031,32 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
     }
     Ok(result)
+}
+
+/// Uploads the parts of a BMEcat catalog read with an import scheme of the open project (roadmap F13.14): the one of
+/// the parameter `scheme`, else the one for its supplier. None without a scheme: the server reads the file.
+fn import_catalog(s: &Session, a: &Args, content: &[u8]) -> Result<Option<Value>, String> {
+    let name = a.str("scheme").map(str::trim).filter(|n| !n.is_empty());
+    let text = openecraft_edz::decode_text(content);
+    if !openecraft_parts::is_bmecat(&text) {
+        return if name.is_some() { Err(tr("The text is no BMEcat catalog").to_string()) } else { Ok(None) };
+    }
+    let all: Vec<PartsImportScheme> = s.project().map(|prj| schemes(prj).into_iter().cloned().collect()).unwrap_or_default();
+    let scheme = name.map(|n| all.iter().find(|x| x.name == n).ok_or_else(|| tr_fmt!("The project has no parts import scheme {}", n))).transpose()?;
+    if scheme.is_none() && all.is_empty() {
+        return Ok(None);
+    }
+    let read = openecraft_parts::read_catalog(&text, openecraft_parts::CatalogOptions { scheme, schemes: &all, ..Default::default() }).map_err(|e| tr_fmt!("The catalog cannot be read: {}", e))?;
+    if read.scheme.is_empty() {
+        return Ok(None);
+    }
+    let parts = read.parts.iter().map(serde_json::to_vec).collect::<Result<Vec<_>, serde_json::Error>>().map_err(|e| e.to_string())?;
+    let (mut imported, mut revision) = (0, 0);
+    for body in openecraft_parts::api::import_bodies(parts) {
+        let result = s.server.import(body)?;
+        (imported, revision) = (imported + result.imported, result.revision);
+    }
+    Ok(Some(json!({ "imported": imported, "revision": revision, "scheme": read.scheme })))
 }
 
 /// Whether `path` is an EDZ archive too large to read in memory

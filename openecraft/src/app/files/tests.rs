@@ -834,7 +834,7 @@ fn imported_parts_refresh_the_project_as_one_named_step() {
     let mut part = app.session.prj.parts.first().cloned().expect("the demo has parts");
     part.description = "Imported description".into();
     let source = openecraft_edz::report::Source::read("parts.csv", b"number;description\n");
-    one_named_step(&mut app, "import_parts", |app| app.add_parts(&ctx, Ok(vec![part.clone()]), false, source));
+    one_named_step(&mut app, "import_parts", |app| app.add_parts(&ctx, Ok(vec![part.clone()]), false, source, None));
     assert_eq!(app.session.prj.parts.iter().find(|p| p.number == part.number).unwrap().description, "Imported description");
     assert!(app.parts_db.iter().any(|p| p.number == part.number && p.description == "Imported description"));
 }
@@ -875,7 +875,7 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     // Refused at the commit: the project is taken back, no undo step stays.
     let (before, steps, db) = (snapshot(&app), app.session.history.log().entries().len(), app.parts_db.to_vec());
     app.messages.clear();
-    app.add_parts(&ctx, Ok(vec![card]), false, source);
+    app.add_parts(&ctx, Ok(vec![card]), false, source, None);
     assert!(snapshot(&app) == before, "the project is as it was");
     assert_eq!(app.session.history.log().entries().len(), steps, "no undo step");
     assert!(!errors(&app).is_empty(), "the failure is told");

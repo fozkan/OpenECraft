@@ -197,7 +197,7 @@ fn joints_of(prj: &Project, joints: &Joints, s: &SymbolInst) -> Vec<Joint> {
     }
     match def.func {
         Func::Terminal => {
-            let base = prj.pages.iter().filter(|_| s.block != 0 && s.block != s.id).find_map(|p| p.symbols.iter().find(|b| b.id == s.block && b.tag == s.tag)).map(|b| b.label.as_str());
+            let base = crate::model::terminal_blocks::base(prj, s).map(|b| b.label.as_str());
             out.extend(joints.joined.get(&(s.tag.clone(), crate::model::terminal_blocks::key(s, base))).map(|&i| Joint::Jumper(i)));
         }
         Func::Plug(_) if !s.tag.is_empty() => {

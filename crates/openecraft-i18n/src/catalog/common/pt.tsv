@@ -34,6 +34,7 @@ Add link	Adicionar link
 Add to favorites	Adicionar aos favoritos
 Address	Endereço
 Administrator	Administrador
+All connections of the filter	Todas as conexões do filtro
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Todas as palavras devem ser encontradas; AND, OR e NOT em maiúsculas, textos entre aspas, * e ? como curingas
 Aluminium	Alumínio
 Ambient temperature	Temperatura ambiente
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Cabo
 Cable clamp rail	Trilho de fixação de cabos
 Cable core	Veia do cabo
+Cable cores	Condutores de cabo
 Cable definition	Definição de cabo
 Cable duct	Canaleta
 Cable overview	Visão geral de cabos
@@ -110,12 +112,15 @@ Check settings	Configurações de verificação
 Check {} failed: {}	A verificação {} falhou: {}
 Checking the project	Verificando o projeto
 Checks	Verificações
+Choose class…	Escolher classe…
 Circuit	Circuito
 Circuit breaker	Minidisjuntor
 Circuits	Circuitos
 Class	Classe
+Class name	Nome da classe
 Classes	Classes
 Classification	Classificação
+Classification system	Sistema de classificação
 Clear filters	Limpar filtros
 Clearance bottom	Distância inferior
 Clearance top	Distância superior
@@ -125,6 +130,7 @@ Close	Fechar
 Closed: nothing is routed along it	Bloqueado: nada é roteado por ele
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	O Cloudflare Access pede login: use Entrar com Cloudflare Access
 Code	Código
+Code of the class	Código da classe
 Coding: {}	Codificação: {}
 Coil voltage	Tensão da bobina
 Collision class	Classe de colisão
@@ -147,6 +153,7 @@ Connect	Conectar
 Connected devices	Dispositivos conectados
 Connected to	Conectado a
 Connecting…	Conectando…
+Connection	Conexão
 Connection class	Classe de conexão
 Connection class {} already exists	A classe de conexão {} já existe
 Connection definition point	Ponto de definição de conexão
@@ -190,6 +197,8 @@ Custom	Personalizado
 Cut threads on the machine	Fazer roscas na máquina
 Cutout	Recorte
 Cutouts	Recortes
+DC +	CC +
+DC -	CC -
 DCavg (%)	DCavg (%)
 DWG drawing	Desenho DWG
 DXF drawing	Desenho DXF
@@ -212,10 +221,12 @@ Descending	Decrescente
 Description	Descrição
 Description (for a whole page: default the page description)	Descrição (para uma página inteira: padrão é a descrição da página)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrição das páginas geradas; {report}, {group}, {from}, {to}, {page}, {pages} e os nomes de colunas entre chaves são substituídos; vazio: o título do relatório com o grupo
+Description of the macro	Descrição da macro
 Designation	Designação
 Device	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispositivo (gerador fotovoltaico) ao qual os módulos pertencem; suas peças então os contam na lista de materiais
 Device box	Caixa de dispositivo
+Device boxes	Caixas de dispositivo
 Device connection point	Ponto de conexão do dispositivo
 Device description	Descrição de dispositivo
 Device tag	Identificador de dispositivo
@@ -225,6 +236,7 @@ Device {}	Dispositivo {}
 Device {} already exists	O dispositivo {} já existe
 Devices	Dispositivos
 Diameter (mm)	Diâmetro (mm)
+Digits	Dígitos
 Dimensions	Dimensões
 Diode	Diodo
 Direction	Direção
@@ -233,6 +245,7 @@ Discard changes	Descartar alterações
 Discard the unsaved changes of {}?	Descartar as alterações não salvas de {}?
 Disconnector, main switch	Seccionador, chave geral
 Display	Exibição
+Do not show the numbers on the pages	Não mostrar os números nas páginas
 Document	Documento
 Documentation	Documentação
 Documents	Documentos
@@ -271,6 +284,9 @@ Equipotential bonding	Equipotencialização
 Error	Erro
 Errors	Erros
 Escape route	Rota de fuga
+Every page	Cada página
+Every potential	Cada potencial
+Every wire	Cada fio
 Export	Exportação
 Export as CSV…	Exportar como CSV…
 Export as JSON…	Exportar como JSON…
@@ -307,6 +323,7 @@ Fluid device groups	Grupos de dispositivos de fluido
 Fluid netlist	Lista de redes de fluido
 Fluid power	Tecnologia de fluidos
 Format	Formato
+Format (placeholders)	Formato (espaços reservados)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formato do projeto que diz se o bloco se aplica, p. ex. project.name = \"Line 1\"; um bloco que não se aplica não tem páginas; vazio: aplica-se
 Forms and frames	Formulários e molduras
 Frame	Moldura
@@ -329,6 +346,7 @@ General	Geral
 Generate	Gerar
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Caixa de junção do gerador (dispositivo) para onde vão as strings, daí um cabo principal CC para cada inversor; vazio: nenhuma
 Geometry	Geometria
+Give a tag to be numbered later (-K1?)	Atribuir um identificador a numerar depois (-K1?)
 Gives up a subproject: its pages are unlocked again	Descarta um subprojeto: suas páginas são desbloqueadas novamente
 Gland plate	Placa de entrada de cabos
 Glare rating	Índice de ofuscamento
@@ -337,6 +355,8 @@ Grid	Grade
 Group	Grupo
 Group by	Agrupar por
 Group the pages by structure	Agrupar as páginas por estrutura
+Grouping	Agrupamento
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Agrupamento da conexão (vazio = nenhum): um grupo da numeração de fios pode tomar todas as conexões com um valor
 Groups	Grupos
 Harness	Chicote
 Harness data	Dados do chicote
@@ -362,6 +382,7 @@ Image	Imagem
 Images (PNG, JPEG)	Imagens (PNG, JPEG)
 Import	Importação
 Import schemes	Esquemas de importação
+Import schemes of parts	Esquemas de importação de peças
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importa uma configuração de hardware de CLP do AutomationML (por exemplo, exportada do TIA Portal): estações, módulos, endereços, sub-redes, conexões de portas e comentários de variáveis
 Inch	Polegada
 Incomplete	Incompleto
@@ -398,11 +419,13 @@ Its MPP tracker (input), from 1	O seu rastreador MPP (entrada), a partir de 1
 Job	Ordem de serviço
 Join the Discord server	Entrar no servidor Discord
 Jumper	Ponte
+Keep the tags	Manter os identificadores
 Key	Chave
 Key of the setting, e.g. project.warn_moved or warn_moved	Chave da configuração, p. ex. project.warn_moved ou warn_moved
 Kind	Tipo
 Label	Rótulo
 Labeling scheme	Esquema de etiquetagem
+Labels placed on a wire still show them	As etiquetas colocadas num fio ainda os mostram
 Language	Idioma
 Languages	Idiomas
 Larger round holes are milled, mm	Furos redondos maiores são fresados, mm
@@ -416,6 +439,7 @@ Last changed by	Última alteração por
 Layer	Camada
 Layers	Camadas
 Leave out checkpoints, release projects and wiring marks	Omitir pontos de verificação, projetos de liberações e marcas de fiação
+Leave the device without a tag	Deixar o dispositivo sem identificador
 Left	Esquerda
 Left side	Lado esquerdo
 Legal and privacy	Aviso legal e privacidade
@@ -518,7 +542,9 @@ Name of the plot, e.g. the cadastral parcel	Nome do terreno, p. ex. o lote cadas
 Name of the point, e.g. a survey point	Nome do ponto, p. ex. um marco topográfico
 Name of the template	Nome do modelo
 Name of the title block	Nome do selo
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nomes: letter (letras de identificação), n (contador), page, column e row (onde está a função principal), unidos com &
 Net	Rede
+Neutral (N)	Neutro (N)
 Never	Nunca
 New	Novo
 New accessory list	Nova lista de acessórios
@@ -527,6 +553,7 @@ New identifier	Novo identificador
 New installation	Instalação nova
 New name	Novo nome
 New part number	Novo número de peça
+New tags	Novos identificadores
 Next	Próximo
 Next inspection	Próxima inspeção
 Next page	Próxima página
@@ -553,6 +580,7 @@ No labeling scheme named {}	Nenhum esquema de etiquetagem com o nome {}
 No layer {}	Nenhuma camada {}
 No machine {}	Nenhuma máquina {}
 No macro named {}	Nenhuma macro chamada {}
+No numbers for	Sem números para
 No observer {}	Nenhum observador {}
 No page named {}	Nenhuma página chamada {}
 No page with id {}	Nenhuma página com o ID {}
@@ -595,6 +623,8 @@ No wire with id {}	Nenhum fio com o ID {}
 No workspace named {}	Nenhum espaço de trabalho chamado {}
 Nominal size	Diâmetro nominal
 None	Nenhum
+None chosen: all	Nenhum escolhido: todos
+None chosen: all; hoses and pipes stay	Nenhum escolhido: todos; mangueiras e tubos ficam
 Not OK	Não OK
 Not a check scheme: {}	Não é um esquema de verificação: {}
 Not a language code: {}	Não é um código de idioma: {}
@@ -619,17 +649,25 @@ Number	Número
 Number of cables	Número de cabos
 Number of devices	Número de dispositivos
 Number of down conductors (0: as many as the class needs for the walls)	Número de descidas (0: tantas quanto a classe exige para as paredes)
+Number the device	Numerar o dispositivo
 Number the sections 1, 2, 3 … on every level first	Numerar primeiro as seções 1, 2, 3 … em cada nível
 Numbering schemes of the revision index	Esquemas de numeração do índice de revisão
+Numbering schemes of wires and devices	Esquemas de numeração de fios e dispositivos
 Numbers the slots of the cards of a rack in the order of its table	Numera as ranhuras dos cartões de um rack na ordem da sua tabela
 OK	OK
 Object	Objeto
 Off	Desativado
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Versões anteriores do OpenECraft, inclusive as dos colegas, não conseguem abrir o projeto convertido.
 On	Ativado
+One number per connection (shared by its wires)	Um número por conexão (comum aos seus fios)
+One number per wire (between two connection points)	Um número por fio (entre dois pontos de conexão)
+Only at function definitions	Apenas em definições de função
 Only cables with a question mark in their tag get a number	Só recebem número os cabos com ponto de interrogação no identificador
+Only conductors	Apenas condutores
 Only rows containing this text	Apenas linhas que contêm este texto
 Only the boxes this update scheme takes	Apenas as caixas que este esquema de atualização abrange
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Só os fios que o filtro deste esquema mantém são numerados, os outros mantêm os seus números
+Only trades	Apenas especialidades
 Only web and e-mail addresses (http, https, mailto) are links	Somente endereços web e de e-mail (http, https, mailto) são links
 Only {} connected	Somente {} conectado
 Open	Aberto
@@ -666,10 +704,12 @@ PLC address {} used on several cards: {}	Endereço de CLP {} usado em vários ca
 PLC address {} used {} times on card {}	Endereço de CLP {} usado {} vezes no cartão {}
 PLC card	Cartão de CLP
 PLC channels	Canais de CLP
+PLC connection points	Pontos de conexão de CLP
 PV array	Sistema fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Quantidade por embalagem
 Page	Página
+Page / column (3.4.1)	Página / coluna (3.4.1)
 Page description	Descrição da página
 Page name	Nome da página
 Page name as shown by list_pages	Nome da página conforme exibido por list_pages
@@ -708,6 +748,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Peças (CSV, JSON, BMEcat, 
 Passed	Aprovado
 Password	Senha
 Paste	Colar
+Phase (L)	Fase (L)
 Phase sequence	Sequência de fases
 Phases	Fases
 Phone	Telefone
@@ -741,6 +782,7 @@ Position switch, proximity sensor	Chave de posição, sensor de proximidade
 Position switches	Chaves de posição
 Potential	Potencial
 Potential name	Nome do potencial
+Potential name (L1, +24V, otherwise counted)	Nome do potencial (L1, +24V, caso contrário numerado)
 Potential overview	Visão geral de potenciais
 Potentials	Potenciais
 Power	Potência
@@ -750,6 +792,7 @@ Power supply	Alimentação
 Power supply unit	Fonte de alimentação
 Pre-planning	Pré-planejamento
 Preferred: the routing takes a longer way along it	Preferido: o roteamento aceita um trajeto mais longo por ele
+Prefix	Prefixo
 Press	Prensa
 Previous page	Página anterior
 Price	Preço
@@ -781,6 +824,7 @@ Prospective fault current at the origin (kA)	Corrente de falta presumida na orig
 Protection	Proteção
 Protective conductor (Ω)	Condutor de proteção (Ω)
 Protective device	Dispositivo de proteção
+Protective earth (PE)	Condutor de proteção (PE)
 Protective measure	Medida de proteção
 Pump	Bomba
 Push button, switch	Botão, interruptor
@@ -897,6 +941,7 @@ Select a part in the tree or create a new one.	Selecione uma peça na árvore ou
 Selection list	Lista de seleção
 Sensors, switches, pushbuttons	Sensores, chaves, botões
 Separator text	Texto separador
+Sequential (1, 2, 3 …)	Sequencial (1, 2, 3 …)
 Server	Servidor
 Service space	Espaço de serviço
 Settings	Configurações
@@ -916,6 +961,7 @@ Sign in with Cloudflare Access	Entrar com Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Login com Cloudflare Access no navegador…
 Sign out	Sair
 Sign the report	Assinar o relatório
+Signal	Sinal
 Signal lamp	Sinaleiro
 Signal range	Faixa do sinal
 Signal type	Tipo de sinal
@@ -928,6 +974,7 @@ Signed in with Cloudflare Access	Login feito com Cloudflare Access
 Signed out	Desconectado
 Signing in…	Entrando…
 Simulation	Simulação
+Single wires	Fios avulsos
 Single-line	Unifilar
 Single-line / multi-line	Unifilar / multifilar
 Single-line diagram	Diagrama unifilar
@@ -948,6 +995,7 @@ Standard	Norma
 Standards	Normas
 Star source	Origem da estrela
 Start	Início
+Start at	Começar em
 Started	Iniciado
 State	Estado
 Station	Estação
@@ -965,6 +1013,7 @@ Successor	Sucessor
 Summary	Resumo
 Supplementary field	Campo complementar
 Supplier	Fornecedor
+Suppliers	Fornecedores
 Supply	Abastecimento
 Supply system	Rede de alimentação
 Swing frame	Quadro basculante
@@ -979,6 +1028,7 @@ T-junction	Peça em T
 Table of contents	Sumário
 Tables	Tabelas
 Tag	Identificador
+Tags to be numbered later (-K1?)	Identificadores a numerar depois (-K1?)
 Target	Destino
 Task area	Área de tarefa
 Technical data	Dados técnicos
@@ -999,8 +1049,10 @@ Text height in mm	Altura do texto em mm
 Text to find	Texto a localizar
 Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
+The catalog cannot be read: {}	Não é possível ler o catálogo: {}
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
+The classes cannot be read: {}	Não é possível ler as classes: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	As cópias recebem o número seguinte ao mais alto da sua estrutura ou seção
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
@@ -1026,6 +1078,7 @@ The project changed: the simulation starts at rest again	O projeto foi alterado:
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
 The project has no collected file {}	O projeto não tem nenhum arquivo coletado {}
 The project has no numbering scheme {}	O projeto não tem o esquema de numeração {}
+The project has no parts import scheme {}	O projeto não tem um esquema de importação de peças {}
 The project is in no commit yet	O projeto ainda não está em nenhum commit
 The project is not a project folder or split project	O projeto não é uma pasta de projeto nem um projeto dividido
 The project name is empty	O nome do projeto está vazio
@@ -1039,6 +1092,7 @@ The short and long names of the manufacturers and suppliers	Os nomes curtos e lo
 The sign-in was cancelled	O login foi cancelado
 The symbol is placed in the project	O símbolo está posicionado no projeto
 The template has no parameter {}	O modelo não tem o parâmetro {}
+The text is no BMEcat catalog	O texto não é um catálogo BMEcat
 There is a connection symbol at this point already	Já existe um símbolo de conexão neste ponto
 There is no room for the items side by side	Não há espaço para os itens lado a lado
 Thermal	Térmica
@@ -1136,7 +1190,10 @@ Warning	Aviso
 Warnings	Avisos
 Weather file (EPW)	Arquivo de clima (EPW)
 Weight	Peso
+When a symbol is placed	Ao posicionar um símbolo
+When devices the project has already are pasted	Ao colar dispositivos que o projeto já tem
 White	Branco
+Whole project	Projeto inteiro
 Why the message is accepted	Por que a mensagem foi aceita
 Width	Largura
 Width and height must be greater than 0	Largura e altura devem ser maiores que 0
@@ -1150,6 +1207,7 @@ Wire number	Número do fio
 Wire numbering	Numeração de fios
 Wired	Fiado
 Wires	Fios
+Wires of harnesses	Fios de chicotes
 Wiring	Fiação
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ali se faz um trabalho que é perigoso no escuro: a área mantém um décimo de sua iluminância, pelo menos 15 lx, em operação de emergência
 Workflow bundles	Conjuntos de esquemas
@@ -1193,6 +1251,7 @@ yes	sim
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} já tem um plano de montagem {}
 {} cannot be operated by hand	{} não pode ser acionado manualmente
+{} cannot be read: {}	Não é possível ler {}: {}
 {} changes of the operation journal were not in the files yet: they were replayed	{} alterações do diário de operações ainda não estavam nos ficheiros: foram aplicadas de novo
 {} circuits	{} circuitos
 {} does not stand on the floor: choose a part marked for floor mounting	{} não fica no piso: escolha uma peça marcada para montagem no piso

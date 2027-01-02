@@ -71,6 +71,8 @@ fn the_strip_clicks_run_the_commands_of_the_terminal_strips() {
     let moved: Vec<String> = strips::terminals(&session.prj, "-X1").into_iter().map(|t| t.label).collect();
     assert_eq!(moved.last(), order.first());
     one_step(&mut session, "sort_strip", |s| step(s, Step::Sort { strip: "-X1".into(), by: Default::default() })).unwrap();
+    let id = terminal(&session, "-X1", "1").id;
+    one_step(&mut session, "swap_terminal_sides", |s| step(s, Step::SwapSides { strip: "-X1".into(), ids: vec![id] })).unwrap();
     // Renumbering after a designation changed.
     let t = terminal(&session, "-X1", &order[0]);
     one_step(&mut session, "set_terminal_number", |s| number_terminal(s, t.id, "77")).unwrap();

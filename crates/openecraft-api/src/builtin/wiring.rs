@@ -1,12 +1,13 @@
 //! Wiring assistant commands: the routed wires of the panel layout as a checklist with
 //! the wiring state, marking wires as wired or as a problem.
 
-use crate::builtin::common::{check_placeholders, int_in};
-use crate::params::{optional, optional_values, param, Args, Kind};
+use crate::builtin::common::{check_placeholders, int_in, words};
+use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
-use super::{add_ctx_commands, info, CtxSpec};
+use super::{add_ctx_commands, designation_schemes, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::limits::COUNTER;
+use openecraft_core::model::designation_schemes::{ConductorType, Trade};
 use openecraft_core::model::potentials::PotentialKind;
 use openecraft_core::model::{ConnectionEnd, NumberPer, NumberScheme, Project};
 use openecraft_core::production::{self, EndTreatment, FerruleCode, Termination, Twin};
@@ -15,6 +16,7 @@ use openecraft_core::marking;
 use openecraft_core::wirenum;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 
 pub struct Wiring;
 
@@ -24,9 +26,13 @@ impl Plugin for Wiring {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_ctx_commands(reg, CTX_COMMANDS)
+        add_ctx_commands(reg, CTX_COMMANDS)?;
+        add_ctx_commands(reg, designation_schemes::CTX_COMMANDS)
     }
 }
+
+const RUN_PAGES: Param = optional("pages", Kind::Str, tr_const!("Only connections with a wire on these pages, comma-separated (default: all)"));
+const RUN_WIRES: Param = optional("wires", Kind::Str, tr_const!("Only the connections of the wires with these IDs, comma-separated; added to those of the pages"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -74,7 +80,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "renumber_wires",
         help: tr_const!("Numbers the wires by the numbering scheme of the project"),
-        params: &[optional("overwrite_fixed", Kind::Bool, tr_const!("Also renumber wires with a fixed number"))],
+        params: &[
+            optional("overwrite_fixed", Kind::Bool, tr_const!("Also renumber wires with a fixed number")),
+            optional("filter", Kind::Str, tr_const!("Name of a scheme of list_designation_schemes: only the wires its filter keeps are numbered, the others keep their numbers")),
+        ],
         run: renumber_wires,
     },
     CtxSpec {
@@ -85,6 +94,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             let open = openecraft_core::netlist::Netlist::build(c.project(), false);
             Ok(json!({ "number": openecraft_core::wirenum::next_free(c.project(), &open, a.str("after").unwrap_or_default()) }))
         },
+    },
+    CtxSpec {
+        name: "carry_over_wire_number",
+        help: tr_const!("Gives the connections that still have a wire number the new one, set by hand, after the number of one of them was changed; connections on released pages keep theirs, as do those the filter of the wire numbering leaves out"),
+        params: &[
+            param("from", Kind::Str, tr_const!("The old wire number")),
+            param("to", Kind::Str, tr_const!("The new wire number")),
+            RUN_PAGES,
+            RUN_WIRES,
+            optional("dry_run", Kind::Bool, tr_const!("Only list the old and new numbers, change nothing")),
+        ],
+        run: carry_over_wire_number,
     },
     CtxSpec {
         name: "set_wire_numbering",
@@ -98,6 +119,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("step", Kind::Int, tr_const!("Counting step (default 1)")).range(1, COUNTER as i64),
             optional("digits", Kind::Int, tr_const!("Minimum digits of the counter (leading zeros)")).range(0, 9),
             optional("skip_kinds", Kind::Str, tr_const!("Potential kinds whose connections get no number, separated by commas (l, n, pe, dc_plus, dc_minus, signal)")),
+            optional("trades", Kind::Str, tr_const!("Only the connections of these trades get a number, separated by commas (electrical, fluid, process; empty: all)")),
+            optional("functions", Kind::List, tr_const!("Only connections at a function with one of these function definitions get a number: the keys of list_function_definitions (empty: all)")),
+            optional("conductors", Kind::Str, tr_const!("Only connections carried by these get a number, separated by commas: wire (single wires), cable (cable cores), bundle (wires of harnesses); hoses and pipes stay (empty: all)")),
+            optional("hidden", Kind::Bool, tr_const!("Do not show the numbers on the pages")),
+            optional("groups", Kind::List, tr_const!("Groups in their order, in place of those there (empty list: none): the first that takes a connection numbers it, the settings number the rest. Each an object: name, by (general, plc, device, property), device (its tag), group (the grouping property), extent (connection, wire, potential), scheme (Sequential, PageColumn, Potential, Format), format, prefix, start, step, digits, sub (subcounter: an object with scope (potential, page, project) and separator), skip_kinds, trades, functions and conductors (the filter, as in a scheme)")),
         ],
         run: set_wire_numbering,
     },
@@ -213,10 +239,64 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 fn renumber_wires(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
+        let filter = match a.str("filter").map(str::trim).filter(|f| !f.is_empty()) {
+            Some(name) => Some(designation_schemes::run_filter(prj, name)?),
+            None => None,
+        };
         let an = Analysis::build(prj);
-        let n = wirenum::renumber(prj, &an.open, &an.netlist, a.flag("overwrite_fixed"));
+        let overwrite = a.flag("overwrite_fixed");
+        let n = match &filter {
+            Some(f) => wirenum::renumber_by(prj, &an.open, &an.netlist, overwrite, f),
+            None => wirenum::renumber(prj, &an.open, &an.netlist, overwrite),
+        };
         Ok(json!({ "renumbered": n }))
     })
+}
+
+fn run_wires(prj: &Project, a: &Args) -> Result<Option<HashSet<u64>>, String> {
+    let given = |name| a.str(name).is_some_and(|v| !v.trim().is_empty());
+    if !given("pages") && !given("wires") {
+        return Ok(None);
+    }
+    let mut wires = wirenum::wires_on_pages(prj, &super::devices::page_list(prj, a.str("pages"))?);
+    for word in words(a.str("wires").unwrap_or_default()) {
+        let id = word.parse::<u64>().ok().filter(|id| prj.pages.iter().any(|pg| pg.wires.iter().any(|w| w.id == *id)));
+        wires.insert(id.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire {}", word)))?);
+    }
+    Ok(Some(wires))
+}
+
+fn number_changes(prj: &Project, changes: &[wirenum::Change]) -> Value {
+    changes
+        .iter()
+        .filter_map(|c| {
+            let &(page, wire) = c.wires.iter().min()?;
+            Some(json!({ "page": prj.page_full_name(&prj.pages[page]), "wire": wire, "old": c.old, "new": c.new }))
+        })
+        .collect()
+}
+
+fn carry_over_wire_number(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let (from, to) = (a.req("from").trim(), a.req("to").trim());
+    if from.is_empty() || to.is_empty() {
+        return Err(tr("The old and the new wire number are needed").to_string());
+    }
+    if from == to {
+        return Err(tr("The old and the new wire number are the same").to_string());
+    }
+    let prj = ctx.project();
+    let wires = run_wires(prj, a)?;
+    let an = Analysis::build(prj);
+    let (changes, released) = wirenum::carried(prj, &an.open, &an.netlist, from, to, wires.as_ref());
+    let answer = json!({ "dry_run": a.flag("dry_run"), "changes": number_changes(prj, &changes), "released": released });
+    if !a.flag("dry_run") && !changes.is_empty() {
+        ctx.edit(|prj| {
+            let numbers: Vec<(&[(usize, u64)], &str)> = changes.iter().map(|c| (c.wires.as_slice(), c.new.as_str())).collect();
+            openecraft_core::model::connection::set_numbers(prj, &numbers, true);
+            Ok(())
+        })?;
+    }
+    Ok(answer)
 }
 
 fn scheme_code(s: NumberScheme) -> &'static str {
@@ -247,8 +327,18 @@ fn kind_code(k: PotentialKind) -> &'static str {
     }
 }
 
+/// The values `text` of the parameter `name` names by their codes, separated by commas.
+fn coded_list<T: Copy>(name: &str, text: &str, all: &[T], code: fn(T) -> &'static str) -> Result<Vec<T>, String> {
+    let words = crate::builtin::common::words(text).into_iter().map(str::to_ascii_lowercase);
+    words.map(|w| all.iter().copied().find(|v| code(*v) == w).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown value {} for {}", w, name)))).collect()
+}
+
+/// The placeholders of a format of the wire numbering.
+const PLACEHOLDERS: &[&str] = &["n", "page", "column", "row", "potential", "kind", "color", "cross_section"];
+
 fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
+        let groups = a.value("groups").filter(|v| !v.is_null()).map(|v| designation_schemes::groups_of(prj, v)).transpose()?;
         let s = &mut prj.wire_numbering;
         if let Some(v) = a.str("scheme") {
             let v = v.trim().to_ascii_lowercase();
@@ -259,7 +349,7 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             s.per = NumberPer::ALL.into_iter().find(|x| per_code(*x) == v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown value for per: {} (connection or wire)", v)))?;
         }
         if let Some(v) = a.str("format") {
-            check_placeholders(v, &["n", "page", "column", "row", "potential", "kind", "color", "cross_section"])?;
+            check_placeholders(v, PLACEHOLDERS)?;
             s.format = v.trim().to_string();
         }
         if let Some(v) = a.str("prefix") {
@@ -279,11 +369,33 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             for code in crate::builtin::common::words(v).into_iter().map(str::to_ascii_lowercase) {
                 kinds.push(PotentialKind::ALL.into_iter().find(|k| kind_code(*k) == code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown potential kind: {}", code)))?);
             }
-            s.skip_kinds = kinds;
+            s.filter.skip_kinds = kinds;
         }
+        if let Some(v) = a.str("trades") {
+            s.filter.trades = coded_list("trades", v, &Trade::ALL, Trade::key)?;
+        }
+        if let Some(v) = a.str("conductors") {
+            s.filter.conductors = coded_list("conductors", v, &ConductorType::ALL, ConductorType::key)?;
+        }
+        if let Some(v) = a.value("functions").filter(|v| !v.is_null()) {
+            s.filter.functions = serde_json::from_value(v.clone()).map_err(|_| tr_fmt!("{} needs a list of names", "functions"))?;
+        }
+        if a.value("hidden").is_some_and(|v| !v.is_null()) {
+            s.hidden = a.flag("hidden");
+        }
+        if let Some(groups) = groups {
+            for g in &groups {
+                check_placeholders(&g.format, PLACEHOLDERS)?;
+            }
+            s.groups = groups;
+            s.check()?;
+        }
+        let s = &prj.wire_numbering;
         Ok(json!({
             "scheme": scheme_code(s.scheme), "per": per_code(s.per), "format": s.format, "prefix": s.prefix, "start": s.start, "step": s.step, "digits": s.digits,
-            "skip_kinds": s.skip_kinds.iter().map(|k| kind_code(*k)).collect::<Vec<_>>()
+            "skip_kinds": s.filter.skip_kinds.iter().map(|k| kind_code(*k)).collect::<Vec<_>>(),
+            "trades": s.filter.trades, "functions": s.filter.functions, "conductors": s.filter.conductors, "hidden": s.hidden,
+            "groups": designation_schemes::groups_json(prj, &s.groups), "groups_without_device": s.without_device(prj)
         }))
     })
 }

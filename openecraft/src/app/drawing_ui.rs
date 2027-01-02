@@ -15,13 +15,15 @@ use openecraft_panes::app::connections_pane::ConnectionsOut;
 pub(crate) use openecraft_panes::app::drawing_ui::*;
 use openecraft_panes::app::drawing_ui::steps::{Done, Step};
 
-/// A drawing file picked to be placed on the page and the scale chosen for it.
+/// A drawing file picked to be placed on the page, or to become a macro, and the scale chosen for it.
 pub(super) struct DrawingInsert {
     /// The project it was read for, whose missing layers it brings.
     project: u32,
     name: String,
     drawing: DrawingClip,
     scale: f32,
+    /// It goes into the macro library, not on the page.
+    as_macro: bool,
 }
 
 impl App {
@@ -74,16 +76,21 @@ impl App {
         self.notify(ctx, tr("Click into the page to place the image"));
     }
 
-    /// A DXF or DWG file was picked: its size is asked, then it is placed at the next click.
+    /// A DXF or DWG file was picked: its size is asked, then it is placed at the next click, or saved as a macro when it
+    /// was picked among the macros.
     pub(super) fn load_drawing(&mut self, ctx: &egui::Context, loaded: &Loaded) {
         let name = crate::io::short_name(&loaded.name).to_string();
-        let drawing = openecraft_dwg::dwg::drawing_dxf(&loaded.bytes).and_then(|dxf| DrawingClip::read(&self.session.prj, &dxf));
+        let as_macro = matches!(loaded.purpose, crate::io::Purpose::Macros);
+        // A macro is for other projects too: it brings all its layers.
+        let empty = Project::default();
+        let prj: &Project = if as_macro { &empty } else { &self.session.prj };
+        let drawing = openecraft_dwg::dwg::drawing_dxf(&loaded.bytes).and_then(|dxf| DrawingClip::read(prj, &dxf));
         match drawing {
             Ok(drawing) => {
                 if !drawing.skipped.is_empty() {
                     self.notify(ctx, tr_fmt!("Not imported: {}", drawing.skipped.join(", ")));
                 }
-                self.drawing_insert = Some(DrawingInsert { project: self.current, name, drawing, scale: 1.0 });
+                self.drawing_insert = Some(Box::new(DrawingInsert { project: self.current, name, drawing, scale: 1.0, as_macro }));
             }
             Err(e) => self.notify_error(ctx, tr_fmt!("Cannot read {}: {}", name, e)),
         }
@@ -109,7 +116,7 @@ impl App {
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                insert = ui.button(tr("Insert")).clicked();
+                insert = ui.button(if ask.as_macro { tr("Next") } else { tr("Insert") }).clicked();
                 cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
             });
         });
@@ -120,9 +127,16 @@ impl App {
         }
     }
 
-    /// The drawing hangs at the pointer at the scale chosen until the next click.
+    /// The drawing hangs at the pointer at the scale chosen until the next click; as a macro it gets its name first.
     fn place_drawing(&mut self, ctx: &egui::Context) {
-        let Some(ask) = self.drawing_insert.take() else { return };
+        let Some(ask) = self.drawing_insert.take().map(|ask| *ask) else { return };
+        if ask.as_macro {
+            match ask.drawing.into_macro(ask.scale, &ask.name) {
+                Ok(m) => self.save_drawing_macro(m),
+                Err(e) => self.notify_error(ctx, e),
+            }
+            return;
+        }
         let layer = |kind| graphics::new_item_layer(&self.session.prj, &self.editor.active_layer, kind);
         let (shapes, texts) = (layer(graphics::GraphicKind::Shape), layer(graphics::GraphicKind::Text));
         self.editor.set_tool(Tool::Insert);
@@ -163,6 +177,9 @@ impl App {
         }
         if let Some((wires, change)) = out.change {
             self.drawing_steps(ctx, vec![Step::Connections(wires, change)]);
+        }
+        if let Some((from, to)) = out.carry {
+            self.drawing_steps(ctx, vec![Step::Run("carry_over_wire_number", serde_json::json!({ "from": from, "to": to }))]);
         }
         if let Some((pg, wid)) = out.define {
             if let Some(Done::Id(id)) = self.drawing_steps(ctx, vec![Step::NewConnDef(pg, wid)]).pop() {

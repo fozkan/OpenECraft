@@ -39,7 +39,7 @@ valores de sus marcadores de posición.
 de macros. **Filtro…** busca macros por su nombre; el árbol las agrupa por categoría, una
 carpeta por nivel (`Motors / Star-delta`), las macros sin categoría bajo **(sin
 categoría)**. **Guardar selección como macro…** y **Guardar página como macro…** guardan
-desde la página abierta, **Biblioteca** exporta la biblioteca como JSON e importa macros,
+desde la página abierta, **Biblioteca** exporta la biblioteca como JSON e importa macros, también dibujos DXF y DWG,
 y **Cajas de macro (n)** lista las cajas de macro del proyecto con su estado (actual,
 modificada en la biblioteca, no está en la biblioteca) y botones para mostrar,
 actualizar, guardar de vuelta o quitar una. La tarjeta de la macro seleccionada edita su
@@ -96,6 +96,14 @@ sigue siendo uno y recibe un identificador nuevo donde el proyecto ya tiene el s
 parámetros ni componentes y no deja caja de macro, por lo que una actualización no llega a sus páginas. Las configuraciones, la
 preplanificación y los tipos de representación toman macros de una página y lo indican. Una versión de OpenECraft que no conoce estas
 macros rechaza un archivo de biblioteca que contenga una. Comandos: `pages` de `make_macro` y `save_macro`.
+
+**Macro a partir de un dibujo**: *Importar macros…* toma también un archivo DXF o DWG. Un diálogo muestra el tamaño del dibujo y toma la
+escala, el ancho o la altura (1:1 si no se cambia); *Siguiente* abre el diálogo *Guardar como macro* con el nombre del archivo como nombre
+y como origen, donde el punto de agarre se introduce en mm desde la esquina superior izquierda del dibujo. La macro contiene los gráficos
+y textos que lee *Importar DXF / DWG como página…*, en las capas del dibujo, los bloques como gráficos; al insertarla se añaden las capas
+que faltan al proyecto. Un archivo es una macro, no una por presentación, y un dibujo con más de 50.000 objetos se rechaza. En la línea de comandos y por MCP:
+`macro_from_drawing --macros macros.json --path pump.dwg --name Pump --handle_x 10 --handle_y 5` (también `variant`, `category`,
+`description`, `version`, `source_project`, `reference` y `scale`).
 
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia

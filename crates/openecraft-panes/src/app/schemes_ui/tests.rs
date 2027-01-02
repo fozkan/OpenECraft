@@ -96,7 +96,7 @@ fn a_bundle_shows_its_schemes_and_is_used_in_one_step() {
     prj.comparison_schemes.push(openecraft_core::model::comparison::ComparisonScheme { name: "By tag".into(), ..Default::default() });
     prj.revision_marking.styles.push(openecraft_core::model::revision_style::RevisionStyle { name: "Red".into(), ..Default::default() });
     let mut session = Session::new(prj, None);
-    st.kind = KINDS.iter().position(|k| k.uses.is_some()).unwrap();
+    st.kind = KINDS.iter().position(|k| k.kind == "workflow_bundle").unwrap();
     let mut scheme = KINDS[st.kind].new_scheme();
     scheme["name"] = json!("Supplier");
     scheme["schemes"]["comparison_scheme"] = json!(session.prj.scheme_named("comparison_scheme", "By tag"));

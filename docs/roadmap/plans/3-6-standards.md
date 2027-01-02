@@ -116,6 +116,8 @@ The test: a standard is a library of items "drawn or written one way" (ADR 0006)
 | `numbering_scheme` | Yes, built with 3.7 | A company numbers its own symbols its own way. Without one the shipped scheme applies |
 | `comparison_scheme` | Yes, built with 2.25 | What a client compares when a project comes back. Without one the shipped scheme applies |
 | `member_numbering` | Yes, built with F08.13 | How a client wants terminals and pins numbered. A numbering takes the rule of the scheme it is started with |
+| `designation_scheme` | Yes, built with F25.3 | How a client wants wires numbered and devices tagged. The project numbers by a copy of the scheme it takes |
+| `parts_import_scheme` | Yes, built with F13.14 | How a client wants the parts of a catalog numbered, grouped and filled in. Without one a catalog is read as before |
 | `property_scheme` | Yes | Where texts stand at a symbol: goes with the symbols of the standard; named by ADR 0006 |
 | `check_scheme` | Yes | What a client wants checked. `CheckScheme::origin` was made to name a standard |
 | `revision_style`, `revision_index_scheme` | Yes | How changes are marked and revisions counted |

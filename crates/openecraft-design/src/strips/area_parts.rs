@@ -4,7 +4,7 @@
 
 use super::areas::{areas, templates, Area};
 use super::distributed::drawings;
-use super::{is_pe_part, is_pe_symbol, is_terminal_part, part_by_number, part_levels, Terminal};
+use super::{is_pe_part, is_pe_symbol, is_terminal_part, part_by_number, part_levels, symbol_of, Terminal, OFF_PAGE};
 use crate::model::{Project, SymbolInst};
 use crate::parts::Part;
 use openecraft_i18n::{tr, tr_fmt};
@@ -42,7 +42,7 @@ fn points(prj: &Project, drawn: &[&SymbolInst]) -> Vec<Vec<usize>> {
 /// What `area` needs of its part ([`Wanted::fits`]).
 pub fn wanted(prj: &Project, area: &Area) -> Wanted {
     let pieces = prj.pieces();
-    let of = |t: &Terminal| (t.key.clone(), points(prj, &drawings(prj, t, &pieces)).iter().map(Vec::len).sum(), is_pe_symbol(prj, &prj.pages[t.page].symbols[t.sym].sym));
+    let of = |t: &Terminal| (t.key.clone(), points(prj, &drawings(prj, t, &pieces)).iter().map(Vec::len).sum(), is_pe_symbol(prj, &symbol_of(prj, t).sym));
     Wanted { terminals: area.terminals.iter().map(of).collect() }
 }
 
@@ -82,13 +82,16 @@ impl Wanted {
 
 /// Gives the terminals of the area that begins at main terminal `id` the connection point designations of the templates
 /// they fill, a terminal drawn in pieces piece by piece. A terminal with another number of points than its template keeps
-/// its own. Returns the drawings that changed with the designations they had.
+/// its own, and so does one on no page yet. Returns the drawings that changed with the designations they had.
 pub fn take_points(prj: &mut Project, strip: &str, id: u64) -> Result<Vec<(u64, Vec<String>)>, String> {
     let area = area_from(prj, strip, id)?;
     let Some(part) = part_by_number(prj, &area.part).map(|p| p.into_owned()) else { return Ok(Vec::new()) };
     let pieces = prj.pieces();
     let mut out = Vec::new();
     for (i, t) in area.filled().iter().enumerate() {
+        if t.page == OFF_PAGE {
+            continue;
+        }
         let mut given = template_points(&part, i).into_iter();
         let shown = points(prj, &drawings(prj, t, &pieces));
         if given.len() == 0 || shown.iter().map(Vec::len).sum::<usize>() != given.len() {

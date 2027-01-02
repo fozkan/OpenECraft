@@ -1070,7 +1070,7 @@ impl Session {
         }
         let id = self.project()?.info.id.clone();
         let synced = synced.map(|mut prj| {
-            prj.info.id = id;
+            prj.set_id(id);
             prj
         });
         let saved = self.write_to(path, synced).inspect_err(|_| self.take_project_id(before.clone()))?;
@@ -1678,16 +1678,16 @@ impl Session {
         if prj.info.id == id {
             return;
         }
-        prj.info.id.clone_from(&id);
+        prj.set_id(id.clone());
         if let Some(h) = &mut self.history {
             h.rebase(prj, |p| {
                 let mut p = p.clone();
-                p.info.id.clone_from(&id);
+                p.set_id(id.clone());
                 p
             });
         }
         if let Some(saved) = self.saved.as_mut() {
-            saved.info.id = id;
+            saved.set_id(id);
         }
     }
 

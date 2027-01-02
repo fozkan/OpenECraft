@@ -176,3 +176,19 @@ fn rules_round_trip() {
     let back: openecraft_core::panel::Layout = serde_json::from_str(&serde_json::to_string(&l).unwrap()).unwrap();
     assert_eq!(back.checks, l.checks);
 }
+
+#[test]
+fn clearances_given_by_hand_go_before_those_of_the_part() {
+    let part = Part { number: "PS".into(), tech_data: "Clearance: 25 mm".into(), ..Default::default() };
+    let dev = PanelItem { part: "PS".into(), ..item(1, ItemKind::Device, 100.0, 100.0, 40.0, 80.0) };
+    let duct = item(2, ItemKind::Duct, 0.0, 40.0, 500.0, 40.0);
+    let beside = item(3, ItemKind::Device, 150.0, 100.0, 40.0, 80.0);
+    let mut prj = project(vec![dev, duct, beside], vec![part]);
+    assert_eq!(kinds_of(&prj), [CheckKind::Ventilation]);
+    prj.layout.enclosures[0].items[0].clearances.above = Some(15.0);
+    assert!(kinds_of(&prj).is_empty());
+    prj.layout.enclosures[0].items[0].clearances.right = Some(12.0);
+    assert_eq!(kinds_of(&prj), [CheckKind::Mounting]);
+    let c = item_clearances(&prj, &prj.layout.enclosures[0].items[0]);
+    assert_eq!((c.top, c.bottom, c.left, c.right), (15.0, 25.0, 0.0, 12.0));
+}

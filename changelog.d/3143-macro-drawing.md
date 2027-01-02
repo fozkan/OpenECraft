@@ -1,0 +1,1 @@
+- **Macro from a drawing** (#3143, F12.1): *Import macros…* takes a DXF or DWG file too and makes it a macro, at the scale chosen, with its insertion handle, version and source. Macros now keep the layers of their graphics, and inserting one adds the layers the project lacks. Command: `macro_from_drawing`.

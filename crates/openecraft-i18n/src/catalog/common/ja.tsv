@@ -34,6 +34,7 @@ Add link	リンクを追加
 Add to favorites	お気に入りに追加
 Address	アドレス
 Administrator	管理者
+All connections of the filter	フィルターのすべての接続
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	すべての語を含むものを検索します。AND、OR、NOT は大文字、文字列は引用符で囲み、* と ? はワイルドカード
 Aluminium	アルミニウム
 Ambient temperature	周囲温度
@@ -75,6 +76,7 @@ CPU	CPU
 Cable	ケーブル
 Cable clamp rail	ケーブルクランプレール
 Cable core	ケーブル心線
+Cable cores	ケーブル心線
 Cable definition	ケーブル定義
 Cable duct	配線ダクト
 Cable overview	ケーブル概要
@@ -107,12 +109,15 @@ Check settings	チェックの設定
 Check {} failed: {}	チェック {} が失敗しました: {}
 Checking the project	プロジェクトをチェック中
 Checks	チェック
+Choose class…	クラスを選択…
 Circuit	回路
 Circuit breaker	遮断器
 Circuits	回路
 Class	クラス
+Class name	クラス名
 Classes	クラス
 Classification	分類
+Classification system	分類システム
 Clear filters	フィルターをクリア
 Clearance bottom	下のクリアランス
 Clearance top	上のクリアランス
@@ -121,6 +126,7 @@ Client	依頼者
 Close	閉じる
 Closed: nothing is routed along it	閉止: ここには何も配線されません
 Code	コード
+Code of the class	クラスのコード
 Coding: {}	コーディング: {}
 Coil voltage	コイル電圧
 Collision class	干渉クラス
@@ -143,6 +149,7 @@ Connect	接続
 Connected devices	接続されたデバイス
 Connected to	接続先
 Connecting…	接続中…
+Connection	接続
 Connection class	接続クラス
 Connection class {} already exists	接続クラス {} は既に存在します
 Connection definition point	接続定義ポイント
@@ -186,6 +193,8 @@ Custom	カスタム
 Cut threads on the machine	ねじ加工を機械で行う
 Cutout	切り欠き
 Cutouts	切り欠き
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG 図面
 DXF drawing	DXF 図面
@@ -208,10 +217,12 @@ Descending	降順
 Description	説明
 Description (for a whole page: default the page description)	説明 (ページ全体の場合: 既定はページの説明)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	生成されるページの説明。{report}, {group}, {from}, {to}, {page}, {pages} と波括弧内の列名は置き換えられます。空の場合: レポートのタイトルとグループ
+Description of the macro	マクロの説明
 Designation	名称
 Device	デバイス
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	モジュールが属する機器（PV発電機）。その部品が部品表でモジュールを数えます
 Device box	機器ボックス
+Device boxes	機器ボックス
 Device connection point	機器接続ポイント
 Device description	デバイス記述
 Device tag	デバイスタグ
@@ -220,6 +231,7 @@ Device {}	デバイス {}
 Device {} already exists	デバイス {} は既に存在します
 Devices	デバイス
 Diameter (mm)	直径 (mm)
+Digits	桁数
 Dimensions	寸法
 Diode	ダイオード
 Direction	方向
@@ -228,6 +240,7 @@ Discard changes	変更を破棄
 Discard the unsaved changes of {}?	{} の未保存の変更を破棄しますか?
 Disconnector, main switch	断路器、主開閉器
 Display	表示
+Do not show the numbers on the pages	ページに番号を表示しない
 Document	ドキュメント
 Documentation	ドキュメント
 Documents	ドキュメント
@@ -266,6 +279,9 @@ Equipotential bonding	等電位ボンディング
 Error	エラー
 Errors	エラー
 Escape route	避難経路
+Every page	ページごと
+Every potential	電位ごと
+Every wire	電線ごと
 Export	エクスポート
 Export as CSV…	CSV としてエクスポート…
 Export as JSON…	JSON としてエクスポート…
@@ -302,6 +318,7 @@ Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
 Fluid power	流体技術
 Format	書式
+Format (placeholders)	書式 (プレースホルダー)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	ブロックが適用されるかを示すプロジェクトの書式 (例: project.name = \"Line 1\")。適用されないブロックにはページがありません。空: 適用
 Forms and frames	フォームと図枠
 Frame	枠
@@ -324,6 +341,7 @@ General	全般
 Generate	生成
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	ストリングの接続先の接続箱 (デバイス)。そこから各インバーターへ直流幹線が通ります。空欄: なし
 Geometry	ジオメトリ
+Give a tag to be numbered later (-K1?)	後で番号を付けるタグを付ける (-K1?)
 Gives up a subproject: its pages are unlocked again	サブプロジェクトを破棄します。そのページのロックが再び解除されます
 Gland plate	グランドプレート
 Glare rating	グレア評価
@@ -332,6 +350,8 @@ Grid	グリッド
 Group	グループ
 Group by	グループ化
 Group the pages by structure	ページを構造でグループ化
+Grouping	グループ化
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	接続のグループ化 (空 = なし): 電線番号付けのグループは、同じ値のすべての接続を対象にできます
 Groups	グループ
 Harness	ハーネス
 Harness data	ハーネスデータ
@@ -357,6 +377,7 @@ Image	画像
 Images (PNG, JPEG)	画像 (PNG、JPEG)
 Import	インポート
 Import schemes	インポートスキーム
+Import schemes of parts	部品のインポートスキーム
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML (例: TIA Portal からエクスポートしたもの) から PLC ハードウェア構成をインポートします: ステーション、モジュール、アドレス、サブネット、ポート接続、タグコメント
 Inch	インチ
 Incomplete	未完了
@@ -392,11 +413,13 @@ Its MPP tracker (input), from 1	そのMPPトラッカー（入力）、1から
 Job	ジョブ
 Join the Discord server	Discord サーバーに参加
 Jumper	ジャンパー
+Keep the tags	タグを維持
 Key	キー
 Key of the setting, e.g. project.warn_moved or warn_moved	設定のキー（例: project.warn_moved または warn_moved）
 Kind	種類
 Label	ラベル
 Labeling scheme	ラベリングスキーム
+Labels placed on a wire still show them	電線に配置したラベルには引き続き表示されます
 Language	言語
 Languages	言語
 Larger round holes are milled, mm	これより大きい丸穴はフライス加工 (mm)
@@ -410,6 +433,7 @@ Last changed by	最終変更者
 Layer	レイヤー
 Layers	レイヤー
 Leave out checkpoints, release projects and wiring marks	チェックポイント、リリースのプロジェクト、配線マークを除外
+Leave the device without a tag	デバイスをタグなしのままにする
 Left	左
 Left side	左側
 Legal and privacy	法的情報とプライバシー
@@ -512,7 +536,9 @@ Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the template	テンプレートの名前
 Name of the title block	表題欄の名前
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名前：letter（識別文字）、n（カウンター）、page、column と row（メイン機能の位置）を & で連結
 Net	ネット
+Neutral (N)	中性線 (N)
 Never	表示しない
 New	新規
 New group	新しいグループ
@@ -520,6 +546,7 @@ New identifier	新しい識別子
 New installation	新設
 New name	新しい名前
 New part number	新しい部品番号
+New tags	新しいタグ
 Next	次へ
 Next inspection	次回の点検
 Next page	次のページ
@@ -546,6 +573,7 @@ No labeling scheme named {}	{} という名前のラベリングスキームは�
 No layer {}	レイヤー {} はありません
 No machine {}	機械 {} がありません
 No macro named {}	{} という名前のマクロはありません
+No numbers for	番号を付けない対象
 No observer {}	観測者 {} はありません
 No page named {}	{} という名前のページはありません
 No page with id {}	ID {} のページがありません
@@ -588,6 +616,8 @@ No wire with id {}	ID {} の電線はありません
 No workspace named {}	{} という名前のワークスペースはありません
 Nominal size	呼び径
 None	なし
+None chosen: all	選択なし: すべて
+None chosen: all; hoses and pipes stay	選択なし: すべて。ホースと配管は残ります
 Not OK	NG
 Not a check scheme: {}	チェックスキームではありません: {}
 Not a language code: {}	言語コードではありません: {}
@@ -612,17 +642,25 @@ Number	番号
 Number of cables	ケーブル数
 Number of devices	デバイス数
 Number of down conductors (0: as many as the class needs for the walls)	引下げ導線の数 (0: クラスが壁に必要とする数)
+Number the device	デバイスに番号を付ける
 Number the sections 1, 2, 3 … on every level first	最初に各レベルのセクションを 1, 2, 3 … と番号付けする
 Numbering schemes of the revision index	リビジョン番号の番号体系
+Numbering schemes of wires and devices	電線と機器の番号体系
 Numbers the slots of the cards of a rack in the order of its table	ラックの表の順に、カードのスロットに番号を付けます
 OK	OK
 Object	オブジェクト
 Off	オフ
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	以前のバージョンの OpenECraft では、チームの他のメンバーが使用しているものも含め、変換後のプロジェクトを開けません。
 On	オン
+One number per connection (shared by its wires)	接続ごとに 1 つの番号（その電線で共通）
+One number per wire (between two connection points)	電線ごとに 1 つの番号（2 つの接続ポイントの間）
+Only at function definitions	次の機能定義のみ
 Only cables with a question mark in their tag get a number	タグに「?」を含むケーブルだけに番号が付きます
+Only conductors	次の導体のみ
 Only rows containing this text	このテキストを含む行のみ
 Only the boxes this update scheme takes	この更新スキームの対象となるボックスのみ
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	このスキームのフィルターに残る電線だけに番号を付け、ほかの番号はそのままです
+Only trades	次の分野のみ
 Only web and e-mail addresses (http, https, mailto) are links	リンクにできるのは Web アドレスとメールアドレス（http、https、mailto）だけです
 Only {} connected	{} のみ接続済み
 Open	未完了
@@ -659,10 +697,12 @@ PLC address {} used on several cards: {}	PLC アドレス {} が複数のカー�
 PLC address {} used {} times on card {}	PLC アドレス {0} がカード {2} で {1} 回使用されています
 PLC card	PLC カード
 PLC channels	PLC チャンネル
+PLC connection points	PLC の接続ポイント
 PV array	PVアレイ
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	梱包数量
 Page	ページ
+Page / column (3.4.1)	ページ / 列 (3.4.1)
 Page description	ページの説明
 Page name	ページ名
 Page name as shown by list_pages	list_pages で表示されるページ名
@@ -701,6 +741,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	部品 (CSV、JSON、BMEcat
 Passed	合格
 Password	パスワード
 Paste	貼り付け
+Phase (L)	相導体 (L)
 Phase sequence	相順
 Phases	相
 Phone	電話
@@ -734,6 +775,7 @@ Position switch, proximity sensor	位置スイッチ、近接センサー
 Position switches	位置スイッチ
 Potential	電位
 Potential name	電位名
+Potential name (L1, +24V, otherwise counted)	電位名 (L1、+24V、それ以外は連番)
 Potential overview	電位概要
 Potentials	電位
 Power	電力
@@ -743,6 +785,7 @@ Power supply	電源供給
 Power supply unit	電源装置
 Pre-planning	事前計画
 Preferred: the routing takes a longer way along it	優先: 遠回りになってもここを通って配線します
+Prefix	プレフィックス
 Press	プレス
 Previous page	前のページ
 Price	価格
@@ -774,6 +817,7 @@ Prospective fault current at the origin (kA)	引込口の推定故障電流 (kA)
 Protection	保護
 Protective conductor (Ω)	保護導体 (Ω)
 Protective device	保護機器
+Protective earth (PE)	保護導体 (PE)
 Protective measure	保護方式
 Pump	ポンプ
 Push button, switch	押しボタン、スイッチ
@@ -888,6 +932,7 @@ Select a part in the tree or create a new one.	ツリーで部品を選択する
 Selection list	選択リスト
 Sensors, switches, pushbuttons	センサー、スイッチ、押しボタン
 Separator text	区切りテキスト
+Sequential (1, 2, 3 …)	連番 (1、2、3 …)
 Server	サーバー
 Service space	サービススペース
 Settings	設定
@@ -907,6 +952,7 @@ Sign in with Cloudflare Access	Cloudflare Access でサインイン
 Sign in with Cloudflare Access in the web browser…	Web ブラウザーで Cloudflare Access にサインイン中…
 Sign out	サインアウト
 Sign the report	報告書にサイン
+Signal	信号
 Signal lamp	表示灯
 Signal range	信号範囲
 Signal type	信号の種類
@@ -919,6 +965,7 @@ Signed in with Cloudflare Access	Cloudflare Access でサインインしまし�
 Signed out	サインアウトしました
 Signing in…	サインインしています…
 Simulation	シミュレーション
+Single wires	単線の電線
 Single-line	単線
 Single-line / multi-line	単線 / 複線
 Single-line diagram	単線結線図
@@ -938,6 +985,7 @@ Stand-offs	スペーサー
 Standard	規格
 Standards	規格
 Start	開始
+Start at	開始番号
 Started	開始済み
 State	状態
 Station	ステーション
@@ -955,6 +1003,7 @@ Successor	後継品
 Summary	概要
 Supplementary field	補足フィールド
 Supplier	仕入先
+Suppliers	仕入先
 Supply	供給
 Supply system	電源系統
 Swing frame	スイングフレーム
@@ -969,6 +1018,7 @@ T-junction	T分岐
 Table of contents	目次
 Tables	テーブル
 Tag	タグ
+Tags to be numbered later (-K1?)	後で番号を付けるタグ (-K1?)
 Target	接続先
 Task area	作業領域
 Technical data	技術データ
@@ -989,7 +1039,9 @@ Text height in mm	テキストの高さ (mm)
 Text to find	検索するテキスト
 Texts	テキスト
 The PLC plugin is switched off	PLCのプラグインがオフになっています
+The catalog cannot be read: {}	カタログを読み込めません: {}
 The change could not be made an undo step and was not made	この変更は元に戻すステップにできなかったため、実行されませんでした
+The classes cannot be read: {}	クラスを読み込めません: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	順番に並べたコマンド: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	コピーは、その構造またはセクションの最大番号の次の番号になります
 The doors shown closed (otherwise they are left out and the inside shows)	扉を閉じた状態で表示（そうでない場合は省略され内部が見えます）
@@ -1014,6 +1066,7 @@ The project changed: the simulation starts at rest again	プロジェクトが�
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
 The project has no collected file {}	取り込んだファイル {} はプロジェクトにありません
 The project has no numbering scheme {}	プロジェクトに番号体系 {} はありません
+The project has no parts import scheme {}	プロジェクトに部品のインポートスキーム {} がありません
 The project name is empty	プロジェクト名が空です
 The reference drawing {} has no linked file	参照図面 {} にリンクされたファイルがありません
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	敷地の基準点に緯度と経度がありません: 太陽の位置を決められません
@@ -1024,6 +1077,7 @@ The short and long names of the manufacturers and suppliers	メーカーと仕�
 The sign-in was cancelled	サインインはキャンセルされました
 The symbol is placed in the project	シンボルはプロジェクト内で使用されています
 The template has no parameter {}	テンプレートにパラメーター {} はありません
+The text is no BMEcat catalog	テキストは BMEcat カタログではありません
 There is a connection symbol at this point already	この点にはすでに接続シンボルがあります
 There is no room for the items side by side	アイテムを並べて配置する場所がありません
 Thermal	熱
@@ -1121,7 +1175,10 @@ Warning	警告
 Warnings	警告
 Weather file (EPW)	気象ファイル (EPW)
 Weight	重量
+When a symbol is placed	シンボルを配置するとき
+When devices the project has already are pasted	プロジェクトに既にあるデバイスを貼り付けるとき
 White	白
+Whole project	プロジェクト全体
 Why the message is accepted	メッセージを承認する理由
 Width	幅
 Width and height must be greater than 0	幅と高さは 0 より大きくなければなりません
@@ -1134,6 +1191,7 @@ Wire number	電線番号
 Wire numbering	電線番号付け
 Wired	配線済み
 Wires	電線
+Wires of harnesses	ハーネスの電線
 Wiring	配線作業
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	暗い場所で危険な作業が行われます: 非常時、この領域はその照度の10分の1、少なくとも 15 lx を保ちます
 Workflow bundles	スキームセット
@@ -1174,6 +1232,7 @@ yes	はい
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} にはすでに取付面 {} があります
 {} cannot be operated by hand	{} は手動で操作できません
+{} cannot be read: {}	{} を読み込めません: {}
 {} circuits	{} 回路
 {} does not stand on the floor: choose a part marked for floor mounting	{} は床置きではありません: 床置きとしてマークされた部品を選択してください
 {} errors, {} warnings	エラー {} 件、警告 {} 件

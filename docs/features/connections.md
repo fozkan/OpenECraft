@@ -31,6 +31,9 @@ conductors and PE in other colours, manual values that differ from the definitio
 and potentials without definition. *View › Wire colours* (saved with the project)
 draws the wires in their colour on the schematic and in PDF / SVG export; two-colour
 wires such as GNYE are drawn dashed in their second colour.
+The cores of cables are drawn in the colour of the core. *Colour of the cores of cables* in *Connections › Wire crossings…*
+(`set_wire_colors --cores potential`) draws them in the colour of their potential instead; a colour set on the wire itself
+wins, and reports keep the colour of the core.
 *Colour codes of the project* (in the same window, or `set_wire_color_code`) add codes
 beside those of IEC 60757, each with its name and the colour it is drawn in, such as
 `LBU` light blue for the neutral and `DBU` dark blue for DC control circuits; they are
@@ -134,6 +137,22 @@ places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
 
+*Unit of cable lengths* in *Connections › Wire crossings…* (`cable_length_unit --unit ft`) gives the lengths in the
+window *Cables*, the cable overview, the cable connection diagram, the cable totals and the cable sizing in feet
+instead of metres. The cables keep their lengths, stored in metres; a report form finds the length column in either
+unit. The bill of materials, the tables, a report definition of your own and the commands stay in metres.
+
+The *Rated voltage* of a cable is that of its part, or the one entered in the window *Cables* (`set_cable --voltage "300/500 V"`);
+of two values the one between the conductors counts. Choosing another part that states a voltage clears the entry. The check
+*Rated voltage of cables* and the cable navigator compare it with the voltages of the potentials the cable carries: one
+above it is an error. Nothing is taken as good for want of data: without a rated voltage, with a connection whose potential
+states none, or with several phases of 230 V that may have 400 V between them, the answer is not verified.
+`list_cable_voltages` lists the comparison.
+
+The filter box of the cable navigator keeps the cables whose tag, type, part or description contains
+the text. *Choose view* in the pane menu (`⋯`) offers *Cables by structure*, *Cables by type* and *Cables by part*;
+the same views run with `run_view`, with the text as its input `text`.
+
 For a cable with a part, the cable navigator compares the cores with those the part states: a core marked *not in the part*
 is one the part does not have, and a line below the cores names those of the part the cable lacks. When the part is
 unknown or states no cores, the line says that nothing was verified. `list_cable_cores` answers the same with `in_part` at
@@ -195,6 +214,10 @@ states it too. A core without a cross-section is no answer to a connection that 
 Connections that fit stay; *Reassign all cores* takes them anew in the order of the drawing. What no
 core fits stays where it is and is named. Spare cores are left free.
 
+*Core pair* in the properties of a connection definition point (`pair` of its commands) names the pair its connection belongs to: Reassign cores
+puts it on a core of that pair only, and `cable_cores` reports a core of another pair. `2`, `2.1` and `2.2` are one pair: the part behind the dot
+counts its cores. Left empty, any core will do.
+
 **Conductor through a current transformer**: with *The conductor passes through* in the properties of a current transformer (`function.conductor_passes`) the
 conductor of its primary runs through it in one piece, as in a ring or bar transformer. The connection then goes from the device before it to the device
 behind it, with one number, one length and two wire ends; P1 and P2 only show where it passes. Potentials, the current and the protection pass as
@@ -206,10 +229,12 @@ Every wire ends at them and is a connection of its own, while the potential pass
 connections* in the properties of a splice (`function.continuous_points`, e.g. `1:2`, or `1:2 3:4` at four connections) names the connection points
 between which a conductor runs through uncut, as with a tap clamped onto a wire: that is one connection with one number and one length, the lists name the
 splice as one it runs through (`feedthroughs`), and the branch still ends at the splice.
+The check *Continuous connections of splices* (`continuous_connections`) reports a pair that lets no conductor through, such as one with a connection point
+the splice lacks.
 
 A line drawn by hand without a part numbers the cores of its new cable. With a *Standard cable* in *Connections ›
 Wire crossings…* (`standard_cable --part GEN.CBL-5G2.5`) the connections it crosses get those cores of that cable that
-fit them, with its cross-section; the new cable has only these cores and takes neither the part nor its type. A
+fit them, with its cross-section and the twisted pairs; the new cable has only these cores and takes neither the part nor its type. A
 connection no core fits gets none, and the check of the definition line names it. Drawn over wires of a cable, the line
 is one of that cable and gives its free cores to the other connections.
 
@@ -365,6 +390,10 @@ lists leave the length empty. The commands that place or change definition point
 `wire_type`, `part` and `length`; `list_connections` and the report formats `connection.wire_type`,
 `connection.part` and `connection.length` give them.
 
+The **grouping** of a connection is a free text at its definition point, e.g. `Safety`. A group of the wire numbering
+can take all connections with one value (see the wire numbering). The same commands take it as `group`, and
+`list_connections` gives it.
+
 ## Connection symbols: T-junctions, corners, crossings and bridges
 
 Three devices on one potential can be wired as A–B and A–C or as A–B and B–C; the
@@ -488,6 +517,22 @@ connection list, the production wire list with its terminations of both ends, an
    functions give the same source wherever and whenever they are drawn). Ends without a tag
    keep the placement.
 
+A cable has a source and a target of its own, which the cable overview, the cable diagram and the
+cable connections list first and second. *Source and target of cables* in *Connections › Wire
+crossings…* (`cable_end_rules`) holds the rules in their order; the first that tells the two ends
+apart decides, looking at the first connection of the cable. A new project has these:
+
+1. the end at a terminal or plug is the source, when the other end is at none;
+2. the end whose structure identifiers come first in the structure management is the source;
+3. an end with the letter X is the target of one with other letters;
+4. the end whose device tag comes first is the source, numbers by their value (`-K8` before `-K12`).
+
+Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
+first connection counts. A project from before these rules has none, so its reports stay as they were;
+*Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Exchange source and target* in the context menu of a cable in the cable navigator
+(`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+
 ## Wire numbers
 
 One number per connection (all its wire segments; the two sides of a
@@ -512,6 +557,8 @@ connections by number; *Choose view* in its menu (`⋯`) groups them by source a
 A click chooses a connection and shows it, Ctrl adds others and Shift a range; number, colour, cross-section, class and description above
 the list belong to the chosen ones and are changed for all of them at once, on their definition points; a connection without a point
 gets one. An emptied field takes the value off again, so that class, potential and project count. Command: `update_connections`.
+After a wire number changed there, the pane offers to give the new one to the other connections that still have the old one (command
+`carry_over_wire_number`); connections on released pages and those the filter of the wire numbering leaves out keep theirs.
 **Unplaced connections** join two connection points without a drawing: *New unplaced connection* in the pane, or
 `add_unplaced_connection`. The pane shows them in italics, and the lists and reports contain them. The connection drawn between the two
 points later takes over their values, and the unplaced one is gone. *Delete placement* in the menu of a drawn connection takes its wires away and
@@ -545,6 +592,43 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Filters of the wire numbering** say which connections get a number: none of chosen potential kinds, only those of
+chosen trades (electrical engineering, fluid power, process engineering), only those at a function with one of the
+chosen function definitions, only those carried by single wires, cable cores or wires of harnesses. A connection that
+is left out loses an automatic number; one set by hand stays. *Do not show the numbers on the pages* keeps the numbers
+in the lists only; labels placed on a wire still show them. `set_wire_numbering` takes `skip_kinds`, `trades`,
+`functions`, `conductors` and `hidden`.
+
+**Numbering schemes of wires and devices** keep these settings by a name: *Save scheme* in the wire numbering and in
+*Device tags…* stores what the project numbers by now, and the list beside it takes a scheme. The project numbers by a
+copy, so a scheme changed later changes nothing until it is taken again; numbers and tags that exist stay until the
+next run. A scheme holds the wire numbering, the tags of new devices with their formats per identifying letter, or
+both. The pane *Schemes* edits, copies, exports and imports schemes; a scheme imported into another project numbers
+the same way. They are library items: a standard of the project can bring them. A scheme can also hold a filter alone:
+chosen beside *Number wires* (`renumber_wires --filter Control`), it limits that run, and all other connections keep
+their numbers. Commands: `list_designation_schemes`, `set_designation_scheme`, `use_designation_scheme`, `export_designation_scheme`,
+`import_designation_scheme`.
+
+**Groups of the wire numbering** number some connections in their own way. They stand in an order: the first group that
+takes a connection numbers it, no later one does, and the settings of the numbering number the rest. A group takes all
+connections, those at PLC connection points, those at a device or those with a value of the grouping, each limited by
+the filter of the numbering and by a filter of its own. It has its own designation, prefix and counter, and its own
+extent: one number for a connection, for every wire or for a potential. A **subcounter** counts behind the designation,
+so that connections with the same one differ (`24V.1`, `24V.2`); it starts again for every potential or page, or counts
+through the project. The groups belong to a scheme: the pane *Schemes* edits them, and the wire numbering names those
+in use.
+
+A group by device keeps the ID of the device, so it holds after the tag is changed. In another project the same ID can
+be of another device: there the group numbers nothing until its device is chosen again, and the pane, the wire numbering
+and the commands name it (`groups_without_device`). The groups never match by the tag. *Save as* and new projects from a
+template carry them along. On the command line, `set_wire_numbering` and `set_designation_scheme` take `groups`, with the
+device by its tag:
+
+```json
+[{ "name": "Cards", "by": "plc", "prefix": "D" },
+ { "name": "Supply", "by": "device", "device": "-T1", "extent": "wire", "scheme": "Potential", "sub": { "scope": "potential" } }]
+```
 
 The device numbering takes all devices, those on the current page, the devices selected on the page or
 those of a structure with everything below it (`=A1` also takes the devices of `=A1.P2`). *Only tags with

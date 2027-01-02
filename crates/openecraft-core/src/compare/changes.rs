@@ -138,7 +138,7 @@ pub fn unlisted(a: &Project, b: &Project) -> Vec<&'static str> {
         left out: [
             // Compared by `changes`.
             info, pages, parts, devices, layout, cables, wire_numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, harnesses, symbols, forms,
-            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, scheme_bundles, member_numberings, collected_files, monitored_parts, component_classes, macro_update_schemes, record_kinds, records, layers, line_types, default_layers, workflow, standards,
+            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, scheme_bundles, member_numberings, designation_schemes, parts_import_schemes, collected_files, monitored_parts, component_classes, macro_update_schemes, record_kinds, records, layers, line_types, default_layers, workflow, standards,
             // Follow from other changes, or are not stored.
             format, baselines, names, stored_names, library_ids, property_rows, next_id, client, id_floor, symbol_cache, function_places,
         ]

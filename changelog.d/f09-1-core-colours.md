@@ -1,0 +1,1 @@
+- **Colour of cable cores:** *Connections › Wire crossings…* chooses whether *Wire colours* draws the cores of cables in the colour of the core or in that of their potential. Reports keep the colour of the core. On the command line and over MCP: `cores` of `set_wire_colors`

@@ -34,6 +34,7 @@ Add link	Tilføj link
 Add to favorites	Føj til favoritter
 Address	Adresse
 Administrator	Administrator
+All connections of the filter	Alle forbindelser i filteret
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Alle ord skal findes; AND, OR og NOT med store bogstaver, tekster i anførselstegn, * og ? som jokertegn
 Aluminium	Aluminium
 Ambient temperature	Omgivelsestemperatur
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelaflastningsskinne
 Cable core	Kabelleder
+Cable cores	Kabelledere
 Cable definition	Kabeldefinition
 Cable duct	Kabelkanal
 Cable overview	Kabeloversigt
@@ -110,12 +112,15 @@ Check settings	Kontrolindstillinger
 Check {} failed: {}	Kontrol {} mislykkedes: {}
 Checking the project	Projektet kontrolleres
 Checks	Kontroller
+Choose class…	Vælg klasse…
 Circuit	Kreds
 Circuit breaker	Automatsikring
 Circuits	Kredse
 Class	Klasse
+Class name	Klassenavn
 Classes	Klasser
 Classification	Klassifikation
+Classification system	Klassifikationssystem
 Clear filters	Ryd filtre
 Clearance bottom	Afstand nederst
 Clearance top	Afstand øverst
@@ -125,6 +130,7 @@ Close	Luk
 Closed: nothing is routed along it	Spærret: intet føres ad den
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access kræver login: brug Log ind med Cloudflare Access
 Code	Kode
+Code of the class	Klassens kode
 Coding: {}	Kodning: {}
 Coil voltage	Spolespænding
 Collision class	Kollisionsklasse
@@ -147,6 +153,7 @@ Connect	Forbind
 Connected devices	Tilsluttede enheder
 Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
+Connection	Forbindelse
 Connection class	Forbindelsesklasse
 Connection class {} already exists	Forbindelsesklassen {} findes allerede
 Connection definition point	Forbindelsesdefinitionspunkt
@@ -190,6 +197,8 @@ Custom	Brugerdefineret
 Cut threads on the machine	Skær gevind på maskinen
 Cutout	Udskæring
 Cutouts	Udskæringer
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG-tegning
 DXF drawing	DXF-tegning
@@ -212,10 +221,12 @@ Descending	Faldende
 Description	Beskrivelse
 Description (for a whole page: default the page description)	Beskrivelse (for en hel side: standard er sidebeskrivelsen)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Beskrivelse af de genererede sider; {report}, {group}, {from}, {to}, {page}, {pages} og kolonnenavne i krøllede parenteser erstattes; tom: rapportens titel med gruppen
+Description of the macro	Makroens beskrivelse
 Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
 Device box	Enhedsboks
+Device boxes	Enhedsbokse
 Device connection point	Enhedstilslutningspunkt
 Device description	Enhedsbeskrivelse
 Device tag	Enhedsmærkning
@@ -225,6 +236,7 @@ Device {}	Enhed {}
 Device {} already exists	Enheden {} findes allerede
 Devices	Enheder
 Diameter (mm)	Diameter (mm)
+Digits	Cifre
 Dimensions	Dimensioner
 Diode	Diode
 Direction	Retning
@@ -233,6 +245,7 @@ Discard changes	Kassér ændringerne
 Discard the unsaved changes of {}?	Vil du kassere de ikke-gemte ændringer af {}?
 Disconnector, main switch	Adskiller, hovedafbryder
 Display	Visning
+Do not show the numbers on the pages	Vis ikke numrene på siderne
 Document	Dokument
 Documentation	Dokumentation
 Documents	Dokumenter
@@ -271,6 +284,9 @@ Equipotential bonding	Potentialudligning
 Error	Fejl
 Errors	Fejl
 Escape route	Flugtvej
+Every page	Hver side
+Every potential	Hvert potentiale
+Every wire	Hver ledning
 Export	Eksport
 Export as CSV…	Eksportér som CSV…
 Export as JSON…	Eksportér som JSON…
@@ -307,6 +323,7 @@ Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
 Fluid power	Fluidteknik
 Format	Format
+Format (placeholders)	Format (pladsholdere)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektformat, der siger, om blokken gælder, f.eks. project.name = \"Line 1\"; en blok, der ikke gælder, har ingen sider; tom: den gælder
 Forms and frames	Formularer og rammer
 Frame	Ramme
@@ -329,6 +346,7 @@ General	Generelt
 Generate	Generer
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatortilslutningsboks (apparat), som strengene går til, derfra et DC-hovedkabel til hver inverter; tom: ingen
 Geometry	Geometri
+Give a tag to be numbered later (-K1?)	Giv en betegnelse, der nummereres senere (-K1?)
 Gives up a subproject: its pages are unlocked again	Opgiver et delprojekt: dets sider låses op igen
 Gland plate	Flangeplade
 Glare rating	Blændingsvurdering
@@ -337,6 +355,8 @@ Grid	Gitter
 Group	Gruppe
 Group by	Gruppér efter
 Group the pages by structure	Gruppér siderne efter struktur
+Grouping	Gruppering
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Forbindelsens gruppering (tom = ingen): en gruppe i ledningsnummereringen kan tage alle forbindelser med én værdi
 Groups	Grupper
 Harness	Ledningsnet
 Harness data	Ledningsnetdata
@@ -362,6 +382,7 @@ Image	Billede
 Images (PNG, JPEG)	Billeder (PNG, JPEG)
 Import	Import
 Import schemes	Importskemaer
+Import schemes of parts	Importskemaer for artikler
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerer en PLC-hardwarekonfiguration fra AutomationML (f.eks. eksporteret fra TIA Portal): stationer, moduler, adresser, undernet, portforbindelser og variabelkommentarer
 Inch	Tomme
 Incomplete	Ufuldstændig
@@ -398,11 +419,13 @@ Its MPP tracker (input), from 1	Dens MPP-tracker (indgang), fra 1
 Job	Ordre
 Join the Discord server	Bliv medlem af Discord-serveren
 Jumper	Bro
+Keep the tags	Behold betegnelserne
 Key	Nøgle
 Key of the setting, e.g. project.warn_moved or warn_moved	Indstillingens nøgle, f.eks. project.warn_moved eller warn_moved
 Kind	Type
 Label	Etiket
 Labeling scheme	Mærkningsskema
+Labels placed on a wire still show them	Etiketter placeret på en ledning viser dem stadig
 Language	Sprog
 Languages	Sprog
 Larger round holes are milled, mm	Større runde huller fræses, mm
@@ -416,6 +439,7 @@ Last changed by	Sidst ændret af
 Layer	Lag
 Layers	Lag
 Leave out checkpoints, release projects and wiring marks	Udelad kontrolpunkter, frigivelsesprojekter og ledningsmarkeringer
+Leave the device without a tag	Lad enheden være uden betegnelse
 Left	Venstre
 Left side	Venstre side
 Legal and privacy	Juridisk information og privatliv
@@ -518,7 +542,9 @@ Name of the plot, e.g. the cadastral parcel	Grundens navn, f.eks. matriklen
 Name of the point, e.g. a survey point	Punktets navn, f.eks. et målepunkt
 Name of the template	Skabelonens navn
 Name of the title block	Tegningshovedets navn
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Navne: letter (kendingsbogstaver), n (tæller), page, column og row (hvor hovedfunktionen står), forbundet med &
 Net	Net
+Neutral (N)	Nulleder (N)
 Never	Aldrig
 New	Ny
 New accessory list	Ny tilbehørsliste
@@ -527,6 +553,7 @@ New identifier	Ny betegnelse
 New installation	Ny installation
 New name	Nyt navn
 New part number	Nyt artikelnummer
+New tags	Nye betegnelser
 Next	Næste
 Next inspection	Næste inspektion
 Next page	Næste side
@@ -553,6 +580,7 @@ No labeling scheme named {}	Intet mærkningsskema med navnet {}
 No layer {}	Intet lag {}
 No machine {}	Ingen maskine {}
 No macro named {}	Ingen makro med navnet {}
+No numbers for	Ingen numre for
 No observer {}	Ingen observatør {}
 No page named {}	Ingen side med navnet {}
 No page with id {}	Ingen side med id {}
@@ -595,6 +623,8 @@ No wire with id {}	Ingen ledning med id {}
 No workspace named {}	Der er intet arbejdsområde med navnet {}
 Nominal size	Nominel størrelse
 None	Ingen
+None chosen: all	Ingen valgt: alle
+None chosen: all; hoses and pipes stay	Ingen valgt: alle; slanger og rør bliver
 Not OK	Ikke OK
 Not a check scheme: {}	Ikke et kontrolskema: {}
 Not a language code: {}	Ikke en sprogkode: {}
@@ -619,17 +649,25 @@ Number	Nummer
 Number of cables	Antal kabler
 Number of devices	Antal enheder
 Number of down conductors (0: as many as the class needs for the walls)	Antal nedledere (0: så mange som klassen kræver for væggene)
+Number the device	Nummerér enheden
 Number the sections 1, 2, 3 … on every level first	Nummerér først afsnittene 1, 2, 3 … på hvert niveau
 Numbering schemes of the revision index	Nummereringsskemaer for revisionsindekset
+Numbering schemes of wires and devices	Nummereringsskemaer for ledninger og enheder
 Numbers the slots of the cards of a rack in the order of its table	Nummererer pladserne for kortene i et rack i den rækkefølge, de står i dets tabel
 OK	OK
 Object	Objekt
 Off	Fra
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Ældre versioner af OpenECraft, også kollegers, kan ikke åbne det konverterede projekt.
 On	Til
+One number per connection (shared by its wires)	Ét nummer pr. forbindelse (fælles for dens ledninger)
+One number per wire (between two connection points)	Ét nummer pr. ledning (mellem to tilslutningspunkter)
+Only at function definitions	Kun ved funktionsdefinitioner
 Only cables with a question mark in their tag get a number	Kun kabler med et spørgsmålstegn i mærkningen får et nummer
+Only conductors	Kun ledere
 Only rows containing this text	Kun rækker, der indeholder denne tekst
 Only the boxes this update scheme takes	Kun de bokse, som dette opdateringsskema tager
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Kun de ledninger, som skemaets filter beholder, nummereres; de andre beholder deres numre
+Only trades	Kun fag
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
 Only {} connected	Kun {} tilsluttet
 Open	Åben
@@ -666,10 +704,12 @@ PLC address {} used on several cards: {}	PLC-adressen {} bruges på flere kort: 
 PLC address {} used {} times on card {}	PLC-adressen {} bruges {} gange på kort {}
 PLC card	PLC-kort
 PLC channels	PLC-kanaler
+PLC connection points	PLC-tilslutningspunkter
 PV array	Solcelleanlæg
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakningsstørrelse
 Page	Side
+Page / column (3.4.1)	Side / kolonne (3.4.1)
 Page description	Sidebeskrivelse
 Page name	Sidenavn
 Page name as shown by list_pages	Sidenavn som vist af list_pages
@@ -708,6 +748,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Artikler (CSV, JSON, BMEcat
 Passed	Godkendt
 Password	Adgangskode
 Paste	Sæt ind
+Phase (L)	Faseleder (L)
 Phase sequence	Faserækkefølge
 Phases	Faser
 Phone	Telefon
@@ -741,6 +782,7 @@ Position switch, proximity sensor	Positionsafbryder, nærhedsføler
 Position switches	Positionsafbrydere
 Potential	Potentiale
 Potential name	Potentialenavn
+Potential name (L1, +24V, otherwise counted)	Potentialenavn (L1, +24V, ellers nummereret)
 Potential overview	Potentialeoversigt
 Potentials	Potentialer
 Power	Effekt
@@ -750,6 +792,7 @@ Power supply	Strømforsyning
 Power supply unit	Strømforsyning
 Pre-planning	Forprojektering
 Preferred: the routing takes a longer way along it	Foretrukket: føringen tager en længere vej ad den
+Prefix	Præfiks
 Press	Presse
 Previous page	Forrige side
 Price	Pris
@@ -781,6 +824,7 @@ Prospective fault current at the origin (kA)	Forventet fejlstrøm ved forsynings
 Protection	Beskyttelse
 Protective conductor (Ω)	Beskyttelsesleder (Ω)
 Protective device	Beskyttelsesenhed
+Protective earth (PE)	Beskyttelsesleder (PE)
 Protective measure	Beskyttelsesforanstaltning
 Pump	Pumpe
 Push button, switch	Trykknap, afbryder
@@ -897,6 +941,7 @@ Select a part in the tree or create a new one.	Vælg en artikel i træet, eller 
 Selection list	Valgliste
 Sensors, switches, pushbuttons	Sensorer, afbrydere, trykknapper
 Separator text	Skilletekst
+Sequential (1, 2, 3 …)	Fortløbende (1, 2, 3 …)
 Server	Server
 Service space	Serviceområde
 Settings	Indstillinger
@@ -916,6 +961,7 @@ Sign in with Cloudflare Access	Log ind med Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Login med Cloudflare Access i webbrowseren…
 Sign out	Log af
 Sign the report	Underskriv rapporten
+Signal	Signal
 Signal lamp	Signallampe
 Signal range	Signalområde
 Signal type	Signaltype
@@ -928,6 +974,7 @@ Signed in with Cloudflare Access	Logget ind med Cloudflare Access
 Signed out	Logget af
 Signing in…	Logger på…
 Simulation	Simulering
+Single wires	Enkeltledninger
 Single-line	Enstreget
 Single-line / multi-line	Enstreget / flerstreget
 Single-line diagram	Enstregsdiagram
@@ -948,6 +995,7 @@ Standard	Standard
 Standards	Standarder
 Star source	Stjernekilde
 Start	Start
+Start at	Start ved
 Started	Startet
 State	Tilstand
 Station	Station
@@ -965,6 +1013,7 @@ Successor	Efterfølger
 Summary	Resumé
 Supplementary field	Ekstra felt
 Supplier	Leverandør
+Suppliers	Leverandører
 Supply	Forsyning
 Supply system	Forsyningsnet
 Swing frame	Svingramme
@@ -979,6 +1028,7 @@ T-junction	T-stykke
 Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
+Tags to be numbered later (-K1?)	Betegnelser, der nummereres senere (-K1?)
 Target	Mål
 Task area	Synsopgaveområde
 Technical data	Tekniske data
@@ -999,8 +1049,10 @@ Text height in mm	Teksthøjde i mm
 Text to find	Tekst, der skal søges efter
 Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
+The catalog cannot be read: {}	Kataloget kan ikke læses: {}
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The changes are listed as files only: {}	Ændringerne vises kun som filer: {}
+The classes cannot be read: {}	Klasserne kan ikke læses: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Kopierne får det næste nummer efter det højeste i deres struktur eller afsnit
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
@@ -1026,6 +1078,7 @@ The project changed: the simulation starts at rest again	Projektet er ændret: s
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The project has no collected file {}	Projektet har ingen indsamlet fil {}
 The project has no numbering scheme {}	Projektet har intet nummereringsskema {}
+The project has no parts import scheme {}	Projektet har intet importskema for artikler {}
 The project is in no commit yet	Projektet er endnu ikke i noget commit
 The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The project name is empty	Projektnavnet er tomt
@@ -1039,6 +1092,7 @@ The short and long names of the manufacturers and suppliers	De korte og lange na
 The sign-in was cancelled	Login blev annulleret
 The symbol is placed in the project	Symbolet bruges i projektet
 The template has no parameter {}	Skabelonen har ingen parameter {}
+The text is no BMEcat catalog	Teksten er ikke et BMEcat-katalog
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
 There is no room for the items side by side	Der er ikke plads til elementerne side om side
 Thermal	Termik
@@ -1135,7 +1189,10 @@ Warning	Advarsel
 Warnings	Advarsler
 Weather file (EPW)	Vejrfil (EPW)
 Weight	Vægt
+When a symbol is placed	Når et symbol placeres
+When devices the project has already are pasted	Når enheder, som projektet allerede har, indsættes
 White	Hvid
+Whole project	Hele projektet
 Why the message is accepted	Hvorfor meddelelsen er accepteret
 Width	Bredde
 Width and height must be greater than 0	Bredde og højde skal være større end 0
@@ -1149,6 +1206,7 @@ Wire number	Ledningsnummer
 Wire numbering	Ledningsnummerering
 Wired	Trukket
 Wires	Ledninger
+Wires of harnesses	Ledninger i ledningsnet
 Wiring	Ledningsføring
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Der udføres arbejde, som er farligt i mørke: området bevarer en tiendedel af sin belysningsstyrke, mindst 15 lx, i nøddrift
 Workflow bundles	Skemapakker
@@ -1192,6 +1250,7 @@ yes	ja
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} har allerede et monteringsplan {}
 {} cannot be operated by hand	{} kan ikke betjenes manuelt
+{} cannot be read: {}	{} kan ikke læses: {}
 {} changes of the operation journal were not in the files yet: they were replayed	{} ændringer i operationsjournalen var endnu ikke i filerne: de er anvendt igen
 {} circuits	{} kredse
 {} does not stand on the floor: choose a part marked for floor mounting	{} står ikke på gulvet: vælg en artikel, der er markeret til gulvmontage

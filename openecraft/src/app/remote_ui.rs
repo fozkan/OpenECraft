@@ -446,7 +446,7 @@ impl App {
         let mut open = !esc;
         let mut action = None;
         window.open(&mut open).default_width(520.0).min_width(380.0).show(ctx, |ui| {
-            let Remote { draft: Some(d), projects, .. } = &mut self.remote else { return };
+            let Remote { draft: Some(d), projects, .. } = &mut *self.remote else { return };
             let c = crate::style::colors(ui.visuals().dark_mode);
             if !d.loaded {
                 if d.busy {

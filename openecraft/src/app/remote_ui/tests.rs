@@ -58,7 +58,7 @@ fn live_http_shared_saves_are_serialized_and_confirm_only_what_they_sent() {
         let ctx = egui::Context::default();
         let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
         app.replace_project(project(), None);
-        app.remote = Remote::default();
+        *app.remote = Remote::default();
         app.remote.url = url.clone();
         app.remote.user = user.into();
         app.remote.token = std::env::var(format!("OPENECRAFT_LIVE_TEST_{}", user.to_uppercase())).expect("test account token");
@@ -214,7 +214,7 @@ fn shared_app() -> (App, Project, ServerProject) {
     app.replace_project(baseline, None);
     let baseline = app.session.prj.clone();
     // A fresh Remote has no real Store attached; the query prevents OS lookup.
-    app.remote = Remote::default();
+    *app.remote = Remote::default();
     app.remote.url = "http://127.0.0.1:9/?synthetic-app-sign-out-test".into();
     app.remote.user = "synthetic-Alice".into();
     app.remote.token = "synthetic-token".into();
@@ -532,7 +532,7 @@ fn a_link_opens_its_server_project_instead_of_the_one_of_the_last_session() {
         let mut creation = eframe::CreationContext::_new_kittest(egui::Context::default());
         creation.storage = Some(&storage);
         let mut app = App::new(&creation);
-        app.remote = Remote::default();
+        *app.remote = Remote::default();
         app.link = link;
         app.start(true, false, None);
         app
@@ -699,7 +699,7 @@ fn an_edit_of_what_another_user_locked_is_taken_out_of_the_undo_steps() {
 fn opening_a_shared_project_takes_the_servers_id_counter_as_no_step() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.remote = Remote::default();
+    *app.remote = Remote::default();
     // Below the ids in use, so that opening moves the counter on: the server's counter is kept as given.
     let opened = Opened { first_id: 1, snapshot: Snapshot { project: project(), ..Default::default() }, ..Default::default() };
     let writes = app.session.prj.writes();

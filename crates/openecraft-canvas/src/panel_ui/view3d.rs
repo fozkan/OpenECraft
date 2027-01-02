@@ -450,7 +450,7 @@ impl PanelUi {
             if self.drag_3d.is_some() && !self.look_only {
                 aim = self.drag_in_3d(ui, &resp, &painter, prj, an, ei, &seen);
             } else if hanging {
-                aim = self.place_in_3d(ui, &resp, &painter, prj, ei, &seen, picking);
+                aim = self.place_in_3d(ui, &resp, &painter, prj, an, ei, &seen, picking);
                 if picking {
                     return;
                 }

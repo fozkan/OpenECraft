@@ -3,7 +3,7 @@
 //! templates the terminals of the area fill in strip order, never one beyond it. What stands before the first main
 //! terminal takes the parts of the strip, as a strip without main terminals does.
 
-use super::{base_of, is_terminal_part, part_by_number, part_levels, terminals, Terminal};
+use super::{all_terminals, base_of, is_terminal_part, part_by_number, part_levels, symbol_of, terminals, Terminal};
 use crate::model::{Project, SymbolInst};
 use crate::parts::{FnKind, Part};
 use openecraft_i18n::tr_fmt;
@@ -46,9 +46,9 @@ pub fn templates(part: &Part) -> usize {
     }
 }
 
-/// The areas of `strip`; a single one where it has no main terminals or does not use them.
+/// The areas of `strip` with the terminals on no page yet; a single one where it has no main terminals or does not use them.
 pub fn areas(prj: &Project, strip: &str) -> Vec<Area> {
-    areas_of(prj, strip, terminals(prj, strip))
+    areas_of(prj, strip, all_terminals(prj, strip))
 }
 
 /// [`areas`] of the terminals `list` of the strip.
@@ -56,7 +56,7 @@ pub(super) fn areas_of(prj: &Project, strip: &str, list: Vec<Terminal>) -> Vec<A
     let whole = prj.strips.get(strip).is_some_and(|d| d.no_main_terminals);
     let mut out: Vec<Area> = Vec::new();
     for t in list {
-        let s = &prj.pages[t.page].symbols[t.sym];
+        let s = symbol_of(prj, &t);
         if s.area_start && !whole {
             let part = part_by_number(prj, &s.area_part);
             // A part no longer known still is the one of the area: nothing fills it.
@@ -70,23 +70,23 @@ pub(super) fn areas_of(prj: &Project, strip: &str, list: Vec<Terminal>) -> Vec<A
     out
 }
 
-/// The designations the function templates name for the terminals of `strip` that fill them, in strip order. An area
-/// without a part has the templates of the first terminal part of the strip that names one.
+/// The designations the function templates name for the [`terminals`] of `strip` that fill them, in strip order; those on
+/// no page yet fill theirs too. An area without a part has the templates of the first terminal part of the strip that names one.
 pub fn designations(prj: &Project, strip: &str) -> Vec<Option<String>> {
     let names = |part: &Part| -> Vec<Option<String>> {
         part.functions.iter().filter(|f| f.kind == FnKind::Terminal).map(|f| Some(f.designation.trim().to_string()).filter(|d| !d.is_empty() && !d.contains(['@', '?', ',']))).collect()
     };
     let mut of_strip = super::terminal_parts(prj, strip).iter().map(|p| names(p)).find(|n| n.iter().any(Option::is_some)).unwrap_or_default().into_iter();
-    let mut out = Vec::new();
+    let mut named: HashMap<u64, Option<String>> = HashMap::new();
     for a in areas(prj, strip) {
         if a.part.is_empty() {
-            out.extend(a.terminals.iter().map(|_| of_strip.next().flatten()));
+            named.extend(a.terminals.iter().map(|t| (t.id, of_strip.next().flatten())));
         } else {
             let mut own = part_by_number(prj, &a.part).map(|p| names(&p)).unwrap_or_default().into_iter();
-            out.extend(a.terminals.iter().map(|_| own.next().flatten()));
+            named.extend(a.terminals.iter().map(|t| (t.id, own.next().flatten())));
         }
     }
-    out
+    terminals(prj, strip).iter().map(|t| named.remove(&t.id).flatten()).collect()
 }
 
 /// The part of a terminal that stands in an area with one.
@@ -98,7 +98,7 @@ pub(super) struct Covered {
 
 /// The terminals `list` of `strip` that stand in areas with a part, by their ids.
 pub(super) fn covered(prj: &Project, strip: &str, list: &[Terminal]) -> HashMap<u64, Covered> {
-    if !list.iter().any(|t| !prj.pages[t.page].symbols[t.sym].area_part.is_empty()) {
+    if !list.iter().any(|t| !symbol_of(prj, t).area_part.is_empty()) {
         return HashMap::new();
     }
     let mut out = HashMap::new();
@@ -116,7 +116,7 @@ pub(super) fn part_of(prj: &Project, s: &SymbolInst) -> Option<String> {
     if let Some(part) = super::kept_strip(prj, &s.tag, |k| k.area_parts.get(&s.id).cloned()) {
         return part;
     }
-    covered(prj, &s.tag, &terminals(prj, &s.tag)).remove(&s.id).map(|c| c.part)
+    covered(prj, &s.tag, &all_terminals(prj, &s.tag)).remove(&s.id).map(|c| c.part)
 }
 
 /// Whether an area of `strip` has a part.
@@ -146,10 +146,10 @@ fn no_start(prj: &Project, strip: &str, list: &[Terminal], id: u64) -> Option<St
 /// Makes the terminals `ids` of `strip` main terminals, or ordinary ones again, which gives up the parts of their areas.
 /// Refused, and nothing changes, inside a block.
 pub fn set_main(prj: &mut Project, strip: &str, ids: &[u64], main: bool) -> Result<(), String> {
-    let list = terminals(prj, strip);
+    let (list, all) = (terminals(prj, strip), all_terminals(prj, strip));
     for &id in ids {
         found(&list, strip, id)?;
-        if let Some(why) = no_start(prj, strip, &list, id).filter(|_| main) {
+        if let Some(why) = no_start(prj, strip, &all, id).filter(|_| main) {
             return Err(why);
         }
     }
@@ -166,10 +166,10 @@ pub fn set_main(prj: &mut Project, strip: &str, ids: &[u64], main: bool) -> Resu
 /// Takes the mark of a main terminal off those that stand on the block of a terminal before them: a block is in one
 /// area. One whose area has a part keeps it and is named by [`findings`].
 pub(crate) fn settle(prj: &mut Project, strip: &str) {
-    let list = terminals(prj, strip);
+    let (list, all) = (terminals(prj, strip), all_terminals(prj, strip));
     let inside = |t: &&Terminal| {
         let s = &prj.pages[t.page].symbols[t.sym];
-        s.area_start && s.area_part.is_empty() && no_start(prj, strip, &list, t.id).is_some()
+        s.area_start && s.area_part.is_empty() && no_start(prj, strip, &all, t.id).is_some()
     };
     let off: Vec<Terminal> = list.iter().filter(inside).cloned().collect();
     for t in &off {
@@ -209,7 +209,7 @@ pub fn set_part(prj: &mut Project, strip: &str, id: u64, number: &str) -> Result
 /// What is wrong with the areas of `strip`, with the ids of the terminals: more terminals than the part has templates,
 /// a part that is not known, a block that stands in two areas.
 pub fn findings(prj: &Project, strip: &str) -> Vec<(String, Vec<u64>)> {
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let areas = areas_of(prj, strip, list.clone());
     let mut out = Vec::new();
     let mut area_of: HashMap<u64, usize> = HashMap::new();

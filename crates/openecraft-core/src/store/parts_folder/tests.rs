@@ -651,7 +651,8 @@ fn full() -> Part {
         "photometry": { "name": "L", "c": [0.0], "gamma": [0.0, 90.0], "cd": [100.0, 0.5], "lamp_flux": 900.0, "absolute": true, "lamps": 1, "lamp": "LED", "colour": "830", "colour_rendering": "80", "power": 9.0, "luminous": { "c0": 60.0 } },
         "connection_points": [{ "pin": "1", "pos": [1.0, 2.0, 3.0], "min_cross_section": 0.5, "max_cross_section": 4.0, "max_wires": 2, "depth": 9.0, "turn": 45.0, "tilt": -10.0 }],
         "catalog": "c", "lifecycle": portal::Lifecycle::Discontinued, "successor": "ACME.N", "variant_of": "ACME.B", "variant": "1", "variant_rule": "x = 1",
-        "attachments": [{ "id": "f-17", "name": "manual.pdf", "size": 3 }], "revision": 7, "modified": 1700000000, "portal_id": "p", "licence": "Own data", "drive_device_type": "d"
+        "attachments": [{ "id": "f-17", "name": "manual.pdf", "size": 3 }], "revision": 7, "modified": 1700000000, "portal_id": "p", "licence": "Own data", "drive_device_type": "d",
+        "class": { "system": "TEST-1.0", "code": "1201", "name": "Switches" }
     });
     json.as_object_mut().unwrap().extend(rest.as_object().unwrap().clone());
     let part: Part = serde_json::from_value(json).unwrap();

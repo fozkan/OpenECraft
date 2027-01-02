@@ -120,3 +120,20 @@ fn what_names_one_object_is_not_shared() {
     assert!(keys.iter().any(|k| k == "function.function_text") && keys.iter().any(|k| k == "plc.data_type"), "{keys:?}");
     assert!(NAMING.iter().all(|n| !keys.iter().any(|k| k == n)), "{keys:?}");
 }
+
+#[test]
+fn a_device_without_a_symbol_has_the_definition_of_its_part() {
+    let mut prj = project();
+    prj.parts.push(Part { number: "VFD".into(), group: "Drives".into(), subgroup: "Frequency converter".into(), ..Default::default() });
+    let part = |number: &str| PartRef { number: number.into(), count: 1, ..Default::default() };
+    prj.devices.insert("-T1".into(), DeviceData { parts: vec![part("VFD")], ..Default::default() });
+    prj.devices.get_mut("-K1").unwrap().parts = vec![part("VFD")];
+    let of = |tag: &str| function_def(&prj, &Object::Device(tag.into())).map(|d| d.key.as_str());
+    // The symbol of a device goes before its part.
+    assert_eq!((of("-T1"), of("-K1"), of("-K9")), (Some("fn.vfd"), Some("fn.coil"), None));
+    // So does a function of it that is on no page.
+    let mut coil = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| functions::of_symbol(&prj, s).is_some_and(|d| d.key == "fn.coil")).unwrap().clone();
+    coil.tag = "-T1".into();
+    prj.keep_unplaced(coil, 0);
+    assert_eq!(function_def(&prj, &Object::Device("-T1".into())).map(|d| d.key.as_str()), Some("fn.coil"));
+}

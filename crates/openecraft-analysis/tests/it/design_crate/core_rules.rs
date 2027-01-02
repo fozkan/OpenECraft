@@ -73,6 +73,46 @@ fn a_protective_conductor_goes_to_the_protective_core_and_the_rest_stays() {
     assert!(run(&mut prj, true).iter().all(|p| !p.moves()) && prj == before, "a second run finds nothing");
 }
 
+/// F06.6: a definition point names the pair of its connection, which goes onto a core of it; one without a pair gives way.
+#[test]
+fn a_connection_goes_to_a_core_of_the_pair_its_point_names() {
+    let mut prj = motor("1 2 3 4 GNYE", "1.5 mm²", ["1", "2", "3", "GNYE"]);
+    // The index can count the cores of a pair: 2.1 and 2.2 are pair 2.
+    prj.cables[0].set_pairs(["1", "1", "2.1", "2.2"]);
+    let ask = |prj: &mut Project, x: usize, pair: &str| {
+        let (id, w) = (prj.new_id(), prj.pages[0].wires[x].clone());
+        prj.pages[0].conn_defs.push(ConnDef { id, line: w.id, pos: w.at_share(0.5), t: 0.5, pair: pair.into(), cable: CABLE.into(), ..Default::default() });
+    };
+    ask(&mut prj, 0, "2");
+    ask(&mut prj, 1, "2.2");
+    let issues = |prj: &Project| openecraft_analysis::checked_analysis(prj).issues.iter().filter(|i| i.message().contains("is not of pair 2")).count();
+    assert!(openecraft_analysis::checked_analysis(&prj).issues.iter().all(|i| !i.message().contains("has only the core")));
+    assert_eq!(issues(&prj), 2);
+    let plan = run(&mut prj, true);
+    assert!(plan.iter().all(|p| p.misfit.is_none()), "{plan:?}");
+    let on = cores(&prj);
+    let core = |pin: &str| on.iter().find(|c| c.0 == pin).unwrap().1.as_str();
+    let mut pair = [core("U1"), core("V1")];
+    pair.sort_unstable();
+    assert_eq!((pair, core("PE")), (["3", "4"], "GNYE"));
+    assert!(["1", "2"].contains(&core("W1")));
+    assert_eq!(issues(&prj), 0);
+
+    // A pair with no free core left, and one the cable does not have.
+    ask(&mut prj, 2, "2");
+    let at = |prj: &Project, plan: &[Place], x: usize| {
+        let wire = prj.pages[0].wires[x].id;
+        let key = drawn(prj).iter().find(|c| c.wires.iter().any(|w| w.1 == wire)).unwrap().key;
+        plan.iter().find(|p| p.key == key).unwrap().clone()
+    };
+    let plan = run(&mut prj, true);
+    assert_eq!(at(&prj, &plan, 2).misfit, Some(Misfit::NoneFree));
+    prj.pages[0].conn_defs.last_mut().unwrap().pair = "7".into();
+    let plan = run(&mut prj, true);
+    let place = at(&prj, &plan, 2);
+    assert_eq!((place.misfit, place.moves()), (Some(Misfit::Pair), false));
+}
+
 #[test]
 fn a_protective_conductor_never_lands_on_another_core_nor_another_on_its() {
     // No protective core: the conductor stays where it is and is named, and none takes its core.
@@ -153,6 +193,21 @@ fn a_line_takes_the_fitting_cores_of_the_standard_cable() {
     let c = prj.cable(CABLE).unwrap();
     assert_eq!((c.core_list().join(" ").as_str(), c.cross_section.as_str(), c.part.as_str(), c.cable_type.as_str()), ("GNYE BN BK GY", "1.5 mm²", "", ""));
     assert!(cabledef::problems(&prj).is_empty());
+}
+
+/// F06.6: the cores bring their pairs along; one whose pair got no other connection is in none.
+#[test]
+fn the_cores_of_the_standard_cable_keep_their_pairs() {
+    let drawn = |cores: &str, core_pairs: &str| {
+        let mut prj = bare_motor(cores);
+        prj.parts.iter_mut().filter(|p| p.number == "STD").for_each(|p| p.tech_data += &format!("\nCore pairs: {core_pairs}"));
+        draw(&mut prj, 0, across(), CABLE);
+        let c = prj.cable(CABLE).unwrap();
+        c.core_list().iter().map(|n| (n.clone(), c.pair_of(n).to_string())).collect::<Vec<_>>()
+    };
+    let named = |list: &[(&str, &str)]| list.iter().map(|(c, p)| (c.to_string(), p.to_string())).collect::<Vec<_>>();
+    assert_eq!(drawn("GNYE WH BN GN YE", "- 1 1 2 2"), named(&[("GNYE", ""), ("WH", "1"), ("BN", "1"), ("GN", "")]));
+    assert_eq!(drawn("WH BN GN YE GNYE", "1 1 1"), named(&[("WH", "1"), ("BN", "1"), ("GN", "1"), ("GNYE", "")]));
 }
 
 /// Without a protective core the protective conductor stays without a core, and the check names the line.

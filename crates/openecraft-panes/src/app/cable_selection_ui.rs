@@ -1,10 +1,11 @@
 //! The Select cable parts dialog (roadmap F09.9): the preselection list of the project and what a
-//! run chooses. Changes and the run are the commands `cable_selection` and `select_cable_parts` of
-//! the plugin `routing`.
+//! run chooses. The run is the command `select_cable_parts` of the plugin `routing`; a change of the
+//! settings is that of `cable_selection` with the parts only the library has ([`set_selection`]).
 
 use crate::session::Session;
 use openecraft_core::cable_selection::{self, Choice, Open, Range};
 use openecraft_core::model::cable_selection::{CableChoice, CableSelection};
+use openecraft_core::model::Project;
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
@@ -26,13 +27,20 @@ pub struct CablePartSelection {
 pub struct CablePartOut {
     /// A command of the plugin `routing` and its arguments: one undo step.
     pub command: Option<(&'static str, Value)>,
+    /// The settings changed: a step that also takes the parts new in the list into the project ([`set_selection`]).
+    pub settings: Option<CableSelection>,
     pub close: bool,
 }
 
-/// The arguments of `cable_selection` for `set`.
-pub fn settings_args(set: &CableSelection) -> Value {
-    let list: Vec<Value> = set.list.iter().map(|c| json!({ "part": c.part, "max_voltage": c.max_voltage })).collect();
-    json!({ "list": list, "spares": set.spares, "spares_from": set.spares_from })
+/// The settings `set` of the automatic selection, with the parts new in the list: one may be in the parts library only,
+/// where no run would find it.
+pub fn set_selection(prj: &mut Project, parts_db: &PartsDb, set: CableSelection) {
+    for c in &set.list {
+        if !prj.wire_settings.cables.list.iter().any(|old| old.part == c.part) {
+            parts::ensure_in_project(prj, parts_db, &c.part);
+        }
+    }
+    prj.wire_settings.cables = set;
 }
 
 impl CablePartSelection {
@@ -96,7 +104,7 @@ impl CablePartSelection {
             out.close = ui.button(tr("Close")).clicked();
         });
         if set != *now && out.command.is_none() {
-            out.command = Some(("cable_selection", settings_args(&set)));
+            out.settings = Some(set);
         }
         out
     }

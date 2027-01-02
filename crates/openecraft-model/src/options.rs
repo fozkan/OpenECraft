@@ -495,6 +495,11 @@ impl Project {
         self.model_options.unplaced.iter().flat_map(|p| p.item.symbols())
     }
 
+    /// The function at place `index` of [`Project::unplaced_functions`]: each is an entry of its own.
+    pub fn unplaced_function_at(&self, index: usize) -> Option<&SymbolInst> {
+        self.model_options.unplaced.get(index)?.item.symbols().iter().next()
+    }
+
     /// Keeps the function `s`, which is on no page, unplaced; `page`: the page it was on (0: none).
     pub fn keep_unplaced(&mut self, s: SymbolInst, page: u64) {
         self.model_options.unplaced.push(Parked { page, index: 0, item: Item::Symbol(Box::new(s)), order: Vec::new() });
@@ -507,6 +512,11 @@ impl Project {
             Item::Symbol(s) => Some(*s),
             _ => None,
         }
+    }
+
+    /// The unplaced function `id`, to change it.
+    pub fn unplaced_function_mut(&mut self, id: u64) -> Option<&mut SymbolInst> {
+        self.model_options.unplaced.iter_mut().flat_map(|p| p.item.symbols_mut()).find(|s| s.id == id)
     }
 
     /// Leaves the switched-off pages, the lost content and the unplaced functions out of a copy that takes only some

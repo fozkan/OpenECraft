@@ -34,6 +34,7 @@ Add link	Bağlantı ekle
 Add to favorites	Sık kullanılanlara ekle
 Address	Adres
 Administrator	Yönetici
+All connections of the filter	Filtrenin tüm bağlantıları
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Tüm sözcükler bulunmalıdır; AND, OR ve NOT büyük harfle, metinler tırnak içinde, * ve ? joker karakter olarak
 Aluminium	Alüminyum
 Ambient temperature	Ortam sıcaklığı
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Kablo
 Cable clamp rail	Kablo sabitleme rayı
 Cable core	Kablo damarı
+Cable cores	Kablo damarları
 Cable definition	Kablo tanımı
 Cable duct	Kablo kanalı
 Cable overview	Kablo genel bakışı
@@ -110,12 +112,15 @@ Check settings	Kontrol ayarları
 Check {} failed: {}	{} kontrolü başarısız oldu: {}
 Checking the project	Proje kontrol ediliyor
 Checks	Kontroller
+Choose class…	Sınıf seç…
 Circuit	Devre
 Circuit breaker	Minyatür devre kesici
 Circuits	Devreler
 Class	Sınıf
+Class name	Sınıf adı
 Classes	Sınıflar
 Classification	Sınıflandırma
+Classification system	Sınıflandırma sistemi
 Clear filters	Filtreleri temizle
 Clearance bottom	Alt mesafe
 Clearance top	Üst mesafe
@@ -125,6 +130,7 @@ Close	Kapat
 Closed: nothing is routed along it	Kapalı: üzerinden hiçbir şey döşenmez
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access oturum açmayı istiyor: Cloudflare Access ile oturum aç düğmesini kullanın
 Code	Kod
+Code of the class	Sınıfın kodu
 Coding: {}	Kodlama: {}
 Coil voltage	Bobin gerilimi
 Collision class	Çakışma sınıfı
@@ -147,6 +153,7 @@ Connect	Bağlan
 Connected devices	Bağlı cihazlar
 Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
+Connection	Bağlantı
 Connection class	Bağlantı sınıfı
 Connection class {} already exists	{} bağlantı sınıfı zaten var
 Connection definition point	Bağlantı tanım noktası
@@ -190,6 +197,8 @@ Custom	Özel
 Cut threads on the machine	Dişleri makinede aç
 Cutout	Kesim
 Cutouts	Kesimler
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG çizimi
 DXF drawing	DXF çizimi
@@ -212,10 +221,12 @@ Descending	Azalan
 Description	Açıklama
 Description (for a whole page: default the page description)	Açıklama (sayfanın tamamı için: varsayılan sayfa açıklaması)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Oluşturulan sayfaların açıklaması; {report}, {group}, {from}, {to}, {page}, {pages} ve süslü parantez içindeki sütun adları değiştirilir; boş: grupla birlikte raporun başlığı
+Description of the macro	Makronun açıklaması
 Designation	Tanım
 Device	Cihaz
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Modüllerin ait olduğu cihaz (PV jeneratörü); parçaları onları malzeme listesinde sayar
 Device box	Cihaz kutusu
+Device boxes	Cihaz kutuları
 Device connection point	Cihaz bağlantı noktası
 Device description	Cihaz tanımı
 Device tag	Cihaz etiketi
@@ -225,6 +236,7 @@ Device {}	Cihaz {}
 Device {} already exists	{} cihazı zaten var
 Devices	Cihazlar
 Diameter (mm)	Çap (mm)
+Digits	Basamak
 Dimensions	Boyutlar
 Diode	Diyot
 Direction	Yön
@@ -233,6 +245,7 @@ Discard changes	Değişiklikleri at
 Discard the unsaved changes of {}?	{} öğesinin kaydedilmemiş değişiklikleri atılsın mı?
 Disconnector, main switch	Ayırıcı, ana şalter
 Display	Görünüm
+Do not show the numbers on the pages	Numaraları sayfalarda gösterme
 Document	Belge
 Documentation	Dokümantasyon
 Documents	Belgeler
@@ -272,6 +285,9 @@ Equipotential bonding	Eş potansiyel kuşaklama
 Error	Hata
 Errors	Hatalar
 Escape route	Kaçış yolu
+Every page	Her sayfa
+Every potential	Her potansiyel
+Every wire	Her tel
 Export	Dışa aktar
 Export as CSV…	CSV olarak dışa aktar…
 Export as JSON…	JSON olarak dışa aktar…
@@ -308,6 +324,7 @@ Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
 Fluid power	Akışkan gücü
 Format	Format
+Format (placeholders)	Format (yer tutucular)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Bloğun geçerli olup olmadığını söyleyen proje formatı, örn. project.name = \"Line 1\"; geçerli olmayan bloğun sayfası yoktur; boş: geçerlidir
 Forms and frames	Formlar ve çerçeveler
 Frame	Çerçeve
@@ -330,6 +347,7 @@ General	Genel
 Generate	Oluştur
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Dizilerin gittiği jeneratör bağlantı kutusu (cihaz), oradan her invertere bir DC ana kablo; boş: yok
 Geometry	Geometri
+Give a tag to be numbered later (-K1?)	Sonra numaralandırılacak bir etiket ver (-K1?)
 Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: sayfalarının kilidi yeniden açılır
 Gland plate	Rakor plakası
 Glare rating	Kamaşma değerlendirmesi
@@ -338,6 +356,8 @@ Grid	Izgara
 Group	Grup
 Group by	Gruplama ölçütü
 Group the pages by structure	Sayfaları yapıya göre grupla
+Grouping	Gruplama
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Bağlantının gruplaması (boş = yok): tel numaralandırmasının bir grubu aynı değerdeki tüm bağlantıları alabilir
 Groups	Gruplar
 Harness	Kablo demeti
 Harness data	Kablo demeti verileri
@@ -363,6 +383,7 @@ Image	Görüntü
 Images (PNG, JPEG)	Görüntüler (PNG, JPEG)
 Import	İçe aktar
 Import schemes	İçe aktarma şemaları
+Import schemes of parts	Parça içe aktarma şemaları
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML'den (ör. TIA Portal'dan dışa aktarılmış) bir PLC donanım yapılandırmasını içe aktarır: istasyonlar, modüller, adresler, alt ağlar, port bağlantıları ve değişken açıklamaları
 Inch	İnç
 Incomplete	Eksik
@@ -399,11 +420,13 @@ Its MPP tracker (input), from 1	MPP izleyicisi (giriş), 1'den itibaren
 Job	İş emri
 Join the Discord server	Discord sunucusuna katıl
 Jumper	Köprü
+Keep the tags	Etiketleri koru
 Key	Anahtar
 Key of the setting, e.g. project.warn_moved or warn_moved	Ayarın anahtarı, ör. project.warn_moved veya warn_moved
 Kind	Tür
 Label	Yazı
 Labeling scheme	Etiketleme şeması
+Labels placed on a wire still show them	Tele yerleştirilen etiketler bunları göstermeye devam eder
 Language	Dil
 Languages	Diller
 Larger round holes are milled, mm	Daha büyük yuvarlak delikler frezelenir, mm
@@ -417,6 +440,7 @@ Last changed by	Son değiştiren
 Layer	Katman
 Layers	Katmanlar
 Leave out checkpoints, release projects and wiring marks	Kontrol noktalarını, yayım projelerini ve kablolama işaretlerini dahil etme
+Leave the device without a tag	Cihazı etiketsiz bırak
 Left	Sol
 Left side	Sol taraf
 Legal and privacy	Yasal bilgiler ve gizlilik
@@ -519,7 +543,9 @@ Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the template	Şablonun adı
 Name of the title block	Antedin adı
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Adlar: letter (tanım harfleri), n (sayaç), page, column ve row (ana işlevin bulunduğu yer), & ile birleştirilir
 Net	Ağ
+Neutral (N)	Nötr (N)
 Never	Hiçbir zaman
 New	Yeni
 New accessory list	Yeni aksesuar listesi
@@ -528,6 +554,7 @@ New identifier	Yeni tanımlayıcı
 New installation	Yeni tesisat
 New name	Yeni ad
 New part number	Yeni parça numarası
+New tags	Yeni etiketler
 Next	İleri
 Next inspection	Sonraki muayene
 Next page	Sonraki sayfa
@@ -554,6 +581,7 @@ No labeling scheme named {}	{} adlı etiketleme şeması yok
 No layer {}	{} katmanı yok
 No machine {}	{} makinesi yok
 No macro named {}	{} adlı makro yok
+No numbers for	Numara verilmeyecekler
 No observer {}	Gözlemci {} yok
 No page named {}	{} adlı sayfa yok
 No page with id {}	{} kimlikli sayfa yok
@@ -596,6 +624,8 @@ No wire with id {}	{} kimlikli tel yok
 No workspace named {}	{} adında bir çalışma alanı yok
 Nominal size	Nominal çap
 None	Yok
+None chosen: all	Seçim yok: tümü
+None chosen: all; hoses and pipes stay	Seçim yok: tümü; hortumlar ve borular kalır
 Not OK	Tamam değil
 Not a check scheme: {}	Kontrol şeması değil: {}
 Not a language code: {}	Dil kodu değil: {}
@@ -620,17 +650,25 @@ Number	Numara
 Number of cables	Kablo sayısı
 Number of devices	Cihaz sayısı
 Number of down conductors (0: as many as the class needs for the walls)	İniş iletkeni sayısı (0: sınıfın duvarlar için gerektirdiği kadar)
+Number the device	Cihazı numaralandır
 Number the sections 1, 2, 3 … on every level first	Önce bölümleri her düzeyde 1, 2, 3 … olarak numaralandır
 Numbering schemes of the revision index	Revizyon dizininin numaralama şemaları
+Numbering schemes of wires and devices	Tellerin ve cihazların numaralandırma şemaları
 Numbers the slots of the cards of a rack in the order of its table	Bir rafın kartlarının yuvalarını tablosunun sırasına göre numaralandırır
 OK	Tamam
 Object	Nesne
 Off	Kapalı
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	OpenECraft'ın eski sürümleri, iş arkadaşlarınızınkiler de dahil, dönüştürülen projeyi açamaz.
 On	Açık
+One number per connection (shared by its wires)	Bağlantı başına bir numara (tellerinde ortak)
+One number per wire (between two connection points)	Tel başına bir numara (iki bağlantı noktası arasında)
+Only at function definitions	Yalnızca fonksiyon tanımlarında
 Only cables with a question mark in their tag get a number	Yalnızca etiketinde soru işareti olan kablolar numara alır
+Only conductors	Yalnızca iletkenler
 Only rows containing this text	Yalnızca bu metni içeren satırlar
 Only the boxes this update scheme takes	Yalnızca bu güncelleme şemasının aldığı kutular
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Yalnızca bu şemanın filtresinin tuttuğu teller numaralandırılır, diğerleri numaralarını korur
+Only trades	Yalnızca disiplinler
 Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
 Only {} connected	Yalnızca {} bağlı
 Open	Açık
@@ -667,10 +705,12 @@ PLC address {} used on several cards: {}	PLC adresi {} birden fazla kartta kulla
 PLC address {} used {} times on card {}	PLC adresi {0}, {2} kartında {1} kez kullanılıyor
 PLC card	PLC kartı
 PLC channels	PLC kanalları
+PLC connection points	PLC bağlantı noktaları
 PV array	PV dizisi
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı
 Page	Sayfa
+Page / column (3.4.1)	Sayfa / sütun (3.4.1)
 Page description	Sayfa açıklaması
 Page name	Sayfa adı
 Page name as shown by list_pages	list_pages tarafından gösterilen sayfa adı
@@ -709,6 +749,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Parçalar (CSV, JSON, BMEca
 Passed	Geçti
 Password	Parola
 Paste	Yapıştır
+Phase (L)	Faz (L)
 Phase sequence	Faz sırası
 Phases	Fazlar
 Phone	Telefon
@@ -742,6 +783,7 @@ Position switch, proximity sensor	Konum şalteri, yaklaşım sensörü
 Position switches	Konum şalterleri
 Potential	Potansiyel
 Potential name	Potansiyel adı
+Potential name (L1, +24V, otherwise counted)	Potansiyel adı (L1, +24V, aksi halde sayılır)
 Potential overview	Potansiyel genel bakışı
 Potentials	Potansiyeller
 Power	Güç
@@ -751,6 +793,7 @@ Power supply	Enerji beslemesi
 Power supply unit	Güç kaynağı
 Pre-planning	Ön planlama
 Preferred: the routing takes a longer way along it	Tercihli: döşeme buradan geçmek için daha uzun yolu seçer
+Prefix	Önek
 Press	Pres
 Previous page	Önceki sayfa
 Price	Fiyat
@@ -782,6 +825,7 @@ Prospective fault current at the origin (kA)	Besleme noktasında beklenen arıza
 Protection	Koruma
 Protective conductor (Ω)	Koruma iletkeni (Ω)
 Protective device	Koruma cihazı
+Protective earth (PE)	Koruma iletkeni (PE)
 Protective measure	Koruma önlemi
 Pump	Pompa
 Push button, switch	Buton, şalter
@@ -898,6 +942,7 @@ Select a part in the tree or create a new one.	Ağaçta bir parça seçin veya y
 Selection list	Seçim listesi
 Sensors, switches, pushbuttons	Sensörler, şalterler, butonlar
 Separator text	Ayırıcı metin
+Sequential (1, 2, 3 …)	Sıralı (1, 2, 3 …)
 Server	Sunucu
 Service space	Servis alanı
 Settings	Ayarlar
@@ -918,6 +963,7 @@ Sign in with Cloudflare Access	Cloudflare Access ile oturum aç
 Sign in with Cloudflare Access in the web browser…	Web tarayıcısında Cloudflare Access ile oturum açılıyor…
 Sign out	Oturumu kapat
 Sign the report	Raporu imzala
+Signal	Sinyal
 Signal lamp	Sinyal lambası
 Signal range	Sinyal aralığı
 Signal type	Sinyal türü
@@ -930,6 +976,7 @@ Signed in with Cloudflare Access	Cloudflare Access ile oturum açıldı
 Signed out	Oturum kapatıldı
 Signing in…	Oturum açılıyor…
 Simulation	Simülasyon
+Single wires	Tekil teller
 Single-line	Tek hatlı
 Single-line / multi-line	Tek hatlı / çok hatlı
 Single-line diagram	Tek hat şeması
@@ -950,6 +997,7 @@ Standard	Standart
 Standards	Standartlar
 Star source	Yıldız kaynağı
 Start	Başlat
+Start at	Başlangıç değeri
 Started	Başladı
 State	Durum
 Station	İstasyon
@@ -967,6 +1015,7 @@ Successor	Halef
 Summary	Özet
 Supplementary field	Ek alan
 Supplier	Tedarikçi
+Suppliers	Tedarikçiler
 Supply	Besleme
 Supply system	Besleme şebekesi
 Swing frame	Döner çerçeve
@@ -981,6 +1030,7 @@ T-junction	T parçası
 Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
+Tags to be numbered later (-K1?)	Sonra numaralandırılacak etiketler (-K1?)
 Target	Hedef
 Task area	Görev alanı
 Technical data	Teknik veriler
@@ -1001,8 +1051,10 @@ Text height in mm	mm cinsinden metin yüksekliği
 Text to find	Aranacak metin
 Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
+The catalog cannot be read: {}	Katalog okunamıyor: {}
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
+The classes cannot be read: {}	Sınıflar okunamıyor: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Sırasıyla komutlar: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Kopyalar, yapılarındaki veya bölümlerindeki en yüksek numaradan sonraki numarayı alır
 The door and its devices dashed over the mounting plate	Montaj plakasının üstünde kapak ve cihazları kesik çizgiyle
@@ -1031,6 +1083,7 @@ The project changed: the simulation starts at rest again	Proje değişti: simül
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project has no collected file {}	Projede toplanan {} dosyası yok
 The project has no numbering scheme {}	Projede {} numaralandırma şeması yok
+The project has no parts import scheme {}	Projede {} parça içe aktarma şeması yok
 The project is in no commit yet	Proje henüz hiçbir commit içinde değil
 The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project name is empty	Proje adı boş
@@ -1044,6 +1097,7 @@ The short and long names of the manufacturers and suppliers	Üreticilerin ve ted
 The sign-in was cancelled	Oturum açma iptal edildi
 The symbol is placed in the project	Sembol projede kullanılıyor
 The template has no parameter {}	Şablonda {} parametresi yok
+The text is no BMEcat catalog	Metin bir BMEcat kataloğu değil
 The width and height of what the view shows dimensioned	Görünüşte gösterilen kısmın genişliği ve yüksekliği ölçülendirilir
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 There is no room for the items side by side	Öğeler için yan yana yer yok
@@ -1143,7 +1197,10 @@ Warning	Uyarı
 Warnings	Uyarılar
 Weather file (EPW)	Hava durumu dosyası (EPW)
 Weight	Ağırlık
+When a symbol is placed	Bir sembol yerleştirildiğinde
+When devices the project has already are pasted	Projede zaten bulunan cihazlar yapıştırıldığında
 White	Beyaz
+Whole project	Tüm proje
 Why the message is accepted	Mesajın neden kabul edildiği
 Width	Genişlik
 Width and height must be greater than 0	Genişlik ve yükseklik 0'dan büyük olmalıdır
@@ -1157,6 +1214,7 @@ Wire number	Tel numarası
 Wire numbering	Tel numaralandırma
 Wired	Kablolandı
 Wires	Teller
+Wires of harnesses	Kablo demetlerinin telleri
 Wiring	Kablolama
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Orada karanlıkta tehlikeli olan bir iş yapılır: alan acil durum işletiminde aydınlık şiddetinin onda birini, en az 15 lx'i korur
 Workflow bundles	Şema paketleri
@@ -1201,6 +1259,7 @@ yes	evet
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} içinde zaten bir {} montaj düzlemi var
 {} cannot be operated by hand	{} elle kumanda edilemez
+{} cannot be read: {}	{} okunamıyor: {}
 {} changes of the operation journal were not in the files yet: they were replayed	İşlem günlüğünün dosyalarda henüz olmayan {} değişikliği yeniden uygulandı
 {} circuits	{} devre
 {} does not stand on the floor: choose a part marked for floor mounting	{} zemine konmaz: zemine montaj için işaretlenmiş bir parça seçin

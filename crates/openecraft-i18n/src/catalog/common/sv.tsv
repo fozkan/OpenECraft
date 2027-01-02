@@ -34,6 +34,7 @@ Add link	Lägg till länk
 Add to favorites	Lägg till i favoriter
 Address	Adress
 Administrator	Administratör
+All connections of the filter	Alla förbindelser i filtret
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Alla ord måste hittas; AND, OR och NOT med versaler, texter inom citattecken, * och ? som jokertecken
 Aluminium	Aluminium
 Ambient temperature	Omgivningstemperatur
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelfästskena
 Cable core	Kabelledare
+Cable cores	Kabelledare
 Cable definition	Kabeldefinition
 Cable duct	Kabelkanal
 Cable overview	Kabelöversikt
@@ -110,12 +112,15 @@ Check settings	Kontrollinställningar
 Check {} failed: {}	Kontrollen {} misslyckades: {}
 Checking the project	Projektet kontrolleras
 Checks	Kontroller
+Choose class…	Välj klass…
 Circuit	Krets
 Circuit breaker	Dvärgbrytare
 Circuits	Kretsar
 Class	Klass
+Class name	Klassnamn
 Classes	Klasser
 Classification	Klassificering
+Classification system	Klassificeringssystem
 Clear filters	Rensa filter
 Clearance bottom	Avstånd nedåt
 Clearance top	Avstånd uppåt
@@ -125,6 +130,7 @@ Close	Stäng
 Closed: nothing is routed along it	Spärrad: inget dras längs den
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access kräver inloggning: använd Logga in med Cloudflare Access
 Code	Kod
+Code of the class	Klassens kod
 Coding: {}	Kodning: {}
 Coil voltage	Spolspänning
 Collision class	Kollisionsklass
@@ -147,6 +153,7 @@ Connect	Anslut
 Connected devices	Anslutna apparater
 Connected to	Ansluten till
 Connecting…	Ansluter…
+Connection	Förbindelse
 Connection class	Förbindelseklass
 Connection class {} already exists	Förbindelseklassen {} finns redan
 Connection definition point	Förbindelsedefinitionspunkt
@@ -190,6 +197,8 @@ Custom	Anpassad
 Cut threads on the machine	Skär gängor i maskinen
 Cutout	Urtag
 Cutouts	Urtag
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG-ritning
 DXF drawing	DXF-ritning
@@ -212,10 +221,12 @@ Descending	Fallande
 Description	Beskrivning
 Description (for a whole page: default the page description)	Beskrivning (för en hel sida: standard är sidbeskrivningen)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Beskrivning av de genererade sidorna; {report}, {group}, {from}, {to}, {page}, {pages} och kolumnnamn inom klamrar ersätts; tomt: rapportens titel med gruppen
+Description of the macro	Makrots beskrivning
 Designation	Beteckning
 Device	Apparat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhet (solcellsgenerator) som modulerna tillhör; dess artiklar räknar dem då i materiallistan
 Device box	Apparatbox
+Device boxes	Apparatboxar
 Device connection point	Apparatanslutningspunkt
 Device description	Enhetsbeskrivning
 Device tag	Apparatbeteckning
@@ -225,6 +236,7 @@ Device {}	Apparat {}
 Device {} already exists	Apparat {} finns redan
 Devices	Apparater
 Diameter (mm)	Diameter (mm)
+Digits	Siffror
 Dimensions	Mått
 Diode	Diod
 Direction	Riktning
@@ -233,6 +245,7 @@ Discard changes	Släng ändringarna
 Discard the unsaved changes of {}?	Vill du ignorera de osparade ändringarna i {}?
 Disconnector, main switch	Frånskiljare, huvudbrytare
 Display	Visning
+Do not show the numbers on the pages	Visa inte numren på sidorna
 Document	Dokument
 Documentation	Dokumentation
 Documents	Dokument
@@ -271,6 +284,9 @@ Equipotential bonding	Potentialutjämning
 Error	Fel
 Errors	Fel
 Escape route	Utrymningsväg
+Every page	Varje sida
+Every potential	Varje potential
+Every wire	Varje ledning
 Export	Export
 Export as CSV…	Exportera som CSV…
 Export as JSON…	Exportera som JSON…
@@ -307,6 +323,7 @@ Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Fluid power	Fluidteknik
 Format	Format
+Format (placeholders)	Format (platshållare)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektformat som säger om blocket gäller, t.ex. project.name = \"Line 1\"; ett block som inte gäller har inga sidor; tomt: det gäller
 Forms and frames	Formulär och ramar
 Frame	Ram
@@ -329,6 +346,7 @@ General	Allmänt
 Generate	Generera
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranslutningslåda (apparat) som strängarna går till, därifrån en DC-huvudkabel till varje växelriktare; tom: ingen
 Geometry	Geometri
+Give a tag to be numbered later (-K1?)	Ge en beteckning som numreras senare (-K1?)
 Gives up a subproject: its pages are unlocked again	Överger ett delprojekt: dess sidor låses upp igen
 Gland plate	Genomföringsplåt
 Glare rating	Bländningsvärdering
@@ -337,6 +355,8 @@ Grid	Rutnät
 Group	Grupp
 Group by	Gruppera efter
 Group the pages by structure	Gruppera sidorna efter struktur
+Grouping	Gruppering
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Förbindelsens gruppering (tomt = ingen): en grupp i ledningsnumreringen kan ta alla förbindelser med ett värde
 Groups	Grupper
 Harness	Kabelstam
 Harness data	Kabelstamsdata
@@ -362,6 +382,7 @@ Image	Bild
 Images (PNG, JPEG)	Bilder (PNG, JPEG)
 Import	Import
 Import schemes	Importscheman
+Import schemes of parts	Importscheman för artiklar
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerar en PLC-hårdvarukonfiguration från AutomationML (t.ex. exporterad från TIA Portal): stationer, moduler, adresser, subnät, portanslutningar och variabelkommentarer
 Inch	Tum
 Incomplete	Ofullständig
@@ -398,11 +419,13 @@ Its MPP tracker (input), from 1	Dess MPP-spårare (ingång), från 1
 Job	Order
 Join the Discord server	Gå med i Discord-servern
 Jumper	Bygel
+Keep the tags	Behåll beteckningarna
 Key	Nyckel
 Key of the setting, e.g. project.warn_moved or warn_moved	Inställningens nyckel, t.ex. project.warn_moved eller warn_moved
 Kind	Typ
 Label	Etikett
 Labeling scheme	Märkningsschema
+Labels placed on a wire still show them	Etiketter på en ledning visar dem fortfarande
 Language	Språk
 Languages	Språk
 Larger round holes are milled, mm	Större runda hål fräses, mm
@@ -416,6 +439,7 @@ Last changed by	Senast ändrad av
 Layer	Lager
 Layers	Lager
 Leave out checkpoints, release projects and wiring marks	Utelämna kontrollpunkter, frisläppningars projekt och inkopplingsmarkeringar
+Leave the device without a tag	Lämna apparaten utan beteckning
 Left	Vänster
 Left side	Vänster sida
 Legal and privacy	Juridisk information och integritet
@@ -518,7 +542,9 @@ Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteck
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the template	Mallens namn
 Name of the title block	Namnrutans namn
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namn: letter (identifieringsbokstäver), n (räknare), page, column och row (där huvudfunktionen står), sammanfogade med &
 Net	Nät
+Neutral (N)	Neutralledare (N)
 Never	Aldrig
 New	Ny
 New accessory list	Ny tillbehörslista
@@ -527,6 +553,7 @@ New identifier	Ny beteckning
 New installation	Ny installation
 New name	Nytt namn
 New part number	Nytt artikelnummer
+New tags	Nya beteckningar
 Next	Nästa
 Next inspection	Nästa besiktning
 Next page	Nästa sida
@@ -553,6 +580,7 @@ No labeling scheme named {}	Inget märkningsschema med namnet {}
 No layer {}	Inget lager {}
 No machine {}	Ingen maskin {}
 No macro named {}	Inget makro med namnet {}
+No numbers for	Inga nummer för
 No observer {}	Ingen observatör {}
 No page named {}	Ingen sida med namnet {}
 No page with id {}	Ingen sida med ID {}
@@ -595,6 +623,8 @@ No wire with id {}	Ingen ledning med ID {}
 No workspace named {}	Ingen arbetsyta med namnet {}
 Nominal size	Nominell storlek
 None	Inga
+None chosen: all	Inget valt: alla
+None chosen: all; hoses and pipes stay	Inget valt: alla; slangar och rör blir kvar
 Not OK	Inte OK
 Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a language code: {}	Inte en språkkod: {}
@@ -619,17 +649,25 @@ Number	Nummer
 Number of cables	Antal kablar
 Number of devices	Antal apparater
 Number of down conductors (0: as many as the class needs for the walls)	Antal nedledare (0: så många som klassen kräver för väggarna)
+Number the device	Numrera apparaten
 Number the sections 1, 2, 3 … on every level first	Numrera först avsnitten 1, 2, 3 … på varje nivå
 Numbering schemes of the revision index	Numreringsscheman för revisionsindex
+Numbering schemes of wires and devices	Numreringsscheman för ledningar och apparater
 Numbers the slots of the cards of a rack in the order of its table	Numrerar kortplatserna för korten i ett rack i den ordning de står i dess tabell
 OK	OK
 Object	Objekt
 Off	Av
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Äldre versioner av OpenECraft, även kollegors, kan inte öppna det konverterade projektet.
 On	På
+One number per connection (shared by its wires)	Ett nummer per förbindelse (gemensamt för dess ledningar)
+One number per wire (between two connection points)	Ett nummer per ledning (mellan två anslutningspunkter)
+Only at function definitions	Endast vid funktionsdefinitioner
 Only cables with a question mark in their tag get a number	Endast kablar med ett frågetecken i beteckningen får ett nummer
+Only conductors	Endast ledare
 Only rows containing this text	Endast rader som innehåller den här texten
 Only the boxes this update scheme takes	Endast de rutor som detta uppdateringsschema tar
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Endast ledningar som schemats filter behåller numreras, de andra behåller sina nummer
+Only trades	Endast discipliner
 Only web and e-mail addresses (http, https, mailto) are links	Endast webb- och e-postadresser (http, https, mailto) är länkar
 Only {} connected	Endast {} ansluten
 Open	Öppen
@@ -666,10 +704,12 @@ PLC address {} used on several cards: {}	PLC-adress {} används på flera kort: 
 PLC address {} used {} times on card {}	PLC-adress {} används {} gånger på kort {}
 PLC card	PLC-kort
 PLC channels	PLC-kanaler
+PLC connection points	PLC-anslutningspunkter
 PV array	Solcellsfält
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Förpackningsantal
 Page	Sida
+Page / column (3.4.1)	Sida / kolumn (3.4.1)
 Page description	Sidbeskrivning
 Page name	Sidnamn
 Page name as shown by list_pages	Sidnamn som det visas av list_pages
@@ -708,6 +748,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Artiklar (CSV, JSON, BMEcat
 Passed	Godkänd
 Password	Lösenord
 Paste	Klistra in
+Phase (L)	Fasledare (L)
 Phase sequence	Fasföljd
 Phases	Faser
 Phone	Telefon
@@ -741,6 +782,7 @@ Position switch, proximity sensor	Lägesbrytare, närhetsgivare
 Position switches	Lägesbrytare
 Potential	Potential
 Potential name	Potentialnamn
+Potential name (L1, +24V, otherwise counted)	Potentialnamn (L1, +24V, annars räknat)
 Potential overview	Potentialöversikt
 Potentials	Potentialer
 Power	Effekt
@@ -750,6 +792,7 @@ Power supply	Matning
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
 Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
+Prefix	Prefix
 Press	Press
 Previous page	Föregående sida
 Price	Pris
@@ -781,6 +824,7 @@ Prospective fault current at the origin (kA)	Förväntad felström vid matningsp
 Protection	Skydd
 Protective conductor (Ω)	Skyddsledare (Ω)
 Protective device	Skyddsdon
+Protective earth (PE)	Skyddsledare (PE)
 Protective measure	Skyddsåtgärd
 Pump	Pump
 Push button, switch	Tryckknapp, brytare
@@ -897,6 +941,7 @@ Select a part in the tree or create a new one.	Välj en artikel i trädet eller 
 Selection list	Vallista
 Sensors, switches, pushbuttons	Givare, brytare, tryckknappar
 Separator text	Avgränsartext
+Sequential (1, 2, 3 …)	Löpande (1, 2, 3 …)
 Server	Server
 Service space	Serviceutrymme
 Settings	Inställningar
@@ -916,6 +961,7 @@ Sign in with Cloudflare Access	Logga in med Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Inloggning med Cloudflare Access i webbläsaren…
 Sign out	Logga ut
 Sign the report	Signera protokollet
+Signal	Signal
 Signal lamp	Signallampa
 Signal range	Signalområde
 Signal type	Signaltyp
@@ -928,6 +974,7 @@ Signed in with Cloudflare Access	Inloggad med Cloudflare Access
 Signed out	Utloggad
 Signing in…	Loggar in…
 Simulation	Simulering
+Single wires	Enskilda ledningar
 Single-line	Enlinje
 Single-line / multi-line	Enlinje / flerlinje
 Single-line diagram	Enlinjeschema
@@ -948,6 +995,7 @@ Standard	Standard
 Standards	Standarder
 Star source	Stjärnkälla
 Start	Start
+Start at	Börja vid
 Started	Påbörjad
 State	Tillstånd
 Station	Station
@@ -965,6 +1013,7 @@ Successor	Efterföljare
 Summary	Sammanfattning
 Supplementary field	Tilläggsfält
 Supplier	Leverantör
+Suppliers	Leverantörer
 Supply	Försörjning
 Supply system	Matningsnät
 Swing frame	Svängram
@@ -979,6 +1028,7 @@ T-junction	T-stycke
 Table of contents	Innehållsförteckning
 Tables	Tabeller
 Tag	Beteckning
+Tags to be numbered later (-K1?)	Beteckningar som numreras senare (-K1?)
 Target	Mål
 Task area	Synuppgiftsområde
 Technical data	Tekniska data
@@ -999,8 +1049,10 @@ Text height in mm	Texthöjd i mm
 Text to find	Text att söka efter
 Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
+The catalog cannot be read: {}	Katalogen kan inte läsas: {}
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
 The changes are listed as files only: {}	Ändringarna listas bara som filer: {}
+The classes cannot be read: {}	Klasserna kan inte läsas: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandona i sin ordning: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Kopiorna får nästa nummer efter det högsta i sin struktur eller sitt avsnitt
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
@@ -1026,6 +1078,7 @@ The project changed: the simulation starts at rest again	Projektet har ändrats:
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The project has no collected file {}	Projektet har ingen insamlad fil {}
 The project has no numbering scheme {}	Projektet har inget numreringsschema {}
+The project has no parts import scheme {}	Projektet har inget importschema för artiklar {}
 The project is in no commit yet	Projektet finns inte i någon commit än
 The project is not a project folder or split project	Projektet är varken en projektmapp eller ett delat projekt
 The project name is empty	Projektnamnet är tomt
@@ -1039,6 +1092,7 @@ The short and long names of the manufacturers and suppliers	Tillverkarnas och le
 The sign-in was cancelled	Inloggningen avbröts
 The symbol is placed in the project	Symbolen är placerad i projektet
 The template has no parameter {}	Mallen har ingen parameter {}
+The text is no BMEcat catalog	Texten är ingen BMEcat-katalog
 There is a connection symbol at this point already	Det finns redan en förbindelsesymbol i den här punkten
 There is no room for the items side by side	Det finns ingen plats för objekten sida vid sida
 Thermal	Termik
@@ -1136,7 +1190,10 @@ Warning	Varning
 Warnings	Varningar
 Weather file (EPW)	Väderfil (EPW)
 Weight	Vikt
+When a symbol is placed	När en symbol placeras
+When devices the project has already are pasted	När apparater som redan finns i projektet klistras in
 White	Vit
+Whole project	Hela projektet
 Why the message is accepted	Varför meddelandet godkänns
 Width	Bredd
 Width and height must be greater than 0	Bredd och höjd måste vara större än 0
@@ -1150,6 +1207,7 @@ Wire number	Ledningsnummer
 Wire numbering	Ledningsnumrering
 Wired	Inkopplad
 Wires	Ledningar
+Wires of harnesses	Ledningar i kabelstammar
 Wiring	Inkoppling
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Arbete som är farligt i mörker utförs där: området behåller en tiondel av sin belysningsstyrka, minst 15 lx, vid nöddrift
 Workflow bundles	Schemapaket
@@ -1193,6 +1251,7 @@ yes	ja
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} har redan ett monteringsplan {}
 {} cannot be operated by hand	{} kan inte manövreras manuellt
+{} cannot be read: {}	{} kan inte läsas: {}
 {} changes of the operation journal were not in the files yet: they were replayed	{} ändringar i operationsjournalen fanns ännu inte i filerna: de har tillämpats igen
 {} circuits	{} kretsar
 {} does not stand on the floor: choose a part marked for floor mounting	{} står inte på golvet: välj en artikel som är märkt för golvmontage

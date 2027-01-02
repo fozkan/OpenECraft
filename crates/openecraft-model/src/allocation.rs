@@ -164,6 +164,22 @@ impl Project {
         let plan = self.tag_plan(PLAIN, None, structure, letter);
         self.allocate_by(plan, reserved)
     }
+
+    /// Gives a copy of the device `name` (`-2K5`) in `structure` the next free number before the letters (`-3K5`), marked
+    /// as given automatically; none for a name without such a number.
+    pub fn allocate_prefix_reserved(&mut self, structure: &str, name: &str, reserved: &BTreeSet<String>) -> Option<String> {
+        let name = name.strip_prefix('-')?.trim_end_matches('?');
+        let suffix = name.trim_start_matches(|c: char| c.is_ascii_digit());
+        let digits = name.len() - suffix.len();
+        if digits == 0 || !suffix.starts_with(char::is_alphabetic) {
+            return None;
+        }
+        // Leading zeros give the width.
+        let digits = if name.starts_with('0') { digits } else { 0 };
+        let mut c = Counter { group: DEVICE.into(), prefix: format!("{structure}-"), suffix: suffix.into(), digits, start: 1, step: 1, reuse: self.device_tags.reuse, key: None };
+        c.key = scope_by_ids(&self.structures, &c.pattern());
+        Some(self.allocate_by(TagPlan::Counted(c), reserved))
+    }
 }
 
 #[cfg(test)]

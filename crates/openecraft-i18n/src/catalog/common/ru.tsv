@@ -34,6 +34,7 @@ Add link	Добавить ссылку
 Add to favorites	Добавить в избранное
 Address	Адрес
 Administrator	Администратор
+All connections of the filter	Все соединения фильтра
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Должны найтись все слова; AND, OR и NOT заглавными буквами, тексты в кавычках, * и ? как подстановочные знаки
 Aluminium	Алюминий
 Ambient temperature	Температура окружающей среды
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина крепления кабелей
 Cable core	Жила кабеля
+Cable cores	Жилы кабелей
 Cable definition	Определение кабеля
 Cable duct	Кабельный канал
 Cable overview	Обзор кабелей
@@ -110,12 +112,15 @@ Check settings	Настройки проверки
 Check {} failed: {}	Сбой проверки {}: {}
 Checking the project	Идёт проверка проекта
 Checks	Проверки
+Choose class…	Выбрать класс…
 Circuit	Цепь
 Circuit breaker	Автоматический выключатель
 Circuits	Цепи
 Class	Класс
+Class name	Имя класса
 Classes	Классы
 Classification	Классификация
+Classification system	Система классификации
 Clear filters	Сбросить фильтры
 Clearance bottom	Зазор снизу
 Clearance top	Зазор сверху
@@ -125,6 +130,7 @@ Close	Закрыть
 Closed: nothing is routed along it	Закрыт: по нему ничего не прокладывается
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access требует входа: используйте Войти через Cloudflare Access
 Code	Код
+Code of the class	Код класса
 Coding: {}	Кодировка: {}
 Coil voltage	Напряжение катушки
 Collision class	Класс коллизий
@@ -147,6 +153,7 @@ Connect	Подключиться
 Connected devices	Подключённые устройства
 Connected to	Соединено с
 Connecting…	Подключение…
+Connection	Соединение
 Connection class	Класс соединения
 Connection class {} already exists	Класс соединения {} уже существует
 Connection definition point	Точка определения соединения
@@ -190,6 +197,8 @@ Custom	Пользовательский
 Cut threads on the machine	Нарезать резьбу на станке
 Cutout	Вырез
 Cutouts	Вырезы
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	Чертёж DWG
 DXF drawing	Чертёж DXF
@@ -212,10 +221,12 @@ Descending	По убыванию
 Description	Описание
 Description (for a whole page: default the page description)	Описание (для всего листа: по умолчанию описание листа)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Описание созданных страниц; {report}, {group}, {from}, {to}, {page}, {pages} и имена столбцов в фигурных скобках заменяются; пусто: заголовок отчёта с группой
+Description of the macro	Описание макроса
 Designation	Обозначение
 Device	Устройство
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Устройство (фотоэлектрический генератор), к которому относятся модули; его изделия тогда учитывают их в спецификации
 Device box	Блок устройства
+Device boxes	Блоки устройств
 Device connection point	Точка подключения устройства
 Device description	Описание устройства
 Device tag	Обозначение устройства
@@ -225,6 +236,7 @@ Device {}	Устройство {}
 Device {} already exists	Устройство {} уже существует
 Devices	Устройства
 Diameter (mm)	Диаметр (мм)
+Digits	Разряды
 Dimensions	Размеры
 Diode	Диод
 Direction	Направление
@@ -233,6 +245,7 @@ Discard changes	Отменить изменения
 Discard the unsaved changes of {}?	Отменить несохранённые изменения {}?
 Disconnector, main switch	Разъединитель, главный выключатель
 Display	Отображение
+Do not show the numbers on the pages	Не показывать номера на страницах
 Document	Документ
 Documentation	Документация
 Documents	Документы
@@ -271,6 +284,9 @@ Equipotential bonding	Уравнивание потенциалов
 Error	Ошибка
 Errors	Ошибки
 Escape route	Эвакуационный путь
+Every page	Каждая страница
+Every potential	Каждый потенциал
+Every wire	Каждый провод
 Export	Экспорт
 Export as CSV…	Экспортировать в CSV…
 Export as JSON…	Экспортировать в JSON…
@@ -307,6 +323,7 @@ Fluid device groups	Группы устройств гидропневматик
 Fluid netlist	Список цепей гидропневматики
 Fluid power	Гидропневматика
 Format	Формат
+Format (placeholders)	Формат (заполнители)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Формат проекта, который говорит, действует ли блок, например project.name = \"Line 1\"; у недействующего блока нет страниц; пусто: действует
 Forms and frames	Формы и рамки
 Frame	Рамка
@@ -329,6 +346,7 @@ General	Общие
 Generate	Создать
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Генераторная соединительная коробка (устройство), к которой идут стринги, оттуда главный кабель DC к каждому инвертору; пусто: нет
 Geometry	Геометрия
+Give a tag to be numbered later (-K1?)	Присвоить обозначение для последующей нумерации (-K1?)
 Gives up a subproject: its pages are unlocked again	Отменяет подпроект: его листы снова разблокируются
 Gland plate	Кабельный ввод (фланец)
 Glare rating	Оценка блескости
@@ -337,6 +355,8 @@ Grid	Сетка
 Group	Группа
 Group by	Группировать по
 Group the pages by structure	Группировать листы по структуре
+Grouping	Группировка
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Группировка соединения (пусто = нет): группа нумерации проводов может взять все соединения с одним значением
 Groups	Группы
 Harness	Жгут
 Harness data	Данные жгута
@@ -362,6 +382,7 @@ Image	Изображение
 Images (PNG, JPEG)	Изображения (PNG, JPEG)
 Import	Импорт
 Import schemes	Схемы импорта
+Import schemes of parts	Схемы импорта изделий
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Импортирует аппаратную конфигурацию ПЛК из AutomationML (например, экспортированную из TIA Portal): станции, модули, адреса, подсети, соединения портов и комментарии тегов
 Inch	Дюйм
 Incomplete	Не завершено
@@ -398,11 +419,13 @@ Its MPP tracker (input), from 1	Его MPP-трекер (вход), с 1
 Job	Задание
 Join the Discord server	Присоединиться к серверу Discord
 Jumper	Перемычка
+Keep the tags	Сохранить обозначения
 Key	Ключ
 Key of the setting, e.g. project.warn_moved or warn_moved	Ключ настройки, например project.warn_moved или warn_moved
 Kind	Вид
 Label	Надпись
 Labeling scheme	Схема маркировки
+Labels placed on a wire still show them	Надписи на проводе по-прежнему показывают их
 Language	Язык
 Languages	Языки
 Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
@@ -416,6 +439,7 @@ Last changed by	Последнее изменение внёс
 Layer	Слой
 Layers	Слои
 Leave out checkpoints, release projects and wiring marks	Не включать контрольные точки, проекты выпусков и отметки проводки
+Leave the device without a tag	Оставить устройство без обозначения
 Left	Слева
 Left side	Левая сторона
 Legal and privacy	Правовая информация и конфиденциальность
@@ -518,7 +542,9 @@ Name of the plot, e.g. the cadastral parcel	Название участка, н�
 Name of the point, e.g. a survey point	Название точки, напр. геодезический пункт
 Name of the template	Имя шаблона
 Name of the title block	Имя основной надписи
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Имена: letter (буквенный код), n (счётчик), page, column и row (место главной функции), соединённые знаком &
 Net	Цепь
+Neutral (N)	Нейтральный проводник (N)
 Never	Никогда
 New	Создать
 New accessory list	Новый список принадлежностей
@@ -527,6 +553,7 @@ New identifier	Новый идентификатор
 New installation	Новая установка
 New name	Новое имя
 New part number	Новый номер изделия
+New tags	Новые обозначения
 Next	Далее
 Next inspection	Следующая проверка
 Next page	Следующий лист
@@ -553,6 +580,7 @@ No labeling scheme named {}	Нет схемы маркировки с имене
 No layer {}	Нет слоя {}
 No machine {}	Нет станка {}
 No macro named {}	Нет макроса с именем {}
+No numbers for	Без номеров для
 No observer {}	Нет наблюдателя {}
 No page named {}	Нет листа с именем {}
 No page with id {}	Нет листа с идентификатором {}
@@ -595,6 +623,8 @@ No wire with id {}	Нет провода с ID {}
 No workspace named {}	Нет рабочего пространства с именем {}
 Nominal size	Условный проход
 None	Нет
+None chosen: all	Ничего не выбрано: все
+None chosen: all; hoses and pipes stay	Ничего не выбрано: все; шланги и трубы остаются
 Not OK	Не OK
 Not a check scheme: {}	Не схема проверки: {}
 Not a language code: {}	Не код языка: {}
@@ -619,17 +649,25 @@ Number	Номер
 Number of cables	Число кабелей
 Number of devices	Число устройств
 Number of down conductors (0: as many as the class needs for the walls)	Число токоотводов (0: столько, сколько требует класс для стен)
+Number the device	Пронумеровать устройство
 Number the sections 1, 2, 3 … on every level first	Сначала пронумеровать разделы 1, 2, 3 … на каждом уровне
 Numbering schemes of the revision index	Схемы нумерации индекса ревизии
+Numbering schemes of wires and devices	Схемы нумерации проводов и устройств
 Numbers the slots of the cards of a rack in the order of its table	Нумерует слоты плат стойки в порядке её таблицы
 OK	OK
 Object	Объект
 Off	Откл.
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Более старые версии OpenECraft, в том числе у коллег, не могут открыть преобразованный проект.
 On	Вкл.
+One number per connection (shared by its wires)	Один номер на соединение (общий для его проводов)
+One number per wire (between two connection points)	Один номер на провод (между двумя точками подключения)
+Only at function definitions	Только у определений функций
 Only cables with a question mark in their tag get a number	Номер получают только кабели с вопросительным знаком в обозначении
+Only conductors	Только проводники
 Only rows containing this text	Только строки с этим текстом
 Only the boxes this update scheme takes	Только рамки, которые берёт эта схема обновления
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Нумеруются только провода, которые оставляет фильтр этой схемы, остальные сохраняют свои номера
+Only trades	Только разделы
 Only web and e-mail addresses (http, https, mailto) are links	Ссылками могут быть только веб- и почтовые адреса (http, https, mailto)
 Only {} connected	Подключён только {}
 Open	Открытые
@@ -666,10 +704,12 @@ PLC address {} used on several cards: {}	Адрес ПЛК {} используе
 PLC address {} used {} times on card {}	Адрес ПЛК {} используется {} раз на плате {}
 PLC card	Плата ПЛК
 PLC channels	Каналы ПЛК
+PLC connection points	Точки подключения ПЛК
 PV array	Фотоэлектрическое поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Количество в упаковке
 Page	Лист
+Page / column (3.4.1)	Лист / столбец (3.4.1)
 Page description	Описание листа
 Page name	Имя листа
 Page name as shown by list_pages	Имя листа, как его показывает list_pages
@@ -708,6 +748,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Изделия (CSV, JSON, 
 Passed	Пройдено
 Password	Пароль
 Paste	Вставить из буфера
+Phase (L)	Фазный проводник (L)
 Phase sequence	Чередование фаз
 Phases	Фазы
 Phone	Телефон
@@ -741,6 +782,7 @@ Position switch, proximity sensor	Позиционный выключатель,
 Position switches	Позиционные выключатели
 Potential	Потенциал
 Potential name	Имя потенциала
+Potential name (L1, +24V, otherwise counted)	Имя потенциала (L1, +24V, иначе по счёту)
 Potential overview	Обзор потенциалов
 Potentials	Потенциалы
 Power	Мощность
@@ -750,6 +792,7 @@ Power supply	Электропитание
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
 Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
+Prefix	Префикс
 Press	Пресс
 Previous page	Предыдущий лист
 Price	Цена
@@ -781,6 +824,7 @@ Prospective fault current at the origin (kA)	Ожидаемый ток КЗ на
 Protection	Защита
 Protective conductor (Ω)	Защитный проводник (Ом)
 Protective device	Защитное устройство
+Protective earth (PE)	Защитный проводник (PE)
 Protective measure	Мера защиты
 Pump	Насос
 Push button, switch	Кнопка, выключатель
@@ -897,6 +941,7 @@ Select a part in the tree or create a new one.	Выберите изделие �
 Selection list	Список выбора
 Sensors, switches, pushbuttons	Датчики, выключатели, кнопки
 Separator text	Текст-разделитель
+Sequential (1, 2, 3 …)	Последовательно (1, 2, 3 …)
 Server	Сервер
 Service space	Зона обслуживания
 Settings	Настройки
@@ -916,6 +961,7 @@ Sign in with Cloudflare Access	Войти через Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Вход через Cloudflare Access в веб-браузере…
 Sign out	Выйти
 Sign the report	Подписать протокол
+Signal	Сигнал
 Signal lamp	Сигнальная лампа
 Signal range	Диапазон сигнала
 Signal type	Тип сигнала
@@ -928,6 +974,7 @@ Signed in with Cloudflare Access	Выполнен вход через Cloudflare
 Signed out	Выход выполнен
 Signing in…	Вход…
 Simulation	Симуляция
+Single wires	Отдельные провода
 Single-line	Однолинейный
 Single-line / multi-line	Однолинейная / многолинейная
 Single-line diagram	Однолинейная схема
@@ -948,6 +995,7 @@ Standard	Стандарт
 Standards	Стандарты
 Star source	Источник звезды
 Start	Начало
+Start at	Начать с
 Started	Начато
 State	Состояние
 Station	Станция
@@ -965,6 +1013,7 @@ Successor	Преемник
 Summary	Краткое описание
 Supplementary field	Дополнительное поле
 Supplier	Поставщик
+Suppliers	Поставщики
 Supply	Снабжение
 Supply system	Питающая сеть
 Swing frame	Поворотная рама
@@ -979,6 +1028,7 @@ T-junction	Т-образный узел
 Table of contents	Содержание
 Tables	Таблицы
 Tag	Обозначение
+Tags to be numbered later (-K1?)	Обозначения для последующей нумерации (-K1?)
 Target	Цель
 Task area	Рабочая зона
 Technical data	Технические данные
@@ -999,8 +1049,10 @@ Text height in mm	Высота текста в мм
 Text to find	Искомый текст
 Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
+The catalog cannot be read: {}	Не удаётся прочитать каталог: {}
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The changes are listed as files only: {}	Изменения показаны только как файлы: {}
+The classes cannot be read: {}	Не удаётся прочитать классы: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команды по порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Копии получают следующий номер после наибольшего в своей структуре или разделе
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
@@ -1026,6 +1078,7 @@ The project changed: the simulation starts at rest again	Проект измен
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project has no collected file {}	В проекте нет собранного файла {}
 The project has no numbering scheme {}	В проекте нет схемы нумерации {}
+The project has no parts import scheme {}	В проекте нет схемы импорта изделий {}
 The project is in no commit yet	Проекта ещё нет ни в одном коммите
 The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The project name is empty	Имя проекта пустое
@@ -1039,6 +1092,7 @@ The short and long names of the manufacturers and suppliers	Краткие и п
 The sign-in was cancelled	Вход отменён
 The symbol is placed in the project	Символ используется в проекте
 The template has no parameter {}	У шаблона нет параметра {}
+The text is no BMEcat catalog	Текст не является каталогом BMEcat
 There is a connection symbol at this point already	В этой точке уже есть символ соединения
 There is no room for the items side by side	Нет места, чтобы разместить элементы рядом
 Thermal	Тепловой режим
@@ -1136,7 +1190,10 @@ Warning	Предупреждение
 Warnings	Предупреждения
 Weather file (EPW)	Файл погоды (EPW)
 Weight	Масса
+When a symbol is placed	При размещении символа
+When devices the project has already are pasted	При вставке устройств, которые уже есть в проекте
 White	Белый
+Whole project	Весь проект
 Why the message is accepted	Причина принятия сообщения
 Width	Ширина
 Width and height must be greater than 0	Ширина и высота должны быть больше 0
@@ -1150,6 +1207,7 @@ Wire number	Номер провода
 Wire numbering	Нумерация проводов
 Wired	Смонтирован
 Wires	Провода
+Wires of harnesses	Провода жгутов
 Wiring	Монтаж проводов
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Там выполняется работа, опасная в темноте: зона сохраняет в аварийном режиме десятую часть своей освещённости, не менее 15 lx
 Workflow bundles	Наборы схем
@@ -1193,6 +1251,7 @@ yes	да
 {} ({})	{} ({})
 {} already has a mounting plane {}	У {} уже есть монтажная плоскость {}
 {} cannot be operated by hand	{} нельзя привести в действие вручную
+{} cannot be read: {}	Не удаётся прочитать {}: {}
 {} changes of the operation journal were not in the files yet: they were replayed	Изменения журнала операций, которых ещё не было в файлах, применены повторно: {}
 {} circuits	Цепей: {}
 {} does not stand on the floor: choose a part marked for floor mounting	{} не устанавливается на пол: выберите изделие с отметкой напольного монтажа

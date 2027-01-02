@@ -4721,6 +4721,8 @@ fn connections_take_values_on_their_points_or_a_new_one() {
     let numbered = set(&mut s, json!({"wires": [free], "number": "W7"})).unwrap();
     assert_eq!(numbered["changed"], 1);
     assert_eq!(run(&mut s, "next_wire_number", json!({"after": "W6"})).unwrap()["number"], "W8");
+    assert_eq!(set(&mut s, json!({"wires": [free], "group": "Safety"})).unwrap()["changed"], 1);
+    assert!(s.project().unwrap().pages[0].conn_defs.iter().any(|c| c.line == free && c.group == "Safety"));
     assert!(set(&mut s, json!({"wires": [free, pointed], "number": "W8"})).unwrap_err().contains("one connection"));
     assert!(set(&mut s, json!({"wires": [999_999], "color": "BU"})).is_err());
     assert!(set(&mut s, json!({"wires": [free], "color": "XX"})).is_err());
@@ -4760,14 +4762,16 @@ fn an_unplaced_connection_is_adopted_by_its_drawing_and_back() {
     }
     let label = |s: &Session, tag: &str, pin: usize| s.project().unwrap().pages[0].symbols.iter().find(|x| x.tag == tag).map(|x| format!("{tag}:{}", x.pins[pin])).unwrap();
     let (from, to) = (label(&s, "-S1", 1), label(&s, "-K1", 0));
-    let plan = run(&mut s, "add_unplaced_connection", json!({ "from": from, "to": to, "number": "W42", "color": "BU" })).unwrap();
+    let plan = run(&mut s, "add_unplaced_connection", json!({ "from": from, "to": to, "number": "W42", "color": "BU", "group": "Safety" })).unwrap();
     assert!(run(&mut s, "add_unplaced_connection", json!({ "from": to, "to": from })).unwrap_err().contains("already"));
     assert!(run(&mut s, "add_unplaced_connection", json!({ "from": from, "to": from })).unwrap_err().contains("two different"));
     assert_eq!(run(&mut s, "add_unplaced_connection", json!({ "from": from, "to": "-X9:9" })).unwrap_err(), "No connection point -X9:9");
-    let changed = run(&mut s, "update_connections", json!({ "wires": [plan["id"]], "cross_section": "1.5 mm²" })).unwrap();
+    let changed = run(&mut s, "update_connections", json!({ "wires": [plan["id"]], "cross_section": "1.5 mm²", "pair": "2" })).unwrap();
     assert_eq!(changed["changed"], 1);
+    assert_eq!(run(&mut s, "list_connections", json!({})).unwrap()[0]["pair_asked"], "2");
     let listed = |s: &mut Session| {
         let list = run(s, "list_connections", json!({})).unwrap();
+        assert!(list.as_array().unwrap().iter().all(|c| c["group"] == "Safety"), "drawn or not");
         list.as_array().unwrap().iter().map(|c| format!("{} {} {} {}", c["number"].as_str().unwrap(), c["color"].as_str().unwrap(), c["cross_section"].as_str().unwrap(), c["wires"].as_array().unwrap().len())).collect::<Vec<_>>()
     };
     assert_eq!(listed(&mut s), ["W42 BU 1.5 mm² 0"]);
@@ -4985,6 +4989,28 @@ fn the_wiring_order_goes_with_a_copy_of_its_devices() {
     let orders: Vec<Vec<u64>> = prj.pages[0].conn_defs.iter().map(|c| c.order.iter().map(|k| k.0).collect()).collect();
     assert_eq!((orders.len(), orders[0].len(), orders[1].len()), (2, 2, 2));
     assert!(orders[1].iter().all(|id| !orders[0].contains(id) && prj.pages[0].symbols.iter().any(|s| s.id == *id)), "{orders:?}");
+}
+
+/// F06.6: the commands of the definition points set the pair a connection asks for, and the list gives it.
+#[test]
+fn a_definition_point_names_the_pair_of_its_connection() {
+    let mut s = new_session();
+    for (symbol, tag, y) in [("no", "-S1", 40), ("coil", "-K1", 80)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": tag })).unwrap();
+    }
+    let wire = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 44], [100, 76]] })).unwrap()["ids"][0].clone();
+    let asked = |s: &mut Session| run(s, "list_connections", json!({})).unwrap()[0]["pair_asked"].clone();
+    assert_eq!(asked(&mut s), "");
+    let id = run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": 0.5, "pair": "2" })).unwrap()["id"].clone();
+    assert_eq!(asked(&mut s), "2");
+    run(&mut s, "update_connections", json!({ "wires": [wire], "pair": "3" })).unwrap();
+    assert_eq!(asked(&mut s), "3");
+    for wrong in ["1 2", "-"] {
+        assert!(run(&mut s, "update_definition_points", json!({ "page": "1", "ids": [id], "pair": wrong })).unwrap_err().contains("one word"));
+    }
+    run(&mut s, "update_definition_points", json!({ "page": "1", "ids": [id], "pair": "" })).unwrap();
+    assert_eq!(asked(&mut s), "");
+    assert!(run(&mut s, "update_definition_points", json!({ "page": "1", "ids": [id], "number_only": true, "pair": "2" })).is_err());
 }
 
 /// F06.5: a definition point for the number only gives its connection nothing else and refuses other values; those of

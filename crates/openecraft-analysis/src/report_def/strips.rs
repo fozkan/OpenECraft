@@ -34,7 +34,7 @@ pub(super) fn strips(prj: &Project, nl: &Netlist, open: &Netlist) -> DerivedRows
     for strip in &tags {
         let terms = strips::terminals(prj, strip);
         let layout = strips::strip_layout(prj, strip);
-        let spares = prj.strips.get(strip).map(|d| d.spares).unwrap_or(0);
+        let spares = prj.strips.get(strip).map_or(0, |d| d.spares as usize) + strips::unplaced_terminals(prj, strip).len();
         let connected = strips::rows_of(strip, nl, &mut targets).iter().filter(|r| r.terminal.is_some() && !(r.external.is_empty() && r.internal.is_empty())).count();
         let mut parts: BTreeMap<&str, usize> = BTreeMap::new();
         for e in layout.iter().filter(|e| !e.part.is_empty()) {

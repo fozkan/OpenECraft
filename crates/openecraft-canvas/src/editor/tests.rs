@@ -5758,6 +5758,59 @@ fn escape_a_right_click_undo_and_another_page_end_the_hanging_copies() {
 }
 
 #[test]
+fn duplicates_are_placed_one_after_the_other_until_escape_or_a_right_click() {
+    let (mut prj, _) = coil_with_wire();
+    let clip = ops::copy_with_data(&prj, 0, &BTreeSet::from([7, 9]));
+    let places = [p(200.0, 40.0), p(260.0, 40.0)];
+    let mut pasted = prj.clone();
+    for at in places {
+        ops::paste(&mut pasted, 0, &clip, at);
+    }
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    let hang = |ed: &mut Editor| {
+        ed.set_tool(Tool::Insert);
+        ed.insert = Some(clip.clone());
+        ed.insert_again = true;
+    };
+    let click = |ed: &mut Editor, prj: &mut Project, q: P| {
+        let at = ed.w2s(SCREEN, q);
+        frame(ed, &ctx, prj, 0, vec![Event::PointerMoved(at), button(at, true)]);
+        frame(ed, &ctx, prj, 0, vec![button(at, false)]);
+    };
+    hang(&mut ed);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    for at in places {
+        click(&mut ed, &mut prj, at);
+        assert_eq!((ed.tool.clone(), ed.insert.is_some()), (Tool::Insert, true), "the next one hangs");
+    }
+    assert_eq!(prj.pages[0].symbols, pasted.pages[0].symbols, "as an ordinary paste");
+    assert_eq!(prj.pages[0].symbols.iter().map(|s| &s.tag).collect::<BTreeSet<_>>().len(), 3, "each with its own tag");
+    // The second click of a double click puts none onto the one just placed.
+    click(&mut ed, &mut prj, places[1]);
+    assert_eq!(prj.pages[0].symbols.len(), 3);
+    // Undo and another page leave them hanging; on a second page they go along.
+    ed.cancel();
+    ed.leave_page();
+    assert!(ed.tool == Tool::Insert && ed.insert_again);
+    let mut second = ed.for_second_page();
+    ed.hand_over(&mut second);
+    assert_eq!((second.tool.clone(), second.insert_again, ed.tool.clone(), ed.insert_again), (Tool::Insert, true, Tool::Select, false));
+    let at = pos2(600.0, 400.0);
+    for right_click in [false, true] {
+        hang(&mut ed);
+        if right_click {
+            frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at), secondary_button(at, true, Modifiers::NONE)]);
+            frame(&mut ed, &ctx, &mut prj, 0, vec![secondary_button(at, false, Modifiers::NONE)]);
+        } else {
+            frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+        }
+        assert_eq!((ed.tool.clone(), ed.insert_again), (Tool::Select, false), "right click: {right_click}");
+    }
+    assert_eq!(prj.pages[0].symbols.len(), 3);
+}
+
+#[test]
 fn many_copies_of_a_large_selection_show_as_outlines() {
     let mut prj = Project::default();
     for i in 0..2_000 {

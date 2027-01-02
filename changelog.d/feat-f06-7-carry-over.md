@@ -1,0 +1,1 @@
+- **Carry a wire number over:** after the wire number of a connection is changed in the Connections pane, the other connections that still have the old one can take the new one in one step (command `carry_over_wire_number`).

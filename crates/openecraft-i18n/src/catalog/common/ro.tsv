@@ -34,6 +34,7 @@ Add link	Adaugă link
 Add to favorites	Adăugare la favorite
 Address	Adresă
 Administrator	Administrator
+All connections of the filter	Toate conexiunile filtrului
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Toate cuvintele trebuie găsite; AND, OR și NOT cu majuscule, texte între ghilimele, * și ? ca metacaractere
 Aluminium	Aluminiu
 Ambient temperature	Temperatură ambiantă
@@ -77,6 +78,7 @@ CPU	CPU
 Cable	Cablu
 Cable clamp rail	Șină de fixare a cablurilor
 Cable core	Fir de cablu
+Cable cores	Conductoare de cablu
 Cable definition	Definire cablu
 Cable duct	Canal de cablu
 Cable overview	Prezentare cabluri
@@ -110,12 +112,15 @@ Check settings	Setări de verificare
 Check {} failed: {}	Verificarea {} a eșuat: {}
 Checking the project	Se verifică proiectul
 Checks	Verificări
+Choose class…	Alegere clasă…
 Circuit	Circuit
 Circuit breaker	Întrerupător automat
 Circuits	Circuite
 Class	Clasă
+Class name	Numele clasei
 Classes	Clase
 Classification	Clasificare
+Classification system	Sistem de clasificare
 Clear filters	Ștergere filtre
 Clearance bottom	Distanță jos
 Clearance top	Distanță sus
@@ -125,6 +130,7 @@ Close	Închidere
 Closed: nothing is routed along it	Închisă: nimic nu se pozează pe ea
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access cere autentificarea: folosiți Autentificare cu Cloudflare Access
 Code	Cod
+Code of the class	Codul clasei
 Coding: {}	Codificare: {}
 Coil voltage	Tensiunea bobinei
 Collision class	Clasă de coliziune
@@ -147,6 +153,7 @@ Connect	Conectare
 Connected devices	Dispozitive conectate
 Connected to	Conectat la
 Connecting…	Se conectează…
+Connection	Conexiune
 Connection class	Clasă de conexiune
 Connection class {} already exists	Clasa de conexiune {} există deja
 Connection definition point	Punct de definire a conexiunii
@@ -190,6 +197,8 @@ Custom	Personalizat
 Cut threads on the machine	Executarea filetelor pe mașină
 Cutout	Decupaj
 Cutouts	Decupaje
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	Desen DWG
 DXF drawing	Desen DXF
@@ -212,10 +221,12 @@ Descending	Descrescător
 Description	Descriere
 Description (for a whole page: default the page description)	Descriere (pentru o pagină întreagă: implicit descrierea paginii)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Descrierea paginilor generate; {report}, {group}, {from}, {to}, {page}, {pages} și numele coloanelor între acolade sunt înlocuite; gol: titlul raportului cu grupul
+Description of the macro	Descrierea macro-ului
 Designation	Denumire
 Device	Dispozitiv
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispozitivul (generator fotovoltaic) căruia îi aparțin modulele; piesele lui le numără atunci în lista de materiale
 Device box	Casetă de dispozitiv
+Device boxes	Casete de dispozitiv
 Device connection point	Punct de conexiune al dispozitivului
 Device description	Descriere de dispozitiv
 Device tag	Identificator de dispozitiv
@@ -225,6 +236,7 @@ Device {}	Dispozitiv {}
 Device {} already exists	Dispozitivul {} există deja
 Devices	Dispozitive
 Diameter (mm)	Diametru (mm)
+Digits	Cifre
 Dimensions	Dimensiuni
 Diode	Diodă
 Direction	Direcție
@@ -233,6 +245,7 @@ Discard changes	Renunță la modificări
 Discard the unsaved changes of {}?	Renunțați la modificările nesalvate din {}?
 Disconnector, main switch	Separator, întrerupător principal
 Display	Afișare
+Do not show the numbers on the pages	Nu afișa numerele pe pagini
 Document	Document
 Documentation	Documentație
 Documents	Documente
@@ -271,6 +284,9 @@ Equipotential bonding	Legătură echipotențială
 Error	Eroare
 Errors	Erori
 Escape route	Cale de evacuare
+Every page	Fiecare pagină
+Every potential	Fiecare potențial
+Every wire	Fiecare conductor
 Export	Export
 Export as CSV…	Export ca CSV…
 Export as JSON…	Export ca JSON…
@@ -307,6 +323,7 @@ Fluid device groups	Grupuri de dispozitive de fluid
 Fluid netlist	Listă de rețele de fluid
 Fluid power	Tehnică fluidică
 Format	Format
+Format (placeholders)	Format (substituenți)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Format al proiectului care spune dacă blocul se aplică, de ex. project.name = \"Line 1\"; un bloc care nu se aplică nu are pagini; gol: se aplică
 Forms and frames	Formulare și chenare
 Frame	Cadru
@@ -329,6 +346,7 @@ General	General
 Generate	Generare
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Cutie de joncțiune a generatorului (aparat) la care merg șirurile, de acolo un cablu principal CC la fiecare invertor; gol: niciuna
 Geometry	Geometrie
+Give a tag to be numbered later (-K1?)	Atribuie un identificator de numerotat ulterior (-K1?)
 Gives up a subproject: its pages are unlocked again	Renunță la un subproiect: paginile sale sunt deblocate din nou
 Gland plate	Placă pentru presetupe
 Glare rating	Indice de orbire
@@ -337,6 +355,8 @@ Grid	Grilă
 Group	Grup
 Group by	Grupare după
 Group the pages by structure	Gruparea paginilor după structură
+Grouping	Grupare
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Gruparea conexiunii (gol = niciuna): un grup al numerotării conductoarelor poate lua toate conexiunile cu o valoare
 Groups	Grupe
 Harness	Cablaj
 Harness data	Date de cablaj
@@ -362,6 +382,7 @@ Image	Imagine
 Images (PNG, JPEG)	Imagini (PNG, JPEG)
 Import	Import
 Import schemes	Scheme de import
+Import schemes of parts	Scheme de import a articolelor
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importă o configurație hardware PLC din AutomationML (de ex. exportată din TIA Portal): stații, module, adrese, subrețele, conexiuni de porturi și comentarii ale variabilelor
 Inch	Țol
 Incomplete	Incomplet
@@ -398,11 +419,13 @@ Its MPP tracker (input), from 1	Urmăritorul său MPP (intrare), de la 1
 Job	Comandă de lucru
 Join the Discord server	Alătură-te serverului Discord
 Jumper	Punte
+Keep the tags	Păstrează identificatorii
 Key	Cheie
 Key of the setting, e.g. project.warn_moved or warn_moved	Cheia setării, de ex. project.warn_moved sau warn_moved
 Kind	Tip
 Label	Etichetă
 Labeling scheme	Schemă de marcare
+Labels placed on a wire still show them	Etichetele plasate pe un conductor le afișează în continuare
 Language	Limbă
 Languages	Limbi
 Larger round holes are milled, mm	Găurile rotunde mai mari sunt frezate, mm
@@ -416,6 +439,7 @@ Last changed by	Ultima modificare de
 Layer	Strat
 Layers	Straturi
 Leave out checkpoints, release projects and wiring marks	Omiterea punctelor de control, a proiectelor aprobărilor și a marcajelor de cablare
+Leave the device without a tag	Lasă dispozitivul fără identificator
 Left	Stânga
 Left side	Partea stângă
 Legal and privacy	Informații legale și confidențialitate
@@ -518,7 +542,9 @@ Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cad
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the template	Numele șablonului
 Name of the title block	Numele cartușului
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nume: letter (litere de identificare), n (contor), page, column și row (unde se află funcția principală), unite cu &
 Net	Rețea
+Neutral (N)	Neutru (N)
 Never	Niciodată
 New	Nou
 New accessory list	Listă nouă de accesorii
@@ -527,6 +553,7 @@ New identifier	Identificator nou
 New installation	Instalație nouă
 New name	Nume nou
 New part number	Număr de articol nou
+New tags	Identificatori noi
 Next	Următorul
 Next inspection	Următoarea inspecție
 Next page	Pagina următoare
@@ -553,6 +580,7 @@ No labeling scheme named {}	Nicio schemă de marcare cu numele {}
 No layer {}	Niciun strat {}
 No machine {}	Nu există mașina {}
 No macro named {}	Niciun macro cu numele {}
+No numbers for	Fără numere pentru
 No observer {}	Niciun observator {}
 No page named {}	Nicio pagină cu numele {}
 No page with id {}	Nu există nicio pagină cu ID-ul {}
@@ -595,6 +623,8 @@ No wire with id {}	Niciun conductor cu ID-ul {}
 No workspace named {}	Niciun spațiu de lucru numit {}
 Nominal size	Diametru nominal
 None	Niciuna
+None chosen: all	Niciuna aleasă: toate
+None chosen: all; hoses and pipes stay	Niciuna aleasă: toate; furtunurile și țevile rămân
 Not OK	Nu este OK
 Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a language code: {}	Nu este un cod de limbă: {}
@@ -619,17 +649,25 @@ Number	Număr
 Number of cables	Număr de cabluri
 Number of devices	Număr de dispozitive
 Number of down conductors (0: as many as the class needs for the walls)	Numărul conductoarelor de coborâre (0: câte cere clasa pentru pereți)
+Number the device	Numerotează dispozitivul
 Number the sections 1, 2, 3 … on every level first	Numerotează mai întâi secțiunile 1, 2, 3 … pe fiecare nivel
 Numbering schemes of the revision index	Scheme de numerotare a indicelui de revizie
+Numbering schemes of wires and devices	Scheme de numerotare ale conductoarelor și dispozitivelor
 Numbers the slots of the cards of a rack in the order of its table	Numerotează sloturile cardurilor unui rack în ordinea tabelului său
 OK	OK
 Object	Obiect
 Off	Dezactivat
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Versiunile mai vechi ale OpenECraft, inclusiv cele ale colegilor, nu pot deschide proiectul convertit.
 On	Activat
+One number per connection (shared by its wires)	Un număr pe conexiune (comun conductoarelor sale)
+One number per wire (between two connection points)	Un număr pe conductor (între două puncte de conexiune)
+Only at function definitions	Doar la definițiile de funcție
 Only cables with a question mark in their tag get a number	Doar cablurile cu un semn de întrebare în identificator primesc un număr
+Only conductors	Doar conductoarele
 Only rows containing this text	Doar rândurile care conțin acest text
 Only the boxes this update scheme takes	Numai casetele pe care le ia această schemă de actualizare
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Sunt numerotate doar conductoarele păstrate de filtrul acestei scheme, celelalte își păstrează numerele
+Only trades	Doar specialitățile
 Only web and e-mail addresses (http, https, mailto) are links	Doar adresele web și de e-mail (http, https, mailto) sunt linkuri
 Only {} connected	Doar {} conectat
 Open	Deschis
@@ -666,10 +704,12 @@ PLC address {} used on several cards: {}	Adresa PLC {} este folosită pe mai mul
 PLC address {} used {} times on card {}	Adresa PLC {} este folosită de {} ori pe cardul {}
 PLC card	Card PLC
 PLC channels	Canale PLC
+PLC connection points	Puncte de conexiune PLC
 PV array	Câmp fotovoltaic
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unitate de ambalare
 Page	Pagină
+Page / column (3.4.1)	Pagină / coloană (3.4.1)
 Page description	Descrierea paginii
 Page name	Nume pagină
 Page name as shown by list_pages	Numele paginii așa cum îl afișează list_pages
@@ -708,6 +748,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Articole (CSV, JSON, BMEcat
 Passed	Admis
 Password	Parolă
 Paste	Lipire
+Phase (L)	Fază (L)
 Phase sequence	Succesiunea fazelor
 Phases	Faze
 Phone	Telefon
@@ -741,6 +782,7 @@ Position switch, proximity sensor	Limitator de cursă, senzor de proximitate
 Position switches	Limitatoare de cursă
 Potential	Potențial
 Potential name	Nume potențial
+Potential name (L1, +24V, otherwise counted)	Nume potențial (L1, +24V, altfel numerotat)
 Potential overview	Prezentare potențiale
 Potentials	Potențiale
 Power	Putere
@@ -750,6 +792,7 @@ Power supply	Alimentare
 Power supply unit	Sursă de alimentare
 Pre-planning	Preplanificare
 Preferred: the routing takes a longer way along it	Preferată: pozarea acceptă un traseu mai lung pe ea
+Prefix	Prefix
 Press	Presă
 Previous page	Pagina anterioară
 Price	Preț
@@ -781,6 +824,7 @@ Prospective fault current at the origin (kA)	Curent de defect prezumat la origin
 Protection	Protecție
 Protective conductor (Ω)	Conductor de protecție (Ω)
 Protective device	Dispozitiv de protecție
+Protective earth (PE)	Conductor de protecție (PE)
 Protective measure	Măsură de protecție
 Pump	Pompă
 Push button, switch	Buton, comutator
@@ -897,6 +941,7 @@ Select a part in the tree or create a new one.	Selectați un articol din arbore 
 Selection list	Listă de selecție
 Sensors, switches, pushbuttons	Senzori, comutatoare, butoane
 Separator text	Text separator
+Sequential (1, 2, 3 …)	Secvențial (1, 2, 3 …)
 Server	Server
 Service space	Spațiu de service
 Settings	Setări
@@ -916,6 +961,7 @@ Sign in with Cloudflare Access	Autentificare cu Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Autentificare cu Cloudflare Access în browserul web…
 Sign out	Deconectare
 Sign the report	Semnează raportul
+Signal	Semnal
 Signal lamp	Lampă de semnalizare
 Signal range	Domeniu de semnal
 Signal type	Tip de semnal
@@ -928,6 +974,7 @@ Signed in with Cloudflare Access	Autentificat cu Cloudflare Access
 Signed out	Deconectat
 Signing in…	Se conectează…
 Simulation	Simulare
+Single wires	Conductoare individuale
 Single-line	Monofilar
 Single-line / multi-line	Monofilar / multifilar
 Single-line diagram	Schemă monofilară
@@ -948,6 +995,7 @@ Standard	Standard
 Standards	Standarde
 Star source	Sursa stelei
 Start	Start
+Start at	Început la
 Started	Început
 State	Stare
 Station	Stație
@@ -965,6 +1013,7 @@ Successor	Succesor
 Summary	Rezumat
 Supplementary field	Câmp suplimentar
 Supplier	Furnizor
+Suppliers	Furnizori
 Supply	Alimentare
 Supply system	Rețea de alimentare
 Swing frame	Cadru rabatabil
@@ -979,6 +1028,7 @@ T-junction	Piesă T
 Table of contents	Cuprins
 Tables	Tabele
 Tag	Identificator
+Tags to be numbered later (-K1?)	Identificatori de numerotat ulterior (-K1?)
 Target	Destinație
 Task area	Zonă de lucru
 Technical data	Date tehnice
@@ -999,8 +1049,10 @@ Text height in mm	Înălțimea textului în mm
 Text to find	Text de căutat
 Texts	Texte
 The PLC plugin is switched off	Pluginul PLC este dezactivat
+The catalog cannot be read: {}	Catalogul nu poate fi citit: {}
 The change could not be made an undo step and was not made	Modificarea nu a putut deveni un pas de anulare și nu a fost făcută
 The changes are listed as files only: {}	Modificările sunt listate doar ca fișiere: {}
+The classes cannot be read: {}	Clasele nu pot fi citite: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Comenzile în ordinea lor: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Copiile primesc numărul următor celui mai mare din structura sau secțiunea lor
 The doors shown closed (otherwise they are left out and the inside shows)	Ușile afișate închise (altfel sunt omise și se vede interiorul)
@@ -1026,6 +1078,7 @@ The project changed: the simulation starts at rest again	Proiectul s-a modificat
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project has no collected file {}	Proiectul nu are niciun fișier colectat {}
 The project has no numbering scheme {}	Proiectul nu are nicio schemă de numerotare {}
+The project has no parts import scheme {}	Proiectul nu are schema de import a articolelor {}
 The project is in no commit yet	Proiectul nu este încă în niciun commit
 The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project name is empty	Numele proiectului este gol
@@ -1039,6 +1092,7 @@ The short and long names of the manufacturers and suppliers	Numele scurte și lu
 The sign-in was cancelled	Autentificarea a fost anulată
 The symbol is placed in the project	Simbolul este plasat în proiect
 The template has no parameter {}	Șablonul nu are parametrul {}
+The text is no BMEcat catalog	Textul nu este un catalog BMEcat
 There is a connection symbol at this point already	Există deja un simbol de conexiune în acest punct
 There is no room for the items side by side	Nu este loc pentru elemente unul lângă altul
 Thermal	Termic
@@ -1136,7 +1190,10 @@ Warning	Avertisment
 Warnings	Avertismente
 Weather file (EPW)	Fișier meteo (EPW)
 Weight	Greutate
+When a symbol is placed	La plasarea unui simbol
+When devices the project has already are pasted	La lipirea dispozitivelor pe care proiectul le are deja
 White	Alb
+Whole project	Întregul proiect
 Why the message is accepted	De ce este acceptat mesajul
 Width	Lățime
 Width and height must be greater than 0	Lățimea și înălțimea trebuie să fie mai mari decât 0
@@ -1150,6 +1207,7 @@ Wire number	Număr de conductor
 Wire numbering	Numerotare conductoare
 Wired	Cablat
 Wires	Conductoare
+Wires of harnesses	Conductoare din cablaje
 Wiring	Cablare
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Acolo se desfășoară o muncă periculoasă în întuneric: zona păstrează o zecime din iluminarea ei, cel puțin 15 lx, în funcționare de siguranță
 Workflow bundles	Pachete de scheme
@@ -1193,6 +1251,7 @@ yes	da
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} are deja un plan de montaj {}
 {} cannot be operated by hand	{} nu poate fi acționat manual
+{} cannot be read: {}	{} nu poate fi citit: {}
 {} changes of the operation journal were not in the files yet: they were replayed	{} modificări din jurnalul operațiilor nu erau încă în fișiere: au fost aplicate din nou
 {} circuits	{} circuite
 {} does not stand on the floor: choose a part marked for floor mounting	{} nu stă pe pardoseală: alegeți un articol marcat pentru montaj pe pardoseală

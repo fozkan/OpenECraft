@@ -126,6 +126,27 @@ fn import_and_export_files() {
 }
 
 #[test]
+fn a_catalog_is_uploaded_as_the_scheme_of_the_project_reads_it() {
+    let catalog = |id: &str| format!(r#"<BMECAT version="2005"><HEADER><SUPPLIER><SUPPLIER_NAME>Sample Parts Ltd</SUPPLIER_NAME></SUPPLIER></HEADER><T_NEW_CATALOG><PRODUCT><SUPPLIER_PID>{id}</SUPPLIER_PID><PRODUCT_DETAILS><DESCRIPTION_SHORT>Blinker</DESCRIPTION_SHORT></PRODUCT_DETAILS></PRODUCT></T_NEW_CATALOG></BMECAT>"#);
+    let dir = temp_dir("parts-scheme");
+    let srv = server();
+    let mut s = session_with(&srv);
+    run(&mut s, "new_project", json!({ "name": "Test" })).unwrap();
+    run(&mut s, "set_parts_import_scheme", json!({ "name": "Sample", "suppliers": ["sample*"], "prefix": "SMP" })).unwrap();
+    let file = dir.join("catalog.xml");
+    let path = file.to_str().unwrap();
+    for id in ["100", "200"] {
+        std::fs::write(&file, catalog(id)).unwrap();
+        let r = run(&mut s, "parts_import", json!({ "path": path })).unwrap();
+        assert_eq!((&r["imported"], &r["scheme"]), (&json!(1), &json!("Sample")));
+        assert!(srv.parts.borrow().iter().any(|p| p.number == format!("SMP.{id}")));
+    }
+    assert!(run(&mut s, "parts_import", json!({ "path": path, "scheme": "Gone" })).unwrap_err().contains("Gone"));
+    std::fs::write(&file, to_csv(&[part("ACME.N1", "New")])).unwrap();
+    assert!(run(&mut s, "parts_import", json!({ "path": path, "scheme": "Sample" })).is_err());
+}
+
+#[test]
 fn edz_files_are_imported_with_their_pictures_and_macros() {
     let dir = temp_dir("parts-edz");
     let srv = server();

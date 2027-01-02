@@ -21,13 +21,15 @@ pub struct PartsImport {
     pub selected: usize,
     /// What the import took from the EPLAN master data folder.
     pub found: openecraft_edz::master_data::Found,
+    /// What a BMEcat catalog was read with.
+    pub catalog: Option<Box<parts::CatalogParts>>,
 }
 
 impl PartsImport {
     pub fn new(report: Report) -> PartsImport {
         // The first part with a problem is what the user has to see.
         let selected = report.outcome.as_ref().ok().and_then(|parts| parts.iter().position(|p| !p.problems.is_empty())).unwrap_or(0);
-        PartsImport { report, selected, found: Default::default() }
+        PartsImport { report, selected, found: Default::default(), catalog: None }
     }
 }
 
@@ -40,6 +42,8 @@ pub enum Chosen {
     ReportBug,
     /// Choose the EPLAN master data folder, or (false) stop using one.
     MasterData(bool),
+    /// Choose the class of the imported parts.
+    Classes,
     Close,
 }
 
@@ -176,6 +180,14 @@ pub fn form(ui: &mut egui::Ui, import: &mut PartsImport, folder: Option<Option<&
             if report.merged > 0 {
                 ui.label(tr_fmt!("Merged with the parts already known: {}", report.merged));
             }
+            if let Some(catalog) = &import.catalog {
+                if !catalog.scheme.is_empty() {
+                    ui.label(tr_fmt!("Read with the import scheme {}", catalog.scheme));
+                }
+                if let Some(error) = &catalog.tree_error {
+                    ui.label(RichText::new(tr_fmt!("The classes cannot be read: {}", error)).color(warning));
+                }
+            }
             let problems = report.with_problems();
             if problems > 0 && parts.len() > 1 {
                 ui.label(RichText::new(tr_fmt!("{} parts were not imported completely", problems)).color(warning));
@@ -216,6 +228,9 @@ pub fn form(ui: &mut egui::Ui, import: &mut PartsImport, folder: Option<Option<&
         if let Some(part) = report.outcome.as_ref().ok().and_then(|parts| parts.get(import.selected)) {
             if icons::text_button(ui, Icon::Parts, tr("Show in parts management")).clicked() {
                 chosen = Chosen::Show(part.number.clone());
+            }
+            if icons::text_button(ui, Icon::Structure, tr("Choose class…")).on_hover_text(tr("Gives all imported parts a class and, by the import scheme, its product group")).clicked() {
+                chosen = Chosen::Classes;
             }
         }
         if report.reportable() && icons::text_button(ui, Icon::Bug, tr("Report a bug…")).clicked() {

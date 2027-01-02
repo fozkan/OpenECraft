@@ -1,7 +1,7 @@
 //! The connection points of a distributed terminal (roadmap F08.9): the function template of its part names them, and the
 //! terminal and its pieces ([`Project::pieces`]) show each of them once.
 
-use super::{areas, part_levels, part_of_terminal, terminals, Terminal};
+use super::{areas, part_levels, part_of_terminal, symbol_of, terminals, Terminal};
 use crate::model::{Project, SymbolInst};
 use crate::parts::{FnKind, Part};
 use openecraft_i18n::tr_fmt;
@@ -47,7 +47,7 @@ pub fn points_of(prj: &Project, db: &crate::parts::PartsDb, number: &str) -> Vec
 /// The symbols of terminal `t`: its own, then those of its pieces.
 pub(super) fn drawings<'a>(prj: &'a Project, t: &Terminal, of: &std::collections::HashMap<u64, Vec<(usize, usize)>>) -> Vec<&'a SymbolInst> {
     let further = of.get(&t.id).into_iter().flatten().map(|&(page, sym)| &prj.pages[page].symbols[sym]);
-    std::iter::once(&prj.pages[t.page].symbols[t.sym]).chain(further).collect()
+    std::iter::once(symbol_of(prj, t)).chain(further).collect()
 }
 
 /// The designations of the `count` connection points of a new piece of terminal `id`: the next ones of its part that

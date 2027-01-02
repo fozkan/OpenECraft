@@ -302,6 +302,24 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
 }
 
 #[test]
+fn a_drawing_picked_among_the_macros_is_asked_for_its_size_and_saved_as_a_macro() {
+    let dxf = "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nPLAN\n10\n0\n20\n0\n11\n100\n21\n50\n0\nENDSEC\n0\nEOF\n";
+    let (ctx, mut app) = opened_demo();
+    let rev = app.session.history.rev;
+    app.file_loaded(&ctx, Loaded { purpose: crate::io::Purpose::Macros, name: "C:\\plans\\Pump.dxf".into(), bytes: dxf.as_bytes().to_vec(), folder: None, handle: None });
+    ctx.run_ui(egui::RawInput::default(), |ui| app.drawing_insert_ask(ui.ctx())).drop_without_applying_deltas();
+    app.drawing_insert.as_mut().expect("asks for the size").scale = 2.0;
+    app.place_drawing(&ctx);
+    assert!(app.drawing_insert.is_none() && app.eng.saving_drawing);
+    // The dialog draws and keeps the handle.
+    ctx.run_ui(egui::RawInput::default(), |ui| app.save_macro_dialog(ui.ctx())).drop_without_applying_deltas();
+    let m = app.eng.saving.take().unwrap();
+    assert_eq!((m.name.as_str(), m.data.reference.as_str(), m.clip.anchor), ("Pump", "Pump.dxf", Some(Default::default())));
+    assert!((m.clip.shapes[0].b.x - 200.0).abs() < 0.01 && m.clip.layers.iter().any(|l| l.name == "PLAN"));
+    assert_eq!(app.session.history.rev, rev, "the project stays as it is");
+}
+
+#[test]
 fn two_selected_devices_exchange_their_tags_as_one_undo_step() {
     let (ctx, mut app) = opened_demo();
     let page = app.session.page;

@@ -40,8 +40,8 @@ pub const JUDGED: [&str; 15] = [
 
 /// The kinds a person starts by hand, which leaves no trace of the item in the project: one nothing
 /// mentions may be in use all the same. It stays and is named.
-pub const BY_HAND: [&str; 13] =
-    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme", "workflow_bundle", "macro_update_scheme", "member_numbering"];
+pub const BY_HAND: [&str; 15] =
+    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme", "workflow_bundle", "macro_update_scheme", "member_numbering", "designation_scheme", "parts_import_scheme"];
 
 /// The kinds this module leaves alone: [`crate::maintenance::compress`] judges the parts, the property
 /// arrangements and the dictionary; the plot style table is in effect for every page, a numbering scheme for
@@ -116,6 +116,8 @@ pub fn title(kind: &str) -> &'static str {
         "workflow_bundle" => tr("Workflow bundles"),
         "macro_update_scheme" => tr("Update schemes of macros"),
         "member_numbering" => tr("Numbering schemes of terminals and pins"),
+        "designation_scheme" => tr("Numbering schemes of wires and devices"),
+        "parts_import_scheme" => tr("Import schemes of parts"),
         _ => tr("Library items"),
     }
 }
@@ -202,6 +204,8 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     prj.scheme_bundles.bundles.iter().try_for_each(|x| l.add("workflow_bundle", &x.name, &[], false, x))?;
     prj.macro_update_schemes.iter().try_for_each(|x| l.add("macro_update_scheme", &x.name, &[], false, x))?;
     prj.member_numberings.iter().try_for_each(|x| l.add("member_numbering", &x.name, &[], false, x))?;
+    prj.designation_schemes.iter().try_for_each(|x| l.add("designation_scheme", &x.name, &[], false, x))?;
+    prj.parts_import_schemes.iter().try_for_each(|x| l.add("parts_import_scheme", &x.name, &[], false, x))?;
     Ok(l.items)
 }
 
@@ -237,6 +241,8 @@ fn without_items(prj: &mut Project) {
     prj.scheme_bundles.bundles.clear();
     prj.macro_update_schemes.clear();
     prj.member_numberings.clear();
+    prj.designation_schemes.clear();
+    prj.parts_import_schemes.clear();
 }
 
 /// Texts of a project, in lower case, that may name items.
@@ -418,6 +424,8 @@ pub fn remove(prj: &mut Project, wanted: &dyn Fn(&str) -> bool) -> Result<Plan, 
             "labeling_scheme" => prj.marking.schemes.retain(|x| !gone(&x.name)),
             "page_type" => prj.page_types.retain(|x| !gone(&x.key)),
             "member_numbering" => prj.member_numberings.retain(|x| !gone(&x.name)),
+            "designation_scheme" => prj.designation_schemes.retain(|x| !gone(&x.name)),
+            "parts_import_scheme" => prj.parts_import_schemes.retain(|x| !gone(&x.name)),
             "check_scheme" => prj.check_settings.schemes.retain(|x| !gone(&x.name)),
             "revision_style" => prj.revision_marking.styles.retain(|x| !gone(&x.name)),
             "revision_index_scheme" => prj.revision_marking.index_schemes.retain(|x| !gone(&x.name)),

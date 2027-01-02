@@ -20,6 +20,7 @@ A format that gives true for the objects of the working section, e.g. page.locat
 A further stretch beside another route needs the place where it goes over to it (from)	Lisäosuus toisen reitin vieressä tarvitsee kohdan, jossa se siirtyy siihen (from)
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Valaisin lasketaan pelkästä valovirrastaan: anna sen osalle valonjako
 A motion named {} already exists	Liike nimeltä {} on jo olemassa
+A number once given is not given again	Kerran annettua numeroa ei anneta uudelleen
 A program has {} open: close it there first	Ohjelmassa on {} auki: sulje se siellä ensin
 A route cannot follow itself	Reitti ei voi seurata itseään
 A routing path needs {} points at least	Reitityspolku tarvitsee vähintään {} pistettä
@@ -43,6 +44,7 @@ Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
 Advanced	Lisäasetukset
+All connections of the filter	Kaikki suodattimen yhteydet
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Kaikkien sanojen on löydyttävä; AND, OR ja NOT isoin kirjaimin, tekstit lainausmerkeissä, * ja ? jokerimerkkeinä
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
@@ -101,6 +103,7 @@ Cabinet	Keskuskaappi
 Cable	Kaapeli
 Cable clamp rail	Kaapelinkiinnityskisko
 Cable core	Kaapelin johdin
+Cable cores	Kaapelien johtimet
 Cable definition	Kaapelimääritys
 Cable duct	Johtokouru
 Cable overview	Kaapelien yleiskatsaus
@@ -141,12 +144,15 @@ Check settings	Tarkistusasetukset
 Check {} failed: {}	Tarkistus {} epäonnistui: {}
 Checking the project	Projektia tarkistetaan
 Checks	Tarkistukset
+Choose class…	Valitse luokka…
 Circuit	Virtapiiri
 Circuit breaker	Johdonsuojakatkaisija
 Circuits	Virtapiirit
 Class	Luokka
+Class name	Luokan nimi
 Classes	Luokat
 Classification	Luokitus
+Classification system	Luokitusjärjestelmä
 Clear filters	Tyhjennä suodattimet
 Clearance bottom	Etäisyys alhaalla
 Clearance top	Etäisyys ylhäällä
@@ -156,6 +162,7 @@ Close	Sulje
 Closed: nothing is routed along it	Suljettu: mitään ei reititetä sitä pitkin
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access vaatii kirjautumisen: käytä Kirjaudu Cloudflare Access-palvelulla
 Code	Koodi
+Code of the class	Luokan koodi
 Coding: {}	Koodaus: {}
 Coil voltage	Kelan jännite
 Collision class	Törmäysluokka
@@ -178,6 +185,7 @@ Connect	Yhdistä
 Connected devices	Liitetyt laitteet
 Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
+Connection	Yhteys
 Connection class	Yhteysluokka
 Connection class {} already exists	Yhteysluokka {} on jo olemassa
 Connection definition point	Yhteyden määrityspiste
@@ -224,6 +232,8 @@ Custom	Mukautettu
 Cut threads on the machine	Tee kierteet koneella
 Cutout	Aukko
 Cutouts	Aukot
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG-piirustus
 DXF drawing	DXF-piirustus
@@ -247,10 +257,12 @@ Descending	Laskeva
 Description	Kuvaus
 Description (for a whole page: default the page description)	Kuvaus (koko sivulle: oletuksena sivun kuvaus)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Luotujen sivujen kuvaus; {report}, {group}, {from}, {to}, {page}, {pages} ja aaltosulkeissa olevat sarakkeiden nimet korvataan; tyhjä: raportin otsikko ja ryhmä
+Description of the macro	Makron kuvaus
 Designation	Nimitys
 Device	Laite
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Laite (aurinkosähkögeneraattori), johon moduulit kuuluvat; sen osat laskevat ne silloin osaluetteloon
 Device box	Laitelaatikko
+Device boxes	Laitelaatikot
 Device connection point	Laitteen liitäntäpiste
 Device description	Laitekuvaus
 Device name only	Vain laitenimi
@@ -262,6 +274,7 @@ Device {}	Laite {}
 Device {} already exists	Laite {} on jo olemassa
 Devices	Laitteet
 Diameter (mm)	Halkaisija (mm)
+Digits	Numeroita
 Dimensions	Mitat
 Diode	Diodi
 Direction	Suunta
@@ -272,6 +285,7 @@ Disconnector, main switch	Erotin, pääkytkin
 Display	Esitys
 Distribution	Jakelu
 Distribution board overview	Jakokeskuksen yleiskuva
+Do not show the numbers on the pages	Älä näytä numeroita sivuilla
 Document	Dokumentti
 Documentation	Dokumentaatio
 Documents	Dokumentit
@@ -318,6 +332,9 @@ Equipotential bonding	Potentiaalintasaus
 Error	Virhe
 Errors	Virheet
 Escape route	Poistumisreitti
+Every page	Jokainen sivu
+Every potential	Jokainen potentiaali
+Every wire	Jokainen johto
 Exclude from bill of materials	Jätä pois osaluettelosta
 Export	Vienti
 Export as CSV…	Vie CSV-muodossa…
@@ -343,6 +360,7 @@ File	Tiedosto
 Files	Tiedostot
 Files are left that are not merged here: resolve them with git first	Jäljellä on tiedostoja, joita ei yhdistetä täällä: ratkaise ne ensin gitillä
 Fill level	Täyttöaste
+Fill the gaps of deleted devices	Täytä poistettujen laitteiden aukot
 Filter	Suodatin
 Filter channels…	Suodata kanavia…
 Filter circuits…	Suodata virtapiirejä…
@@ -361,6 +379,7 @@ Fluid device groups	Fluidilaiteryhmät
 Fluid netlist	Fluidiverkkoluettelo
 Fluid power	Fluiditekniikka
 Format	Muoto
+Format (placeholders)	Muoto (paikkamerkit)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektin muoto, joka kertoo koskeeko lohko projektia, esim. project.name = \"Line 1\"; lohkolla, joka ei koske, ei ole sivuja; tyhjä: koskee
 Forms and frames	Lomakkeet ja kehykset
 Frame	Kehys
@@ -385,6 +404,7 @@ Generate	Luo
 Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
+Give a tag to be numbered later (-K1?)	Anna myöhemmin numeroitava tunnus (-K1?)
 Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays	Palauttaa haaran hallussaan pitämän työosion yhdistämättä sitä: projekti voi muuttaa sitä jälleen, haara säilyy
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
@@ -395,6 +415,8 @@ Grid operator	Verkkoyhtiö
 Group	Ryhmä
 Group by	Ryhmittelyperuste
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
+Grouping	Ryhmittely
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Yhteyden ryhmittely (tyhjä = ei mitään): johtonumeroinnin ryhmä voi ottaa kaikki yhteydet, joilla on sama arvo
 Groups	Ryhmät
 Harness	Johtosarja
 Harness data	Johtosarjan tiedot
@@ -426,6 +448,7 @@ Images (PNG, JPEG)	Kuvat (PNG, JPEG)
 Import	Tuonti
 Import scheme	Tuontimalli
 Import schemes	Tuontikaaviot
+Import schemes of parts	Osien tuontimallit
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Tuo PLC-laitteistokokoonpanon AutomationML-muodosta (esim. TIA Portalista viety): asemat, moduulit, osoitteet, aliverkot, porttiyhteydet ja muuttujien kommentit
 Inch	Tuuma
 Incomplete	Keskeneräinen
@@ -472,11 +495,13 @@ Join {} ({}) as reader? Compare the code {} first.	Liitytäänkö kohteeseen {} 
 Join {} ({}) as reader? Compare the host's key first: {}	Liitytäänkö kohteeseen {} ({}) lukijana? Vertaa ensin isännän avainta: {}
 Jumper	Silta
 Junction	Liitospiste
+Keep the tags	Säilytä tunnukset
 Key	Avain
 Key of the setting, e.g. project.warn_moved or warn_moved	Asetuksen avain, esim. project.warn_moved tai warn_moved
 Kind	Laji
 Label	Merkintä
 Labeling scheme	Merkintäskeema
+Labels placed on a wire still show them	Johdolle sijoitetut tekstit näyttävät ne edelleen
 Language	Kieli
 Languages	Kielet
 Larger round holes are milled, mm	Suuremmat pyöreät reiät jyrsitään, mm
@@ -491,6 +516,7 @@ Layer	Taso
 Layers	Tasot
 Leave out checkpoints, release projects and wiring marks	Jätä pois tarkistuspisteet, vapautusten projektit ja johdotusmerkinnät
 Leave out the history of the project folder (who changed what and when)	Jätä pois projektikansion historia (kuka muutti mitä ja milloin)
+Leave the device without a tag	Jätä laite ilman tunnusta
 Left	Vasen
 Left side	Vasen puoli
 Legal and privacy	Oikeudelliset tiedot ja tietosuoja
@@ -611,7 +637,9 @@ Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Name of the working section (snake_case)	Työosion nimi (snake_case)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (missä päätoiminto on), yhdistettynä merkillä &
 Net	Verkko
+Neutral (N)	Nollajohdin (N)
 Never	Ei koskaan
 New	Uusi
 New accessory list	Uusi lisävarusteluettelo
@@ -620,6 +648,7 @@ New identifier	Uusi tunnus
 New installation	Uusi asennus
 New name	Uusi nimi
 New part number	Uusi osanumero
+New tags	Uudet tunnukset
 Next	Seuraava
 Next inspection	Seuraava tarkastus
 Next page	Seuraava sivu
@@ -660,6 +689,7 @@ No machine {}	Konetta {} ei ole
 No macro named {}	Ei makroa nimeltä {}
 No node {}	Solmua {} ei ole
 No numbering scheme of the revision index {}	Revisioindeksin numerointikaavaa {} ei löydy
+No numbers for	Ei numeroita kohteille
 No observer {}	Ei tarkkailijaa {}
 No page named {}	Ei sivua nimeltä {}
 No page with id {}	Sivua tunnuksella {} ei ole
@@ -706,6 +736,8 @@ No wire with id {}	Ei johtoa tunnisteella {}
 No workspace named {}	Työtilaa nimeltä {} ei ole
 Nominal size	Nimelliskoko
 None	Ei mitään
+None chosen: all	Ei valintaa: kaikki
+None chosen: all; hoses and pipes stay	Ei valintaa: kaikki; letkut ja putket säilyvät
 Not OK	Ei OK
 Not a check scheme: {}	Ei tarkistusskeema: {}
 Not a language code: {}	Ei kielikoodi: {}
@@ -717,6 +749,7 @@ Not a title block file: {}	Ei nimiötiedosto: {}
 Not a valid design specification: {}	Virheellinen suunnittelumäärittely: {}
 Not a valid part: {}	Ei kelvollinen osa: {}
 Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
+Not a voltage in V: {}	Ei ole jännite voltteina (V): {}
 Not applicable	Ei sovellu
 Not imported	Ei tuotu
 Not in the file	Ei tiedostossa
@@ -736,19 +769,28 @@ Number of cables	Kaapelien määrä
 Number of devices	Laitteiden määrä
 Number of down conductors (0: as many as the class needs for the walls)	Alastulojohtimien määrä (0: niin monta kuin luokka seinille vaatii)
 Number of slots (0: no limit)	Paikkojen määrä (0: ei rajoitusta)
+Number the device	Numeroi laite
 Number the sections 1, 2, 3 … on every level first	Numeroi ensin osiot 1, 2, 3 … jokaisella tasolla
 Numbering schemes of the revision index	Revisioindeksin numerointikaaviot
+Numbering schemes of wires and devices	Johtojen ja laitteiden numerointikaavat
 Numbers the slots of the cards of a rack in the order of its table	Numeroi kehikon korttien korttipaikat taulukkonsa järjestyksessä
 OK	OK
 Object	Objekti
 Off	Pois
+Off: identifying letters and a counter per structure (-K1, -K2).	Pois: tunnuskirjaimet ja laskuri rakennetta kohden (-K1, -K2).
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	OpenECraftin vanhemmat versiot, myös työtovereiden, eivät voi avata muunnettua projektia.
 On	Päällä
 On the head station	Pääasemalla
+One number per connection (shared by its wires)	Yksi numero yhteyttä kohden (yhteinen sen johdoille)
+One number per wire (between two connection points)	Yksi numero johtoa kohden (kahden liitäntäpisteen välillä)
+Only at function definitions	Vain toimintomäärittelyissä
 Only cables with a question mark in their tag get a number	Vain kaapelit, joiden tunnuksessa on kysymysmerkki, saavat numeron
+Only conductors	Vain johtimet
 Only list what the import would change (default: true)	Luettele vain, mitä tuonti muuttaisi (oletus: true)
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
 Only the boxes this update scheme takes	Vain laatikot, jotka tämä päivityskaavio ottaa
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Vain tämän kaavan suodattimen säilyttämät johdot numeroidaan, muut pitävät numeronsa
+Only trades	Vain alat
 Only web and e-mail addresses (http, https, mailto) are links	Vain verkko- ja sähköpostiosoitteet (http, https, mailto) ovat linkkejä
 Only {} connected	Vain {} kytketty
 Open	Avoin
@@ -786,10 +828,12 @@ PLC address {} used on several cards: {}	PLC-osoitetta {} käytetään useissa k
 PLC address {} used {} times on card {}	PLC-osoitetta {} käytetään {} kertaa kortilla {}
 PLC card	PLC-kortti
 PLC channels	PLC-kanavat
+PLC connection points	PLC-liitäntäpisteet
 PV array	Aurinkopaneelikenttä
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakkauskoko
 Page	Sivu
+Page / column (3.4.1)	Sivu / sarake (3.4.1)
 Page description	Sivun kuvaus
 Page name	Sivun nimi
 Page name as shown by list_pages	Sivun nimi list_pages-komennon näyttämässä muodossa
@@ -836,6 +880,7 @@ Passed	Hyväksytty
 Password	Salasana
 Paste	Liitä
 Perpendicular	Kohtisuora
+Phase (L)	Vaihejohdin (L)
 Phase sequence	Vaihejärjestys
 Phases	Vaiheet
 Phone	Puhelin
@@ -871,6 +916,7 @@ Position switch, proximity sensor	Asentokytkin, läheisyysanturi
 Position switches	Asentokytkimet
 Potential	Potentiaali
 Potential name	Potentiaalin nimi
+Potential name (L1, +24V, otherwise counted)	Potentiaalin nimi (L1, +24V, muuten laskettu)
 Potential overview	Potentiaalien yleiskatsaus
 Potentials	Potentiaalit
 Power	Teho
@@ -881,6 +927,7 @@ Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
 Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1	Esisuunnittelusegmentin polku, joka ottaa makron suunnitellut laitteet sivun sijaan, esim. Laitos/Alue 1
 Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
+Prefix	Etuliite
 Press	Puristin
 Previous page	Edellinen sivu
 Price	Hinta
@@ -915,6 +962,7 @@ Protection	Suojaus
 Protective conductor	Suojajohdin
 Protective conductor (Ω)	Suojajohdin (Ω)
 Protective device	Suojalaite
+Protective earth (PE)	Suojajohdin (PE)
 Protective measure	Suojaus
 Pump	Pumppu
 Push button, switch	Painike, kytkin
@@ -1046,6 +1094,7 @@ Select a placed symbol	Valitse sijoitettu symboli
 Selection list	Valintaluettelo
 Sensors, switches, pushbuttons	Anturit, kytkimet, painikkeet
 Separator text	Erotinteksti
+Sequential (1, 2, 3 …)	Juokseva (1, 2, 3 …)
 Series	Sarja
 Server	Palvelin
 Service space	Huoltotila
@@ -1067,6 +1116,7 @@ Sign in with Cloudflare Access	Kirjaudu Cloudflare Access-palvelulla
 Sign in with Cloudflare Access in the web browser…	Cloudflare Access-kirjautuminen verkkoselaimessa…
 Sign out	Kirjaudu ulos
 Sign the report	Allekirjoita pöytäkirja
+Signal	Signaali
 Signal lamp	Merkkivalo
 Signal range	Signaalialue
 Signal type	Signaalityyppi
@@ -1079,6 +1129,7 @@ Signed in with Cloudflare Access	Kirjauduttu Cloudflare Access-palvelulla
 Signed out	Kirjauduttu ulos
 Signing in…	Kirjaudutaan sisään…
 Simulation	Simulaatio
+Single wires	Yksittäiset johdot
 Single-line	Yksinapainen
 Single-line / multi-line	Yksinapainen / moninapainen
 Single-line diagram	Yksinapainen kaavio
@@ -1101,6 +1152,7 @@ Standard	Standardi
 Standards	Standardit
 Star source	Tähden lähde
 Start	Aloitus
+Start at	Aloita kohdasta
 Started	Aloitettu
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Aloittaa uuden revision, jos muutos muokkaisi hyväksyttyjä sivuja: niiden lukitus avataan ja revisio säilyttää nykyisen tilan
 State	Tila
@@ -1119,6 +1171,7 @@ Successor	Seuraaja
 Summary	Yhteenveto
 Supplementary field	Lisäkenttä
 Supplier	Toimittaja
+Suppliers	Toimittajat
 Supply	Syöttö
 Supply system	Syöttöverkko
 Surge arrester	Ylijännitesuoja
@@ -1134,6 +1187,8 @@ T-junction	T-haara
 Table of contents	Sisällysluettelo
 Tables	Taulukot
 Tag	Tunnus
+Tag new devices by format	Nimeä uudet laitteet muodon mukaan
+Tags to be numbered later (-K1?)	Myöhemmin numeroitavat tunnukset (-K1?)
 Tangent	Tangentti
 Target	Kohde
 Task area	Tehtäväalue
@@ -1158,9 +1213,11 @@ The PE terminals contact the mounting rail: connected with each other and with t
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
 The branch has no commit yet: commit first, then push	Haarassa ei ole vielä yhtään committia: committaa ensin, sitten tee push
 The branch has no upstream branch yet: push it first	Haaralla ei ole vielä upstream-haaraa: tee sille ensin push
+The catalog cannot be read: {}	Luetteloa ei voi lukea: {}
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
 The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
+The classes cannot be read: {}	Luokkia ei voi lukea: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Komennot järjestyksessään: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	Kopiot saavat rakenteensa tai osionsa suurinta numeroa seuraavan numeron
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
@@ -1194,6 +1251,7 @@ The project has no circuits fed from the mains	Projektissa ei ole verkosta syöt
 The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
 The project has no finding {} now: check it again	Projektissa ei ole nyt havaintoa {}: tarkista se uudelleen
 The project has no numbering scheme {}	Projektissa ei ole numerointikaavaa {}
+The project has no parts import scheme {}	Projektissa ei ole osien tuontimallia {}
 The project holds no number that keeps it from being saved or opened	Projekti ei sisällä numeroita, jotka estäisivät sen tallentamisen tai avaamisen
 The project is in no commit yet	Projekti ei ole vielä missään commitissa
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
@@ -1213,6 +1271,7 @@ The sign-in was cancelled	Kirjautuminen peruttiin
 The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The symbol is placed in the project	Symbolia käytetään projektissa
 The template has no parameter {}	Mallissa ei ole parametria {}
+The text is no BMEcat catalog	Teksti ei ole BMEcat-luettelo
 The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)	Molemmilla puolilla ei ole yhteistä committia tässä tietovarastossa: nouda koko historia, jos se on matala (git fetch --unshallow)
 The upstream branch {} is gone	Upstream-haara {} on kadonnut
 The values of the operation journal could not be taken: {}	Toimintolokin arvoja ei voitu ottaa käyttöön: {}
@@ -1332,8 +1391,11 @@ Warning	Varoitus
 Warnings	Varoitukset
 Weather file (EPW)	Säätiedosto (EPW)
 Weight	Paino
+When a symbol is placed	Kun symboli sijoitetaan
+When devices the project has already are pasted	Kun liitetään laitteita, jotka ovat jo projektissa
 When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself	Milloin muunnelma valitaan: muotoilukielen lauseke laitteen kohdalta luettuna (esim. device.location = \"A1\"); tyhjä: vain kun se valitaan itse
 White	Valkoinen
+Whole project	Koko projekti
 Why the message is accepted	Miksi ilmoitus on hyväksytty
 Width	Leveys
 Width and height must be greater than 0	Leveyden ja korkeuden on oltava suurempia kuin 0
@@ -1348,6 +1410,7 @@ Wire numbering	Johtojen numerointi
 Wire type	Johdintyyppi
 Wired	Johdotettu
 Wires	Johdot
+Wires of harnesses	Johtosarjojen johdot
 Wiring	Johdotus
 Without a branch there is nothing to pull into or push: switch to a branch with git first	Ilman haaraa ei ole mitään, mihin tehdä pull tai push: vaihda ensin haaraan gitillä
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
@@ -1405,6 +1468,7 @@ yes	kyllä
 {} and {} more	{} ja {} muuta
 {} cannot be changed for a function definition	Kohdetta {} ei voi muuttaa toimintomäärityksessä
 {} cannot be operated by hand	Laitetta {} ei voi käyttää käsin
+{} cannot be read: {}	Kohdetta {} ei voida lukea: {}
 {} changes of the operation journal were not in the files yet: they were replayed	Toimintolokin muutoksia, joita ei vielä ollut tiedostoissa, sovellettiin uudelleen: {}
 {} circuits	Virtapiirejä: {}
 {} does not stand on the floor: choose a part marked for floor mounting	{} ei seiso lattialla: valitse lattia-asennukseen merkitty osa

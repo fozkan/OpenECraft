@@ -2684,10 +2684,12 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25) and the symbols of those
 /// standards (roadmap 3.6 PR 8); 31 the library files of the macros with parameters (roadmap 2.49 PR 2);
 /// 32 those of the workflow bundles (roadmap 2.53); 33 those of the update schemes of macros (roadmap F12.5);
-/// 34 those of the numbering schemes of terminals and pins (roadmap F08.13). A save or
+/// 34 those of the numbering schemes of terminals and pins (roadmap F08.13); 35 those of the
+/// numbering schemes of wires and devices (roadmap F25.3); 36 those of the import schemes of parts
+/// (roadmap F13.14). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
-pub const FOLDER_LAYOUT: u32 = 34;
+pub const FOLDER_LAYOUT: u32 = 36;
 
 /// Makes the project folder of `manifest`, written by this version for `prj`, one of folder layout 25
 /// (split layout 8, [`storage::to_layout_8`]): the maps keyed by device or route by their texts.

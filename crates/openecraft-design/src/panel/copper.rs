@@ -5,9 +5,9 @@
 //! service space of the devices.
 
 use crate::panel::EnclosureExt;
-use super::checks::{box_gap, class_title, clearances, device_kinds, item_class, item_name, service_zone, ventilation_zones, CheckKind, Clearances};
+use super::checks::{box_gap, class_title, device_kinds, item_class, item_clearances, item_name, service_zone, ventilation_zones, CheckKind};
 use super::system::Role;
-use super::{face_frame, face_point, item_box, item_surface, part_by_number, Enclosure, ItemKind, PanelItem};
+use super::{face_frame, face_point, item_box, item_surface, Enclosure, ItemKind, PanelItem};
 use crate::issue::Severity;
 use crate::model::manufacturing::{BarPlace, BarRules, Bend, CopperBar};
 use crate::model::panel::{ClassRule, Face, PanelRules};
@@ -480,7 +480,7 @@ fn item_checks(prj: &Project, e: &Enclosure, c: &Checked, it: &PanelItem, class:
     if !matches!(it.kind, ItemKind::Device | ItemKind::Accessory) || c.joined(it.tag.trim()) {
         return;
     }
-    let clear: Clearances = part_by_number(prj, &it.part).map(|p| clearances(&p)).unwrap_or_default();
+    let clear = item_clearances(prj, it);
     if ventilation_zones(e, it, &clear).iter().any(|z| seen.iter().any(|x| overlap(x, z))) {
         push(CheckKind::Ventilation, Severity::Warning, vec![it.id, c.bar.id], tr_fmt!("{}: {} is inside the ventilation clearance of {}", e.name, c.bar.name, name));
     }

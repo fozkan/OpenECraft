@@ -56,7 +56,7 @@ macro_rules! areas {
 
 areas! {
     Texts "texts" [description, note, descriptions, notes];
-    Classification "classification" [top_group, group, subgroup, identifier, drive_device_type];
+    Classification "classification" [top_group, group, subgroup, class, identifier, drive_device_type];
     Purchasing "purchasing" [supplier, price, currency, price_unit, prices, pack_quantity, quantity_unit];
     Technical "technical" [voltage, current, power, tech_data, certificates];
     Documents "documents" [datasheet, links];

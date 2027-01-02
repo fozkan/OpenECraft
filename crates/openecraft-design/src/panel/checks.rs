@@ -126,6 +126,13 @@ pub fn clearances(part: &Part) -> Clearances {
     }
 }
 
+/// The free space the item needs: that of its part, a side given by hand as given.
+pub fn item_clearances(prj: &Project, it: &PanelItem) -> Clearances {
+    let c = part_by_number(prj, &it.part).map(|p| clearances(&p)).unwrap_or_default();
+    let own = it.clearances;
+    Clearances { top: own.above.unwrap_or(c.top), bottom: own.below.unwrap_or(c.bottom), left: own.left.unwrap_or(c.left), right: own.right.unwrap_or(c.right), ..c }
+}
+
 /// What a check is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CheckKind {
@@ -316,7 +323,7 @@ pub fn validate(prj: &Project, e: &Enclosure) -> Vec<Finding> {
         if !matches!(a.kind, ItemKind::Device | ItemKind::Accessory) {
             continue;
         }
-        let c = part_by_number(prj, &a.part).map(|p| clearances(&p)).unwrap_or_default();
+        let c = item_clearances(prj, a);
         // Rails and cutouts do not block the air.
         let zones = ventilation_zones(e, a, &c);
         let gap_side = |v: f32| v.max(if a.kind == ItemKind::Device { rules.device_gap } else { 0.0 });

@@ -4,6 +4,8 @@
 //! as technical data; dimensions, weight, rated current / voltage and power loss go
 //! into their fields where the feature names (or the ETIM codes) are known.
 
+use crate::classes::{in_system, ClassTree, PartClass};
+use crate::parts_import::{FeatureRule, PartsImportScheme};
 use crate::xml::{self, Element};
 use crate::{LinkKind, Part, PartLink, TopGroup};
 
@@ -84,7 +86,47 @@ fn text_either<'a>(el: &'a Element, names: &[&str]) -> &'a str {
     names.iter().map(|n| el.text_of(n)).find(|t| !t.is_empty()).unwrap_or("")
 }
 
-fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
+/// What the products of a catalog are read with.
+struct Reading<'a> {
+    supplier: &'a str,
+    currency: &'a str,
+    scheme: &'a PartsImportScheme,
+    tree: Option<&'a ClassTree>,
+    /// The class of every product, in place of its own.
+    class: Option<&'a PartClass>,
+}
+
+impl Reading<'_> {
+    /// The class of a product: of the system the scheme names, else its class for the products without one, else the
+    /// first the product has. ECLASS comes before the others.
+    fn class(&self, p: &Element) -> PartClass {
+        if let Some(class) = self.class {
+            return class.clone();
+        }
+        let has = features(p).map(|f| PartClass {
+            system: f.text_of("REFERENCE_FEATURE_SYSTEM_NAME").to_string(),
+            code: f.text_of("REFERENCE_FEATURE_GROUP_ID").to_string(),
+            name: f.text_of("REFERENCE_FEATURE_GROUP_NAME").to_string(),
+        });
+        let has: Vec<PartClass> = has.filter(|c| !c.code.is_empty()).collect();
+        let wanted = self.scheme.system.trim();
+        let own = has.iter().find(|c| in_system(&c.system, if wanted.is_empty() { "ECLASS" } else { wanted }));
+        let given = (!self.scheme.class.trim().is_empty()).then(|| PartClass { system: wanted.to_string(), code: self.scheme.class.trim().to_string(), name: String::new() });
+        let class = own.cloned().or(given).or_else(|| has.first().cloned()).unwrap_or_default();
+        match self.tree.and_then(|t| t.class(t.find(&class.code)?)) {
+            Some(known) if class.name.is_empty() => PartClass { system: if class.system.is_empty() { known.system } else { class.system }, name: known.name, code: class.code },
+            _ => class,
+        }
+    }
+}
+
+/// The feature groups of a product.
+fn features<'a>(p: &'a Element) -> impl Iterator<Item = &'a Element> + 'a {
+    p.all("PRODUCT_FEATURES").chain(p.all("ARTICLE_FEATURES"))
+}
+
+fn product(p: &Element, reading: &Reading) -> Option<Part> {
+    let Reading { supplier, currency, scheme, .. } = *reading;
     let supplier_id = text_either(p, &["SUPPLIER_PID", "SUPPLIER_AID"]);
     let details = either(p, &["PRODUCT_DETAILS", "ARTICLE_DETAILS"]);
     let d = |names: &[&str]| details.map(|e| text_either(e, names)).unwrap_or("").to_string();
@@ -95,9 +137,10 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
     if id.is_empty() {
         return None;
     }
-    let pre = prefix(if manufacturer.is_empty() { supplier } else { &manufacturer });
+    let class = reading.class(p);
     let mut part = Part {
-        number: if pre.is_empty() { id } else { format!("{pre}.{id}") },
+        number: scheme.part_number(&prefix(if manufacturer.is_empty() { supplier } else { &manufacturer }), &id, supplier_id, &class.code),
+        class,
         type_number,
         order_number: supplier_id.to_string(),
         manufacturer,
@@ -109,6 +152,8 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
         ..Default::default()
     };
     let mut tech: Vec<String> = Vec::new();
+    // What the scheme says goes over what the names of the features mean.
+    let mut ruled: Vec<(&FeatureRule, String, String, String)> = Vec::new();
     let ean = details.map(|e| {
         let mut v = Vec::new();
         e.descendants("INTERNATIONAL_PID", &mut v);
@@ -117,7 +162,7 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
     if let Some(ean) = ean.filter(|e| !e.is_empty()) {
         tech.push(format!("GTIN: {ean}"));
     }
-    for f in p.all("PRODUCT_FEATURES").chain(p.all("ARTICLE_FEATURES")) {
+    for f in features(p) {
         let system = f.text_of("REFERENCE_FEATURE_SYSTEM_NAME");
         let class = f.text_of("REFERENCE_FEATURE_GROUP_ID");
         let class_name = f.text_of("REFERENCE_FEATURE_GROUP_NAME");
@@ -138,6 +183,12 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
             }
             let unit = unit_symbol(feat.text_of("FUNIT")).to_string();
             let value = values.join(", ");
+            let before = ruled.len();
+            let called = if descr.is_empty() { code } else { descr };
+            ruled.extend(scheme.rules(code, descr).map(|rule| (rule, called.to_string(), value.clone(), unit.clone())));
+            if ruled.len() > before {
+                continue;
+            }
             let shown = if unit.is_empty() { value.clone() } else { format!("{value} {unit}") };
             let what = if meaning(code) != Meaning::Other { meaning(code) } else { meaning(descr) };
             let v = number(&value);
@@ -157,7 +208,6 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
             }
         }
     }
-    part.tech_data = tech.join("\n");
     if let Some(order) = either(p, &["PRODUCT_ORDER_DETAILS", "ARTICLE_ORDER_DETAILS"]) {
         part.quantity_unit = order.text_of("ORDER_UNIT").to_string();
         part.pack_quantity = order.text_of("NO_CU_PER_OU").parse::<f32>().map(|v| v.max(1.0) as u32).unwrap_or(1);
@@ -190,6 +240,11 @@ fn product(p: &Element, supplier: &str, currency: &str) -> Option<Part> {
             }
         }
     }
+    scheme.group_by_class(&mut part, reading.tree);
+    // First, as the typed data (the power loss) takes the first line of a name.
+    let mut lines: Vec<String> = ruled.iter().filter_map(|(rule, name, value, unit)| rule.put(&mut part, name, value, unit)).collect();
+    lines.append(&mut tech);
+    part.tech_data = lines.join("\n");
     Some(part)
 }
 
@@ -231,27 +286,86 @@ pub fn is_bmecat(text: &str) -> bool {
 
 /// Reads the products (BMEcat 2005) or articles (1.2) of a catalog as parts.
 pub fn from_bmecat(text: &str) -> Result<Vec<Part>, String> {
+    Ok(read(text, CatalogOptions::default())?.parts)
+}
+
+/// How [`read_catalog`] reads a catalog.
+#[derive(Default)]
+pub struct CatalogOptions<'a> {
+    /// The scheme to read it with; else the one of `schemes` for its supplier, if there is one.
+    pub scheme: Option<&'a PartsImportScheme>,
+    pub schemes: &'a [PartsImportScheme],
+    /// The code of the class every product gets, one of the tree if there is a tree; empty: the class of each product.
+    pub class: &'a str,
+    /// The classes to choose from, in place of those of the catalog.
+    pub tree: Option<ClassTree>,
+}
+
+/// A catalog read.
+#[derive(Debug)]
+pub struct CatalogParts {
+    pub parts: Vec<Part>,
+    /// The name of the scheme it was read with; empty: none.
+    pub scheme: String,
+    pub tree: Option<ClassTree>,
+    /// Why the classes the catalog brings along cannot be used.
+    pub tree_error: Option<String>,
+}
+
+/// Reads a catalog with the import schemes, its parts as the parts database keeps them.
+pub fn read_catalog(text: &str, options: CatalogOptions) -> Result<CatalogParts, String> {
+    let mut catalog = read(text, options)?;
+    for part in &mut catalog.parts {
+        part.migrate_tech_data();
+    }
+    Ok(catalog)
+}
+
+fn read(text: &str, options: CatalogOptions) -> Result<CatalogParts, String> {
     let root = xml::parse(text)?;
     if root.name != "BMECAT" {
         return Err("not a BMEcat document".into());
     }
     let header = root.child("HEADER");
-    let supplier = header.and_then(|h| h.child("SUPPLIER")).map(|s| text_either(s, &["SUPPLIER_NAME"])).unwrap_or("").to_string();
-    let currency = header.and_then(|h| h.child("CATALOG")).map(|c| c.text_of("CURRENCY")).unwrap_or("").to_string();
+    let supplier = header.and_then(|h| h.child("SUPPLIER")).map(|s| text_either(s, &["SUPPLIER_NAME"])).unwrap_or("");
+    let currency = header.and_then(|h| h.child("CATALOG")).map(|c| c.text_of("CURRENCY")).unwrap_or("");
+    let none = PartsImportScheme::default();
+    let scheme = options.scheme.or_else(|| PartsImportScheme::for_supplier(options.schemes, supplier)).unwrap_or(&none);
+    let (tree, tree_error) = match options.tree {
+        Some(tree) => (Some(tree), None),
+        None => match ClassTree::from_catalog(&root, scheme.system.trim()) {
+            Ok(tree) => (tree, None),
+            Err(e) => (None, Some(e)),
+        },
+    };
+    let class = match (options.class.trim(), &tree) {
+        ("", _) => None,
+        (code, Some(tree)) => Some(tree.find(code).and_then(|i| tree.class(i)).ok_or_else(|| format!("there is no class {code} in the tree"))?),
+        (code, None) => Some(PartClass { system: scheme.system.trim().to_string(), code: code.to_string(), name: String::new() }),
+    };
+    let reading = Reading { supplier, currency, scheme, tree: tree.as_ref(), class: class.as_ref() };
+    let parts = products(&root, &reading)?;
+    if !scheme.number.trim().is_empty() || !scheme.prefix.trim().is_empty() {
+        let mut seen = std::collections::HashSet::new();
+        if let Some(p) = parts.iter().find(|p| !seen.insert(p.number.as_str())) {
+            return Err(format!("the import scheme gives the part number {} to several products", p.number));
+        }
+    }
+    Ok(CatalogParts { parts, scheme: scheme.name.clone(), tree, tree_error })
+}
+
+fn products(root: &Element, reading: &Reading) -> Result<Vec<Part>, String> {
     let mut products = Vec::new();
     root.descendants("PRODUCT", &mut products);
     root.descendants("ARTICLE", &mut products);
-    let found: Vec<(Part, References)> = products.into_iter().filter_map(|p| Some((product(p, &supplier, &currency)?, references(p)))).collect();
+    let found: Vec<(Part, References)> = products.into_iter().filter_map(|p| Some((product(p, reading)?, references(p)))).collect();
     if found.is_empty() {
         return Err("the catalog has no products".into());
     }
     // References name supplier ids: the part number of a product of the catalog, else
     // the number such a product would get.
     let number_of = |id: &str| {
-        found.iter().find(|(p, _)| p.order_number == id).map(|(p, _)| p.number.clone()).unwrap_or_else(|| {
-            let pre = prefix(&supplier);
-            if pre.is_empty() { id.to_string() } else { format!("{pre}.{id}") }
-        })
+        found.iter().find(|(p, _)| p.order_number == id).map(|(p, _)| p.number.clone()).unwrap_or_else(|| reading.scheme.part_number(&prefix(reading.supplier), id, id, ""))
     };
     let resolved: Vec<References> = found.iter().map(|(_, (acc, bases))| (acc.iter().map(|id| number_of(id)).collect(), bases.iter().map(|id| number_of(id)).collect())).collect();
     Ok(found

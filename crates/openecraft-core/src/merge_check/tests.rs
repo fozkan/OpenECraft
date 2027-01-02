@@ -195,3 +195,25 @@ fn a_tag_is_automatic_when_its_last_holder_got_it_by_an_allocation_since_the_bas
     run("edit", vec![TypedOp::set_field(cables(&["-W2"]), cables(&["-W1", "-W2"]))]);
     assert!(tags().is_empty());
 }
+
+/// Every connection gets the same text, which a subcounter tells apart: where it starts again on every page, the numbers
+/// the two sides give on two pages are equal on purpose.
+#[test]
+fn numbers_with_a_subcounter_clash_in_its_scope_only() {
+    use crate::model::designation_schemes::{NumberGroup, SubCounter, SubScope};
+    let (mut base, ..) = branches();
+    let id = base.new_id();
+    base.pages.push(Page::new(id, "3", "", PageKind::Schematic));
+    base.sync_device_ids();
+    for (scope, clashes) in [(SubScope::Project, 1), (SubScope::Page, 0)] {
+        let sub = Some(SubCounter { scope, ..Default::default() });
+        base.wire_numbering.groups = vec![NumberGroup { scheme: NumberScheme::Format, format: "N".into(), sub, ..Default::default() }];
+        number(&mut base);
+        let (mut ours, mut theirs) = (Project { client: 1, ..base.clone() }, Project { client: 2, ..base.clone() });
+        for (prj, page) in [(&mut ours, 1), (&mut theirs, 2)] {
+            connect(prj, page, 200.0);
+            number(prj);
+        }
+        assert_eq!(wire_clashes(&base, &ours, &theirs).len(), clashes, "{scope:?}");
+    }
+}

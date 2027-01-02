@@ -1,7 +1,7 @@
 use super::*;
 use openecraft_api::Plugins;
 
-/// The settings the dialog sends are those it shows, and the run gives the parts of its preview.
+/// The run gives the parts of the preview.
 #[test]
 fn the_commands_do_what_the_dialog_shows() {
     let plugins = Plugins::new(Vec::<String>::new());
@@ -9,8 +9,7 @@ fn the_commands_do_what_the_dialog_shows() {
     let mut prj = openecraft_core::sample::demo_project();
     let list = [("GEN.CBL-7G1.0", 300.0), ("GEN.CBL-NYY-12X2.5", 0.0)].map(|(part, max_voltage)| CableChoice { part: part.into(), max_voltage }).to_vec();
     let set = CableSelection { list, spares: 1, spares_from: 2 };
-    run(&mut prj, "cable_selection", settings_args(&set));
-    assert_eq!(prj.wire_settings.cables, set);
+    set_selection(&mut prj, &PartsDb::default(), set);
     let mut s = Session::new(prj, None);
     // An opened project is analysed beside the window.
     let until = std::time::Instant::now() + std::time::Duration::from_secs(60);

@@ -189,6 +189,8 @@ pub struct StripTerminal {
     pub place: Option<(usize, u64)>,
     /// Not in the schematic.
     pub spare: bool,
+    /// The id and symbol of a terminal of the strip that is on no page yet, to place it.
+    pub stored: Option<(u64, &'static str)>,
 }
 
 /// The names a view of terminals reads: strip, designation (all levels of a block), whether it is
@@ -202,7 +204,9 @@ impl StripTerminal {
     }
 
     pub fn title(&self) -> String {
-        if self.spare {
+        if self.stored.is_some() {
+            tr_fmt!("{} (not placed)", self.levels)
+        } else if self.spare {
             tr_fmt!("{} (spare)", self.levels)
         } else {
             self.levels.clone()
@@ -210,7 +214,8 @@ impl StripTerminal {
     }
 }
 
-/// The terminals and spare terminals of the strips of `prj`, strip by strip in rail order.
+/// The terminals and spare terminals of the strips of `prj`, strip by strip in rail order; of a block
+/// each terminal on no page yet by itself, as they are placed one by one.
 pub fn strip_terminals(prj: &Project) -> Vec<StripTerminal> {
     let tags = strips::strip_tags(prj);
     let _kept = strips::keep_strips(prj, &tags.iter().map(String::as_str).collect::<BTreeSet<&str>>());
@@ -223,15 +228,30 @@ pub fn strip_terminals(prj: &Project) -> Vec<StripTerminal> {
     }
     let mut out = Vec::new();
     for tag in &tags {
+        let unplaced = strips::unplaced_terminals(prj, tag);
         for e in strips::strip_layout(prj, tag) {
             let (label, spare) = match &e.kind {
                 ElementKind::Terminal(l) => (l.clone(), false),
                 ElementKind::Spare(l) => (l.clone(), true),
                 _ => continue,
             };
+            let names = e.designations();
+            let waiting: Vec<&strips::Terminal> = unplaced.iter().filter(|t| names.contains(&t.key.as_str())).collect();
+            if !waiting.is_empty() {
+                let drawn: Vec<&str> = names.iter().copied().filter(|n| !waiting.iter().any(|t| t.key == *n)).collect();
+                if let Some(first) = drawn.first() {
+                    let place = drawn.iter().find_map(|n| places.get(&(tag.as_str(), *n))).copied();
+                    out.push(StripTerminal { strip: tag.clone(), label: first.to_string(), levels: drawn.join(" / "), place, spare: false, stored: None });
+                }
+                for t in waiting {
+                    let symbol = prj.unplaced_functions().find(|s| s.id == t.id).and_then(|s| table.get(&s.sym)).map_or("term", |d| d.key);
+                    out.push(StripTerminal { strip: tag.clone(), label: t.key.clone(), levels: t.key.clone(), place: None, spare: true, stored: Some((t.id, symbol)) });
+                }
+                continue;
+            }
             let place = if spare { None } else { places.get(&(tag.as_str(), label.as_str())).copied() };
             let levels = if e.levels.is_empty() { label.clone() } else { e.designations().join(" / ") };
-            out.push(StripTerminal { strip: tag.clone(), label, levels, place, spare });
+            out.push(StripTerminal { strip: tag.clone(), label, levels, place, spare, stored: None });
         }
     }
     out

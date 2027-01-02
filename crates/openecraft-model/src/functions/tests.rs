@@ -428,3 +428,31 @@ fn a_symbol_of_a_standard_based_on_its_own_key_has_no_category_of_its_own() {
     assert!(crate::symlib::library_symbol(&prj, shipped.key).is_some());
     assert_eq!(category_of_symbol(&prj, shipped.key), None);
 }
+
+#[test]
+fn a_part_has_the_definition_of_its_product_group() {
+    use crate::parts::{FunctionTemplate, PRODUCT_GROUPS};
+    let part = |group: &str, subgroup: &str, kinds: &[FnKind]| {
+        let functions = kinds.iter().map(|&kind| FunctionTemplate { kind, ..Default::default() }).collect();
+        Part { group: group.into(), subgroup: subgroup.into(), functions, ..Default::default() }
+    };
+    let key = |part: Part| of_part(&part).map(|d| d.key.as_str());
+    assert_eq!(key(part("Relays, contactors", "Power contactor", &[FnKind::MainContacts3, FnKind::Coil])), Some("fn.coil"));
+    assert_eq!(key(part("Drives", "", &[])), Some("fn.vfd"));
+    // A subgroup that is not known counts as its group.
+    assert_eq!(key(part("Terminals", "Installation terminal", &[])), Some("fn.terminal"));
+    // The templates tell the poles and the contact.
+    let breaker = |kinds: &[FnKind]| key(part("Safety devices", "Circuit breaker", kinds));
+    assert_eq!((breaker(&[]), breaker(&[FnKind::Breaker3, FnKind::No])), (Some("fn.cb1"), Some("fn.cb3")));
+    assert_eq!(key(part("Sensors, switches, pushbuttons", "Pushbutton", &[FnKind::PushbuttonNc])), Some("fn.pb_nc"));
+    // Groups of several kinds of devices go by the templates.
+    assert_eq!(key(part("Safety devices", "", &[FnKind::SurgeProtection])), Some("fn.spd"));
+    assert_eq!(key(part("Safety devices", "", &[])), None);
+    for (group, subgroup) in [("Mounting", "Mounting rail"), ("Cables", "Power cable"), ("Terminals", "End bracket"), ("Marking", "Wire marker"), ("", "")] {
+        assert_eq!(key(part(group, subgroup, &[])), None, "{group} {subgroup}");
+    }
+    // Every row names a definition there is.
+    assert!(PART_GROUPS.iter().all(|(_, key)| key.is_empty() || builtin_def(key).is_some()));
+    let known = |name: &str| PRODUCT_GROUPS.iter().any(|(g, subs)| *g == name || subs.contains(&name));
+    assert!(PART_GROUPS.iter().all(|(name, _)| known(name) || *name == "Plugs"));
+}

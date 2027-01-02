@@ -509,6 +509,32 @@ Commands: `list_monitored_parts`, `set_monitored_part`, `remove_monitored_part`;
   (32 MB, such as some 3D macros of ABB) is not stored and named, the part keeps the
   model read from it.
 
+### Classes and import schemes
+
+A part has a **class** of a classification system (code, name and system; *General* in the part editor, the properties `part.class` and
+`part.class_name`, CSV columns `Class system`, `Class` and `Class name`). A BMEcat catalog gives each product its class. The program
+brings no classes, as the data of such systems is licensed: the dialog *Class of the parts* (*Choose class…* in the part editor and in
+the *Parts import* dialog) shows the tree of the last BMEcat catalog that had a classification system, or of a file you open there:
+
+- a BMEcat catalog with a classification system,
+- a CSV list with a heading: the columns `code` and `name`, and `parent` (the code of the class above) or `level` (1 at the top); `system` names the system.
+
+A file with more than 200,000 classes or 32 levels, with a code given twice or with a class above itself is refused. The tree is there
+until the program closes; the part keeps its class.
+
+A **parts import scheme** says how the catalogs of a supplier are read. It is a library item of the project, edited in the pane
+*Schemes* under *Import schemes of parts*, and can come from a standard:
+
+- *Suppliers*: a catalog whose supplier fits one of the names (`*` and `?`) takes the scheme by itself, so the next one is read as the one before. A scheme without suppliers is for every other catalog.
+- *Classification system* and *Class*: the system the class is taken from, and the class of the products without one.
+- *Prefix* and *Part number*: the first part of the part numbers and their pattern with `{prefix}`, `{type}`, `{order}` and `{class}`.
+- *Features of a product*: a feature by its code or description, the property it goes to (`part.width`, `part.voltage`) or the line of the technical data, and the text with `{value}`, `{unit}` and `{feature}`. A value that does not fit the property goes to the technical data; features without a row are read as without a scheme.
+- *Product groups of the classes*: the product group and subgroup of a class and the classes below it, also used when a class is chosen in the dialog.
+
+Commands: `list_parts_import_schemes`, `set_parts_import_scheme`, `import_catalog_parts` (with `class`, `classes`, `parts` and
+`dry_run`), `list_part_classes`, `set_part_class`; of the command line `parts_import` with `scheme`. Catalogs inside ZIP archives and
+those imported in Parts Manager or on the page of the parts server are read without a scheme.
+
 ### Placing an EPLAN symbol
 
 Open **Import parts** and select the EDZ or the vendor's article XML; a dialog tells the result: for each part what it got (function templates, connection points, drilling pattern, picture, 2D front view, 3D model, the representations of its EPLAN macro) and what could not be read (of a connection its macro has but its symbols lack: the device, the designations, the library symbol and the reason), and **Show in parts management** opens the part there. When the import fails, the dialog says why; **Report a bug…** then opens the bug report with what the import knows about the file filled in (also when the import left something out). On desktop, article XML can load a companion EMA from the same directory. Under **Insert center → Devices**, search for the part, select it, then select the variant before placing it. Each row has a preview and lists unresolved properties or library references. A loose EMA can also be opened using **Import symbol library**. Explicitly tagged multi-device windows can be placed as native macros.

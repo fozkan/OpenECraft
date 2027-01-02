@@ -37,6 +37,7 @@ A device or a cable has a tag with a question mark, or a device has no tag: it w
 A device or accessory is screwed onto a sheet, but its part states no mounting holes, or a device sits in the door and its part states no cutout. The drilling pattern and the programs of the machines then assume two holes in opposite corners, or a cutout of its outline (Ø 22.5 mm for command and signal devices), which may not fit. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.	機器または付属品が板にねじ止めされているのに部品に取付穴の指定がないか、機器が扉にあるのに部品に切り欠きの指定がありません。その場合、穴あけパターンと機械のプログラムは対角の 2 つの穴、または外形に合わせた切り欠き (操作機器と表示機器は Ø 22.5 mm) を仮定しますが、合わないことがあります。対処: メーカーの図面から部品の取付穴または切り欠きを入力するか、その項目の加工をオフにして手作業で加工します。
 A device tag must not be empty	機器タグは空にできません
 A fabric lets 0 to 1 of the light through, and its openings are at most that	生地は光の0～1を通し、開口部はそれ以下です
+A feature cannot go to the property {}	特性をプロパティ {} に入れることはできません
 A function takes its tag from its neighbour in the search direction, but none lies there, or the neighbour has another tag now. The function keeps the tag it had. Fix: move it beside its device, use Adopt tag in its properties, or type its tag so that it is its own.	機能は検索方向にある隣から記号を引き継ぎますが、そこに隣がないか、隣の記号が変わっています。機能は以前の記号を保持します。対処: 機器の隣に移動するか、プロパティで記号を引き継ぐか、記号を入力して固有のものにしてください。
 A harness goes with the source harness, an enclosure with the source panel	ハーネスは harness、エンクロージャーは panel と組み合わせて指定します
 A harness or a cable accessory shows a tag other than the name of its device	ハーネスまたはケーブルの付属品に、そのデバイスの名前と異なるタグが表示されています
@@ -197,6 +198,7 @@ Beacon, rotating	回転灯
 Bedroom	寝室
 Belongs to	所属先
 Bends	曲げ
+Between 1 and {} terminals can be generated at once	一度に生成できる端子は 1 ～ {} 個です
 Between section and page number: nothing or one character that is no letter, digit, blank or /	セクションとページ番号の間：なし、または英字、数字、空白、/ 以外の 1 文字
 Bimetal switch NC	バイメタルスイッチ b接点
 Bimetal switch NO	バイメタルスイッチ a接点
@@ -229,6 +231,7 @@ Bridge rectifier block	ブリッジ整流器 (ブロック)
 Bridge rectifier, form B	ブリッジ整流器 (形式 B)
 Bridge rectifier, form C	ブリッジ整流器 (形式 C)
 Bridge rectifier, form D	ブリッジ整流器 (形式 D)
+Brought forward	前ページより繰越
 Build the floor plans of the sheets as a building with levels and rooms in the layout, with their doors and devices; such a sheet becomes the installation plan page of its level	シートの平面図を、レイアウト空間にレベルと部屋を持つ建物として、ドアと機器とともに作成します。そのシートはそのレベルの設置図ページになります
 Building (levels and rooms as locations)	建物 (階と部屋を取付場所として)
 Building 1	建物 1
@@ -303,6 +306,7 @@ Capacitive sensor, 2-wire	静電容量形センサー (2 線式)
 Capacitive sensor, 3-wire	静電容量形センサー (3 線式)
 Capacitor	コンデンサー
 Capacitor, polarized	有極性コンデンサー
+Carried forward	次ページへ繰越
 Ceiling	天井
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	セル温度：{} °C（U 最大）、{} °C（U 平均）、{} °C（U 最小）
 Centre horizontally	左右中央揃え
@@ -500,8 +504,6 @@ Cutout legend	切り欠き一覧
 Cylinder	シリンダー
 Cylinder, double-acting	シリンダー、複動
 Cylinder, single-acting	シリンダー、単動
-DC +	DC +
-DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 制御回路は青にしてください (IEC 60204-1、13.2.4)
 DC/DC converter	DC/DC コンバーター
 DGP {}	DGP {}
@@ -804,7 +806,6 @@ Foot switch NO	フットスイッチ a接点
 Foot switch NO (NFPA)	フットスイッチ a接点 (NFPA)
 Force	力
 Fork terminal	Y形端子
-Format (placeholders)	書式 (プレースホルダー)
 Forms documentation	フォームドキュメント
 Foundation earth electrode	基礎接地極
 Frame size	フレームサイズ
@@ -884,6 +885,8 @@ Generic digital module 8 inputs / 8 outputs	汎用デジタルモジュール �
 Generic digital output module 16 channels	汎用デジタル出力モジュール 16 チャンネル
 Generic digital output module 8 channels	汎用デジタル出力モジュール 8 チャンネル
 Generic function	汎用機能
+Give at least one designation, e.g. 1 or 1, 1a, 1b, 1PE	名称を 1 つ以上入力してください (例: 1 または 1, 1a, 1b, 1PE)
+Give either a range or the number of terminals	範囲または端子の数のどちらか一方を指定してください
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	グレアは評価されません: 照明器具の発光面が1.5 m²を超えており、評価の対象より大きいです
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	グレアは評価されません: 照明器具の発光面が0.005 m²未満で、評価の対象より小さいです
 Glare is not rated: a luminaire lights the room by way of the ceiling	グレアは評価されません: 照明器具が天井を介して部屋を照らしています
@@ -896,6 +899,7 @@ Graphics A4 portrait	図形 A4 縦
 Greenline	グリーンライン
 Ground floor	1 階
 Grounded conductors must be white or grey (NFPA 79, 13.2.3)	接地側導体は白または灰である必要があります (NFPA 79、13.2.3)
+Group {}	グループ {}
 HMI	HMI
 HTML document for printing	印刷用 HTML ドキュメント
 Half landing (two flights)	折り返し (2 つの階段)
@@ -1369,7 +1373,6 @@ Nesting level	入れ子レベル
 Net {}	ネット {}
 Nets	ネット
 Network (m)	ネットワーク (m)
-Neutral (N)	中性線 (N)
 Neutral and protective conductors identified	中性線と保護導体に表示あり
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色である必要があります (IEC 60204-1、13.2.3)
 New own item of the visual inspection	目視点検の新しい独自項目
@@ -1488,9 +1491,7 @@ Ohmmeter	抵抗計
 Oil resistant	耐油性
 On another computer, not looked at	別のコンピューター上、未確認
 One number per block	ブロックごとに 1 つの番号
-One number per connection (shared by its wires)	接続ごとに 1 つの番号（その電線で共通）
 One number per designation	名称ごとに 1 つの番号
-One number per wire (between two connection points)	電線ごとに 1 つの番号（2 つの接続ポイントの間）
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V の電位、押しボタン、セレクタスイッチ、表示灯、ヒューズを含む1枚の回路図ページ。部品と部品表。
 One schematic page, the potentials of IEC 60204-1	回路図ページ 1 枚、IEC 60204-1 の電位
 One-way flow control valve	ワンウェイ流量制御弁
@@ -1609,7 +1610,6 @@ Pack downwards	下に寄せる
 Pack to the left	左に寄せる
 Pack to the right	右に寄せる
 Pack upwards	上に寄せる
-Page / column (3.4.1)	ページ / 列 (3.4.1)
 Page by page	ページごとに
 Page designation	ページ識別子
 Page designation (=A1+CAB1&EFS)	ページ識別子 (=A1+CAB1&EFS)
@@ -1676,7 +1676,6 @@ Per manufacturer	メーカーごと
 Per product group	製品グループごと
 Performance level (PL)	パフォーマンスレベル (PL)
 Permitted (s)	許容 (s)
-Phase (L)	相導体 (L)
 Phase meter	位相計
 Phase unbalance {} % above {} %	相不平衡 {} % が {} % を超えています
 Phase {}	相 {}
@@ -1754,7 +1753,6 @@ Potential L3	電位 L3
 Potential N	電位 N
 Potential PE	電位 PE
 Potential definitions	電位定義
-Potential name (L1, +24V, otherwise counted)	電位名 (L1、+24V、それ以外は連番)
 Potential {} defined {} times	電位 {} が {} 回定義されています
 Potentials / Connectors	電位 / コネクター
 Potentials, interruption points	電位、中断ポイント
@@ -1829,7 +1827,6 @@ Protective conductor {} with wire colour {} (must be GNYE)	保護導体 {} の�
 Protective conductors must be green-yellow (IEC 60204-1, 13.2.2)	保護導体は緑/黄である必要があります (IEC 60204-1、13.2.2)
 Protective devices	保護機器
 Protective earth	保護接地
-Protective earth (PE)	保護導体 (PE)
 Protective earth terminal	保護接地端子
 Protective hose	保護ホース
 Protective, earthing and bonding conductors present and adequate	保護導体、接地線、ボンディング導体があり適切
@@ -2022,6 +2019,8 @@ Rule check {}	ルールチェック {}
 Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
 Rule sets	ルールセット
+Rule {} of the features needs a feature and a property	特性のルール {} には特性とプロパティが必要です
+Rule {} of the product groups needs a class and a product group	製品グループのルール {} にはクラスと製品グループが必要です
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
 Rule {}: the macro {} does not hold a whole page	ルール {}: マクロ {} はページ全体を含みません
 Rule {}: {}	ルール {}: {}
@@ -2103,7 +2102,6 @@ Sensor and measurement	センサーと計測
 Sensor, measuring transducer	センサー、変換器
 Sensors	センサー
 Separator of the fields: semicolon (default), comma or tab	フィールドの区切り: semicolon (セミコロン、既定)、comma (コンマ) または tab (タブ)
-Sequential (1, 2, 3 …)	連番 (1、2、3 …)
 Serial number	シリアル番号
 Service unit	エアサービスユニット
 Service unit (filter, regulator, lubricator)	FRL ユニット (フィルター、レギュレーター、ルブリケーター)
@@ -2136,7 +2134,6 @@ Shut-off valve	遮断弁
 Side of the connection point designations	接続ポイントの名称の側
 Side panel	側板
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
-Signal	信号
 Signal and operating devices	表示機器と操作機器
 Signal devices	表示機器
 Signal name	信号名
@@ -2275,7 +2272,6 @@ Supplementary field of the page's document kind (structure management)	ページ
 Supplementary field of the page's function (structure management)	ページの機能の補足フィールド (構造管理)
 Supplementary field of the page's location (structure management)	ページの取付場所の補足フィールド (構造管理)
 Supplementary fields	補足フィールド
-Suppliers	仕入先
 Supply and metering	受電と計量
 Supply network	系統接地方式
 Supply voltage	供給電圧
@@ -2397,10 +2393,12 @@ The conditions of the options {} and {} both hold, but only one option of the gr
 The configuration is not a JSON object	構成が JSON オブジェクトではありません
 The connection point at {} has no name.	{} の接続ポイントに名前がありません。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	最初のリリース後のコンベヤ：リリース済みでロックされたリビジョン、その後にマークされた変更、赤線入りのレビューコメント、変更要求、承認ワークフロー中のリビジョン B、比較用のベースライン。
+The coordinates of the drawing are too large for a macro	図面の座標が大きすぎてマクロにできません
 The coordinates of the reference point must be numbers	基準点の座標は数値でなければなりません
 The coordinates of the reference point {} are not valid	基準点 {} の座標が無効です
 The corner radius is at most half the short side: {} mm	角の半径は短い辺の半分以下です: {} mm
 The corners of the plot boundary must be numbers	敷地境界の頂点は数値でなければなりません
+The counter has at most 9 digits	カウンターは最大9桁です
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	敷地の昼光がある時刻に設定されていますが、その基準点には緯度と経度がありません: 太陽の位置を決められません
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	デモプロジェクト：PLC の入出力、レール、配線ダクト、扉機器を含む盤の配置図、扉ハーネス、モータケーブル。
 The device pages have the property {} twice	機器のページにプロパティ {} が 2 回あります
@@ -2475,9 +2473,11 @@ The node {} does not lie between two segments	ノード{}は2つのセグメン�
 The node {} has connectors: its segments end there	ノード{}にはコネクタがあり、セグメントはそこで終わります
 The number of devices must be between 1 and {}	デバイス数は 1 から {} の間にしてください
 The number of the simulation step is too large: {}	シミュレーションのステップの数値が大きすぎます: {}
+The number of {} is too large to count up	{} の番号は大きすぎるため増やせません
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	リビジョン番号用に選択された番号体系はプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	種類 {} の番号体系は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
+The numbering scheme of wires and devices {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	電線と機器の番号体系 {} は規格 {} のものです。プロジェクト独自のものを変更するには、規格から削除するか、その規格をリストから外してください
 The numbering scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	番号体系 {} は規格 {} のものです。プロジェクト独自のものを変更するには、規格から削除するか、その規格をリストから外してください
 The operation journal cannot be written ({}): {}	操作ジャーナルを書き込めません（{}）：{}
 The operation journal stopped: its lines are not written	操作ジャーナルが停止しました：その行は書き込まれていません
@@ -2500,7 +2500,9 @@ The part is {} terminals, the area has {}	部品は端子 {} 個分ですが、�
 The part numbers {} differ only in case	部品番号 {} は大文字と小文字だけが異なります
 The part {} belongs in {}	部品 {} は {} に属します
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	部品が名称 {} を複数回指定しているか、番号を付けない端子がすでに使用しています。番号を付ける行をマークしてください
+The parts import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	部品のインポートスキーム {} は標準 {} のものです。プロジェクト自身のスキームを変更するには、標準から削除するか、標準をリストから外してください
 The password of a PDF takes up to 127 letters, digits and signs of the English keyboard	PDF のパスワードは英語キーボードの文字、数字、記号で 127 文字までです
+The pattern has an unknown placeholder {}	パターンに不明なプレースホルダー {} があります
 The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	図面のシールドの接続端がケーブルの設定と異なります。接続リストは図面に従います。対処: シールドを接続する各端にケーブルシールドのシンボルを配置するか、ケーブルのシールドの端の設定を変更してください。
 The plot boundary crosses itself	敷地境界が自己交差しています
 The plot boundary encloses no area	敷地境界が面積を囲んでいません
@@ -2522,6 +2524,7 @@ The project has no copper bars	プロジェクトに銅バーがありません
 The project has no device of this tag	プロジェクトにこの記号の機器はありません
 The project has no linked files collected in it	プロジェクトに取り込まれたリンク先ファイルがありません
 The project has no panel layout	プロジェクトに盤レイアウトがありません
+The project has no project ID yet, which a group by device needs: save it as a new project first	プロジェクトにはまだプロジェクト ID がありません。デバイスのグループに必要です。先に新しいプロジェクトとして保存してください
 The project has no report blocks	プロジェクトにレポートブロックがありません
 The project has several copper bars: name one	プロジェクトに複数の銅バーがあります: 1 つを指定してください
 The project has several enclosures: name one	プロジェクトに複数のエンクロージャーがあります: 1 つを指定してください
@@ -2557,6 +2560,8 @@ The row has no quantity	行に数量がありません
 The row is for the part {}, the project has {} there	行は部品 {} のものですが、プロジェクトのその場所には {} があります
 The rows of the part have different position numbers: {}	部品の行の位置番号が異なります: {}
 The scale must be greater than 0	尺度は 0 より大きくしてください
+The scheme has too many rules or a text that is too long	スキームのルールが多すぎるか、テキストが長すぎます
+The scheme {} holds no settings of wires or devices, only a filter	スキーム {} には電線や機器の設定がなく、フィルターだけがあります
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	セクション [mill_lift] は {x} と {y} より前の行で工具を上げ、後の行で下げる必要があります
 The section [{}] needs the placeholders {}	セクション [{}] にはプレースホルダー {} が必要です
 The section needs a name	セクションには名前が必要です
@@ -2656,6 +2661,7 @@ Tool {} has no usable size	工具 {} に使用できる寸法がありません
 Total length (m)	全長 (m)
 Total length (mm)	全長 (mm)
 Total price	合計価格
+Total {}	合計 {}
 Touch sensor, 2-wire	タッチセンサー (2 線式)
 Touch sensor, 3-wire	タッチセンサー (3 線式)
 Trade	分野
@@ -3013,6 +3019,7 @@ yellow	黄
 {} % on half of the working plane	作業面の半分で {} %
 {} % on half of the working plane: {} lx at {} lx outside	作業面の半分で {} %: 屋外 {} lx で {} lx
 {} (multi-line)	{} (複線)
+{} (not placed)	{} (未配置)
 {} (rear)	{} (後ろ)
 {} (routed)	{} (配線ルート)
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
@@ -3061,6 +3068,7 @@ yellow	黄
 {} has no input or output {}	{} に入力または出力 {} がありません
 {} has no input {}	{} に入力 {} がありません
 {} has no number at its end to count on	{} の末尾に連番にできる番号がありません
+{} has no number to count up	{} には増やす番号がありません
 {} has no symbol for a function text	{} には機能テキスト用のシンボルがありません
 {} has nothing to manufacture	{} には製造するものがありません
 {} has three phases: it needs a three-phase protective device	{} は三相です：三相の保護機器が必要です
@@ -3130,6 +3138,7 @@ yellow	黄
 {} lx, at most {} : 1	{} lx、最大 {} : 1
 {} lx, uniformity {}, UGR at most {}	{} lx、均斉度 {}、UGR 最大 {}
 {} lx, uniformity {}, UGR {}	{} lx、均斉度 {}、UGR {}
+{} makes no device: it is an accessory, or its product group says nothing about its function	{} からデバイスは作成できません。付属品であるか、製品グループから機能がわかりません
 {} min {} s	{} 分 {} 秒
 {} mm above the floor	床から {} mm
 {} mounting marks belong to items that no longer exist	取付マーク {} 件は存在しなくなったアイテムのものです
@@ -3196,6 +3205,8 @@ yellow	黄
 {}: \"{}\" is not one of {}	{}: 「{}」は {} のいずれでもありません
 {}: a TT system needs a residual current device	{}: TT 系統には漏電遮断器が必要です
 {}: a cable has 1 to {} cores	{}: ケーブルの心線は 1～{} 本です
+{}: a group by device needs a device	{}: デバイスのグループにはデバイスが必要です
+{}: a group by grouping needs its value	{}: グループ化のグループにはその値が必要です
 {}: a layer name has at most {} characters	{}: レイヤー名は最大 {} 文字です
 {}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: レイヤー名に使えるのは A から Z の文字、数字、記号 _ - $ . だけです
 {}: a new row cannot make a page of the type {}	{}: 新しい行ではタイプ {} のページを作成できません
@@ -3331,6 +3342,7 @@ yellow	黄
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: 端子 {} は端子台にない端子のブロックにあります
 {}: terminal {} stands on the block of terminal {}, but in another area	{}: 端子 {} は端子 {} のブロックにありますが、別の領域です
 {}: terminal {} uses {} levels, its part {} has {}	{}: 端子 {} は {} 段を使用していますが、その部品 {} は {} 段です
+{}: terminal {} would be there twice	{}: 端子 {} が重複します
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です
 {}: the busbar {} of earth electrode {} does not exist	{0}：接地極 {2} のブスバー {1} は存在しません
 {}: the class {} has the letter code {} in {}	{}: クラス {} の英字コードは {} です ({})
@@ -3357,6 +3369,7 @@ yellow	黄
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: プロジェクトの履歴をすべて読み取ることができず、プロジェクトがこの項目を削除した可能性があります。選択した場合のみ取り込まれます
 {}: the labels of the two symbols differ	{}: 2 つのシンボルのラベルが異なります
 {}: the layer has no name	{}: レイヤーに名前がありません
+{}: the level comes from the place in the pattern, not from the designation	{}: 段は名称ではなくパターン内の位置で決まります
 {}: the lightning protection has no earth electrode	{}：雷保護に接地極がありません
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：雷保護には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: the module {} of PV array {} has no electrical data	{0}：PVアレイ {2} のモジュール {1} には電気データがありません

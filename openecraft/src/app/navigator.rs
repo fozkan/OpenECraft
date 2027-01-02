@@ -110,6 +110,11 @@ impl App {
                 if let Some(tag) = out.spare {
                     self.add_spare_terminal(&ui.ctx().clone(), &tag);
                 }
+                if let Some(tag) = out.generate {
+                    let mut dialog = openecraft_panes::app::terminal_gen_ui::GenerateUi::new(&tag);
+                    dialog.project = Some(self.current);
+                    self.eng.generate = Some(dialog);
+                }
             }
         }
     }

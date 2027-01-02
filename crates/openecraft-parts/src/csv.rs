@@ -113,6 +113,10 @@ pub fn to_csv(parts: &[Part]) -> String {
     if system_numbers {
         out.push_str(";ERP number;PDM number");
     }
+    let classes = parts.iter().any(|p| !p.class.is_empty());
+    if classes {
+        out.push_str(";Class system;Class;Class name");
+    }
     let function_symbols = parts.iter().any(|p| p.functions.iter().any(|f| f.default || !f.symbol.is_empty()));
     if function_symbols {
         out.push_str(";Function symbols");
@@ -178,10 +182,11 @@ pub fn to_csv(parts: &[Part]) -> String {
         let typed = crate::MOUNTING_KEYS.iter().map(|k| p.mounting_data.get(k).unwrap_or_default());
         let components = [crate::components_to_text(&p.components), if p.accessory { "yes".into() } else { String::new() }, if p.accessory_mount.is_auto() { String::new() } else { p.accessory_mount.key().into() }, numbers_to_text(&p.fits), crate::links_to_text(&p.links, " | "), numbers_to_text(&p.required_accessories), p.variant_of.clone(), p.variant.clone(), crate::archive_links_to_text(&p.links, " | "), p.accessory_list.key().into(), json_cell(&p.descriptions), json_cell(&p.notes), json_cell(&p.prices), p.variant_rule.clone()];
         let numbers = [&p.erp_number, &p.pdm_number].into_iter().filter(|_| system_numbers).cloned();
+        let class = [&p.class.system, &p.class.code, &p.class.name].into_iter().filter(|_| classes).cloned();
         let symbols = function_symbols.then(|| function_symbols_cell(&p.functions));
         let sizes = function_sizes.then(|| function_sizes_cell(&p.functions));
         let discrepancies = [discrepancies_cell(&p.discrepancies)];
-        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(sizes).chain(discrepancies).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
+        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(class).chain(symbols).chain(sizes).chain(discrepancies).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
     out
@@ -245,6 +250,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let list_col = col("Accessory list");
     let localized_cols = [col("Descriptions"), col("Notes"), col("Prices"), col("Variant rule")];
     let number_cols = [col("ERP number"), col("PDM number")];
+    let class_cols = [col("Class system"), col("Class"), col("Class name")];
     let discrepancies_col = col("Discrepancies");
     let symbols_col = col("Function symbols");
     let sizes_col = col("Function sizes");
@@ -343,6 +349,8 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             part.prices = serde_json::from_str(prices).unwrap_or_default();
             part.variant_rule = rule.to_string();
             [part.erp_number, part.pdm_number] = number_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim().to_string()).unwrap_or_default());
+            let [system, code, name] = class_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim().to_string()).unwrap_or_default());
+            part.class = crate::classes::PartClass { system, code, name };
             let symbols: Vec<String> = symbols_col.and_then(|c| r.get(c)).and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default();
             for (f, s) in part.functions.iter_mut().zip(&symbols) {
                 f.default = s.starts_with('*');

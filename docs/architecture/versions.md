@@ -134,7 +134,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The mark of a symbol whose tag was adopted from its neighbour (`SymbolInst::adopted`, F04.4); without it the tag counts as typed.
 - Where a function looks for the tag it adopts (built-in property 568, `function.tag_search_direction`, F04.4); 0.1.8 keeps the value and does not read it.
 - A retired symbol (`UserSymbol::retired`, F05.4).
-- The tag a newly placed symbol gets (`DeviceTags::insertion`, F25.8), left out at its default.
+- The tags a newly placed symbol and a pasted device get (`DeviceTags::insertion`, `paste`) and the groups of devices that get no number (`not_numbered`), whether copies count the number before the letters (`paste_prefix`, F25.8), left out at their default.
 - The functions a project keeps unplaced with their data (`ModelOptions::unplaced`, F04.12).
 - Whether a conductor runs through a current transformer in one piece (built-in property 569, `function.conductor_passes`, F06.10); 0.1.8 draws two connections.
 - Splices and line connectors, a function of a symbol of their own (`Func::Splice`, F06.10), which 0.1.8 cannot read, and the pairs of their connection points a conductor runs through uncut (built-in property 574, `function.continuous_points`).
@@ -147,6 +147,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The default and the removed symbol variants of a part (`Part::eplan_choices`).
 - The symbol of a function of a part and the mark of its default function (`FunctionTemplate::symbol`, `default`).
 - The copies of symbols a part carries (`Part::symbols`).
+- The class of a part in a classification system (`Part::class`, built-in properties 575 and 576, `part.class`, `part.class_name`, F13.14).
+- The import schemes of parts (`Project::parts_import_schemes`, F13.14), a library kind of their own (folder layout 36, archive version 27).
 
 **Interruption points**
 
@@ -165,8 +167,11 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The terminal types *Switching* and *Diode* (`terminal.type`, F08.2); 0.1.8 keeps the value and does not offer it.
 - The PLC address and the type of a terminal in a report definition (`plc_address`, F08.14; `type`, F08.2) and as columns a report form names; 0.1.8 keeps the names, shows an error in such a column of a definition and leaves those of a form out.
 - The terminals drawn open (`SymbolInst::opened`, F08.8).
+- The terminals with swapped sides (`SymbolInst::sides_swapped`, F08.3).
 - A further placement that is a piece of a distributed terminal (`SymbolInst::piece`, F08.9); 0.1.8 would also take the wires at a piece for open.
 - The numbering schemes of terminals and pins (`Project::member_numberings`, F08.13), a library kind of their own (folder layout 34, archive version 25).
+- The numbering schemes of wires and devices (`Project::designation_schemes`, F25.3), a library kind of their own (folder layout 35, archive version 26), and the filter and the hidden numbers of the wire numbering (`WireNumbering::filter`, whose lists `trades`, `functions` and `conductors` are stored beside `skip_kinds`, and `WireNumbering::hidden`); 0.1.8 drops them, numbers every connection of the other kinds and shows the numbers.
+- The groups of the wire numbering (`WireNumbering::groups`, F25.4), in the project and in its schemes; 0.1.8 drops them and numbers all connections by the settings alone, in the next run.
 - The main terminals of a strip with the parts of their areas (`SymbolInst::area_start`, `area_part`, `StripData::no_main_terminals`, F08.5).
 - The designation a function template of a part gives the terminal that fills it (`FunctionTemplate::designation`, F08.13).
 - The stripping length and the tightening torque of a connection point (`ConnectionPoint::strip`, `min_torque`, `max_torque`, F06.15).
@@ -175,12 +180,14 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 
 - The wire type, the part and the length a connection definition point gives (`ConnDef::wire_type`, `part`, `length`, F06.6).
 - A connection definition point can be for the wire number only (`ConnDef::number_only`, F06.5).
+- The grouping a connection definition point gives its connection (`ConnDef::group`, F25.4).
 - The wire type and the part of a potential and of the wire defaults, and the part of a connection class (`PotentialDef::wire_type`, `part`, `WireDefaults::wire_type`, `part`, `ConnectionClass::part`, F06.4).
 - Whether the wire defaults pass on through the potentials (`WireDefaults::through_potentials`, F06.4).
 - The wiring order of a net at a definition point on it (`ConnDef::order`, `star`, F06.13).
 - The rules for the wiring order of the nets (`WireSettings::wiring_rules`, F06.13) and whether an order was worked out by them (`ConnDef::worked_out`, F06.13).
 - The wiring order of every net a release keeps (`Revision::wiring`, F06.13).
 - The frequency of a potential and its counter potentials (`PotentialDef::frequency`, `counters`, F06.12).
+- The core pair a connection definition point asks for (`ConnDef::pair`, F06.6).
 
 **Cables and routes**
 
@@ -189,6 +196,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The name of a drawn shield (`CableDef::shield_name`, F09.2).
 - The shield a cable shield symbol connects (`SymbolInst::shield`, [#2749](https://github.com/nilres/OpenECraft/issues/2749)).
 - The function text of a cable and its cores with cross-section (built-in properties 551 and 552, `cable.function_text`, `cable.size`, [#2762](https://github.com/nilres/OpenECraft/issues/2762)).
+- The unit the lengths of cables are shown in (`WireSettings::cable_length_unit`, F09.10).
+- The colour cable cores are drawn in (`WireSettings::core_colors`, F09.1).
 - Which cores of a cable are twisted with each other (built-in property 573, `cable.core_pairs`, `Cable::core_pairs`, F06.6).
 - The standard cable whose cores a definition line drawn by hand gives (`WireSettings::standard_cable`, F09.10).
 - How the routes laid by hand lie (`RouteRule::way`).
@@ -196,6 +205,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - Which cable definition lines it made (`CableDef::generated`, F09.7).
 - The preselection list of cable parts with its spare cores (`WireSettings::cables`, F09.9).
 - The cables whose part is chosen by hand only (`Cable::manual_part`, F09.9).
+- The rules for the source and target of cables (`WireSettings::cable_ends`, F09.6).
+- The cables with their ends exchanged (`Cable::exchange_ends`, F09.6).
 - The extra length a device gives the field cables that end at it (built-in property 565, `device.field_cable_extra_length`, F09.13).
 
 **PLC**
@@ -216,6 +227,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - What a user took out of the generated set (`MacroBox::detached`, roadmap 2.24).
 - The configurations of the project (`Configuration::instances`) and the components of a macro (`Macro::components`), both roadmap 2.24.
 - A macro can have a version, a source project and a source (`Macro::data`), and a macro box holds them with the description of its macro and the names of what was entered at the box (`MacroBox::data`, `description`, `data_typed`, F12.4).
+- A macro keeps the layers its graphics are on (`Clip::layers`, F12.1), left out when empty. 0.1.8 ignores them: the graphics keep the names of their layers, which are then new layers with default settings where it inserts the macro.
 - A macro can hold several pages (`Macro::pages`, `MacroVariant::pages`, F12.1), and its kind is then `Pages` (`MacroKind`), which a build without them does not read: it refuses the file, also a macro library file, instead of dropping the further pages. The editor stores such macros apart from the others of its library (`macro_pages` beside `macros`), so that 0.1.8 still reads those and keeps these.
 - A project option can be a choice of a group (`ModelOption::group`, F12.6) and have sections (`ModelOption::sections`, F12.6).
 - The update schemes of macros (`Project::macro_update_schemes`, F12.5), a library kind of their own (folder layout 33, archive version 24).
@@ -227,6 +239,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The condition of the project that says whether a report block applies (`ReportBlock::condition`, F14.6).
 - A filter of a report form can be negated or switched off (`RowFilter::negated`, `inactive`, F14.4); 0.1.8 would apply such a filter the plain way round and drop them on a save.
 - The columns of a report form that start a new page when their value changes (`ReportForm::new_page`, F14.4).
+- The headings of a report form, the subtotals below their rows and the sums carried to the next page (`ReportForm::headings`, `subtotals`, `carry`, F14.5), and the rows of a fixed page that are headings or sums (`PageTable::marks`).
 - What an import of a project left out (the record `import_report` of `Project::import_sources`, roadmap 4.1); 0.1.8 keeps the record and does not show it.
 - A page can show the report *Cutout legend* (`ReportKind::CutoutLegend`, F26.7); 0.1.8 cannot read it.
 - A page can show the report *Terminal diagram by connection point* (`ReportKind::TerminalPoints`, F08.14); 0.1.8 cannot read it.
@@ -278,8 +291,10 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The dimensions on the faces of an enclosure (`Enclosure::face_dimensions`) and the units the panel layout is shown in (`Layout::units`, left out for mm).
 - The saved views of the 3D view (`Layout::views`).
 - A saved view can name the setting that leaves the harnesses out (`layout_hide_harnesses` in `LayoutView::shown`, roadmap 2.42), which a build that does not know it passes over.
+- A saved view can name the setting that shows the connection preview (`layout_connection_preview` in `LayoutView::shown`, F16.2), which a build that does not know it passes over.
 - A cutout can be a slotted hole, a hexagon or an octagon, have a corner radius and be turned (`PanelItem::cutout`, F16.10), left out for a rectangle along the axes and a round one, or have the outline of its own corners (`PanelItem::outline`), left out for every other shape; 0.1.8 would cut a rectangle and drop it on a save.
 - An item whose holes and cutouts the machine does not make (`PanelItem::not_machined`, F26.1); 0.1.8 would make them and drop it on a save. The field is left out while the item has no setting of its own; false says that the machine makes them although the surface is made by hand.
+- The clearances of an item given by hand (`PanelItem::clearances`, F16.2), left out without one; 0.1.8 would check those of the part and drop them on a save.
 
 **Manufacturing and wiring**
 

@@ -161,7 +161,7 @@ impl Cables {
     fn of(&self, prj: &Project, page: usize, sym: usize) -> Option<(usize, usize)> {
         let s = &prj.pages[page].symbols[sym];
         let def = prj.symbol(&s.sym);
-        let below = prj.strips.get(&s.tag).is_some_and(|d| d.external_below);
+        let below = strips::external_below(prj, s);
         [below, !below].into_iter().find_map(|bottom| {
             let pins = def.as_ref().map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
             pins.into_iter().filter_map(|pin| self.at.get(&PinRef { page, sym, pin }).copied()).min()
@@ -209,7 +209,7 @@ fn conductor(prj: &Project, nl: &Netlist, s: &SymbolInst, rule: &Numbering) -> C
 
 /// The terminals of `strip` that get another designation by `rule`, in strip order. `only`: the
 /// ids of the terminals to be numbered, all when it is empty. `nl`: potentials; `conns`: the
-/// connections with their cables.
+/// connections with their cables. The designations of the terminals on no page yet are left out.
 pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: &str, only: &[u64], rule: &Numbering) -> Result<Vec<Change>, String> {
     if let Some(problem) = rule.problem() {
         return Err(problem);
@@ -231,7 +231,8 @@ pub fn plan_terminals(prj: &Project, nl: &Netlist, conns: &[Connection], strip: 
         })
         .collect();
     let places: Vec<(usize, usize, u8)> = list.iter().map(|t| (t.page, t.sym, t.level)).collect();
-    let new = if rule.by_part { by_name(&items, strips::areas::designations(prj, strip), &[], rule)? } else { assign(&items, &sequence(prj, conns, &places, rule.sequence), &[], rule) };
+    let taken: Vec<String> = strips::unplaced_terminals(prj, strip).into_iter().map(|t| t.label).collect();
+    let new = if rule.by_part { by_name(&items, strips::areas::designations(prj, strip), &taken, rule)? } else { assign(&items, &sequence(prj, conns, &places, rule.sequence), &taken, rule) };
     Ok(list.into_iter().zip(new).filter_map(|(t, new)| new.map(|new| Change { symbols: vec![(t.page, t.sym, t.id)], old: t.label, new })).collect())
 }
 

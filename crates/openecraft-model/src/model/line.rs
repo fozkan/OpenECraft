@@ -120,6 +120,11 @@ pub struct Shield {
     pub ends: ShieldEnds,
 }
 
+/// The pair a pair index belongs to: the part before the dot, which counts its cores (`2`, `2.1` and `2.2` are one pair).
+pub fn pair_number(index: &str) -> &str {
+    index.split_once('.').map_or(index, |(pair, _)| pair)
+}
+
 impl Cable {
     /// The pair index of the first core named `name`; empty: it is twisted with no other.
     pub fn pair_of(&self, name: &str) -> &str {

@@ -16,8 +16,11 @@ pub enum Done {
     /// A model file read for the part it was chosen for.
     Model { name: String, model: Result<pe::Model, String> },
     /// Parts read from a parts file; `merge`: EPLAN data (EDZ, parts XML, enclosure
-    /// package), merged into the parts already known.
-    Parts { list: Result<Vec<parts::Part>, String>, merge: bool, source: openecraft_edz::report::Source, found: openecraft_edz::master_data::Found },
+    /// package), merged into the parts already known; `catalog`: the scheme a BMEcat catalog was read with and its
+    /// classes, without the parts.
+    Parts { list: Result<Vec<parts::Part>, String>, merge: bool, source: openecraft_edz::report::Source, found: openecraft_edz::master_data::Found, catalog: Option<Box<parts::CatalogParts>> },
+    /// The classes of a file, to choose those of parts from.
+    Classes(Result<parts::classes::ClassTree, String>),
     /// The sheets of a floor plan for a level (its id).
     FloorPlan { level: u64, name: String, sheets: Result<Vec<openecraft_scan::Sheet>, String> },
     /// Drawing files read for reference drawings.

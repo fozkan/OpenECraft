@@ -40,6 +40,7 @@ A device or a cable has a tag with a question mark, or a device has no tag: it w
 A device or accessory is screwed onto a sheet, but its part states no mounting holes, or a device sits in the door and its part states no cutout. The drilling pattern and the programs of the machines then assume two holes in opposite corners, or a cutout of its outline (Ø 22.5 mm for command and signal devices), which may not fit. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.	Bir cihaz veya aksesuar saca vidalanmış ama parçası montaj deliklerini belirtmiyor ya da bir cihaz kapıda ama parçası kesimi belirtmiyor. Delik şablonu ve makinelerin programları bu durumda karşılıklı köşelerde iki delik veya dış hattına göre bir kesim (kumanda ve sinyal cihazlarında Ø 22.5 mm) varsayar, bu uymayabilir. Çözüm: parçanın montaj deliklerini veya kesimini üreticinin çiziminden girin ya da öğe için İşleme seçeneğini kapatın ve elle yapın.
 A device tag must not be empty	Cihaz etiketi boş olamaz
 A fabric lets 0 to 1 of the light through, and its openings are at most that	Bir kumaş ışığın 0 ila 1'ini geçirir ve açıklıkları en fazla o kadardır
+A feature cannot go to the property {}	Bir nitelik {} özelliğine gidemez
 A function takes its tag from its neighbour in the search direction, but none lies there, or the neighbour has another tag now. The function keeps the tag it had. Fix: move it beside its device, use Adopt tag in its properties, or type its tag so that it is its own.	Bir fonksiyon etiketini arama yönündeki komşusundan alır, ancak orada komşu yok veya komşunun etiketi artık farklı. Fonksiyon önceki etiketini korur. Çözüm: cihazının yanına taşıyın, özelliklerinden etiketi alın veya kendi etiketi olması için etiketi yazın.
 A harness goes with the source harness, an enclosure with the source panel	Kablo demeti harness kaynağıyla, pano panel kaynağıyla kullanılır
 A harness or a cable accessory shows a tag other than the name of its device	Bir kablo demeti veya kablo aksesuarı cihazının adından farklı bir etiket gösteriyor
@@ -212,6 +213,7 @@ Beacon, rotating	Döner ikaz lambası
 Bedroom	Yatak odası
 Belongs to	Ait olduğu öğe
 Bends	Bükümler
+Between 1 and {} terminals can be generated at once	Bir seferde 1 ile {} arasında klemens oluşturulabilir
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Bölüm ile sayfa numarası arasında: hiçbir şey veya harf, rakam, boşluk ya da / olmayan tek bir karakter
 Bimetal switch NC	Bimetal şalter NK
 Bimetal switch NO	Bimetal şalter NA
@@ -245,6 +247,7 @@ Bridge rectifier block	Köprü doğrultucu (blok)
 Bridge rectifier, form B	Köprü doğrultucu, form B
 Bridge rectifier, form C	Köprü doğrultucu, form C
 Bridge rectifier, form D	Köprü doğrultucu, form D
+Brought forward	Önceki sayfadan nakil
 Build the floor plans of the sheets as a building with levels and rooms in the layout, with their doors and devices; such a sheet becomes the installation plan page of its level	Sayfaların kat planlarını montaj alanında katları ve odaları olan bir bina olarak, kapıları ve cihazlarıyla kur; böyle bir sayfa kendi katının tesisat planı sayfası olur
 Building (levels and rooms as locations)	Bina (konum olarak katlar ve odalar)
 Building 1	Bina 1
@@ -325,6 +328,7 @@ Capacitive sensor, 2-wire	Kapasitif sensör, 2 telli
 Capacitive sensor, 3-wire	Kapasitif sensör, 3 telli
 Capacitor	Kondansatör
 Capacitor, polarized	Kondansatör, polarize
+Carried forward	Nakli yekûn
 Category tree of the part browser	Parça tarayıcısının kategori ağacı
 Ceiling	Tavan
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Hücre sıcaklıkları: {} °C (U maks.), {} °C (U ort.), {} °C (U min.)
@@ -528,8 +532,6 @@ Cutout legend	Kesim listesi
 Cylinder	Silindir
 Cylinder, double-acting	Silindir, çift etkili
 Cylinder, single-acting	Silindir, tek etkili
-DC +	DC +
-DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC kumanda devreleri mavi olmalıdır (IEC 60204-1, 13.2.4)
 DC/DC converter	DC/DC dönüştürücü
 DGP {}	DGP {}
@@ -844,7 +846,6 @@ Fork terminal	Çatal kablo pabucu
 Form of the report {}: nothing fills in the placeholder {}	Rapor formu {}: {} yer tutucusunu hiçbir şey doldurmuyor
 Form of the report {}: the report has no column {}	Rapor formu {}: raporda {} sütunu yok
 Form {}	Form {}
-Format (placeholders)	Format (yer tutucular)
 Forms documentation	Form dokümantasyonu
 Foundation earth electrode	Temel topraklaması
 Frame size	Yapı boyutu
@@ -927,6 +928,8 @@ Generic digital module 8 inputs / 8 outputs	Genel dijital modül 8 giriş / 8 ç
 Generic digital output module 16 channels	Genel dijital çıkış modülü 16 kanal
 Generic digital output module 8 channels	Genel dijital çıkış modülü 8 kanal
 Generic function	Genel fonksiyon
+Give at least one designation, e.g. 1 or 1, 1a, 1b, 1PE	En az bir tanım girin, örn. 1 veya 1, 1a, 1b, 1PE
+Give either a range or the number of terminals	Ya bir aralık ya da klemens sayısını girin
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 1,5 m²'nin üzerindedir, değerlendirmenin öngördüğünden büyüktür
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 0,005 m²'nin altındadır, değerlendirmenin öngördüğünden küçüktür
 Glare is not rated: a luminaire lights the room by way of the ceiling	Kamaşma değerlendirilmez: bir armatür odayı tavan üzerinden aydınlatır
@@ -940,6 +943,7 @@ Greenline	Greenline
 Grid and system protection relay (voltage and frequency)	Şebeke ve tesis koruma rölesi (gerilim ve frekans)
 Ground floor	Zemin kat
 Grounded conductors must be white or grey (NFPA 79, 13.2.3)	Topraklanmış iletkenler beyaz veya gri olmalıdır (NFPA 79, 13.2.3)
+Group {}	Grup {}
 HMI	HMI
 HTML document for printing	Yazdırma için HTML belgesi
 Half landing (two flights)	Ara sahanlıklı (iki kol)
@@ -1431,7 +1435,6 @@ Nesting level	İç içe geçme düzeyi
 Net {}	Ağ {}
 Nets	Ağlar
 Network (m)	Ağ (m)
-Neutral (N)	Nötr (N)
 Neutral and protective conductors identified	Nötr ve koruma iletkenleri işaretli
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Nötr iletkenler açık mavi olmalıdır (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Gözle muayenenin yeni kendi maddesi
@@ -1558,9 +1561,7 @@ Ohmmeter	Ohmmetre
 Oil resistant	Yağa dayanıklı
 On another computer, not looked at	Başka bir bilgisayarda, bakılmadı
 One number per block	Blok başına bir numara
-One number per connection (shared by its wires)	Bağlantı başına bir numara (tellerinde ortak)
 One number per designation	Tanım başına bir numara
-One number per wire (between two connection points)	Tel başına bir numara (iki bağlantı noktası arasında)
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V potansiyelleri, butonlar, bir seçici anahtar, lambalar ve bir sigorta içeren tek şema sayfası; parçalar ve malzeme listesi.
 One schematic page, the potentials of IEC 60204-1	Tek şema sayfası, IEC 60204-1 potansiyelleri
 One-way flow control valve	Tek yönlü akış kontrol valfi
@@ -1685,7 +1686,6 @@ Pack downwards	Aşağı doğru yanaştır
 Pack to the left	Sola yanaştır
 Pack to the right	Sağa yanaştır
 Pack upwards	Yukarı doğru yanaştır
-Page / column (3.4.1)	Sayfa / sütun (3.4.1)
 Page by page	Sayfa sayfa
 Page designation	Sayfa tanımı
 Page designation (=A1+CAB1&EFS)	Sayfa tanımı (=A1+CAB1&EFS)
@@ -1753,7 +1753,6 @@ Per manufacturer	Üretici başına
 Per product group	Ürün grubu başına
 Performance level (PL)	Performans seviyesi (PL)
 Permitted (s)	İzin verilen (s)
-Phase (L)	Faz (L)
 Phase meter	Fazmetre
 Phase unbalance {} % above {} %	Faz dengesizliği %{}, %{} değerinin üzerinde
 Phase {}	Faz {}
@@ -1833,7 +1832,6 @@ Potential L3	Potansiyel L3
 Potential N	Potansiyel N
 Potential PE	Potansiyel PE
 Potential definitions	Potansiyel tanımları
-Potential name (L1, +24V, otherwise counted)	Potansiyel adı (L1, +24V, aksi halde sayılır)
 Potential {} defined {} times	Potansiyel {} {} kez tanımlandı
 Potentials / Connectors	Potansiyeller / Konnektörler
 Potentials, interruption points	Potansiyeller, kesme noktaları
@@ -1909,7 +1907,6 @@ Protective conductor {} with wire colour {} (must be GNYE)	{} koruma iletkeninin
 Protective conductors must be green-yellow (IEC 60204-1, 13.2.2)	Koruma iletkenleri yeşil-sarı olmalıdır (IEC 60204-1, 13.2.2)
 Protective devices	Koruma cihazları
 Protective earth	Koruma topraklaması
-Protective earth (PE)	Koruma iletkeni (PE)
 Protective earth terminal	Koruma iletkeni klemensi
 Protective hose	Koruma hortumu
 Protective, earthing and bonding conductors present and adequate	Koruma, topraklama ve kuşaklama iletkenleri mevcut ve yeterli
@@ -2103,6 +2100,8 @@ Rule check {}	Kural denetimi {}
 Rule checks	Kural denetimleri
 Rule set verification	Kural seti doğrulaması
 Rule sets	Kural kümeleri
+Rule {} of the features needs a feature and a property	Niteliklerin {}. kuralı bir nitelik ve bir özellik gerektirir
+Rule {} of the product groups needs a class and a product group	Ürün gruplarının {}. kuralı bir sınıf ve bir ürün grubu gerektirir
 Rule {}: no macro {}	Kural {}: {} makrosu yok
 Rule {}: the macro {} does not hold a whole page	Kural {}: {} makrosu sayfanın tamamını içermiyor
 Rule {}: {}	Kural {}: {}
@@ -2188,7 +2187,6 @@ Sensor and measurement	Sensör ve ölçüm
 Sensor, measuring transducer	Sensör, ölçüm transdüseri
 Sensors	Sensörler
 Separator of the fields: semicolon (default), comma or tab	Alan ayırıcı: semicolon (noktalı virgül, varsayılan), comma (virgül) veya tab (sekme)
-Sequential (1, 2, 3 …)	Sıralı (1, 2, 3 …)
 Serial number	Seri numarası
 Service unit	Şartlandırıcı
 Service unit (filter, regulator, lubricator)	Şartlandırıcı (filtre, regülatör, yağlayıcı)
@@ -2222,7 +2220,6 @@ Shut-off valve	Kesme vanası
 Side of the connection point designations	Bağlantı noktası tanımlarının tarafı
 Side panel	Yan panel
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
-Signal	Sinyal
 Signal and operating devices	Sinyal ve kumanda cihazları
 Signal devices	Sinyal cihazları
 Signal name	Sinyal adı
@@ -2363,7 +2360,6 @@ Supplementary field of the page's document kind (structure management)	Sayfanın
 Supplementary field of the page's function (structure management)	Sayfanın fonksiyonunun ek alanı (yapı yönetimi)
 Supplementary field of the page's location (structure management)	Sayfanın konumunun ek alanı (yapı yönetimi)
 Supplementary fields	Ek alanlar
-Suppliers	Tedarikçiler
 Supply and metering	Besleme ve ölçüm
 Supply network	Şebeke tipi
 Supply voltage	Besleme gerilimi
@@ -2497,10 +2493,12 @@ The conditions of the options {} and {} both hold, but only one option of the gr
 The configuration is not a JSON object	Yapılandırma bir JSON nesnesi değil
 The connection point at {} has no name.	{} konumundaki bağlantı noktasının adı yok.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	İlk yayından sonra konveyör: yayınlanmış ve kilitlenmiş bir revizyon, o zamandan beri işaretlenen değişiklikler, kırmızı işaretlemeli inceleme yorumları, bir değişiklik talebi, onay sürecindeki B revizyonu ve karşılaştırma için bir temel durum.
+The coordinates of the drawing are too large for a macro	Çizimin koordinatları bir makro için çok büyük
 The coordinates of the reference point must be numbers	Referans noktasının koordinatları sayı olmalıdır
 The coordinates of the reference point {} are not valid	{} referans noktasının koordinatları geçerli değil
 The corner radius is at most half the short side: {} mm	Köşe yarıçapı en fazla kısa kenarın yarısıdır: {} mm
 The corners of the plot boundary must be numbers	Arsa sınırının köşeleri sayı olmalıdır
+The counter has at most 9 digits	Sayaç en fazla 9 basamaklıdır
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Arsanın gün ışığı bir ana ayarlanmış ve referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Demo projesi: PLC giriş ve çıkışları, raylar, kablo kanalları ve kapı cihazlarıyla pano yerleşimi, kapı kablo demeti ve motor kablosu.
 The device pages have the property {} twice	Cihaz sayfalarında {} özelliği iki kez var
@@ -2587,9 +2585,11 @@ The node {} does not lie between two segments	Düğüm {} iki bölüm arasında 
 The node {} has connectors: its segments end there	Düğüm {} konnektörlere sahip: bölümleri orada biter
 The number of devices must be between 1 and {}	Cihaz sayısı 1 ile {} arasında olmalıdır
 The number of the simulation step is too large: {}	Simülasyon adımının sayısı çok büyük: {}
+The number of {} is too large to count up	{} içindeki numara artırılamayacak kadar büyük
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revizyon dizini için seçilen numaralandırma şeması artık projenin hiçbir standardında yok ve geçerli değil: başka birini seçin veya dosyasını geri yükleyin
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	{0} türünün numaralandırma şeması, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} türünün numaralandırma şeması {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
+The numbering scheme of wires and devices {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tellerin ve cihazların {} numaralandırma şeması {} standardından geliyor: projenin kendi şemasını değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The numbering scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} numaralandırma şeması {} standardından geliyor: projenin kendi şemasını değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The operation journal cannot be written ({}): {}	İşlem günlüğü yazılamıyor ({}): {}
 The operation journal stopped: its lines are not written	İşlem günlüğü durdu: satırları yazılmıyor
@@ -2612,7 +2612,9 @@ The part is {} terminals, the area has {}	Parça {} klemens, alanda {} tane var
 The part numbers {} differ only in case	{} parça numaraları yalnızca büyük/küçük harfte farklı
 The part {} belongs in {}	{} parçası {} dosyasına aittir
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	Parçalar {} tanımını birden fazla kez veriyor veya numaralandırılmayan bir klemens bu tanımı zaten taşıyor; numaralandırılacak satırları işaretleyin
+The parts import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} parça içe aktarma şeması {} standardından geliyor: projenin kendi şemasını değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The password of a PDF takes up to 127 letters, digits and signs of the English keyboard	Bir PDF'nin parolası İngilizce klavyenin en fazla 127 harf, rakam ve işaretinden oluşur
+The pattern has an unknown placeholder {}	Desende bilinmeyen bir yer tutucu var: {}
 The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Şema ekranı kablonun belirttiğinden farklı uçlarda çiziyor; bağlantı listesi şemayı izler. Çözüm: ekranın bağlandığı her uca bir kablo ekranı sembolü yerleştirin ya da kablo ekranının uçlarını değiştirin.
 The plot boundary crosses itself	Arsa sınırı kendisiyle kesişiyor
 The plot boundary encloses no area	Arsa sınırı bir alan çevrelemiyor
@@ -2636,6 +2638,7 @@ The project has no copper bars	Projede bakır bara yok
 The project has no device of this tag	Projede bu etikete sahip cihaz yok
 The project has no linked files collected in it	Projede toplanmış bağlantılı dosya yok
 The project has no panel layout	Projede pano yerleşimi yok
+The project has no project ID yet, which a group by device needs: save it as a new project first	Projenin henüz cihaza göre grubun gerektirdiği proje kimliği yok: önce yeni proje olarak kaydedin
 The project has no report blocks	Projede rapor bloğu yok
 The project has several copper bars: name one	Projede birden fazla bakır bara var: birini belirtin
 The project has several enclosures: name one	Projede birden fazla pano var: birini belirtin
@@ -2673,6 +2676,8 @@ The row has no quantity	Satırda miktar yok
 The row is for the part {}, the project has {} there	Satır {} parçası için, projede orada {} var
 The rows of the part have different position numbers: {}	Parçanın satırlarında farklı pozisyon numaraları var: {}
 The scale must be greater than 0	Ölçek 0’dan büyük olmalıdır
+The scheme has too many rules or a text that is too long	Şemada çok fazla kural veya çok uzun bir metin var
+The scheme {} holds no settings of wires or devices, only a filter	{} şeması tel veya cihaz ayarı içermiyor, yalnızca bir filtre içeriyor
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	[mill_lift] bölümü takımı {x} ve {y} öncesindeki bir satırda kaldırmalı, sonrasındaki bir satırda indirmelidir
 The section [{}] needs the placeholders {}	[{}] bölümü şu yer tutucuları gerektirir: {}
 The section needs a name	Bölümün bir ada ihtiyacı var
@@ -2779,6 +2784,7 @@ Tool {} has no usable size	{} takımının kullanılabilir bir boyutu yok
 Total length (m)	Toplam uzunluk (m)
 Total length (mm)	Toplam uzunluk (mm)
 Total price	Toplam fiyat
+Total {}	Toplam {}
 Touch sensor, 2-wire	Dokunmatik sensör, 2 telli
 Touch sensor, 3-wire	Dokunmatik sensör, 3 telli
 Trade	Disiplin
@@ -3139,6 +3145,7 @@ yellow	sarı
 {} % on half of the working plane	Çalışma düzleminin yarısında {} %
 {} % on half of the working plane: {} lx at {} lx outside	Çalışma düzleminin yarısında {} %: dışarıda {} lx iken {} lx
 {} (multi-line)	{} (çok hatlı)
+{} (not placed)	{} (yerleştirilmedi)
 {} (rear)	{} (arka)
 {} (routed)	{} (yönlendirilmiş)
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
@@ -3190,6 +3197,7 @@ yellow	sarı
 {} has no input or output {}	{}: {} girişi veya çıkışı yok
 {} has no input {}	{}: {} girişi yok
 {} has no number at its end to count on	{} sonunda devam ettirilecek bir numara yok
+{} has no number to count up	{} içinde artırılacak numara yok
 {} has no part {}	{} cihazında {} parçası yok
 {} has no symbol for a function text	{} için fonksiyon metni alacak sembol yok
 {} has nothing to manufacture	{} için üretilecek bir şey yok
@@ -3269,6 +3277,7 @@ yellow	sarı
 {} lx, at most {} : 1	{} lx, en fazla {} : 1
 {} lx, uniformity {}, UGR at most {}	{} lx, düzgünlük {}, UGR en fazla {}
 {} lx, uniformity {}, UGR {}	{} lx, düzgünlük {}, UGR {}
+{} makes no device: it is an accessory, or its product group says nothing about its function	{} bir cihaz oluşturmaz: bir aksesuardır ya da ürün grubu işlevi hakkında bir şey söylemez
 {} min {} s	{} dk {} sn
 {} mm above the floor	Tabandan {} mm yukarıda
 {} mounting marks belong to items that no longer exist	{} montaj işareti artık mevcut olmayan öğelere ait
@@ -3338,6 +3347,8 @@ yellow	sarı
 {}: \"{}\" is not one of {}	{}: \"{}\", {} değerlerinden biri değil
 {}: a TT system needs a residual current device	{}: TT sistemi bir kaçak akım koruma cihazı gerektirir
 {}: a cable has 1 to {} cores	{}: bir kabloda 1 ile {} arası damar bulunur
+{}: a group by device needs a device	{}: cihaza göre grup bir cihaz gerektirir
+{}: a group by grouping needs its value	{}: gruplamaya göre grup değerini gerektirir
 {}: a layer name has at most {} characters	{}: katman adı en çok {} karakterdir
 {}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: katman adında yalnızca A ile Z arası harfler, rakamlar ve _ - $ . karakterleri bulunur
 {}: a new row cannot make a page of the type {}	{}: yeni satır {} türünde sayfa oluşturamaz
@@ -3479,6 +3490,7 @@ yellow	sarı
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: {} klemensi, şeritte olmayan bir klemensin bloğunda duruyor
 {}: terminal {} stands on the block of terminal {}, but in another area	{}: {} klemensi, {} klemensinin bloğunda ama başka bir alanda
 {}: terminal {} uses {} levels, its part {} has {}	{}: {} klemensi {} kat kullanıyor, {} parçasında {} var
+{}: terminal {} would be there twice	{}: {} klemensi iki kez olurdu
 {}: terminals {} are {} mm above the floor, at least {} mm required	{0}: {1} klemensleri zeminden {2} mm yukarıda, en az {3} mm gerekli
 {}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: {} için 3B model {} mm, pano {} mm: kullanılmıyor, 3B görünüm düz duvarlar gösteriyor
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: {} baralı bara sistemi {} iletkeni birleştiriyor ({}): kısa devre
@@ -3508,6 +3520,7 @@ yellow	sarı
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projenin geçmişi tam olarak okunamıyor ve proje öğeyi kaldırmış olabilir. Yalnızca seçtiğinizde alınır
 {}: the labels of the two symbols differ	{}: iki sembolün etiketleri farklı
 {}: the layer has no name	{}: katmanın adı yok
+{}: the level comes from the place in the pattern, not from the designation	{}: kat, tanımdan değil desendeki yerden gelir
 {}: the lightning protection has no earth electrode	{}: yıldırımdan korunmanın topraklama elektrodu yok
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: yıldırımdan korunmanın boyunca uzanacağı duvarlar yok: binada oda veya çatı yok
 {}: the module {} of PV array {} has no electrical data	{0}: PV dizisi {2} içindeki {1} modülünün elektrik verisi yok

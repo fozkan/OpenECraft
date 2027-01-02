@@ -102,6 +102,7 @@ Folder of the skill, made if it is missing, for example .claude/skills/openecraf
 Folder the copies go into	Kopyaların gideceği klasör
 Folder with project files	Proje dosyalarını içeren klasör
 Folder with project files (instead of a database; default: the current folder)	Proje dosyalarını içeren klasör (veritabanı yerine; varsayılan: geçerli klasör)
+For a BMEcat catalog: name of the parts import scheme of the open project (default: the one for its supplier)	Bir BMEcat kataloğu için: açık projenin parça içe aktarma şemasının adı (varsayılan: tedarikçisi için olan)
 Further parameters of the export as name=value, separated by commas	Dışa aktarımın ek parametreleri ad=değer biçiminde, virgülle ayrılmış
 GSDML or ESI file	GSDML veya ESI dosyası
 Generates a schematic page per planned device that has a macro and is not in the schematic yet	Makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası oluşturur
@@ -128,6 +129,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Hiçbir şeyi içe aktarmaz: içe aktarmadan önce bilinmesi gerekenleri (ör. kaç sayfanın çizim alanına sığmadığını) ve içe aktarıcının hangi parametreleri olduğunu söyler
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Ön planlama segmentlerini ve planlanmış cihazları CSV veya Excel'den içe aktarır (Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro sütunları)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Bir incelemecinin projenin PDF dışa aktarımına eklediği yorumları (notlar, metin kutuları, vurgular, şekiller, yanıtlar) inceleme katmanına içe aktarır; daha önce içe aktarılmış yorumlar atlanır
+Insertion handle, the point of the scaled drawing that comes to x and y when the macro is inserted: x in mm from its top left corner (default: that corner)	Ekleme tutamacı, makro eklendiğinde x ve y konumuna gelen ölçeklenmiş çizim noktası: sol üst köşesinden mm cinsinden x (varsayılan: o köşe)
 Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Bir makro kütüphanesi dosyasındaki makroyu ekler: bir sayfaya makro kutusu olarak veya sayfanın tamamını içeriyorsa ondan sonra yeni bir sayfa olarak
 Inserts an edited subproject: its pages replace the pages taken out	Düzenlenmiş bir alt projeyi ekler: sayfaları dışarı alınan sayfaların yerini alır
 Keep the file checked out after the check-in	İadeden sonra dosyayı kullanımda tut
@@ -154,8 +156,10 @@ Local file to put into the vault	Kasaya konacak yerel dosya
 Local groups of the user, separated by commas	Kullanıcının yerel grupları, virgülle ayrılmış
 Macro library file (JSON, exported by the editor)	Makro kütüphanesi dosyası (JSON, düzenleyici tarafından dışa aktarılmış)
 Macro library file (JSON; created if missing)	Makro kütüphanesi dosyası (JSON; yoksa oluşturulur)
+Macro name (default: the file name without its extension)	Makro adı (varsayılan: uzantısız dosya adı)
 Macro {} holds a whole page	{} makrosu sayfanın tamamını içerir
 Macro {} holds items of a page	{} makrosu bir sayfanın öğelerini içerir
+Makes a DXF or DWG drawing a macro, or a variant of one, in a macro library file: its graphics and texts on the layers of the drawing, blocks as graphics	Bir DXF veya DWG çizimini makro kütüphanesi dosyasında bir makro ya da bir makronun varyantı yapar: grafikleri ve metinleri çizimin katmanlarında, bloklar grafik olarak
 Manufacturer (wildcards); default * (everything)	Üretici (joker karakterler); varsayılan * (tümü)
 Manufacturer whose parts a manufacturer user maintains	Üretici kullanıcısının parçalarını yönettiği üretici
 Maximum number of hits (default 50)	En fazla isabet sayısı (varsayılan 50)
@@ -268,6 +272,7 @@ Saves items of a page or the whole page with the project data they use as a macr
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Projeyi parametreleri, formülleri ve sayfa koşullarıyla birlikte şablon klasörüne şablon olarak kaydeder; birlikte gelen bir şablonla aynı ada sahip kullanıcı şablonu onun yerini alır
 Saves the project to its file or to a new path	Projeyi kendi dosyasına veya yeni bir yola kaydeder
 Scale drawings down that do not fit on the page (default: true)	Sayfaya sığmayan çizimleri küçült (varsayılan: true)
+Scale of the drawing (default 1: its own size)	Çizimin ölçeği (varsayılan 1: kendi boyutu)
 Search terms, e.g. company=ACME; customer~plant; conveyor	Arama terimleri, ör. company=ACME; customer~plant; conveyor
 Searches the items of the vault (number, title, revision, lifecycle state, part number)	Kasadaki öğelerde arama yapar (numara, başlık, revizyon, yaşam döngüsü durumu, parça numarası)
 Segment path (default: all segments)	Segment yolu (varsayılan: tüm segmentler)
@@ -283,6 +288,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Kullanıcıların parça sunucusuna kendilerinin kayıt olup olamayacağını (okuyucu olarak) gösterir, isteğe bağlı olarak kaydı açar veya kapatır (yalnızca yöneticiler)
 Sign in in the web browser: {}	Web tarayıcısında oturum açın: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Web tarayıcısında Cloudflare Access arkasındaki parça sunucusunda oturum açar (yönetilen OAuth) ve oturumu bilgisayarın bu kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır
+Source of the macro, e.g. a drawing number (default for a new macro: the file name)	Makronun kaynağı, örn. bir çizim numarası (yeni makroda varsayılan: dosya adı)
 Start anew at rest before the steps	Adımlardan önce durağan durumda yeniden başlat
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Bir proje şablonuyla (list_project_templates: Machine veya Motor starter direct on line gibi birlikte gelenler ve şablon klasöründekiler) veya bir şablon dosyasıyla başlayın
 Start from an example project (names: list_examples)	Bir örnek projeden başla (adlar: list_examples)

@@ -100,6 +100,7 @@ Meldungen der Sitzung.
 | Seiten | `Bild auf` / `Bild ab`, Navigator *Seiten* (sein Kontextmenü fügt auch eine Schaltplanseite nach der Seite ein, nummeriert Seiten neu und löscht sie), Seitenwechsel der Schnellzugriffsleiste |
 | Rückgängig / Wiederholen | `Strg+Z` / `Strg+Y`; die Rückgängig-Liste der Schnellzugriffsleiste macht mehrere Schritte rückgängig; hat ein anderer Benutzer einen Teil des letzten Schritts seither geändert, wird das Rückgängigmachen mit dem Grund abgelehnt, und *Start › Bearbeiten › Rest rückgängig machen* nimmt zurück, was sonst niemand geändert hat |
 | Kopieren / Einfügen | `Strg+C` / `Strg+X` / `Strg+V`, *Start › Ausschneiden* / *Kopieren* / *Einfügen* |
+| Duplizieren | `D` (*Start › Duplizieren* oder Rechtsklick auf die Auswahl): eine Kopie hängt am Mauszeiger, und jeder Klick platziert eine mit neuen Betriebsmittelkennzeichen, so oft wie nötig; `Esc` oder ein Rechtsklick beendet es, die Zwischenablage bleibt, wie sie ist |
 
 ## Gebogene Leitungen auf dem Blatt
 

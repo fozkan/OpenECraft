@@ -97,6 +97,7 @@ zoom, language, check results and the messages of the session.
 | Pages | `Page Up` / `Page Down`, *Pages* navigator (its context menu also adds a schematic page after the page, renumbers and deletes pages), page switch of the quick access row |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Y`; the undo list of the quick access row undoes several steps; when another user changed a part of the last step since, undo is refused with the reason and *Home › Edit › Undo the rest* takes back what nobody else changed |
 | Copy / paste | `Ctrl+C` / `Ctrl+X` / `Ctrl+V`, *Home › Cut* / *Copy* / *Paste* |
+| Duplicate | `D` (*Home › Duplicate*, or right click on the selection): a copy hangs on the cursor and each click places one with new device tags, as often as needed; `Esc` or a right click ends it, the clipboard stays as it is |
 
 ## Curved wires on a sheet
 

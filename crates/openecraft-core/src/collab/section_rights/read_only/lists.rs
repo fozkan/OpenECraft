@@ -29,7 +29,7 @@ impl ReadOnly {
         self.texts_at(prj, (t.page, t.sym))
     }
 
-    /// Why the terminal `t` may not be opened or closed, become a main terminal or an ordinary one, or its area get another part.
+    /// Why the terminal `t` may not be opened or closed, get its sides swapped, become a main terminal or an ordinary one, or its area get another part.
     pub fn terminal_state(&self, prj: &Project, t: &Terminal) -> Option<&str> {
         self.shut(prj, (t.page, t.sym))
     }
@@ -88,11 +88,15 @@ impl ReadOnly {
         self.sorts(prj, &places(list)).or_else(|| self.device(strip).filter(|_| !prj.strips.contains_key(strip)))
     }
 
-    /// Why the terminals `list` of a strip may not be numbered 1 … n: those without a key among others with one get it first.
-    pub fn renumbers(&self, prj: &Project, list: &[Terminal]) -> Option<&str> {
-        let keyless = |t: &&Terminal| prj.pages[t.page].symbols[t.sym].sort_key.is_empty();
-        let pinned = list.iter().filter(keyless).filter(|_| !list.iter().all(|t| keyless(&t))).find_map(|t| self.shut(prj, (t.page, t.sym)));
-        pinned.or_else(|| strips::renumbered(list).into_iter().find_map(|(at, _)| self.texts_at(prj, at)))
+    /// Why the terminals of `strip` may not be numbered 1 … n: those without a key among others with one get it first. Those
+    /// on no page yet are counted too, and belong to no section.
+    pub fn renumbers(&self, prj: &Project, strip: &str) -> Option<&str> {
+        let list = strips::all_terminals(prj, strip);
+        let placed = |t: &&Terminal| t.page != strips::OFF_PAGE;
+        let keyless = |t: &&Terminal| strips::symbol_of(prj, t).sort_key.is_empty();
+        let some_keyed = !list.iter().all(|t| keyless(&t));
+        let pinned = list.iter().filter(placed).filter(keyless).filter(|_| some_keyed).find_map(|t| self.shut(prj, (t.page, t.sym)));
+        pinned.or_else(|| strips::renumbered(&list).into_iter().map(|(i, _)| &list[i]).filter(placed).find_map(|t| self.texts_at(prj, (t.page, t.sym))))
     }
 
     /// Why the address and the texts of the PLC point of the symbol `id` may not change; `channel`: of that channel of it,

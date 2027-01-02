@@ -65,6 +65,7 @@ fn file_names_follow_the_release_files() {
     let version = v("v0.2.0");
     assert_eq!(Package::WindowsSetup.file_name(&version, "x86_64"), "OpenECraft-0.2.0-setup.exe");
     assert_eq!(Package::AppImage.file_name(&version, "x86_64"), "OpenECraft-0.2.0-x86_64.AppImage");
+    assert_eq!(Package::AppImage.file_name(&version, "aarch64"), "OpenECraft-0.2.0-aarch64.AppImage");
     assert_eq!(Package::MacDiskImage.file_name(&version, "aarch64"), "OpenECraft-0.2.0-macos.dmg");
 }
 
@@ -79,6 +80,10 @@ fn updates_take_their_files_beside_the_names_of_launchers() {
         "OpenECraft-0.2.0-x86_64.AppImage.zsync",
         "OpenECraft-0.2.0-linux-x86_64.AppImage",
         "OpenECraft-0.2.0-linux-x86_64.tar.gz",
+        "OpenECraft-0.2.0-aarch64.AppImage",
+        "OpenECraft-0.2.0-aarch64.AppImage.zsync",
+        "OpenECraft-0.2.0-linux-aarch64.AppImage",
+        "OpenECraft-0.2.0-linux-aarch64.tar.gz",
         "OpenECraft-0.2.0-macos.dmg",
         "OpenECraft-0.2.0-macos-universal.dmg",
         SUMS,
@@ -90,6 +95,7 @@ fn updates_take_their_files_beside_the_names_of_launchers() {
     for (package, arch, expected) in [
         (Package::WindowsSetup, "x86_64", "OpenECraft-0.2.0-setup.exe"),
         (Package::AppImage, "x86_64", "OpenECraft-0.2.0-x86_64.AppImage"),
+        (Package::AppImage, "aarch64", "OpenECraft-0.2.0-aarch64.AppImage"),
         (Package::MacDiskImage, "aarch64", "OpenECraft-0.2.0-macos.dmg"),
         (Package::MacDiskImage, "x86_64", "OpenECraft-0.2.0-macos.dmg"),
     ] {

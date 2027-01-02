@@ -255,7 +255,9 @@ fn of_template(prj: &Project, tag: &str, f: &parts::FunctionTemplate) -> Option<
 pub fn stored(prj: &Project) -> Vec<Unplaced> {
     let one = |s: &crate::model::SymbolInst| {
         let def = prj.symbol(&s.sym)?;
-        let title = [openecraft_i18n::tr(def.name), &s.pins.join("-"), prj.function_of(s).function_text.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+        // A terminal is told by its designation, its connection points have none.
+        let named = if s.func(&def) == crate::symbols::Func::Terminal { s.label.clone() } else { s.pins.join("-") };
+        let title = [openecraft_i18n::tr(def.name), &named, prj.function_of(s).function_text.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
         Some(Unplaced { tag: s.tag.clone(), symbol: def.key, label: s.label.clone(), pins: s.pins.clone(), title, id: s.id })
     };
     prj.unplaced_functions().filter_map(one).collect()

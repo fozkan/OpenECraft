@@ -34,6 +34,7 @@ Add link	링크 추가
 Add to favorites	즐겨찾기에 추가
 Address	주소
 Administrator	관리자
+All connections of the filter	필터의 모든 연결
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	모든 단어가 있어야 합니다. AND, OR, NOT은 대문자로, 텍스트는 따옴표로, * 와 ? 는 와일드카드
 Aluminium	알루미늄
 Ambient temperature	주위 온도
@@ -75,6 +76,7 @@ CPU	CPU
 Cable	케이블
 Cable clamp rail	케이블 고정 레일
 Cable core	케이블 심선
+Cable cores	케이블 심선
 Cable definition	케이블 정의
 Cable duct	케이블 덕트
 Cable overview	케이블 개요
@@ -106,12 +108,15 @@ Check settings	검사 설정
 Check {} failed: {}	검사 {} 실패: {}
 Checking the project	프로젝트 검사 중
 Checks	검사
+Choose class…	클래스 선택…
 Circuit	회로
 Circuit breaker	차단기
 Circuits	회로
 Class	클래스
+Class name	클래스 이름
 Classes	클래스
 Classification	분류
+Classification system	분류 체계
 Clear filters	필터 지우기
 Clearance bottom	아래쪽 이격 거리
 Clearance top	위쪽 이격 거리
@@ -120,6 +125,7 @@ Client	의뢰인
 Close	닫기
 Closed: nothing is routed along it	닫힘: 이 경로로는 아무것도 배선되지 않음
 Code	코드
+Code of the class	클래스의 코드
 Coding: {}	코딩: {}
 Coil voltage	코일 전압
 Collision class	충돌 클래스
@@ -142,6 +148,7 @@ Connect	연결
 Connected devices	연결된 장치
 Connected to	연결 대상
 Connecting…	연결 중…
+Connection	연결
 Connection class	연결 클래스
 Connection class {} already exists	연결 클래스 {}이(가) 이미 있습니다
 Connection definition point	연결 정의점
@@ -185,6 +192,8 @@ Custom	사용자 지정
 Cut threads on the machine	기계에서 나사 가공
 Cutout	컷아웃
 Cutouts	컷아웃
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG 도면
 DXF drawing	DXF 도면
@@ -207,10 +216,12 @@ Descending	내림차순
 Description	설명
 Description (for a whole page: default the page description)	설명(페이지 전체: 기본값은 페이지 설명)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	생성된 페이지의 설명. {report}, {group}, {from}, {to}, {page}, {pages} 및 중괄호 안의 열 이름은 값으로 바뀝니다. 비어 있으면 보고서 제목과 그룹
+Description of the macro	매크로 설명
 Designation	명칭
 Device	장치
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	모듈이 속한 장치(태양광 발전기); 그 부품이 자재 명세서에서 모듈을 셉니다
 Device box	장치 박스
+Device boxes	장치 박스
 Device connection point	장치 연결 지점
 Device description	장치 설명
 Device tag	장치 태그
@@ -219,6 +230,7 @@ Device {}	장치 {}
 Device {} already exists	장치 {}이(가) 이미 있습니다
 Devices	장치
 Diameter (mm)	직경(mm)
+Digits	자릿수
 Dimensions	치수
 Diode	다이오드
 Direction	방향
@@ -227,6 +239,7 @@ Discard changes	변경 내용 취소
 Discard the unsaved changes of {}?	{}의 저장되지 않은 변경 내용을 취소하시겠습니까?
 Disconnector, main switch	단로기, 주 스위치
 Display	표시
+Do not show the numbers on the pages	페이지에 번호를 표시하지 않음
 Document	문서
 Documentation	문서
 Documents	문서
@@ -265,6 +278,9 @@ Equipotential bonding	등전위 본딩
 Error	오류
 Errors	오류
 Escape route	피난 경로
+Every page	페이지마다
+Every potential	전위마다
+Every wire	전선마다
 Export	내보내기
 Export as CSV…	CSV로 내보내기…
 Export as JSON…	JSON으로 내보내기…
@@ -301,6 +317,7 @@ Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
 Fluid power	유체 동력
 Format	형식
+Format (placeholders)	형식(자리 표시자)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	블록 적용 여부를 나타내는 프로젝트 형식, 예: project.name = \"Line 1\". 적용되지 않는 블록에는 페이지가 없습니다. 비어 있음: 적용
 Forms and frames	양식 및 프레임
 Frame	프레임
@@ -323,6 +340,7 @@ General	일반
 Generate	생성
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	스트링이 연결되는 접속함 (장치), 거기서 각 인버터로 직류 간선이 갑니다; 비어 있음: 없음
 Geometry	형상
+Give a tag to be numbered later (-K1?)	나중에 번호를 매길 태그 부여 (-K1?)
 Gives up a subproject: its pages are unlocked again	하위 프로젝트를 포기합니다. 해당 페이지의 잠금이 다시 해제됩니다
 Gland plate	글랜드 플레이트
 Glare rating	눈부심 등급
@@ -331,6 +349,8 @@ Grid	그리드
 Group	그룹
 Group by	그룹화 기준
 Group the pages by structure	구조별로 페이지 그룹화
+Grouping	그룹화
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	연결의 그룹화(비어 있음 = 없음): 전선 번호 지정의 그룹은 값이 같은 모든 연결을 포함할 수 있습니다
 Groups	그룹
 Harness	하네스
 Harness data	하네스 데이터
@@ -356,6 +376,7 @@ Image	이미지
 Images (PNG, JPEG)	이미지(PNG, JPEG)
 Import	가져오기
 Import schemes	가져오기 구성표
+Import schemes of parts	부품 가져오기 스키마
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML(예: TIA Portal에서 내보냄)에서 PLC 하드웨어 구성을 가져옵니다: 스테이션, 모듈, 주소, 서브넷, 포트 연결 및 태그 주석
 Inch	인치
 Incomplete	미완료
@@ -391,11 +412,13 @@ Its MPP tracker (input), from 1	해당 MPP 트래커 (입력), 1부터
 Job	작업
 Join the Discord server	Discord 서버 참여
 Jumper	점퍼
+Keep the tags	태그 유지
 Key	키
 Key of the setting, e.g. project.warn_moved or warn_moved	설정의 키(예: project.warn_moved 또는 warn_moved)
 Kind	종류
 Label	레이블
 Labeling scheme	라벨링 스키마
+Labels placed on a wire still show them	전선에 배치한 레이블에는 계속 표시됩니다
 Language	언어
 Languages	언어
 Larger round holes are milled, mm	이보다 큰 원형 구멍은 밀링 가공(mm)
@@ -409,6 +432,7 @@ Last changed by	마지막 변경자
 Layer	레이어
 Layers	레이어
 Leave out checkpoints, release projects and wiring marks	체크포인트, 릴리스 프로젝트 및 배선 표시 제외
+Leave the device without a tag	장치를 태그 없이 두기
 Left	왼쪽
 Left side	왼쪽 측면
 Legal and privacy	법적 고지 및 개인정보 보호
@@ -511,7 +535,9 @@ Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the template	템플릿 이름
 Name of the title block	표제란 이름
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	이름: letter(식별 문자), n(카운터), page, column 및 row(주 기능의 위치)를 &로 연결
 Net	네트
+Neutral (N)	중성선(N)
 Never	안 함
 New	새로 만들기
 New group	새 그룹
@@ -519,6 +545,7 @@ New identifier	새 식별자
 New installation	신규 설치
 New name	새 이름
 New part number	새 부품 번호
+New tags	새 태그
 Next	다음
 Next inspection	다음 점검
 Next page	다음 페이지
@@ -545,6 +572,7 @@ No labeling scheme named {}	이름이 {}인 라벨링 스키마가 없습니다
 No layer {}	레이어 {} 없음
 No machine {}	기계 {}이(가) 없습니다
 No macro named {}	이름이 {}인 매크로 없음
+No numbers for	번호를 붙이지 않을 대상
 No observer {}	관찰자 {} 없음
 No page named {}	이름이 {}인 페이지 없음
 No page with id {}	ID가 {}인 페이지가 없습니다
@@ -587,6 +615,8 @@ No wire with id {}	ID가 {}인 전선 없음
 No workspace named {}	{}(이)라는 작업 공간이 없습니다
 Nominal size	호칭경
 None	없음
+None chosen: all	선택 없음: 모두
+None chosen: all; hoses and pipes stay	선택 없음: 모두. 호스와 배관은 유지됩니다
 Not OK	OK 아님
 Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a language code: {}	언어 코드가 아님: {}
@@ -611,17 +641,25 @@ Number	번호
 Number of cables	케이블 수
 Number of devices	장치 수
 Number of down conductors (0: as many as the class needs for the walls)	인하 도선 수 (0: 등급이 벽에 요구하는 만큼)
+Number the device	장치에 번호 매기기
 Number the sections 1, 2, 3 … on every level first	먼저 각 수준의 구역에 1, 2, 3 … 번호 매기기
 Numbering schemes of the revision index	개정 번호의 번호 매기기 구성표
+Numbering schemes of wires and devices	전선과 기기의 번호 체계
 Numbers the slots of the cards of a rack in the order of its table	랙 표의 순서대로 카드의 슬롯에 번호를 지정합니다
 OK	OK
 Object	개체
 Off	끄기
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	이전 버전의 OpenECraft에서는 동료가 사용하는 버전도 포함하여 변환된 프로젝트를 열 수 없습니다.
 On	켜기
+One number per connection (shared by its wires)	연결당 번호 하나(전선 공통)
+One number per wire (between two connection points)	전선당 번호 하나(두 연결 지점 사이)
+Only at function definitions	다음 기능 정의만
 Only cables with a question mark in their tag get a number	태그에 물음표가 있는 케이블만 번호를 받습니다
+Only conductors	다음 도체만
 Only rows containing this text	이 텍스트가 포함된 행만
 Only the boxes this update scheme takes	이 업데이트 스키마가 선택하는 박스만
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	이 스키마의 필터에 남는 전선에만 번호를 지정하고 나머지는 번호를 유지합니다
+Only trades	다음 분야만
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
 Only {} connected	{}만 연결됨
 Open	미완료
@@ -658,10 +696,12 @@ PLC address {} used on several cards: {}	PLC 주소 {0}이(가) 여러 카드에
 PLC address {} used {} times on card {}	PLC 주소 {0}이(가) 카드 {2}에서 {1}번 사용됨
 PLC card	PLC 카드
 PLC channels	PLC 채널
+PLC connection points	PLC 연결점
 PV array	태양광 어레이
 PVC (70 °C)	PVC(70 °C)
 Packaging quantity	포장 수량
 Page	페이지
+Page / column (3.4.1)	페이지 / 열(3.4.1)
 Page description	페이지 설명
 Page name	페이지 이름
 Page name as shown by list_pages	list_pages에 표시된 페이지 이름
@@ -700,6 +740,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	부품(CSV, JSON, BMEcat, E
 Passed	합격
 Password	암호
 Paste	붙여넣기
+Phase (L)	선도체(L)
 Phase sequence	상순
 Phases	상
 Phone	전화
@@ -733,6 +774,7 @@ Position switch, proximity sensor	위치 스위치, 근접 센서
 Position switches	위치 스위치
 Potential	전위
 Potential name	전위 이름
+Potential name (L1, +24V, otherwise counted)	전위 이름(L1, +24V, 그 외에는 순번)
 Potential overview	전위 개요
 Potentials	전위
 Power	전력
@@ -742,6 +784,7 @@ Power supply	전원 공급
 Power supply unit	전원 장치
 Pre-planning	사전 계획
 Preferred: the routing takes a longer way along it	우선: 더 길어지더라도 이 경로를 따라 배선함
+Prefix	접두사
 Press	프레스
 Previous page	이전 페이지
 Price	가격
@@ -773,6 +816,7 @@ Prospective fault current at the origin (kA)	인입점의 예상 고장 전류 (
 Protection	보호
 Protective conductor (Ω)	보호 도체 (Ω)
 Protective device	보호 장치
+Protective earth (PE)	보호 도체(PE)
 Protective measure	보호 조치
 Pump	펌프
 Push button, switch	푸시 버튼, 스위치
@@ -887,6 +931,7 @@ Select a part in the tree or create a new one.	트리에서 부품을 선택하�
 Selection list	선택 목록
 Sensors, switches, pushbuttons	센서, 스위치, 푸시버튼
 Separator text	구분 텍스트
+Sequential (1, 2, 3 …)	순차(1, 2, 3 …)
 Server	서버
 Service space	서비스 공간
 Settings	설정
@@ -906,6 +951,7 @@ Sign in with Cloudflare Access	Cloudflare Access(으)로 로그인
 Sign in with Cloudflare Access in the web browser…	웹 브라우저에서 Cloudflare Access(으)로 로그인 중…
 Sign out	로그아웃
 Sign the report	보고서 서명
+Signal	신호
 Signal lamp	표시등
 Signal range	신호 범위
 Signal type	신호 유형
@@ -918,6 +964,7 @@ Signed in with Cloudflare Access	Cloudflare Access(으)로 로그인했습니다
 Signed out	로그아웃됨
 Signing in…	로그인 중…
 Simulation	시뮬레이션
+Single wires	개별 전선
 Single-line	단선
 Single-line / multi-line	단선 / 복선
 Single-line diagram	단선도
@@ -937,6 +984,7 @@ Stand-offs	스페이서
 Standard	표준
 Standards	표준
 Start	시작
+Start at	시작 값
 Started	시작됨
 State	상태
 Station	스테이션
@@ -954,6 +1002,7 @@ Successor	후속 제품
 Summary	요약
 Supplementary field	추가 필드
 Supplier	공급업체
+Suppliers	공급업체
 Supply	공급
 Supply system	전원 계통
 Swing frame	회전 프레임
@@ -968,6 +1017,7 @@ T-junction	T분기점
 Table of contents	목차
 Tables	테이블
 Tag	태그
+Tags to be numbered later (-K1?)	나중에 번호를 매길 태그 (-K1?)
 Target	대상
 Task area	작업 영역
 Technical data	기술 데이터
@@ -988,7 +1038,9 @@ Text height in mm	텍스트 높이(mm)
 Text to find	찾을 텍스트
 Texts	텍스트
 The PLC plugin is switched off	PLC 플러그인이 꺼져 있습니다
+The catalog cannot be read: {}	카탈로그를 읽을 수 없습니다: {}
 The change could not be made an undo step and was not made	이 변경을 실행 취소 단계로 만들 수 없어 적용하지 않았습니다
+The classes cannot be read: {}	클래스를 읽을 수 없습니다: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	순서대로 나열한 명령: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	사본은 해당 구조 또는 구역의 가장 큰 번호 다음 번호를 받습니다
 The doors shown closed (otherwise they are left out and the inside shows)	문을 닫힌 상태로 표시(그렇지 않으면 생략되어 내부가 보임)
@@ -1013,6 +1065,7 @@ The project changed: the simulation starts at rest again	프로젝트가 변경�
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
 The project has no collected file {}	프로젝트에 수집된 파일 {}이(가) 없습니다
 The project has no numbering scheme {}	프로젝트에 번호 체계 {}이(가) 없습니다
+The project has no parts import scheme {}	프로젝트에 부품 가져오기 스키마 {}이(가) 없습니다
 The project name is empty	프로젝트 이름이 비어 있습니다
 The reference drawing {} has no linked file	참조 도면 {}에 연결된 파일이 없습니다
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	부지의 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
@@ -1023,6 +1076,7 @@ The short and long names of the manufacturers and suppliers	제조업체와 공�
 The sign-in was cancelled	로그인이 취소되었습니다
 The symbol is placed in the project	심볼이 프로젝트에 배치되어 있습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다
+The text is no BMEcat catalog	텍스트가 BMEcat 카탈로그가 아닙니다
 There is a connection symbol at this point already	이 지점에는 이미 연결 기호가 있습니다
 There is no room for the items side by side	항목을 나란히 배치할 공간이 없습니다
 Thermal	열
@@ -1120,7 +1174,10 @@ Warning	경고
 Warnings	경고
 Weather file (EPW)	기상 파일 (EPW)
 Weight	무게
+When a symbol is placed	심볼을 배치할 때
+When devices the project has already are pasted	프로젝트에 이미 있는 장치를 붙여넣을 때
 White	흰색
+Whole project	전체 프로젝트
 Why the message is accepted	메시지를 승인한 이유
 Width	너비
 Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
@@ -1134,6 +1191,7 @@ Wire number	전선 번호
 Wire numbering	전선 번호 지정
 Wired	배선 완료
 Wires	전선
+Wires of harnesses	하네스의 전선
 Wiring	배선 작업
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	어둠 속에서 위험한 작업을 하는 곳: 이 영역은 비상 운전 시 조도의 10분의 1, 최소 15 lx를 유지합니다
 Workflow bundles	스키마 묶음
@@ -1174,6 +1232,7 @@ yes	예
 {} ({})	{}({})
 {} already has a mounting plane {}	{}에 이미 장착면 {}이(가) 있음
 {} cannot be operated by hand	{}은(는) 수동으로 조작할 수 없습니다
+{} cannot be read: {}	{}을(를) 읽을 수 없습니다: {}
 {} circuits	회로 {}개
 {} does not stand on the floor: choose a part marked for floor mounting	{}은(는) 바닥 설치형이 아닙니다: 바닥 설치로 표시된 부품을 선택하십시오
 {} errors, {} warnings	오류 {}개, 경고 {}개

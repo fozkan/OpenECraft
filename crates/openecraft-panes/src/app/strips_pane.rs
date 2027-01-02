@@ -55,6 +55,8 @@ pub struct StripsOut {
     pub spare: Option<String>,
     /// The view of the list of plugs with other columns.
     pub columns: Option<(ViewDef, Vec<ReportColumn>)>,
+    /// The strip the dialog Generate terminals opens for.
+    pub generate: Option<String>,
 }
 
 impl StripsPane {
@@ -116,9 +118,13 @@ impl StripsPane {
                             for t in terminals {
                                 let menu = row_menu::begin(ui, ("terminal", tag, &t.label, t.place));
                                 if t.spare {
-                                    let payload = PlacePayload { symbol: "term", tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored: 0 };
+                                    let (stored, symbol) = t.stored.unwrap_or((0, "term"));
+                                    let payload = PlacePayload { symbol, tag: tag.clone(), label: t.label.clone(), pins: Vec::new(), stored };
                                     if free_entry(ui, ("strip_free", tag, &t.label), payload.clone(), t.title(), shut) {
                                         places.place = Some(payload);
+                                    }
+                                    if stored != 0 && shut.is_none() && icons::button(ui, Icon::Delete, tr("Delete terminal")).clicked() {
+                                        places.delete = Some(stored);
                                     }
                                 } else if t.place.is_none() {
                                     ui.weak(t.title());
@@ -132,6 +138,10 @@ impl StripsPane {
                             let shut = why_kept(sections, |l| l.spares(&session.prj, tag));
                             if ui.add_enabled(can_add && shut.is_none(), egui::Button::new(tr("Add a spare terminal"))).on_disabled_hover_text(shut.unwrap_or_default()).clicked() {
                                 out.spare = Some(tag.clone());
+                                ui.close();
+                            }
+                            if ui.add_enabled(can_add, egui::Button::new(tr("Generate terminals…"))).clicked() {
+                                out.generate = Some(tag.clone());
                                 ui.close();
                             }
                         });

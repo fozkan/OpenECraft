@@ -1,0 +1,1 @@
+- **Unit of cable lengths:** *Connections › Wire crossings…* chooses metres or feet for the lengths in the window *Cables* and in the reports of cables (overview, connections, totals, sizing). Report forms made with one unit work with the other. On the command line and over MCP: `cable_length_unit`

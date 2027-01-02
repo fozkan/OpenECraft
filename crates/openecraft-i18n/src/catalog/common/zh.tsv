@@ -34,6 +34,7 @@ Add link	添加链接
 Add to favorites	添加到收藏夹
 Address	地址
 Administrator	管理员
+All connections of the filter	筛选的所有连接
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	必须找到所有词；AND、OR 和 NOT 用大写，文本放在引号中，* 和 ? 作为通配符
 Aluminium	铝
 Ambient temperature	环境温度
@@ -75,6 +76,7 @@ CPU	CPU
 Cable	电缆
 Cable clamp rail	电缆夹紧导轨
 Cable core	电缆芯线
+Cable cores	电缆芯线
 Cable definition	电缆定义
 Cable duct	线槽
 Cable overview	电缆概览
@@ -106,12 +108,15 @@ Check settings	检查设置
 Check {} failed: {}	检查 {} 失败：{}
 Checking the project	正在检查项目
 Checks	检查
+Choose class…	选择类别…
 Circuit	回路
 Circuit breaker	断路器
 Circuits	回路
 Class	类别
+Class name	类别名称
 Classes	类别
 Classification	分类
+Classification system	分类系统
 Clear filters	清除筛选器
 Clearance bottom	底部间距
 Clearance top	顶部间距
@@ -120,6 +125,7 @@ Client	客户
 Close	关闭
 Closed: nothing is routed along it	已关闭：不沿此路径布线
 Code	代码
+Code of the class	类别的代码
 Coding: {}	编码：{}
 Coil voltage	线圈电压
 Collision class	碰撞类别
@@ -142,6 +148,7 @@ Connect	连接
 Connected devices	已连接的设备
 Connected to	连接到
 Connecting…	正在连接…
+Connection	连接
 Connection class	连接类别
 Connection class {} already exists	连接类别 {} 已存在
 Connection definition point	连接定义点
@@ -185,6 +192,8 @@ Custom	自定义
 Cut threads on the machine	在机器上攻丝
 Cutout	开孔
 Cutouts	开孔
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG 图纸
 DXF drawing	DXF 图纸
@@ -207,10 +216,12 @@ Descending	降序
 Description	描述
 Description (for a whole page: default the page description)	描述（整页：默认为页描述）
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	生成页面的描述；{report}, {group}, {from}, {to}, {page}, {pages} 和花括号中的列名会被替换；空：报表标题加组
+Description of the macro	宏的描述
 Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
 Device box	设备框
+Device boxes	设备框
 Device connection point	设备连接点
 Device description	设备描述
 Device tag	设备标识符
@@ -219,6 +230,7 @@ Device {}	设备 {}
 Device {} already exists	设备 {} 已存在
 Devices	设备
 Diameter (mm)	直径 (mm)
+Digits	位数
 Dimensions	尺寸
 Diode	二极管
 Direction	方向
@@ -227,6 +239,7 @@ Discard changes	放弃更改
 Discard the unsaved changes of {}?	要放弃 {} 未保存的更改吗？
 Disconnector, main switch	隔离开关、主开关
 Display	显示
+Do not show the numbers on the pages	页面上不显示编号
 Document	文档
 Documentation	文档
 Documents	文档
@@ -265,6 +278,9 @@ Equipotential bonding	等电位联结
 Error	错误
 Errors	错误
 Escape route	疏散路线
+Every page	每个页面
+Every potential	每个电位
+Every wire	每根导线
 Export	导出
 Export as CSV…	导出为 CSV…
 Export as JSON…	导出为 JSON…
@@ -301,6 +317,7 @@ Fluid device groups	流体设备组
 Fluid netlist	流体网络表
 Fluid power	流体动力
 Format	格式
+Format (placeholders)	格式（占位符）
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	说明块是否适用的项目格式，例如 project.name = \"Line 1\"；不适用的块没有页面；空：适用
 Forms and frames	表单和图框
 Frame	外框
@@ -323,6 +340,7 @@ General	常规
 Generate	生成
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	组串所连接的光伏汇流箱（设备），从那里有一根直流主电缆通往每台逆变器；空：无
 Geometry	几何
+Give a tag to be numbered later (-K1?)	分配稍后编号的标识符 (-K1?)
 Gives up a subproject: its pages are unlocked again	放弃子项目：其页重新解锁
 Gland plate	法兰板
 Glare rating	眩光评级
@@ -331,6 +349,8 @@ Grid	栅格
 Group	组
 Group by	分组依据
 Group the pages by structure	按结构对页分组
+Grouping	分组
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	连接的分组（空 = 无）：导线编号的一个组可以包含具有同一值的所有连接
 Groups	组
 Harness	线束
 Harness data	线束数据
@@ -356,6 +376,7 @@ Image	图像
 Images (PNG, JPEG)	图像（PNG、JPEG）
 Import	导入
 Import schemes	导入方案
+Import schemes of parts	部件导入方案
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	从 AutomationML（例如从 TIA Portal 导出）导入 PLC 硬件组态：站、模块、地址、子网、端口连接和变量注释
 Inch	英寸
 Incomplete	不完整
@@ -391,11 +412,13 @@ Its MPP tracker (input), from 1	其 MPP 跟踪器（输入），从 1 开始
 Job	作业
 Join the Discord server	加入 Discord 服务器
 Jumper	跳线
+Keep the tags	保留标识符
 Key	键
 Key of the setting, e.g. project.warn_moved or warn_moved	设置的键，例如 project.warn_moved 或 warn_moved
 Kind	类型
 Label	标签
 Labeling scheme	标记方案
+Labels placed on a wire still show them	放在导线上的标签仍会显示
 Language	语言
 Languages	语言
 Larger round holes are milled, mm	大于此值的圆孔将被铣削，mm
@@ -409,6 +432,7 @@ Last changed by	最后修改者
 Layer	图层
 Layers	图层
 Leave out checkpoints, release projects and wiring marks	省略检查点、发布的项目和接线标记
+Leave the device without a tag	设备不带标识符
 Left	左
 Left side	左侧
 Legal and privacy	法定信息与隐私
@@ -511,7 +535,9 @@ Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the template	模板名称
 Name of the title block	标题栏名称
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名称：letter（标识字母）、n（计数器）、page、column 和 row（主功能所在位置），用 & 连接
 Net	网络
+Neutral (N)	中性线 (N)
 Never	从不
 New	新建
 New group	新建组
@@ -519,6 +545,7 @@ New identifier	新标识符
 New installation	新安装
 New name	新名称
 New part number	新部件编号
+New tags	新标识符
 Next	下一页
 Next inspection	下次检验
 Next page	下一页
@@ -545,6 +572,7 @@ No labeling scheme named {}	没有名为 {} 的标记方案
 No layer {}	没有图层 {}
 No machine {}	机器 {} 不存在
 No macro named {}	没有名为 {} 的宏
+No numbers for	不编号
 No observer {}	观察者 {} 不存在
 No page named {}	没有名为 {} 的页
 No page with id {}	不存在 ID 为 {} 的页
@@ -587,6 +615,8 @@ No wire with id {}	没有 ID 为 {} 的导线
 No workspace named {}	不存在名为 {} 的工作区
 Nominal size	公称尺寸
 None	无
+None chosen: all	未选择：全部
+None chosen: all; hoses and pipes stay	未选择：全部；软管和管道保留
 Not OK	不合格
 Not a check scheme: {}	不是检查方案：{}
 Not a language code: {}	不是语言代码：{}
@@ -611,17 +641,25 @@ Number	编号
 Number of cables	电缆数
 Number of devices	设备数
 Number of down conductors (0: as many as the class needs for the walls)	引下线数量（0：按类别对墙体所需的数量）
+Number the device	为设备编号
 Number the sections 1, 2, 3 … on every level first	先在每一级将分节编号为 1, 2, 3 …
 Numbering schemes of the revision index	修订索引的编号方案
+Numbering schemes of wires and devices	导线和设备的编号方案
 Numbers the slots of the cards of a rack in the order of its table	按机架表格中的顺序为其卡件的插槽编号
 OK	OK
 Object	对象
 Off	关
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	较早版本的 OpenECraft（包括同事使用的版本）无法打开转换后的项目。
 On	开
+One number per connection (shared by its wires)	每个连接一个编号（其导线共用）
+One number per wire (between two connection points)	每根导线一个编号（两个连接点之间）
+Only at function definitions	仅限功能定义
 Only cables with a question mark in their tag get a number	只有标识符中带问号的电缆才会获得编号
+Only conductors	仅限导体
 Only rows containing this text	仅包含此文本的行
 Only the boxes this update scheme takes	仅此更新方案选取的边框
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	仅对此方案的筛选保留的导线编号，其他导线保留其编号
+Only trades	仅限专业
 Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
 Only {} connected	仅 {} 已连接
 Open	待完成
@@ -658,10 +696,12 @@ PLC address {} used on several cards: {}	PLC 地址 {} 用于多个卡件：{}
 PLC address {} used {} times on card {}	PLC 地址 {0} 在卡件 {2} 上使用了 {1} 次
 PLC card	PLC 卡件
 PLC channels	PLC 通道
+PLC connection points	PLC 连接点
 PV array	光伏阵列
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
 Page	页
+Page / column (3.4.1)	页 / 列 (3.4.1)
 Page description	页描述
 Page name	页名
 Page name as shown by list_pages	list_pages 显示的页名
@@ -700,6 +740,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	部件 (CSV, JSON, BMEcat, 
 Passed	通过
 Password	密码
 Paste	粘贴
+Phase (L)	相线 (L)
 Phase sequence	相序
 Phases	相
 Phone	电话
@@ -733,6 +774,7 @@ Position switch, proximity sensor	位置开关、接近开关
 Position switches	位置开关
 Potential	电位
 Potential name	电位名称
+Potential name (L1, +24V, otherwise counted)	电位名称（L1、+24V，否则按计数）
 Potential overview	电位概览
 Potentials	电位
 Power	功率
@@ -742,6 +784,7 @@ Power supply	供电
 Power supply unit	电源
 Pre-planning	预规划
 Preferred: the routing takes a longer way along it	优先：即使路线更长也沿此路径布线
+Prefix	前缀
 Press	压力机
 Previous page	上一页
 Price	价格
@@ -773,6 +816,7 @@ Prospective fault current at the origin (kA)	电源进线处的预期故障电�
 Protection	保护
 Protective conductor (Ω)	保护导体 (Ω)
 Protective device	保护设备
+Protective earth (PE)	保护导体 (PE)
 Protective measure	保护措施
 Pump	泵
 Push button, switch	按钮、开关
@@ -887,6 +931,7 @@ Select a part in the tree or create a new one.	在树中选择一个部件或新
 Selection list	选择列表
 Sensors, switches, pushbuttons	传感器、开关、按钮
 Separator text	分隔文本
+Sequential (1, 2, 3 …)	连续（1、2、3 …）
 Server	服务器
 Service space	维护空间
 Settings	设置
@@ -906,6 +951,7 @@ Sign in with Cloudflare Access	使用 Cloudflare Access 登录
 Sign in with Cloudflare Access in the web browser…	正在网页浏览器中使用 Cloudflare Access 登录…
 Sign out	注销
 Sign the report	在报告上签名
+Signal	信号
 Signal lamp	信号灯
 Signal range	信号范围
 Signal type	信号类型
@@ -918,6 +964,7 @@ Signed in with Cloudflare Access	已使用 Cloudflare Access 登录
 Signed out	已注销
 Signing in…	正在登录…
 Simulation	仿真
+Single wires	单根导线
 Single-line	单线
 Single-line / multi-line	单线 / 多线
 Single-line diagram	单线图
@@ -937,6 +984,7 @@ Stand-offs	支座
 Standard	标准
 Standards	标准
 Start	开始
+Start at	起始值
 Started	已开始
 State	状态
 Station	站
@@ -954,6 +1002,7 @@ Successor	后续产品
 Summary	摘要
 Supplementary field	附加字段
 Supplier	供应商
+Suppliers	供应商
 Supply	供给
 Supply system	供电系统
 Swing frame	旋转框架
@@ -968,6 +1017,7 @@ T-junction	T型节点
 Table of contents	目录
 Tables	表格
 Tag	标识符
+Tags to be numbered later (-K1?)	稍后编号的标识符 (-K1?)
 Target	目标
 Task area	任务区
 Technical data	技术数据
@@ -988,7 +1038,9 @@ Text height in mm	文本高度 (mm)
 Text to find	要查找的文本
 Texts	文本
 The PLC plugin is switched off	PLC 插件已关闭
+The catalog cannot be read: {}	无法读取目录：{}
 The change could not be made an undo step and was not made	无法将此更改记录为撤销步骤，因此未执行
+The classes cannot be read: {}	无法读取类别：{}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	按顺序排列的命令：[{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	副本获得其结构或部分中最大编号之后的下一个编号
 The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
@@ -1013,6 +1065,7 @@ The project changed: the simulation starts at rest again	项目已更改：仿�
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The project has no collected file {}	项目中没有已收集的文件 {}
 The project has no numbering scheme {}	项目中没有编号方案 {}
+The project has no parts import scheme {}	项目没有部件导入方案 {}
 The project name is empty	项目名称为空
 The reference drawing {} has no linked file	参考图纸 {} 没有关联文件
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	场地的参考点没有纬度和经度：无法确定太阳的位置
@@ -1023,6 +1076,7 @@ The short and long names of the manufacturers and suppliers	制造商和供应�
 The sign-in was cancelled	登录已取消
 The symbol is placed in the project	该符号已在项目中使用
 The template has no parameter {}	模板没有参数 {}
+The text is no BMEcat catalog	该文本不是 BMEcat 目录
 There is a connection symbol at this point already	此处已有连接符号
 There is no room for the items side by side	没有足够空间并排放置这些元素
 Thermal	热
@@ -1120,7 +1174,10 @@ Warning	警告
 Warnings	警告
 Weather file (EPW)	气象文件 (EPW)
 Weight	重量
+When a symbol is placed	放置符号时
+When devices the project has already are pasted	粘贴项目中已有的设备时
 White	白色
+Whole project	整个项目
 Why the message is accepted	接受该消息的原因
 Width	宽度
 Width and height must be greater than 0	宽度和高度必须大于 0
@@ -1134,6 +1191,7 @@ Wire number	线号
 Wire numbering	导线编号
 Wired	已接线
 Wires	导线
+Wires of harnesses	线束的导线
 Wiring	接线
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	在那里进行在黑暗中危险的工作：应急运行时该区域保持其照度的十分之一，至少 15 lx
 Workflow bundles	方案组合
@@ -1174,6 +1232,7 @@ yes	是
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} 已有安装平面 {}
 {} cannot be operated by hand	{} 无法手动操作
+{} cannot be read: {}	无法读取 {}：{}
 {} circuits	{} 个回路
 {} does not stand on the floor: choose a part marked for floor mounting	{} 不是落地式：请选择标记为落地安装的部件
 {} errors, {} warnings	{} 个错误，{} 个警告

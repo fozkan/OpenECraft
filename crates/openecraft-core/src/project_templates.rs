@@ -45,7 +45,7 @@ pub const BUILTIN: [(&str, &str); 6] = [
 pub fn as_template(prj: &Project) -> Project {
     let mut t = prj.clone();
     // A project made from the template gets an ID of its own.
-    t.info.id.clear();
+    t.set_id(String::new());
     if let Some(first) = t.revisions.first().filter(|r| !r.name.trim().is_empty()) {
         t.info.revision = first.name.clone();
     }
@@ -79,7 +79,7 @@ pub fn from_template(template: &Project, name: &str, date: &str) -> Project {
     if !date.trim().is_empty() {
         prj.info.date = date.trim().to_string();
     }
-    prj.info.id = crate::uuid::v7();
+    prj.renew_id();
     // A new project counts its ids on as client 0, whatever the template was read from
     // (a working copy of a folder takes its own number when it is saved as one).
     prj.id_floor = Default::default();
@@ -167,6 +167,7 @@ pub fn builtin(name: &str) -> Option<Project> {
         4 => prj = starters::star_delta(true),
         _ => prj = starters::reversing(true),
     }
+    prj.wire_settings.cable_ends = crate::model::cable_ends::EndRules::standard();
     prj.template.name = BUILTIN[i].0.into();
     prj.template.description = BUILTIN[i].1.into();
     Some(prj)

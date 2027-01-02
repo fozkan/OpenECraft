@@ -35,6 +35,7 @@ Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
+All connections of the filter	A szűrő összes összeköttetése
 All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders	Minden szónak szerepelnie kell; AND, OR és NOT nagybetűvel, szövegek idézőjelben, * és ? helyettesítő karakterként
 Aluminium	Alumínium
 Ambient temperature	Környezeti hőmérséklet
@@ -78,6 +79,7 @@ CPU	CPU
 Cable	Kábel
 Cable clamp rail	Kábelrögzítő sín
 Cable core	Kábelér
+Cable cores	Kábelerek
 Cable definition	Kábeldefiníció
 Cable duct	Kábelcsatorna
 Cable overview	Kábeláttekintés
@@ -111,12 +113,15 @@ Check settings	Ellenőrzési beállítások
 Check {} failed: {}	A(z) {} ellenőrzés sikertelen: {}
 Checking the project	A projekt ellenőrzése folyamatban
 Checks	Ellenőrzések
+Choose class…	Osztály kiválasztása…
 Circuit	Áramkör
 Circuit breaker	Kismegszakító
 Circuits	Áramkörök
 Class	Osztály
+Class name	Osztálynév
 Classes	Osztályok
 Classification	Osztályozás
+Classification system	Osztályozási rendszer
 Clear filters	Szűrők törlése
 Clearance bottom	Szabad tér alul
 Clearance top	Szabad tér felül
@@ -126,6 +131,7 @@ Close	Bezárás
 Closed: nothing is routed along it	Lezárva: semmi sem halad rajta
 Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	A Cloudflare Access bejelentkezést kér: kattintson a Bejelentkezés: Cloudflare Access gombra
 Code	Kód
+Code of the class	Az osztály kódja
 Coding: {}	Kódolás: {}
 Coil voltage	Tekercsfeszültség
 Collision class	Ütközési osztály
@@ -148,6 +154,7 @@ Connect	Csatlakozás
 Connected devices	Csatlakoztatott készülékek
 Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
+Connection	Összeköttetés
 Connection class	Összeköttetési osztály
 Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
 Connection definition point	Összeköttetés-definíciós pont
@@ -191,6 +198,8 @@ Custom	Egyéni
 Cut threads on the machine	Menetvágás a gépen
 Cutout	Kivágás
 Cutouts	Kivágások
+DC +	DC +
+DC -	DC -
 DCavg (%)	DCavg (%)
 DWG drawing	DWG-rajz
 DXF drawing	DXF-rajz
@@ -213,10 +222,12 @@ Descending	Csökkenő
 Description	Leírás
 Description (for a whole page: default the page description)	Leírás (teljes oldalnál: alapértelmezés az oldalleírás)
 Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	A létrehozott oldalak leírása; {report}, {group}, {from}, {to}, {page}, {pages} és a kapcsos zárójelbe tett oszlopnevek helyére az értékük kerül; üres: a kimutatás címe a csoporttal
+Description of the macro	A makró leírása
 Designation	Megnevezés
 Device	Készülék
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Eszköz (PV-generátor), amelyhez a modulok tartoznak; alkatrészei ekkor számolják őket az anyagjegyzékben
 Device box	Eszközdoboz
+Device boxes	Eszközdobozok
 Device connection point	Eszköz csatlakozási pontja
 Device description	Eszközleírás
 Device tag	Készülékazonosító
@@ -226,6 +237,7 @@ Device {}	{} készülék
 Device {} already exists	A(z) {} készülék már létezik
 Devices	Készülékek
 Diameter (mm)	Átmérő (mm)
+Digits	Számjegyek
 Dimensions	Méretek
 Diode	Dióda
 Direction	Irány
@@ -234,6 +246,7 @@ Discard changes	Módosítások elvetése
 Discard the unsaved changes of {}?	Elveti a(z) {} nem mentett változtatásait?
 Disconnector, main switch	Szakaszoló, főkapcsoló
 Display	Megjelenítés
+Do not show the numbers on the pages	A számok ne jelenjenek meg az oldalakon
 Document	Dokumentum
 Documentation	Dokumentáció
 Documents	Dokumentumok
@@ -274,6 +287,9 @@ Equipotential bonding	Potenciálkiegyenlítés
 Error	Hiba
 Errors	Hibák
 Escape route	Menekülési útvonal
+Every page	Minden oldal
+Every potential	Minden potenciál
+Every wire	Minden vezeték
 Export	Exportálás
 Export as CSV…	Exportálás CSV-ként…
 Export as JSON…	Exportálás JSON-ként…
@@ -310,6 +326,7 @@ Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
 Fluid power	Fluidtechnika
 Format	Formátum
+Format (placeholders)	Formátum (helyőrzők)
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	A projekt formátuma, amely megmondja, érvényes-e a blokk, pl. project.name = \"Line 1\"; a nem érvényes blokknak nincsenek oldalai; üres: érvényes
 Forms and frames	Űrlapok és keretek
 Frame	Keret
@@ -332,6 +349,7 @@ General	Általános
 Generate	Generálás
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátor csatlakozódoboz (eszköz), amelyhez a stringek futnak, onnan egy DC fővezeték minden inverterhez; üres: nincs
 Geometry	Geometria
+Give a tag to be numbered later (-K1?)	Később számozandó azonosító adása (-K1?)
 Gives up a subproject: its pages are unlocked again	Elvet egy alprojektet: oldalai zárolása feloldódik
 Gland plate	Kábelbevezető lemez
 Glare rating	Káprázási érték
@@ -340,6 +358,8 @@ Grid	Rács
 Group	Csoport
 Group by	Csoportosítás e szerint
 Group the pages by structure	Oldalak csoportosítása struktúra szerint
+Grouping	Csoportosítás
+Grouping of the connection (empty = none): a group of the wire numbering can take all connections with one value	Az összeköttetés csoportosítása (üres = nincs): a vezetékszámozás egy csoportja az összes azonos értékű összeköttetést veheti
 Groups	Csoportok
 Harness	Kábelköteg
 Harness data	Kábelköteg-adatok
@@ -365,6 +385,7 @@ Image	Kép
 Images (PNG, JPEG)	Képek (PNG, JPEG)
 Import	Importálás
 Import schemes	Importálási sémák
+Import schemes of parts	Cikkek importálási sémái
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	PLC-hardverkonfigurációt importál AutomationML-ből (pl. a TIA Portalból exportálva): állomások, modulok, címek, alhálózatok, portkapcsolatok és változómegjegyzések
 Inch	Hüvelyk
 Incomplete	Hiányos
@@ -401,11 +422,13 @@ Its MPP tracker (input), from 1	Az MPP-követője (bemenet), 1-től
 Job	Megbízás
 Join the Discord server	Csatlakozz a Discord-szerverhez
 Jumper	Áthidalás
+Keep the tags	Azonosítók megtartása
 Key	Kulcs
 Key of the setting, e.g. project.warn_moved or warn_moved	A beállítás kulcsa, pl. project.warn_moved vagy warn_moved
 Kind	Fajta
 Label	Felirat
 Labeling scheme	Feliratozási séma
+Labels placed on a wire still show them	A vezetékre helyezett feliratok továbbra is mutatják
 Language	Nyelv
 Languages	Nyelvek
 Larger round holes are milled, mm	Az ennél nagyobb kerek furatok marással készülnek, mm
@@ -419,6 +442,7 @@ Last changed by	Utoljára módosította
 Layer	Réteg
 Layers	Rétegek
 Leave out checkpoints, release projects and wiring marks	Az ellenőrzőpontok, kiadási projektek és huzalozási jelölések kihagyása
+Leave the device without a tag	A készülék azonosító nélkül hagyása
 Left	Bal
 Left side	Bal oldal
 Legal and privacy	Jogi információk és adatvédelem
@@ -521,7 +545,9 @@ Name of the plot, e.g. the cadastral parcel	A telek neve, pl. a helyrajzi szám
 Name of the point, e.g. a survey point	A pont neve, pl. egy geodéziai pont
 Name of the template	A sablon neve
 Name of the title block	A szövegmező neve
+Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nevek: letter (azonosító betűk), n (számláló), page, column és row (a fő funkció helye), & jellel összefűzve
 Net	Hálózat
+Neutral (N)	Nullavezető (N)
 Never	Soha
 New	Új
 New accessory list	Új tartozéklista
@@ -530,6 +556,7 @@ New identifier	Új azonosító
 New installation	Új létesítés
 New name	Új név
 New part number	Új cikkszám
+New tags	Új azonosítók
 Next	Következő
 Next inspection	Következő felülvizsgálat
 Next page	Következő oldal
@@ -556,6 +583,7 @@ No labeling scheme named {}	Nincs ilyen nevű feliratozási séma: {}
 No layer {}	Nincs {} réteg
 No machine {}	Nincs ilyen gép: {}
 No macro named {}	Nincs {} nevű makró
+No numbers for	Nincs szám ezekhez:
 No observer {}	Nincs ilyen megfigyelő: {}
 No page named {}	Nincs {} nevű oldal
 No page with id {}	Nincs {} azonosítójú oldal
@@ -598,6 +626,8 @@ No wire with id {}	Nincs {} azonosítójú vezeték
 No workspace named {}	Nincs ilyen nevű munkaterület: {}
 Nominal size	Névleges méret
 None	Nincs
+None chosen: all	Nincs kiválasztva: mind
+None chosen: all; hoses and pipes stay	Nincs kiválasztva: mind; a tömlők és csövek maradnak
 Not OK	Nem OK
 Not a check scheme: {}	Nem ellenőrzési séma: {}
 Not a language code: {}	Nem nyelvkód: {}
@@ -622,17 +652,25 @@ Number	Szám
 Number of cables	Kábelek száma
 Number of devices	Készülékek száma
 Number of down conductors (0: as many as the class needs for the walls)	A levezetők száma (0: annyi, amennyit az osztály a falakhoz megkövetel)
+Number the device	A készülék számozása
 Number the sections 1, 2, 3 … on every level first	Először a szakaszok számozása 1, 2, 3 … minden szinten
 Numbering schemes of the revision index	A revízióindex számozási sémái
+Numbering schemes of wires and devices	Vezetékek és készülékek számozási sémái
 Numbers the slots of the cards of a rack in the order of its table	Egy kártyatartó kártyáinak slotjait számozza a táblázatának sorrendjében
 OK	OK
 Object	Objektum
 Off	Ki
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Az OpenECraft régebbi verziói, a kollégáké is, nem tudják megnyitni az átalakított projektet.
 On	Be
+One number per connection (shared by its wires)	Összeköttetésenként egy szám (közös a vezetékeinek)
+One number per wire (between two connection points)	Vezetékenként egy szám (két csatlakozási pont között)
+Only at function definitions	Csak ezeknél a funkciódefinícióknál
 Only cables with a question mark in their tag get a number	Csak a kérdőjelet tartalmazó azonosítójú kábelek kapnak számot
+Only conductors	Csak ezek a vezetők
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
 Only the boxes this update scheme takes	Csak azok a dobozok, amelyeket ez a frissítési séma kiválaszt
+Only the wires the filter of this scheme keeps are numbered, the others keep their numbers	Csak a séma szűrője által megtartott vezetékek kapnak számot, a többi megtartja a sajátját
+Only trades	Csak ezek a szakágak
 Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
 Only {} connected	Csak {} van bekötve
 Open	Nyitott
@@ -669,10 +707,12 @@ PLC address {} used on several cards: {}	A(z) {} PLC-cím több kártyán is has
 PLC address {} used {} times on card {}	A(z) {} PLC-cím {} alkalommal szerepel a(z) {} kártyán
 PLC card	PLC-kártya
 PLC channels	PLC-csatornák
+PLC connection points	PLC csatlakozási pontok
 PV array	PV-mező
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Csomagolási egység
 Page	Oldal
+Page / column (3.4.1)	Oldal / oszlop (3.4.1)
 Page description	Oldalleírás
 Page name	Oldalnév
 Page name as shown by list_pages	Oldalnév a list_pages kimenete szerint
@@ -711,6 +751,7 @@ Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Alkatrészek (CSV, JSON, BM
 Passed	Megfelelt
 Password	Jelszó
 Paste	Beillesztés
+Phase (L)	Fázisvezető (L)
 Phase sequence	Fázissorrend
 Phases	Fázisok
 Phone	Telefon
@@ -744,6 +785,7 @@ Position switch, proximity sensor	Helyzetkapcsoló, közelítéskapcsoló
 Position switches	Helyzetkapcsolók
 Potential	Potenciál
 Potential name	Potenciálnév
+Potential name (L1, +24V, otherwise counted)	Potenciálnév (L1, +24V, egyébként sorszámozott)
 Potential overview	Potenciál-áttekintés
 Potentials	Potenciálok
 Power	Teljesítmény
@@ -753,6 +795,7 @@ Power supply	Betáplálás
 Power supply unit	Tápegység
 Pre-planning	Előtervezés
 Preferred: the routing takes a longer way along it	Előnyben részesített: a nyomvonal hosszabb úton is ezen halad
+Prefix	Előtag
 Press	Prés
 Previous page	Előző oldal
 Price	Ár
@@ -784,6 +827,7 @@ Prospective fault current at the origin (kA)	Várható zárlati áram a betápl�
 Protection	Védelem
 Protective conductor (Ω)	Védővezető (Ω)
 Protective device	Védőkészülék
+Protective earth (PE)	Védővezető (PE)
 Protective measure	Védelmi intézkedés
 Pump	Szivattyú
 Push button, switch	Nyomógomb, kapcsoló
@@ -900,6 +944,7 @@ Select a part in the tree or create a new one.	Válasszon egy alkatrészt a fáb
 Selection list	Választéklista
 Sensors, switches, pushbuttons	Érzékelők, kapcsolók, nyomógombok
 Separator text	Elválasztó szöveg
+Sequential (1, 2, 3 …)	Folyamatos (1, 2, 3 …)
 Series	Sorozat
 Server	Szerver
 Service space	Szervizterület
@@ -920,6 +965,7 @@ Sign in with Cloudflare Access	Bejelentkezés: Cloudflare Access
 Sign in with Cloudflare Access in the web browser…	Cloudflare Access-bejelentkezés a webböngészőben…
 Sign out	Kijelentkezés
 Sign the report	Jegyzőkönyv aláírása
+Signal	Jel
 Signal lamp	Jelzőlámpa
 Signal range	Jeltartomány
 Signal type	Jeltípus
@@ -932,6 +978,7 @@ Signed in with Cloudflare Access	Bejelentkezve: Cloudflare Access
 Signed out	Kijelentkezve
 Signing in…	Bejelentkezés…
 Simulation	Szimuláció
+Single wires	Egyedi vezetékek
 Single-line	Egyvonalas
 Single-line / multi-line	Egyvonalas / többvonalas
 Single-line diagram	Egyvonalas rajz
@@ -952,6 +999,7 @@ Standard	Szabvány
 Standards	Szabványok
 Star source	Csillag forrása
 Start	Kezdés
+Start at	Kezdőérték
 Started	Elkezdve
 State	Állapot
 Station	Állomás
@@ -969,6 +1017,7 @@ Successor	Utód
 Summary	Összefoglalás
 Supplementary field	Kiegészítő mező
 Supplier	Szállító
+Suppliers	Szállítók
 Supply	Ellátás
 Supply system	Tápláló hálózat
 Swing frame	Lengőkeret
@@ -983,6 +1032,7 @@ T-junction	T-elem
 Table of contents	Tartalomjegyzék
 Tables	Táblázatok
 Tag	Azonosító
+Tags to be numbered later (-K1?)	Később számozandó azonosítók (-K1?)
 Target	Cél
 Task area	Látási feladat területe
 Technical data	Műszaki adatok
@@ -1003,8 +1053,10 @@ Text height in mm	Szövegmagasság mm-ben
 Text to find	Keresendő szöveg
 Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
+The catalog cannot be read: {}	A katalógus nem olvasható: {}
 The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
 The changes are listed as files only: {}	A módosítások csak fájlokként szerepelnek: {}
+The classes cannot be read: {}	Az osztályok nem olvashatók: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	A parancsok sorrendben: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The copies get the next number after the highest one of their structure or section	A másolatok a struktúrájuk vagy szakaszuk legnagyobb száma utáni számot kapják
 The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
@@ -1030,6 +1082,7 @@ The project changed: the simulation starts at rest again	A projekt megváltozott
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The project has no collected file {}	A projektben nincs ilyen összegyűjtött fájl: {}
 The project has no numbering scheme {}	A projektben nincs {} számozási séma
+The project has no parts import scheme {}	A projektnek nincs {} cikkimportálási sémája
 The project is in no commit yet	A projekt még egyetlen commitban sincs
 The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The project name is empty	A projekt neve üres
@@ -1043,6 +1096,7 @@ The short and long names of the manufacturers and suppliers	A gyártók és szá
 The sign-in was cancelled	A bejelentkezés megszakadt
 The symbol is placed in the project	A szimbólum használatban van a projektben
 The template has no parameter {}	A sablonnak nincs {} paramétere
+The text is no BMEcat catalog	A szöveg nem BMEcat-katalógus
 There is a connection symbol at this point already	Ezen a ponton már van kapcsolati szimbólum
 There is no room for the items side by side	Az elemek nem férnek el egymás mellett
 Thermal	Hőtechnika
@@ -1140,7 +1194,10 @@ Warning	Figyelmeztetés
 Warnings	Figyelmeztetések
 Weather file (EPW)	Időjárási fájl (EPW)
 Weight	Tömeg
+When a symbol is placed	Szimbólum elhelyezésekor
+When devices the project has already are pasted	A projektben már meglévő készülékek beillesztésekor
 White	Fehér
+Whole project	Teljes projekt
 Why the message is accepted	Miért fogadták el az üzenetet
 Width	Szélesség
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
@@ -1154,6 +1211,7 @@ Wire number	Vezetékszám
 Wire numbering	Vezetékszámozás
 Wired	Bekötve
 Wires	Vezetékek
+Wires of harnesses	Kábelkötegek vezetékei
 Wiring	Huzalozás
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ott sötétben veszélyes munkát végeznek: a terület biztonsági üzemben megtartja megvilágításának egytizedét, legalább 15 lx-et
 Workflow bundles	Sémacsomagok
@@ -1197,6 +1255,7 @@ yes	igen
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} már tartalmaz {} szerelősíkot
 {} cannot be operated by hand	A(z) {} nem működtethető kézzel
+{} cannot be read: {}	{} nem olvasható: {}
 {} changes of the operation journal were not in the files yet: they were replayed	A műveletnapló {} módosítása még nem volt a fájlokban: újra alkalmazva
 {} circuits	{} áramkör
 {} does not stand on the floor: choose a part marked for floor mounting	{} nem a padlón áll: válasszon padlóra szerelésre jelölt alkatrészt

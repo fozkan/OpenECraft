@@ -721,3 +721,21 @@ fn the_optimize_dialog_closes_with_its_project() {
     app.replace_project(Project::new_default(), None);
     assert!(app.eng.optimize.is_none());
 }
+
+/// The strip of the Generate dialog is one of its project: it would be made anew in another one.
+#[test]
+fn the_generate_dialog_closes_with_its_project() {
+    use openecraft_panes::app::terminal_gen_ui::GenerateUi;
+    let (mut app, _ctx) = super::super::tests::demo_app();
+    let opened = |project: u32| {
+        let mut dialog = GenerateUi::new("-X1");
+        dialog.project = Some(project);
+        Some(dialog)
+    };
+    app.eng.generate = opened(app.current + 1);
+    app.replace_project(Project::new_default(), None);
+    assert!(app.eng.generate.is_some(), "that of another open project stays");
+    app.eng.generate = opened(app.current);
+    app.replace_project(Project::new_default(), None);
+    assert!(app.eng.generate.is_none());
+}

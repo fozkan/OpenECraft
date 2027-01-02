@@ -29,6 +29,7 @@ add_plugin_symbols	gap	symbols of a plugin	crates/openecraft-panes/src/app/plugi
 add_project_property	command	set_project_info
 add_reference_point	command	set_reference_point
 add_report_filter	command	set_report_form set_report_scheme
+add_report_heading	command	set_report_form set_report_scheme
 add_request	gap	change requests	crates/openecraft-panes/src/app/requests_ui.rs
 add_scheme_property	gap	edit_property_schemes changes settings; not certain that it adds a property	crates/openecraft-panes/src/app/properties_ui.rs
 add_sort_key	command	set_report_form set_report_scheme
@@ -160,6 +161,7 @@ remove_pv_array	command	set_pv_array
 remove_pv_string	command	set_pv_string
 remove_reference_point	command	set_reference_point
 remove_report_filter	command	set_report_form set_report_scheme
+remove_report_heading	command	set_report_form set_report_scheme
 remove_roof	command	set_roof
 remove_roof_window	command	set_roof_window
 remove_scheme_property	gap	edit_property_schemes removes pin labels and contact images only	crates/openecraft-panes/src/app/properties_ui.rs

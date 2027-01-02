@@ -23,7 +23,7 @@ pub struct Need {
     /// Cores to leave free.
     pub spares: usize,
     pub cross_section: Option<f32>,
-    /// The highest voltage of its potentials, in volts.
+    /// The highest voltage of its potentials, in volts, whatever their polarity.
     pub voltage: Option<f32>,
     /// Some of its potentials have no voltage defined: `voltage` may be too low.
     pub voltage_open: bool,
@@ -64,6 +64,34 @@ impl<'a> Candidate<'a> {
         let voltage = if max_voltage > 0.0 { max_voltage } else { crate::units::cable_rating(&part.voltage).unwrap_or(0.0) };
         Candidate { voltage, cores: cores(&part), section: section(&part), part }
     }
+
+    fn has_cores(&self, need: &Need) -> bool {
+        // A shield without a core of its own takes a conductor.
+        let conductors = need.cores + need.shields.saturating_sub(self.cores.shields);
+        // A protective or a shield core never carries another conductor.
+        self.cores.conductors >= conductors && self.cores.protective >= need.protective
+            && self.cores.conductors + self.cores.protective >= (conductors + need.protective + need.spares).max(1)
+    }
+
+    /// Never a thinner cable than the one planned.
+    fn is_thick_enough(&self, need: &Need) -> bool {
+        need.cross_section.zip(self.section).is_none_or(|(planned, own)| own >= planned)
+    }
+
+    /// Never one for a lower voltage.
+    fn is_for_voltage(&self, need: &Need) -> bool {
+        self.voltage <= 0.0 || need.voltage.is_none_or(|u| self.voltage >= u)
+    }
+}
+
+/// What no part has for a cable.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lack {
+    Cores,
+    /// Some have the cores, but are thinner than the cable or do not state their cross-section.
+    CrossSection,
+    /// Some have the cores and the cross-section, but are for a lower voltage.
+    Voltage,
 }
 
 /// The cores of a part by what they may carry.
@@ -142,7 +170,7 @@ pub fn need(prj: &Project, carried: &Carried, c: &Cable, spares: u32, spares_fro
     let mut need = Need { cores: of(Kind::Conductor), protective: of(Kind::Protective), shields: of(Kind::Shield), cross_section: cross_section_mm2(&c.cross_section), ..Default::default() };
     need.spares = if need.used() >= spares_from as usize { spares as usize } else { 0 };
     for k in on.iter().filter(|k| !protective(prj, k)) {
-        let given = [&k.potential, &k.net].into_iter().find_map(|n| prj.potential(n)).and_then(|p| crate::sizing::parse_voltage(&p.voltage));
+        let given = [&k.potential, &k.net].into_iter().find_map(|n| prj.potential(n)).and_then(|p| crate::units::voltage_size(&p.voltage));
         match given {
             Some(v) => need.voltage = Some(need.voltage.map_or(v, |u: f32| u.max(v))),
             None => need.voltage_open = true,
@@ -176,18 +204,8 @@ impl<'a> Choices<'a> {
 
     /// The part for `need`; without a list the nearest cross-section and then the fewest cores first.
     pub fn find(&self, need: &Need) -> Option<Found> {
-        let mut all: Vec<&Candidate> = self.all.iter().filter(|c| {
-            // A shield without a core of its own takes a conductor.
-            let conductors = need.cores + need.shields.saturating_sub(c.cores.shields);
-            // A protective or a shield core never carries another conductor.
-            c.cores.conductors >= conductors && c.cores.protective >= need.protective
-                && c.cores.conductors + c.cores.protective >= (conductors + need.protective + need.spares).max(1)
-                // Never a thinner cable or one for a lower voltage than the one planned.
-                && need.cross_section.zip(c.section).is_none_or(|(planned, own)| own >= planned)
-                && (c.voltage <= 0.0 || need.voltage.is_none_or(|u| c.voltage >= u))
-        }).collect();
+        let mut all: Vec<&Candidate> = self.all.iter().filter(|c| c.has_cores(need) && self.has_section(c, need) && c.is_for_voltage(need)).collect();
         if !self.listed && need.cross_section.is_some() {
-            all.retain(|c| c.section.is_some());
             all.sort_by(|p, q| p.section.unwrap_or_default().total_cmp(&q.section.unwrap_or_default()));
         }
         // Without a protective conductor a cable without one first.
@@ -208,6 +226,23 @@ impl<'a> Choices<'a> {
             open.insert(Open::Voltage);
         }
         Some(Found { part: c.part.clone().into_owned(), need: need.clone(), open })
+    }
+
+    /// Thick enough; without a list a part has to state its cross-section for a cable that does.
+    fn has_section(&self, c: &Candidate, need: &Need) -> bool {
+        c.is_thick_enough(need) && (self.listed || need.cross_section.is_none() || c.section.is_some())
+    }
+
+    /// Why [`Self::find`] gives no part for `need`: the first thing none has, of cores, cross-section and voltage.
+    pub fn lack(&self, need: &Need) -> Lack {
+        let mut with_cores = self.all.iter().filter(|c| c.has_cores(need)).peekable();
+        if with_cores.peek().is_none() {
+            Lack::Cores
+        } else if with_cores.any(|c| self.has_section(c, need)) {
+            Lack::Voltage
+        } else {
+            Lack::CrossSection
+        }
     }
 }
 

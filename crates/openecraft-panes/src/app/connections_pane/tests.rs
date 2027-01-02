@@ -157,3 +157,15 @@ fn connections_are_chosen_like_files() {
     let (a, b) = (unit("1", "BU"), unit("2", "BU"));
     assert_eq!(Typed::of(&[&a, &b]), Typed { color: "BU".into(), ..Default::default() });
 }
+
+/// F06.7: the pane offers to carry a changed number over while other connections have the old one and one has the new.
+#[test]
+fn the_connections_that_still_have_a_changed_number_are_counted() {
+    let mut prj = sample::demo_project();
+    let open = openecraft_core::netlist::Netlist::build(&prj, false);
+    let units: Vec<Wires> = wirenum::units(&prj, &open).iter().filter(|u| !u.wires.is_empty() && !u.fluid).take(3).map(|u| u.wires.clone()).collect();
+    conndef::set_numbers(&mut prj, &units.iter().map(|w| (w.as_slice(), "Q12")).collect::<Vec<_>>(), true);
+    assert_eq!(still_numbered(&session(prj.clone()), "Q12", "Q15"), 0);
+    conndef::set_number(&mut prj, &units[0], "Q15", true);
+    assert_eq!(still_numbered(&session(prj), "Q12", "Q15"), 2);
+}

@@ -572,3 +572,5 @@
 572	project.junctions_as_dots
 573	cable.core_pairs
 574	function.continuous_points
+575	part.class
+576	part.class_name

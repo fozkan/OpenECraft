@@ -1,7 +1,7 @@
 //! Placing several devices in one go, each beside the one before it (roadmap F16.2).
 
 use super::placement::{meets, room, span, supports};
-use super::placing::{carried, carrier_of, centred, move_by, obstacles, own, PlaceOptions, TOLERANCE};
+use super::placing::{carried, carrier_of, centred, clear, distance, move_by, obstacles, own, PlaceOptions, TOLERANCE};
 use super::{carry_mounts, constraints, device_preview, dimensions, remove_items, snap_to_rail, Enclosure, Face, ItemKind, PanelItem};
 use crate::geom::{p, P};
 use crate::model::Project;
@@ -21,7 +21,7 @@ pub struct Row {
 /// face. Centred it stands in the middle of the free space the first one goes to, if all of it fits in there.
 pub fn row(prj: &Project, enc: usize, tags: &[String], at: P, face: Face, opt: PlaceOptions) -> Row {
     let (Some(e), Some(tag)) = (prj.layout.enclosures.get(enc), tags.first()) else { return Row { left: tags.to_vec(), ..Default::default() } };
-    let mut first = device_preview(prj, e, tag, at, face);
+    let mut first = preview(prj, e, tag, at, face, opt);
     move_by(e, &prj.parts, &mut first, opt.offset);
     if let Some(items) = opt.centred.then_some(&first).and_then(|first| in_the_middle(prj, e, tags, first, opt)) {
         return Row { items, left: Vec::new() };
@@ -37,13 +37,20 @@ pub fn row(prj: &Project, enc: usize, tags: &[String], at: P, face: Face, opt: P
     }
 }
 
+fn preview(prj: &Project, e: &Enclosure, tag: &str, at: P, face: Face, opt: PlaceOptions) -> PanelItem {
+    let mut it = device_preview(prj, e, tag, at, face);
+    clear(&mut it, opt);
+    it
+}
+
 /// The whole row in the middle of the free space `first` goes to; `None` where it does not fit in.
 fn in_the_middle(prj: &Project, e: &Enclosure, tags: &[String], first: &PanelItem, opt: PlaceOptions) -> Option<Vec<PanelItem>> {
     let PlaceOptions { to, gap, .. } = opt;
     // Put down on another device or over the end of its rail it goes on from there.
     let mut first = laid(prj, e, &tags[..1], tags, first, opt).pop()?;
-    let sizes = tags.iter().map(|t| span(&device_preview(prj, e, t, p(first.x, first.y), first.face), to.horizontal()));
-    let length = sizes.map(|(a, b)| b - a + gap).sum::<f32>() - gap;
+    let all: Vec<PanelItem> = tags.iter().map(|t| preview(prj, e, t, p(first.x, first.y), first.face, opt)).collect();
+    let sizes = all.iter().map(|it| span(it, to.horizontal())).map(|(a, b)| b - a).sum::<f32>();
+    let length = sizes + all.windows(2).map(|w| distance(prj, to, &w[0], &w[1], gap)).sum::<f32>();
     let mut on = supports(e);
     carried(e, &mut on, &first);
     let start = centred(e, &on, &first, &obstacles(e, &on, &own(prj, tags)), to, length)?;
@@ -63,12 +70,13 @@ fn laid(prj: &Project, e: &Enclosure, tags: &[String], moving: &[String], first:
     let mut out: Vec<PanelItem> = Vec::new();
     let mut base = None;
     for tag in tags {
-        let mut it = if out.is_empty() { first.clone() } else { device_preview(prj, e, tag, p(first.x, first.y), first.face) };
+        let mut it = if out.is_empty() { first.clone() } else { preview(prj, e, tag, p(first.x, first.y), first.face, opt) };
         let carrier = *base.get_or_insert_with(|| carrier_of(e, &it));
         let along = carrier.and_then(|id| e.item(id)).filter(|c| c.kind.is_profile() && c.horizontal() == to.horizontal());
         if let (Some(first), Some(last)) = (out.first(), out.last()) {
             (it.x, it.y) = (first.x, first.y);
-            to.begin(&mut it, to.past(last, gap));
+            let start = to.past(last, distance(prj, to, last, &it, gap));
+            to.begin(&mut it, start);
             match along.filter(|c| c.kind == ItemKind::Rail) {
                 Some(rail) => it.seat_on(rail),
                 None => snap_to_rail(e, &mut it),
@@ -80,7 +88,8 @@ fn laid(prj: &Project, e: &Enclosure, tags: &[String], moving: &[String], first:
         }
         carried(e, &mut on, &it);
         while let Some(o) = others.iter().find(|o| meets(&on, &it, o)) {
-            to.begin(&mut it, to.past(o, gap));
+            let start = to.past(o, distance(prj, to, o, &it, gap));
+            to.begin(&mut it, start);
         }
         let mut seated = it.clone();
         snap_to_rail(e, &mut seated);

@@ -918,9 +918,9 @@ fn the_standard_form_of_a_report_is_set_and_reset_in_typed_steps() {
     use crate::builtin::step_testing::refused;
     let (p, prj) = setup();
     let kind = openecraft_core::model::ReportId::from(openecraft_core::model::ReportKind::DeviceList);
-    let form = json!({ "title": "Devices", "new_page": [device_list_headers(&prj)[1]] });
+    let form = json!({ "title": "Devices", "new_page": [device_list_headers(&prj)[1]], "headings": [device_list_headers(&prj)[1]] });
     let set = step(&p, &prj, "set_report_form", json!({ "kind": "device_list", "form": form }), true, &[]);
-    assert_eq!((set.forms.reports[&kind].title.as_str(), set.forms.reports[&kind].new_page.len()), ("Devices", 1));
+    assert_eq!((set.forms.reports[&kind].title.as_str(), set.forms.reports[&kind].new_page.len(), set.forms.reports[&kind].headings.len()), ("Devices", 1, 1));
     let reset = step(&p, &set, "set_report_form", json!({ "kind": "device_list" }), true, &[]);
     assert!(!reset.forms.reports.contains_key(&kind));
     assert!(refused(&p, &prj, "set_report_form", json!({ "kind": "rockets" })).contains("rockets"));
