@@ -305,7 +305,7 @@ pub fn title_of<'a>(column: &'a str, headers: &[&str], titles: &[&'a str]) -> &'
 
 /// The name the form keeps something of the column `header` under, as `kept` tells: its own, or that of the column in the
 /// other unit of cable lengths.
-fn stored_as<'a>(header: &'a str, kept: impl Fn(&str) -> bool) -> &'a str {
+fn stored_as(header: &str, kept: impl Fn(&str) -> bool) -> &str {
     match openecraft_core::table::other_unit(header) {
         Some(other) if !kept(header) && kept(other) => other,
         _ => header,
