@@ -153,7 +153,8 @@ fn closed_doors_keep_protruding_roof_items_visible() {
     let id = e.id;
     let without = {
         let mut p = prj.clone();
-        let at = crate::ops::add_page(&mut p, PageKind::Model(id), p.pages.len());
+        let n = p.pages.len();
+        let at = crate::ops::add_page(&mut p, PageKind::Model(id), n);
         p.pages[at].model = ModelView { dir: ViewDir::Front, doors: true, ..ModelView::default() };
         crate::svg::page_svg_with(&p, &Analysis::build(&p), at)
     };
@@ -172,7 +173,8 @@ fn closed_doors_keep_protruding_roof_items_visible() {
         d: 80.0,
         ..Default::default()
     });
-    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    let n = prj.pages.len();
+    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), n);
     prj.pages[at].model = ModelView { dir: ViewDir::Front, doors: true, ..ModelView::default() };
     let with_fan = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at);
     assert!(polygons(&with_fan) > polygons(&without), "protruding roof fan must stay visible with doors closed");
@@ -182,7 +184,8 @@ fn closed_doors_keep_protruding_roof_items_visible() {
 fn door_inside_and_lineup_outlines_render() {
     let mut prj = demo_project();
     let id = prj.layout.enclosures[0].id;
-    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    let n = prj.pages.len();
+    let at = crate::ops::add_page(&mut prj, PageKind::Model(id), n);
     prj.pages[at].model = ModelView { dir: ViewDir::DoorInside, ..ModelView::default() };
     let inside = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at);
     assert!(inside.contains("Door (inside)"), "door inside caption rendered");
@@ -194,7 +197,8 @@ fn door_inside_and_lineup_outlines_render() {
     prj.layout.enclosures.push(second);
     let n = prj.layout.enclosures.len();
     assert!(crate::panel::bay_right_of(&mut prj, n - 1, 0));
-    let at2 = crate::ops::add_page(&mut prj, PageKind::Model(id), prj.pages.len());
+    let np = prj.pages.len();
+    let at2 = crate::ops::add_page(&mut prj, PageKind::Model(id), np);
     prj.pages[at2].model = ModelView { dir: ViewDir::Front, lineup: true, ..ModelView::default() };
     let open_lu = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at2);
     assert!(open_lu.matches("<line").count() >= 8, "open lineup draws cabinet front outlines");

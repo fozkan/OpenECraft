@@ -80,7 +80,7 @@ fn closed_doors_occlude_internal_devices_for_3d_tags() {
 
 #[test]
 fn tag_background_defaults_differ_between_2d_and_3d_views() {
-    let empty = std::collections::HashMap::new();
+    let empty = std::collections::BTreeMap::new();
     let v3d = ViewPlace::default();
     assert!(!PageTags::of_model_view(&v3d, &empty).tag_background, "3D model views default to transparent tags");
     let v3d_filled = ViewPlace { tag_background: Some(true), ..ViewPlace::default() };
@@ -98,7 +98,8 @@ fn door_inside_2d_mounting_view_renders_title_and_mirrors() {
     use crate::panel::Face;
     let mut prj = crate::sample::demo_project();
     let id = prj.layout.enclosures[0].id;
-    let at = crate::ops::add_page(&mut prj, PageKind::Mounting(id), prj.pages.len());
+    let n = prj.pages.len();
+    let at = crate::ops::add_page(&mut prj, PageKind::Mounting(id), n);
     prj.pages[at].mounting_views = vec![FaceView { face: Face::Door, at: [120.0, 120.0], scale: 10.0, ..FaceView::default() }];
     let front = crate::svg::page_svg_with(&prj, &Analysis::build(&prj), at);
     prj.pages[at].mounting_views[0].door_inside = true;
