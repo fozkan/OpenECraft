@@ -146,6 +146,13 @@ cables y
 diagrama de cables, cables en la lista de materiales por longitud, comprobaciones de
 cables desconocidos y de conductores usados dos veces o que no están en el cable.
 
+La *Tensión nominal* de un cable es la de su artículo o la introducida en la ventana *Cables* (`set_cable --voltage "300/500 V"`);
+de dos valores cuenta la que hay entre los conductores. Elegir otro artículo que indica una tensión borra la entrada. La comprobación
+*Tensión nominal de los cables* y el navegador de cables la comparan con las tensiones de los potenciales que lleva el cable: una
+mayor es un error. La falta de datos nunca se da por buena: sin tensión nominal, con una conexión cuyo potencial no indica
+ninguna, o con varias fases de 230 V entre las que puede haber 400 V, la respuesta es no verificado.
+`list_cable_voltages` lista la comparación.
+
 El campo de filtro del navegador de cables conserva los cables cuyo identificador, tipo, artículo o
 descripción contiene el texto. *Elegir vista* en el menú del panel (`⋯`) ofrece *Cables por estructura*,
 *Cables por tipo* y *Cables por artículo*; `run_view` muestra las mismas vistas, con el texto como entrada `text`.

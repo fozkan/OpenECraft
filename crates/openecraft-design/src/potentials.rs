@@ -892,7 +892,7 @@ const SAME: f32 = 1.0;
 
 /// What a potential is at against earth, as its definition tells it.
 #[derive(Clone, Copy, PartialEq)]
-enum Level {
+pub(crate) enum Level {
     /// PE, N and the minus of a direct voltage: a common net of them is no short circuit.
     Zero,
     /// A direct voltage called or given as minus some volts: `-15V` is a supply beside its 0V,
@@ -906,7 +906,7 @@ enum Level {
 
 /// The level of the potential `name`; none for a signal and a name without a definition or a
 /// kind of its own.
-fn level(prj: &Project, name: &str) -> Option<Level> {
+pub(crate) fn level(prj: &Project, name: &str) -> Option<Level> {
     let voltage = prj.potential(name).map_or("", |d| d.voltage.as_str());
     let volts = parse_voltage(voltage);
     let kind = net_kind(prj, name);

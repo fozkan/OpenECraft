@@ -2087,7 +2087,6 @@ Not a valid grid operator profile file: {}	Ei ole kelvollinen verkkoyhtiön prof
 Not a valid project file: {}	Ei kelvollinen projektitiedosto: {}
 Not a valid project file: {}. A copy without the missing number can be saved (Rescue copy, rescue_project)	Ei kelvollinen projektitiedosto: {}. Kopio ilman puuttuvaa lukua voidaan tallentaa (Pelastuskopio, rescue_project)
 Not a valid property library: {}	Ei kelvollinen ominaisuuskirjasto: {}
-Not a voltage in V: {}	Ei ole jännite voltteina (V): {}
 Not a wire colour code: {} (one to six letters, e.g. LBU)	Ei johtimen värikoodi: {} (yhdestä kuuteen kirjainta, esim. LBU)
 Not actuated	Ei aktivoitu
 Not an EPLAN project export (the root of the file is not of the type Project)	Ei ole EPLAN-projektivienti (tiedoston juurielementti ei ole tyyppiä Project)

@@ -1506,7 +1506,6 @@ Not a valid JSON file: {}	Geen geldig JSON-bestand: {}
 Not a valid KiCad file (line {})	Geen geldig KiCad-bestand (regel {})
 Not a valid project file: {}	Geen geldig projectbestand: {}
 Not a valid property library: {}	Geen geldige eigenschappenbibliotheek: {}
-Not a voltage in V: {}	Geen spanning in V: {}
 Not a wire colour code: {} (one to six letters, e.g. LBU)	Geen draadkleurcode: {} (één tot zes letters, bijv. LBU)
 Not actuated	Niet bediend
 Not an Excel workbook (.xlsx)	Geen Excel-werkmap (.xlsx)

@@ -13,6 +13,7 @@ pub use openecraft_design::{
     bill,
     cable_numbering,
     cable_selection,
+    cable_voltage,
     cabledef,
     cablegen,
     climate,

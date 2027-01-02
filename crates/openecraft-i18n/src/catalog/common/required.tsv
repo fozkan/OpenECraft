@@ -766,6 +766,7 @@ Not a title block file: {}	Keine Schriftfelddatei: {}	Ce n'est pas un fichier de
 Not a valid design specification: {}	Keine gültige Entwurfsspezifikation: {}	Spécification de conception non valide : {}	No es una especificación de diseño válida: {}
 Not a valid part: {}	Kein gültiger Artikel: {}	Article non valide : {}	No es un artículo válido: {}
 Not a valid rule set file: {}	Keine gültige Regelwerksdatei: {}	Fichier de règles non valide : {}	Archivo de reglas no válido: {}
+Not a voltage in V: {}	Keine Spannung in V: {}	Pas une tension en V : {}	No es una tensión en V: {}
 Not applicable	Entfällt	Sans objet	No aplicable
 Not imported	Nicht importiert	Non importé	No importado
 Not in the file	Nicht in der Datei	Absent du fichier	No está en el archivo
@@ -1003,6 +1004,7 @@ Rated current	Bemessungsstrom	Courant assigné	Corriente nominal
 Rated diversity factor	Bemessungsbelastungsfaktor	Facteur de diversité assigné	Factor de simultaneidad nominal
 Rated power	Bemessungsleistung	Puissance assignée	Potencia nominal
 Rated voltage	Bemessungsspannung	Tension assignée	Tensión nominal
+Rated voltage of the cable where it is not that of its part, e.g. 300/500 V; empty: that of the part	Bemessungsspannung des Kabels, wo sie nicht die seines Artikels ist, z. B. 300/500 V; leer: die des Artikels	Tension assignée du câble si elle n'est pas celle de son article, p. ex. 300/500 V ; vide : celle de l'article	Tensión nominal del cable si no es la de su artículo, p. ej. 300/500 V; vacío: la del artículo
 Read only	Nur lesen	Lecture seule	Solo lectura
 Rear	Hinten	Arrière	Atrás
 Rear wall	Rückwand	Paroi arrière	Pared trasera

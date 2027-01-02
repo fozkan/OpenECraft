@@ -2722,6 +2722,7 @@ fn edit_cable_references(prj:&mut Project,tags:&HashMap<&str,&str>) {
 
 /// Takes the catalog type, cores with their pairs, cross section and declared outer diameter.
 pub fn apply_cable_part(cable: &mut Cable, part: &Part) {
+    let another = cable.part != part.number;
     cable.part = part.number.clone();
     cable.cable_type = part.type_number.clone();
     if let Some(cores) = part.tech_value("Cores") {
@@ -2738,6 +2739,11 @@ pub fn apply_cable_part(cable: &mut Cable, part: &Part) {
         cable.cross_section = cs.to_string();
     }
     cable.diameter = part.dimension_mm("Outer diameter").filter(|d| *d > 0.0).unwrap_or(0.0);
+    // The rated voltage entered was that of the cable before; that of the part shows where none is entered.
+    // The same part taken again leaves it.
+    if another && !part.voltage.trim().is_empty() {
+        cable.values.remove(Cable::RATED_VOLTAGE);
+    }
 }
 
 /// Retargets explicit function references that belonged only to this cable article.

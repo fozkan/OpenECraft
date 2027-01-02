@@ -3814,6 +3814,8 @@ pub struct Cable {
 }
 
 impl Cable {
+    /// Property of the rated voltage where it is not that of the part.
+    pub const RATED_VOLTAGE: &str = "cable.voltage_rating";
     /// Property of a cable whose length is known (measured, given or bought ready-made): no planning writes over it.
     pub const FIXED_LENGTH: &str = "cable.fixed_length";
 

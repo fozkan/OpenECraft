@@ -749,6 +749,7 @@ Not a title block file: {}	Ei nimiötiedosto: {}
 Not a valid design specification: {}	Virheellinen suunnittelumäärittely: {}
 Not a valid part: {}	Ei kelvollinen osa: {}
 Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
+Not a voltage in V: {}	Ei ole jännite voltteina (V): {}
 Not applicable	Ei sovellu
 Not imported	Ei tuotu
 Not in the file	Ei tiedostossa

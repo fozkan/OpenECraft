@@ -1769,6 +1769,25 @@ fn a_shield_point_is_placed_and_bound() {
     assert!(s.project().unwrap().pages[1].symbols.iter().filter(|s| s.is_shield_point()).all(|s| s.pins == ["Braid"]));
 }
 
+/// F09.10: the rated voltage of a cable is entered, read back and compared; empty text gives that of the part again.
+#[test]
+fn the_rated_voltage_of_a_cable_is_set_and_compared() {
+    let mut s = demo();
+    let of = |s: &mut Session| run(s, "list_cable_voltages", json!({ "cable": "-W1" })).unwrap()[0].clone();
+    let before = of(&mut s);
+    assert!(before["connections"].as_u64().unwrap() > 0, "{before}");
+    let set = run(&mut s, "set_cable", json!({ "cable": "-W1", "voltage": "12 V" })).unwrap();
+    assert_eq!(set["rated_voltage"], "12 V");
+    let low = of(&mut s);
+    assert_eq!((&low["rated_v"], &low["of_part"], &low["status"]), (&json!(12.0), &json!(false), &json!("fail")), "{low}");
+    assert!(run(&mut s, "set_cable", json!({ "cable": "-W1", "voltage": "much" })).unwrap_err().contains("much"));
+    run(&mut s, "set_cable", json!({ "cable": "-W1", "voltage": "" })).unwrap();
+    assert_eq!(of(&mut s), before);
+    let all = run(&mut s, "list_cable_voltages", json!({})).unwrap().as_array().unwrap().len();
+    assert_eq!(all, s.project().unwrap().cables.iter().filter(|c| c.media.is_cable()).count());
+    assert!(run(&mut s, "list_cable_voltages", json!({ "cable": "-W99" })).is_err());
+}
+
 /// F09.10: a line drawn by hand takes the cores of the standard cable, not its part.
 #[test]
 fn a_drawn_line_takes_the_cores_of_the_standard_cable() {

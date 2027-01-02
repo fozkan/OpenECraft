@@ -1056,6 +1056,7 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `not_verified` what missing data left uncompared. A cable with `manual_part` (`set_cable`) is left alone.
 `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
+`voltage` of `add_cable` and `set_cable` is the rated voltage of a cable; `list_cable_voltages` compares it with the potentials of its connections (`status`: `pass`, `fail`, `not_verified`), and so does the check `cable_voltage`.
 A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical
 connection, as a cable refuses a hose; a hose carried by a core takes the line's tag as its number (`-H1`, with
